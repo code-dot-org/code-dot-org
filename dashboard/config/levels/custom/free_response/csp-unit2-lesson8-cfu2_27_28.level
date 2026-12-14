@@ -8,10 +8,10 @@
   "properties": {
     "encrypted": "false",
     "title": "Check Your Understanding",
-    "long_instructions": "> A store gives a discount to a customer if they have at least 100 loyalty points or they have a coupon.\r\n>\r\n> 1. **Write a Boolean expression** called `qualifies` that captures this rule.\r\n>\r\n> 2. Then, using your expression, **write what `qualifies` would be for each row** below. For example, \"Row 1: True.\"\r\n\r\n\r\n| `loyalty_points` | `has_coupon` |\r\n|---|---|\r\n| 150 | False | \r\n| 50 | True | \r\n| 50 | False |\r\n| 100 | True | \r\n",
+    "long_instructions": "> A store gives a discount to a customer if they have at least 100 loyalty points or they have a coupon.\r\n>\r\n> 1. **Write a Boolean expression** stored in a variable named `qualifies` that captures this rule.\r\n>\r\n> 2. Then, using your expression, **write what `qualifies` would evaluate to for each row** below. For example, \"Row 1: True.\"\r\n\r\n\r\n| `loyalty_points` | `has_coupon` |\r\n|---|---|\r\n| 150 | False | \r\n| 50 | True | \r\n| 50 | False |\r\n| 100 | True | \r\n",
     "stay_on_level_after_submit": "false",
     "height": "50",
-    "encrypted_solution": "5TkYU+x1p3Pi5ECT0jnMLu3XlcVzpqNoLf4D4vEzxlQte16LW7dMq20GwPNj\n1l7dGSlc4qsuwsFLvL0tcGX88CYy0CxwG0z5sjRGvYCD99jb3fsNUnnE0Enn\nqM3ple0DVT4vZkifGE5bTzXIiorDxclnw+JzooiB6LJFHaTLXWYWxzKKZ1OO\nT31Iqfbap7llGpXarOQ34WjjhzadlgzJ6LL2m1PDhi2zJZHU+C9MbNVOuWIf\nDTiIgquyaPJqD/qLc1kdnp195MFh9gfmcDvdCg==\n",
+    "encrypted_solution": "BUw6l8YASD+2T4UMplWPzqghTjCR9N5lszNZNqnAMKH9HLTd4yruRhz2NUms\n5v5mpChwgx8ANr/7Vbus/eaCIg1Mu2jGnR81lhM1UlHPtNQWG4nZgAJHWV0J\ni2I2o85HxA/xFMhTBYYQKuCuSIuUy4ct1TnopZZlafDUDbY9MjLmTymfFL0C\nKmw29DwOJrQlNn0UcwynWhCZmZbTg6EdPOhoFMeYvqCm/UOb65EqIEyBko3X\nSBc3N5Pq5lUJAM9mxzKTWm8FVx70KsVLiERu1Q==\n",
     "allow_user_uploads": "false",
     "submittable": "false",
     "peer_reviewable": "false",
@@ -20,7 +20,7 @@
     "skip_dialog": true,
     "skip_sound": true
   },
-  "audit_log": "[{\"changed_at\":\"2026-10-22 19:52:54 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-10-22 19:52:54 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 21:09:47 +0000\",\"changed\":[],\"changed_by_id\":23979,\"changed_by_email\":\"kyra.patton+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 21:10:10 +0000\",\"changed\":[\"encrypted_solution\"],\"changed_by_id\":23979,\"changed_by_email\":\"kyra.patton+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 21:11:02 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23979,\"changed_by_email\":\"kyra.patton+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

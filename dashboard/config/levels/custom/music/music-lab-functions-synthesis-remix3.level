@@ -1,12 +1,13 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2025-07-03T18:45:17.000Z",
   "level_num": "custom",
   "user_id": 14639,
   "properties": {
     "encrypted": "false",
-    "long_instructions": "#### Boyfriend\r\n\r\nThis is an example of an \"Only What You Gave Me\" remix, where tracks from the original song are used in new and interesting ways to change how the song sounds and feels. As you listen, consider the following:\r\n\r\n- Notice how the song balances between just a few sounds versus lots of sounds at once. How do those moments feel when you hear them?\r\n- Notice how the song uses effects to create contrasting \"moments\" in the song (like soft vs loud). How do those moments feel when you hear them?\r\n    - Make sure you listen to the very end of the song and how the final snaps sound!",
+    "long_instructions": "#### In the Stars\r\n\r\nThis is an example of an \"Only What You Gave Me\" remix, where tracks from the original song are used in new and interesting ways to change how the song sounds and feels. As you listen, consider the following:\r\n\r\n- Notice how the song balances between just a few sounds versus lots of sounds at once. How do those moments feel when you hear them?\r\n- Notice how the song uses effects to create contrasting \"moments\" in the song (like soft vs loud). How do those moments feel when you hear them?\r\n    - Make sure you listen to the very end of the song and how the final hats sound!",
     "offer_browser_tts": "true",
     "use_secondary_finish_button": "false",
     "hide_share_and_remix": "true",
@@ -15,7 +16,7 @@
     },
     "level_data": {
       "library": "launch2024",
-      "packId": "dove_cameron_boyfriend",
+      "packId": "benson_boone_in_the_stars",
       "toolbox": {
         "blocks": {
         }
@@ -90,7 +91,7 @@
                                       "movable": false,
                                       "editable": false,
                                       "extraState": {
-                                        "name": "outro snaps"
+                                        "name": "outro"
                                       }
                                     }
                                   }
@@ -169,7 +170,7 @@
                                       "disableNextConnection": false
                                     },
                                     "fields": {
-                                      "sound": "dove_cameron_boyfriend/hits"
+                                      "sound": "benson_boone_in_the_stars/crash"
                                     },
                                     "next": {
                                       "block": {
@@ -182,7 +183,7 @@
                                           "disableNextConnection": false
                                         },
                                         "fields": {
-                                          "sound": "dove_cameron_boyfriend/riser"
+                                          "sound": "benson_boone_in_the_stars/drums_fill"
                                         },
                                         "next": {
                                           "block": {
@@ -208,7 +209,7 @@
                                                   "disableNextConnection": false
                                                 },
                                                 "fields": {
-                                                  "sound": "dove_cameron_boyfriend/riser"
+                                                  "sound": "benson_boone_in_the_stars/drums_fill"
                                                 }
                                               }
                                             }
@@ -232,7 +233,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "dove_cameron_boyfriend/vocals_verse"
+                                "sound": "benson_boone_in_the_stars/vocals_verse_4"
                               },
                               "next": {
                                 "block": {
@@ -295,7 +296,7 @@
                                                       "disableNextConnection": false
                                                     },
                                                     "fields": {
-                                                      "sound": "dove_cameron_boyfriend/hat_beat"
+                                                      "sound": "benson_boone_in_the_stars/drums_hats"
                                                     },
                                                     "next": {
                                                       "block": {
@@ -308,7 +309,7 @@
                                                           "disableNextConnection": false
                                                         },
                                                         "fields": {
-                                                          "sound": "dove_cameron_boyfriend/hat_beat"
+                                                          "sound": "benson_boone_in_the_stars/drums_hats"
                                                         }
                                                       }
                                                     }
@@ -394,7 +395,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "dove_cameron_boyfriend/hits"
+                                    "sound": "benson_boone_in_the_stars/crash"
                                   },
                                   "next": {
                                     "block": {
@@ -407,7 +408,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/vocals_prechorus"
+                                        "sound": "benson_boone_in_the_stars/piano_verse_4"
                                       },
                                       "next": {
                                         "block": {
@@ -431,7 +432,7 @@
                                                   "disableNextConnection": false
                                                 },
                                                 "fields": {
-                                                  "sound": "dove_cameron_boyfriend/vocal_chop"
+                                                  "sound": "benson_boone_in_the_stars/vocals_verse_1"
                                                 },
                                                 "next": {
                                                   "block": {
@@ -444,7 +445,7 @@
                                                       "disableNextConnection": false
                                                     },
                                                     "fields": {
-                                                      "sound": "dove_cameron_boyfriend/vocal_chop"
+                                                      "sound": "benson_boone_in_the_stars/vocals_verse_3"
                                                     }
                                                   }
                                                 }
@@ -517,7 +518,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "dove_cameron_boyfriend/main_beat"
+                                "sound": "benson_boone_in_the_stars/drums_stomp_beat"
                               },
                               "next": {
                                 "block": {
@@ -530,7 +531,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "dove_cameron_boyfriend/guitar_heavy"
+                                    "sound": "benson_boone_in_the_stars/piano_chorus_1"
                                   },
                                   "next": {
                                     "block": {
@@ -543,7 +544,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/bass_synth_growl"
+                                        "sound": "benson_boone_in_the_stars/bass_chorus_1"
                                       },
                                       "next": {
                                         "block": {
@@ -556,7 +557,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "dove_cameron_boyfriend/vocals_chorus_1"
+                                            "sound": "benson_boone_in_the_stars/vocals_chorus_1"
                                           }
                                         }
                                       }
@@ -589,7 +590,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "dove_cameron_boyfriend/vocals_chorus_2"
+                                    "sound": "benson_boone_in_the_stars/vocals_chorus_2"
                                   },
                                   "next": {
                                     "block": {
@@ -602,7 +603,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/strings_big"
+                                        "sound": "benson_boone_in_the_stars/ambience_chorus_2"
                                       },
                                       "next": {
                                         "block": {
@@ -615,7 +616,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "dove_cameron_boyfriend/main_beat"
+                                            "sound": "benson_boone_in_the_stars/drums_stomp_beat"
                                           }
                                         }
                                       }
@@ -719,7 +720,7 @@
                                               "disableNextConnection": false
                                             },
                                             "fields": {
-                                              "sound": "dove_cameron_boyfriend/vocals_chorus_tag"
+                                              "sound": "benson_boone_in_the_stars/vocals_chorus_6"
                                             },
                                             "next": {
                                               "block": {
@@ -732,7 +733,7 @@
                                                   "disableNextConnection": false
                                                 },
                                                 "fields": {
-                                                  "sound": "dove_cameron_boyfriend/hits"
+                                                  "sound": "benson_boone_in_the_stars/crash"
                                                 }
                                               }
                                             }
@@ -803,7 +804,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "dove_cameron_boyfriend/vocals_chorus_tag"
+                                            "sound": "benson_boone_in_the_stars/vocals_chorus_6"
                                           },
                                           "next": {
                                             "block": {
@@ -816,7 +817,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "dove_cameron_boyfriend/hits"
+                                                "sound": "benson_boone_in_the_stars/crash"
                                               }
                                             }
                                           }
@@ -886,7 +887,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "dove_cameron_boyfriend/vocals_chorus_1"
+                                "sound": "benson_boone_in_the_stars/vocals_chorus_1"
                               },
                               "next": {
                                 "block": {
@@ -899,7 +900,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "dove_cameron_boyfriend/main_beat"
+                                    "sound": "benson_boone_in_the_stars/drums_stomp_beat"
                                   },
                                   "next": {
                                     "block": {
@@ -912,7 +913,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/bass_synth_growl"
+                                        "sound": "benson_boone_in_the_stars/bass_chorus_1"
                                       },
                                       "next": {
                                         "block": {
@@ -925,7 +926,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "dove_cameron_boyfriend/guitar_heavy"
+                                            "sound": "benson_boone_in_the_stars/piano_chorus_1"
                                           }
                                         }
                                       }
@@ -971,7 +972,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "dove_cameron_boyfriend/main_beat"
+                                    "sound": "benson_boone_in_the_stars/drums_stomp_beat"
                                   },
                                   "next": {
                                     "block": {
@@ -984,7 +985,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/vocals_chorus_2"
+                                        "sound": "benson_boone_in_the_stars/vocals_chorus_2"
                                       },
                                       "next": {
                                         "block": {
@@ -997,7 +998,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "dove_cameron_boyfriend/bass_synth_growl"
+                                            "sound": "benson_boone_in_the_stars/bass_chorus_2"
                                           },
                                           "next": {
                                             "block": {
@@ -1010,7 +1011,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "dove_cameron_boyfriend/guitar_heavy"
+                                                "sound": "benson_boone_in_the_stars/piano_chorus_2"
                                               }
                                             }
                                           }
@@ -1056,7 +1057,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/hat_beat"
+                                        "sound": "benson_boone_in_the_stars/drums_kick_beat"
                                       },
                                       "next": {
                                         "block": {
@@ -1069,7 +1070,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "dove_cameron_boyfriend/snaps"
+                                            "sound": "benson_boone_in_the_stars/drums_hats"
                                           },
                                           "next": {
                                             "block": {
@@ -1082,7 +1083,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "dove_cameron_boyfriend/vocals_chorus_tag"
+                                                "sound": "benson_boone_in_the_stars/vocals_chorus_6"
                                               }
                                             }
                                           }
@@ -1116,7 +1117,7 @@
                 "initialMoveConfig": false
               },
               "fields": {
-                "NAME": "outro snaps"
+                "NAME": "outro"
               },
               "inputs": {
                 "STACK": {
@@ -1163,7 +1164,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "dove_cameron_boyfriend/vocals_ooh"
+                                    "sound": "benson_boone_in_the_stars/vocals_choir"
                                   },
                                   "next": {
                                     "block": {
@@ -1198,7 +1199,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "dove_cameron_boyfriend/snaps"
+                                                "sound": "benson_boone_in_the_stars/drums_hats"
                                               }
                                             }
                                           }
@@ -1257,7 +1258,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "dove_cameron_boyfriend/vocals_ooh"
+                                        "sound": "benson_boone_in_the_stars/vocals_choir"
                                       },
                                       "next": {
                                         "block": {
@@ -1292,7 +1293,7 @@
                                                     "disableNextConnection": false
                                                   },
                                                   "fields": {
-                                                    "sound": "dove_cameron_boyfriend/snaps"
+                                                    "sound": "benson_boone_in_the_stars/drums_hats"
                                                   }
                                                 }
                                               }
@@ -1343,7 +1344,7 @@
           },
           {
             "id": "hzKR$8#.j:)l-wGgpzTA",
-            "name": "outro snaps",
+            "name": "outro",
             "returnTypes": null
           }
         ]
@@ -1355,8 +1356,8 @@
       "playerEnabled": false,
       "validationEnabled": false
     },
-    "display_name": "Boyfriend",
-    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/dove_cameron_boyfriend/dove_cameron_boyfriend.jpg",
+    "display_name": "In the Stars",
+    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/benson_boone_in_the_stars/benson_boone_in_the_stars.jpg",
     "submittable": "false",
     "validations": [
       {
@@ -1446,10 +1447,11 @@
       }
     ],
     "ai_tutor_available": "true",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2025-07-03T18:45:17.141+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-remix4\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-remix4\"},{\"changed_at\":\"2025-07-03 18:46:35 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\",\"level_data\",\"display_name\",\"thumbnail_url\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 19:17:23 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 19:24:53 +0000\",\"changed\":[\"predict_settings\",\"level_data\",\"validations\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 19:27:35 +0000\",\"changed\":[\"predict_settings\",\"validations\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 20:31:40 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2025-07-03T18:45:17.141+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-remix4\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-remix4\"},{\"changed_at\":\"2025-07-03 18:46:35 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\",\"level_data\",\"display_name\",\"thumbnail_url\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 19:17:23 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 19:24:53 +0000\",\"changed\":[\"predict_settings\",\"level_data\",\"validations\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 19:27:35 +0000\",\"changed\":[\"predict_settings\",\"validations\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2025-07-03 20:31:40 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":14639,\"changed_by_email\":\"dan+teacher@code.org\"},{\"changed_at\":\"2026-12-07 23:18:53 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\",\"level_data\",\"display_name\",\"thumbnail_url\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

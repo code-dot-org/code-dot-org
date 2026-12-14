@@ -1,0 +1,11 @@
+name 'csp-unit2-lesson15-ai-gen-description-choice_27_28'
+display_name 'AI Codes From Your Description'
+description '####Describe your scenario to the AI Tutor in plain language — no flowchart this time. Run the code it generates against the same three test inputs, then decide whether you\'d accept or reject it.'
+
+sublevels
+level 'csp-unit2-lesson15-ai-gen-description-choice-a_27_28'
+level 'csp-unit2-lesson15-ai-gen-description-choice-b_27_28'
+level 'csp-unit2-lesson15-ai-gen-description-choice-c_27_28'
+level 'csp-unit2-lesson15-ai-gen-description-choice-d_27_28'
+
+uses_lab2

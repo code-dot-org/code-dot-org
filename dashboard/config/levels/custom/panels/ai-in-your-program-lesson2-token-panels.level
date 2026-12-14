@@ -1,0 +1,69 @@
+<Panels>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 73,
+  "created_at": "2026-12-09T16:14:10.000Z",
+  "level_num": "custom",
+  "user_id": 18603,
+  "properties": {
+    "encrypted": "false",
+    "offer_browser_tts": "false",
+    "use_links": "false",
+    "panels": [
+      {
+        "text": "###What does AI build with?\nWhen AI writes something, it doesn't come up with the whole thing at once. It builds it out of small pieces.",
+        "imageUrl": "https://images.code.org/32e519c150d3e16cb40276c92d8033bc-ai-in-your-program-lesson-2-panel-level-l3-panel-1-1.png",
+        "key": "ai-in-your-program-lesson2-token-panels-a1872ec1-15d8-481b-9cb1-4a73f71ae163",
+        "layout": "text-top-center",
+        "fadeInOverPrevious": true,
+        "showContinueButton": false,
+        "links": [
+          {
+            "text": "",
+            "x": 50,
+            "y": 50,
+            "targetKey": "ai-in-your-program-lesson2-token-panels-4bb98d24-dbd8-4fd1-b400-2007b944cbb7"
+          }
+        ]
+      },
+      {
+        "text": "AI starts with training data.\n\nThis could be a list of real names, like Rocky, Ruby, Bubbles, and Pocket.",
+        "imageUrl": "https://images.code.org/4af2a408a2fd6689f3ad3eaedfc15471-ai-in-your-program-lesson-2-panel-level-l3-panel-3a-1.png",
+        "key": "ai-in-your-program-lesson2-token-panels-4bb98d24-dbd8-4fd1-b400-2007b944cbb7",
+        "layout": "text-top-left"
+      },
+      {
+        "text": "It breaks those words into pieces, like **Ro** + **cky**. \n\nTo make a new word, it puts pieces together one at a time.",
+        "imageUrl": "https://images.code.org/78a4ac6bbbdcfde3a815a4e193132ad9-ai-in-your-program-lesson-2-panel-level-l3-panel-3c-1.png",
+        "key": "ai-in-your-program-lesson2-token-panels-55cb93be-1930-4772-b764-59a078ee0dde",
+        "layout": "text-top-left"
+      },
+      {
+        "text": "Generative AI is AI that makes new text, pictures, or other content. \n\nThese pieces it works with are called **tokens**. A token can be a whole word, part of a word, or punctuation.",
+        "imageUrl": "https://images.code.org/8a2373f3f12f8f41ffeef5291f06d657-ai-in-your-program-lesson-2-panel-level-l3-panel-4-1.png",
+        "key": "ai-in-your-program-lesson2-token-panels-a43bbd71-a2cd-421a-a9ae-3173062bef48",
+        "layout": "text-top-right"
+      },
+      {
+        "text": "Short, common words are often one token. Long, rare, or made-up words get split into smaller pieces. \n\nDifferent AI models split words in slightly different ways.",
+        "imageUrl": "https://images.code.org/2a73d9b1df4196405dc2663afcf1852c-ai-in-your-program-lesson-2-panel-level-l3-panel-5-1.png",
+        "key": "ai-in-your-program-lesson2-token-panels-d18111f7-a9bf-485c-8ab9-8e3a9648de63",
+        "layout": "text-top-center"
+      },
+      {
+        "text": "AI builds its answer one token at a time, like this:\n\nThe **→** The dog **→** The dog jumped **→** The dog jumped over\n\nIt predicts the next token by examining all the tokens used so far. ",
+        "imageUrl": "https://images.code.org/1e32cac19ffa7166dea8c434c0fa5119-ai-in-your-program-lesson-2-panel-level-l3-panel-7-1.png",
+        "key": "ai-in-your-program-lesson2-token-panels-b553e43a-1e87-4455-a5e8-e8cc4008f254",
+        "layout": "text-top-left"
+      },
+      {
+        "text": "At each step, there are usually many tokens that could come next. \n\nSo how does AI pick one?\n",
+        "imageUrl": "https://images.code.org/4d41cc4c090a3def68727f34339695c0-ai-in-your-program-lesson-2-panel-level-l3-panel-8-1.png",
+        "key": "ai-in-your-program-lesson2-token-panels-46723906-f747-460f-be05-d40b53d0c96d",
+        "layout": "text-top-left"
+      }
+    ]
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-09 16:20:02 +0000\",\"changed\":[\"use_links\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 16:26:43 +0000\",\"changed\":[\"use_links\",\"panels\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 16:37:08 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
+}]]></config>
+</Panels>
