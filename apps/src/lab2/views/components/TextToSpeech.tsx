@@ -5,7 +5,12 @@ import React, {useEffect, useState, MutableRefObject} from 'react';
 import {queryParams} from '@cdo/apps/code-studio/utils';
 import {useLocalization} from '@cdo/apps/localization';
 import {useBrowserTextToSpeech} from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
-import {isBrowserTtsEnabledForLocale} from '@cdo/apps/util/BrowserTextToSpeech';
+import {
+  isBrowserTtsEnabledForLocale,
+  speechLocaleFor,
+} from '@cdo/apps/util/BrowserTextToSpeech';
+import {languageOf} from '@cdo/apps/util/locale';
+import {DefaultLocale} from '@cdo/generated-scripts/sharedConstants';
 import i18n from '@cdo/locale';
 
 import moduleStyles from './TextToSpeech.module.scss';
@@ -15,6 +20,10 @@ interface TextToSpeechProps {
   text?: string;
   /** A Ref capturing the live content to read aloud. */
   contentRef?: MutableRefObject<HTMLElement | null>;
+  /** The text is in English on a page in another language. */
+  untranslated?: boolean;
+  /** The level's TTS override, read in place of the text. */
+  ttsOverride?: string;
 }
 
 const usePause = queryParams('tts-play-pause') === 'true';
@@ -28,12 +37,14 @@ const stopIcon = (queryParams('tts-stop-icon') as string) || 'circle-stop';
  * element to derive that text from using the `textContent` property.
  *
  * The button is not rendered if the text-to-speech engine is not available
- * or the current locale is not enabled via the array provided by the
+ * or the locale it speaks in is not enabled via the array provided by the
  * `browser-tts-button-enabled-locales` DCDO flag.
  */
 const TextToSpeech: React.FunctionComponent<TextToSpeechProps> = ({
   text,
   contentRef,
+  untranslated,
+  ttsOverride,
 }) => {
   const {isTtsAvailable, speak, cancel, pause, resume} =
     useBrowserTextToSpeech();
@@ -42,13 +53,18 @@ const TextToSpeech: React.FunctionComponent<TextToSpeechProps> = ({
 
   const [ttsButtonEnabled, setTtsButtonEnabled] = useState(false);
 
-  const locale = useLocalization();
+  const speechLocale = speechLocaleFor(useLocalization(), untranslated);
+  // Levelbuilders write overrides in English.
+  const override =
+    languageOf(speechLocale) === languageOf(DefaultLocale)
+      ? ttsOverride
+      : undefined;
 
   // Determine, whenever the locale is set on the first time or updated, if the
   // text-to-speech engine is available for that locale.
   useEffect(() => {
-    setTtsButtonEnabled(isBrowserTtsEnabledForLocale(locale));
-  }, [locale]);
+    setTtsButtonEnabled(isBrowserTtsEnabledForLocale(speechLocale));
+  }, [speechLocale]);
 
   const playText = () => {
     if (!isTtsAvailable) {
@@ -72,11 +88,10 @@ const TextToSpeech: React.FunctionComponent<TextToSpeechProps> = ({
       return;
     }
 
-    // Determine the text to speak by either using the 'text' override or the
-    // text content for the provided content element.
-    const spokenText: string = text || contentRef?.current?.textContent || '';
+    const spokenText: string =
+      override || text || contentRef?.current?.textContent || '';
 
-    const utterance = speak(spokenText);
+    const utterance = speak(spokenText, speechLocale);
     if (utterance) {
       utterance.addEventListener('start', () => setIsPlaying(true));
       utterance.addEventListener('end', () => {
