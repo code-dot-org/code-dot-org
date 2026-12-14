@@ -6,11 +6,13 @@
     "properties": {
       "content_area": "other",
       "curriculum_umbrella": "Other",
+      "has_unnumbered_lessons": true,
       "is_migrated": true
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2025-03-28 09:29:21 UTC",
+    "serialized_at": "2026-12-10 00:55:16 UTC",
+    "hide_within_course": false,
     "published_state": null,
     "instruction_type": null,
     "instructor_audience": null,
@@ -35,7 +37,7 @@
   "lessons": [
     {
       "key": "lesson-1",
-      "name": "General Design Guidance",
+      "name": "Introduction to Data Makes AI",
       "absolute_position": 1,
       "lockable": false,
       "has_lesson_plan": true,
@@ -50,7 +52,7 @@
     },
     {
       "key": "lesson-2",
-      "name": "Designing Visuals",
+      "name": "How Does the Model Decide?",
       "absolute_position": 2,
       "lockable": false,
       "has_lesson_plan": true,
@@ -65,14 +67,12 @@
     },
     {
       "key": "lesson-3",
-      "name": "Designing Text",
+      "name": "Data Choices Shape Models",
       "absolute_position": 3,
       "lockable": false,
       "has_lesson_plan": true,
       "relative_position": 3,
       "properties": {
-        "overview": "This section reviews how to design text within a self-paced course. The following topics are covered:\n\n* Headings and when to use them\n* Font size\n* Capitalized vs. uncapitalized headings\n* Bold, italic, and underlined fonts\n* Formatting tables\n* White space and layout\n* Other markdown features\n* Links",
-        "student_overview": "This section reviews how to design text within a self-paced course. The following topics are covered:\n\n* Headings and when to use them\n* Font size\n* Capitalized vs. uncapitalized headings\n* Bold, italic, and underlined fonts\n* Formatting tables\n* White space and layout\n* Other markdown features\n* Links"
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -82,7 +82,7 @@
     },
     {
       "key": "lesson-4",
-      "name": "Level Types",
+      "name": "Train, Test, Trace, and Iterate",
       "absolute_position": 4,
       "lockable": false,
       "has_lesson_plan": true,
@@ -94,29 +94,107 @@
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox"
       }
+    },
+    {
+      "key": "lesson-5",
+      "name": "Accuracy and Fairness",
+      "absolute_position": 5,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 5,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox"
+      }
+    },
+    {
+      "key": "lesson-6",
+      "name": "The Data Makes AI Project",
+      "absolute_position": 6,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 6,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox"
+      }
     }
   ],
   "lesson_activities": [
     {
-      "key": "7723ec0d-e400-489b-9d53-59611c00fd00",
+      "key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b",
       "position": 1,
       "properties": {
       },
       "seeding_key": {
-        "lesson_activity.key": "7723ec0d-e400-489b-9d53-59611c00fd00",
+        "lesson_activity.key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b",
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox"
       }
     },
     {
-      "key": "d2d3a93f-0082-4631-8065-7e9506313e0c",
+      "key": "4bcd9458-34bb-483d-85a6-f70675b2862c",
       "position": 1,
       "properties": {
       },
       "seeding_key": {
-        "lesson_activity.key": "d2d3a93f-0082-4631-8065-7e9506313e0c",
+        "lesson_activity.key": "4bcd9458-34bb-483d-85a6-f70675b2862c",
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox"
+      }
+    },
+    {
+      "key": "1f824bc4-9d26-4ca0-b861-b877c9a0c172",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "1f824bc4-9d26-4ca0-b861-b877c9a0c172",
         "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox"
+      }
+    },
+    {
+      "key": "ec8731ba-fbe4-4c29-af79-1442f03a633f",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "ec8731ba-fbe4-4c29-af79-1442f03a633f",
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox"
+      }
+    },
+    {
+      "key": "c9c79602-6bb3-4466-ad90-14775f70fc02",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "c9c79602-6bb3-4466-ad90-14775f70fc02",
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox"
+      }
+    },
+    {
+      "key": "b16dc0f3-6e0a-4957-97dc-5ecdf7d9e5a4",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "b16dc0f3-6e0a-4957-97dc-5ecdf7d9e5a4",
+        "lesson.key": "lesson-6",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox"
       }
@@ -124,58 +202,119 @@
   ],
   "activity_sections": [
     {
-      "key": "365713ff-13ad-49f9-b5c2-202399332990",
+      "key": "a7a4b50f-9885-4c78-a24f-d936131ca514",
       "position": 1,
       "properties": {
-        "progression_name": "Orienting the Learner"
+        "progression_name": "Opening"
       },
       "seeding_key": {
-        "activity_section.key": "365713ff-13ad-49f9-b5c2-202399332990",
-        "lesson_activity.key": "7723ec0d-e400-489b-9d53-59611c00fd00"
+        "activity_section.key": "a7a4b50f-9885-4c78-a24f-d936131ca514",
+        "lesson_activity.key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b"
       }
     },
     {
-      "key": "e159a89c-47dc-4977-bca3-c4b487691489",
+      "key": "abd87e02-c70c-4f7c-a956-ad53a9857d56",
       "position": 2,
       "properties": {
-        "progression_name": "Accessibility"
+        "progression_name": "Lesson Overview"
       },
       "seeding_key": {
-        "activity_section.key": "e159a89c-47dc-4977-bca3-c4b487691489",
-        "lesson_activity.key": "7723ec0d-e400-489b-9d53-59611c00fd00"
+        "activity_section.key": "abd87e02-c70c-4f7c-a956-ad53a9857d56",
+        "lesson_activity.key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b"
       }
     },
     {
-      "key": "82121b22-b99c-40a4-8f0c-159548792883",
+      "key": "00ca59b8-200b-4f7a-91a2-216e71175968",
       "position": 3,
       "properties": {
-        "progression_name": "Tone and Voice"
+        "progression_name": "Curriculum Overview"
       },
       "seeding_key": {
-        "activity_section.key": "82121b22-b99c-40a4-8f0c-159548792883",
-        "lesson_activity.key": "7723ec0d-e400-489b-9d53-59611c00fd00"
+        "activity_section.key": "00ca59b8-200b-4f7a-91a2-216e71175968",
+        "lesson_activity.key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b"
       }
     },
     {
-      "key": "d0871763-1e41-417c-99cf-1a6f71077214",
+      "key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe",
       "position": 4,
       "properties": {
-        "progression_name": "Audience"
+        "progression_name": "Unit Pedagogy"
       },
       "seeding_key": {
-        "activity_section.key": "d0871763-1e41-417c-99cf-1a6f71077214",
-        "lesson_activity.key": "7723ec0d-e400-489b-9d53-59611c00fd00"
+        "activity_section.key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe",
+        "lesson_activity.key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b"
       }
     },
     {
-      "key": "4644300a-938e-4a3a-a382-e719ed6a8887",
-      "position": 1,
+      "key": "eff2c95d-3a85-46ad-a8d6-67a0c634aa36",
+      "position": 5,
       "properties": {
-        "progression_name": "Headings & Text"
+        "progression_name": "Preparing to Teach"
       },
       "seeding_key": {
-        "activity_section.key": "4644300a-938e-4a3a-a382-e719ed6a8887",
-        "lesson_activity.key": "d2d3a93f-0082-4631-8065-7e9506313e0c"
+        "activity_section.key": "eff2c95d-3a85-46ad-a8d6-67a0c634aa36",
+        "lesson_activity.key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b"
+      }
+    },
+    {
+      "key": "0f346aa0-a09e-4798-87e0-09d756c4adc5",
+      "position": 6,
+      "properties": {
+        "progression_name": "Closing"
+      },
+      "seeding_key": {
+        "activity_section.key": "0f346aa0-a09e-4798-87e0-09d756c4adc5",
+        "lesson_activity.key": "f6afd3a8-178d-478d-a2c3-1946c7dcb66b"
+      }
+    },
+    {
+      "key": "4da5c602-77bb-4209-a1ec-368b1762bf95",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95",
+        "lesson_activity.key": "4bcd9458-34bb-483d-85a6-f70675b2862c"
+      }
+    },
+    {
+      "key": "35c5a453-3121-4521-8bd6-c03c28d5885d",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "35c5a453-3121-4521-8bd6-c03c28d5885d",
+        "lesson_activity.key": "1f824bc4-9d26-4ca0-b861-b877c9a0c172"
+      }
+    },
+    {
+      "key": "1fe89e66-e8fb-4f34-87e8-4e982b182212",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "1fe89e66-e8fb-4f34-87e8-4e982b182212",
+        "lesson_activity.key": "ec8731ba-fbe4-4c29-af79-1442f03a633f"
+      }
+    },
+    {
+      "key": "6f8481c1-39c8-4884-876f-0493f4b2d46f",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "6f8481c1-39c8-4884-876f-0493f4b2d46f",
+        "lesson_activity.key": "c9c79602-6bb3-4466-ad90-14775f70fc02"
+      }
+    },
+    {
+      "key": "f885c3ee-9a5a-4017-b390-f83fc2ca985b",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "f885c3ee-9a5a-4017-b390-f83fc2ca985b",
+        "lesson_activity.key": "b16dc0f3-6e0a-4957-97dc-5ecdf7d9e5a4"
       }
     }
   ],
@@ -186,23 +325,20 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level"
-        ],
-        "progression": "Orienting the Learner"
+        "progression": "Opening"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level"
+          "self-paced-DataMakesAI-L1-Welcome"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "365713ff-13ad-49f9-b5c2-202399332990"
+        "activity_section.key": "a7a4b50f-9885-4c78-a24f-d936131ca514"
       },
       "level_keys": [
-        "PL-Sandbox-Level"
+        "self-paced-DataMakesAI-L1-Welcome"
       ]
     },
     {
@@ -211,48 +347,42 @@
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level-1"
-        ],
-        "progression": "Orienting the Learner"
+        "progression": "Opening"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level-1"
+          "self-paced-DataMakesAI-L1-Certificate"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "365713ff-13ad-49f9-b5c2-202399332990"
+        "activity_section.key": "a7a4b50f-9885-4c78-a24f-d936131ca514"
       },
       "level_keys": [
-        "PL-Sandbox-Level-1"
+        "self-paced-DataMakesAI-L1-Certificate"
       ]
     },
     {
       "chapter": 3,
       "position": 3,
-      "activity_section_position": 1,
+      "activity_section_position": 3,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level-3"
-        ],
-        "progression": "Accessibility"
+        "progression": "Opening"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level-3"
+          "self-paced-DataMakesAI-L1-ModuleRoadmap"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "e159a89c-47dc-4977-bca3-c4b487691489"
+        "activity_section.key": "a7a4b50f-9885-4c78-a24f-d936131ca514"
       },
       "level_keys": [
-        "PL-Sandbox-Level-3"
+        "self-paced-DataMakesAI-L1-ModuleRoadmap"
       ]
     },
     {
@@ -261,23 +391,20 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level-4"
-        ],
-        "progression": "Tone and Voice"
+        "progression": "Lesson Overview"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level-4"
+          "self-paced-DataMakesAI-L1-Opening"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "82121b22-b99c-40a4-8f0c-159548792883"
+        "activity_section.key": "abd87e02-c70c-4f7c-a956-ad53a9857d56"
       },
       "level_keys": [
-        "PL-Sandbox-Level-4"
+        "self-paced-DataMakesAI-L1-Opening"
       ]
     },
     {
@@ -286,196 +413,485 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level-5"
-        ],
-        "progression": "Audience"
+        "progression": "Curriculum Overview"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level-5"
+          "self-paced-DataMakesAI-L1-UnitOverview"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "d0871763-1e41-417c-99cf-1a6f71077214"
+        "activity_section.key": "00ca59b8-200b-4f7a-91a2-216e71175968"
       },
       "level_keys": [
-        "PL-Sandbox-Level-5"
+        "self-paced-DataMakesAI-L1-UnitOverview"
       ]
     },
     {
       "chapter": 6,
-      "position": 1,
-      "activity_section_position": 1,
+      "position": 6,
+      "activity_section_position": 2,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level-Headings"
-        ],
-        "progression": "Headings & Text"
+        "progression": "Curriculum Overview"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level-Headings"
+          "self-paced-DataMakesAI-L1-Structure"
         ],
-        "lesson.key": "lesson-3",
+        "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "4644300a-938e-4a3a-a382-e719ed6a8887"
+        "activity_section.key": "00ca59b8-200b-4f7a-91a2-216e71175968"
       },
       "level_keys": [
-        "PL-Sandbox-Level-Headings"
+        "self-paced-DataMakesAI-L1-Structure"
       ]
     },
     {
       "chapter": 7,
-      "position": 2,
-      "activity_section_position": 2,
+      "position": 7,
+      "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level-Text"
-        ],
-        "progression": "Headings & Text"
+        "progression": "Unit Pedagogy"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level-Text"
+          "self-paced-DataMakesAI-L1-Careers"
         ],
-        "lesson.key": "lesson-3",
+        "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "4644300a-938e-4a3a-a382-e719ed6a8887"
+        "activity_section.key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe"
       },
       "level_keys": [
-        "PL-Sandbox-Level-Text"
+        "self-paced-DataMakesAI-L1-Careers"
       ]
     },
     {
       "chapter": 8,
-      "position": 3,
-      "activity_section_position": 3,
+      "position": 8,
+      "activity_section_position": 2,
       "assessment": false,
       "properties": {
-        "level_keys": [
-          "PL-Sandbox-Level-Text-2"
-        ],
-        "progression": "Headings & Text"
+        "progression": "Unit Pedagogy"
       },
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "PL-Sandbox-Level-Text-2"
+          "self-paced-DataMakesAI-L1-Vocab"
         ],
-        "lesson.key": "lesson-3",
+        "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "4644300a-938e-4a3a-a382-e719ed6a8887"
+        "activity_section.key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe"
       },
       "level_keys": [
-        "PL-Sandbox-Level-Text-2"
+        "self-paced-DataMakesAI-L1-Vocab"
+      ]
+    },
+    {
+      "chapter": 9,
+      "position": 9,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Unit Pedagogy"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-CLTs"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L1-CLTs"
+      ]
+    },
+    {
+      "chapter": 10,
+      "position": 10,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing to Teach"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-Materials"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "eff2c95d-3a85-46ad-a8d6-67a0c634aa36"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L1-Materials"
+      ]
+    },
+    {
+      "chapter": 11,
+      "position": 11,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing to Teach"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-GettingStarted"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "eff2c95d-3a85-46ad-a8d6-67a0c634aa36"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L1-GettingStarted"
+      ]
+    },
+    {
+      "chapter": 12,
+      "position": 12,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Closing"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-WrapUp"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "0f346aa0-a09e-4798-87e0-09d756c4adc5"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L1-WrapUp"
+      ]
+    },
+    {
+      "chapter": 13,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Opening"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L2-Opening"
+      ]
+    },
+    {
+      "chapter": 14,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Lesson1"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L2-Lesson1"
+      ]
+    },
+    {
+      "chapter": 15,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Lesson2"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L2-Lesson2"
+      ]
+    },
+    {
+      "chapter": 16,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Lesson3"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L2-Lesson3"
+      ]
+    },
+    {
+      "chapter": 17,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Closing"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L2-Closing"
       ]
     }
   ],
   "levels_script_levels": [
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level",
+        "level.key": "self-paced-DataMakesAI-L1-Welcome",
         "script_level.level_keys": [
-          "PL-Sandbox-Level"
+          "self-paced-DataMakesAI-L1-Welcome"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "365713ff-13ad-49f9-b5c2-202399332990"
+        "activity_section.key": "a7a4b50f-9885-4c78-a24f-d936131ca514"
       }
     },
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level-1",
+        "level.key": "self-paced-DataMakesAI-L1-Certificate",
         "script_level.level_keys": [
-          "PL-Sandbox-Level-1"
+          "self-paced-DataMakesAI-L1-Certificate"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "365713ff-13ad-49f9-b5c2-202399332990"
+        "activity_section.key": "a7a4b50f-9885-4c78-a24f-d936131ca514"
       }
     },
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level-3",
+        "level.key": "self-paced-DataMakesAI-L1-ModuleRoadmap",
         "script_level.level_keys": [
-          "PL-Sandbox-Level-3"
+          "self-paced-DataMakesAI-L1-ModuleRoadmap"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "e159a89c-47dc-4977-bca3-c4b487691489"
+        "activity_section.key": "a7a4b50f-9885-4c78-a24f-d936131ca514"
       }
     },
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level-4",
+        "level.key": "self-paced-DataMakesAI-L1-Opening",
         "script_level.level_keys": [
-          "PL-Sandbox-Level-4"
+          "self-paced-DataMakesAI-L1-Opening"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "82121b22-b99c-40a4-8f0c-159548792883"
+        "activity_section.key": "abd87e02-c70c-4f7c-a956-ad53a9857d56"
       }
     },
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level-5",
+        "level.key": "self-paced-DataMakesAI-L1-UnitOverview",
         "script_level.level_keys": [
-          "PL-Sandbox-Level-5"
+          "self-paced-DataMakesAI-L1-UnitOverview"
         ],
         "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "d0871763-1e41-417c-99cf-1a6f71077214"
+        "activity_section.key": "00ca59b8-200b-4f7a-91a2-216e71175968"
       }
     },
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level-Headings",
+        "level.key": "self-paced-DataMakesAI-L1-Structure",
         "script_level.level_keys": [
-          "PL-Sandbox-Level-Headings"
+          "self-paced-DataMakesAI-L1-Structure"
         ],
-        "lesson.key": "lesson-3",
+        "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "4644300a-938e-4a3a-a382-e719ed6a8887"
+        "activity_section.key": "00ca59b8-200b-4f7a-91a2-216e71175968"
       }
     },
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level-Text",
+        "level.key": "self-paced-DataMakesAI-L1-Careers",
         "script_level.level_keys": [
-          "PL-Sandbox-Level-Text"
+          "self-paced-DataMakesAI-L1-Careers"
         ],
-        "lesson.key": "lesson-3",
+        "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "4644300a-938e-4a3a-a382-e719ed6a8887"
+        "activity_section.key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe"
       }
     },
     {
       "seeding_key": {
-        "level.key": "PL-Sandbox-Level-Text-2",
+        "level.key": "self-paced-DataMakesAI-L1-Vocab",
         "script_level.level_keys": [
-          "PL-Sandbox-Level-Text-2"
+          "self-paced-DataMakesAI-L1-Vocab"
         ],
-        "lesson.key": "lesson-3",
+        "lesson.key": "lesson-1",
         "lesson_group.key": "",
         "script.name": "aryanna-sandbox",
-        "activity_section.key": "4644300a-938e-4a3a-a382-e719ed6a8887"
+        "activity_section.key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L1-CLTs",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-CLTs"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "33115ad7-4fd7-4a12-97d7-39a0440e6bbe"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L1-Materials",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-Materials"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "eff2c95d-3a85-46ad-a8d6-67a0c634aa36"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L1-GettingStarted",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-GettingStarted"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "eff2c95d-3a85-46ad-a8d6-67a0c634aa36"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L1-WrapUp",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L1-WrapUp"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "0f346aa0-a09e-4798-87e0-09d756c4adc5"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L2-Opening",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Opening"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L2-Lesson1",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Lesson1"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L2-Lesson2",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Lesson2"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L2-Lesson3",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Lesson3"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L2-Closing",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-Closing"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
       }
     }
   ],
@@ -503,10 +919,16 @@
   "objectives": [
 
   ],
+  "objectives_script_levels": [
+
+  ],
   "lessons_standards": [
 
   ],
   "lessons_opportunity_standards": [
+
+  ],
+  "jit_pl_concepts_lessons": [
 
   ],
   "rubrics": [

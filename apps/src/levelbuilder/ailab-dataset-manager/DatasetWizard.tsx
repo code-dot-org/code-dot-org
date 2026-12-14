@@ -1,6 +1,6 @@
 import Alert from '@code-dot-org/component-library/alert';
 import {Button, Typography} from '@mui/material';
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 import {
   type DataRow,
@@ -11,10 +11,17 @@ import {
 } from '@cdo/apps/ailab/engine';
 
 import ColumnFields from './ColumnFields';
+import {fetchSavedDataset} from './datasetApi';
 import DatasetDetailsFields, {
   type ExistingDataset,
 } from './DatasetDetailsFields';
-import {type DatasetDraft, draftFromCsv} from './datasetDraft';
+import {
+  type DatasetDraft,
+  draftFromCsv,
+  draftFromSaved,
+  type SavedDataset,
+  withRows,
+} from './datasetDraft';
 import MetadataPreview from './MetadataPreview';
 import SaveDataset from './SaveDataset';
 
@@ -23,6 +30,7 @@ import styles from './dataset-wizard.module.scss';
 interface DatasetWizardProps {
   existingDatasets: ExistingDataset[];
   maxCsvBytes: number;
+  savedDataset?: SavedDataset;
 }
 
 interface Upload {
@@ -42,6 +50,20 @@ const BYTES_PER_MB = 2 ** 20;
 
 const rowsText = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
 
+async function readSavedDataset(dataset: SavedDataset): Promise<Upload> {
+  const {file, metadata} = await fetchSavedDataset(dataset);
+  const csv = await parseCsvFile(file);
+  if (!csv.ok) {
+    throw new Error(csv.reason);
+  }
+  return {
+    file,
+    rows: csv.rows,
+    removedRowsCount: csv.removedRowsCount,
+    draft: draftFromSaved(dataset, metadata, csv.rows),
+  };
+}
+
 const WizardSection: React.FunctionComponent<{
   title: string;
   children: React.ReactNode;
@@ -57,11 +79,19 @@ const WizardSection: React.FunctionComponent<{
 const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   existingDatasets,
   maxCsvBytes,
+  savedDataset,
 }) => {
   const [datasets, setDatasets] = useState(existingDatasets);
   const [upload, setUpload] = useState<Upload>();
   const [uploadError, setUploadError] = useState<string>();
+  const [loadFailed, setLoadFailed] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (savedDataset) {
+      readSavedDataset(savedDataset).then(setUpload, () => setLoadFailed(true));
+    }
+  }, [savedDataset]);
 
   const readFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files![0];
@@ -79,12 +109,14 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
       return;
     }
     setUploadError(undefined);
-    setUpload({
+    setUpload(current => ({
       file,
       rows: csv.rows,
       removedRowsCount: csv.removedRowsCount,
-      draft: draftFromCsv(file.name, csv.rows),
-    });
+      draft: savedDataset
+        ? withRows(current!.draft, csv.rows)
+        : draftFromCsv(file.name, csv.rows),
+    }));
   };
 
   const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});
@@ -94,41 +126,60 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
       ...known.filter(dataset => dataset.id !== id),
       {id, name: name.trim()},
     ]);
+  const otherDatasets = datasets.filter(({id}) => id !== savedDataset?.id);
+  const isOpeningSavedDataset = !!savedDataset && !upload;
 
   return (
     <div className={styles.wizard}>
       <header className={styles.header}>
         <Typography component="h1" variant="h3">
-          AI Lab dataset wizard
+          {savedDataset ? `Edit ${savedDataset.name}` : 'AI Lab dataset wizard'}
         </Typography>
         <Typography variant="body2">
-          Upload a CSV. The wizard fills in what it can work out from the file.
-          Check and change the values, then save the dataset.
+          {savedDataset
+            ? 'Change the values or upload a corrected CSV, then save. Saving replaces the files of this dataset.'
+            : 'Upload a CSV. The wizard fills in what it can work out from the file. Check and change the values, then save the dataset.'}
         </Typography>
       </header>
 
       <WizardSection title="1. Upload a CSV">
-        <div className={styles.upload}>
-          <Button
-            variant="outlined"
-            color="secondary"
-            onClick={() => fileInputRef.current!.click()}
-          >
-            {upload ? 'Upload a different CSV' : 'Upload a CSV'}
-          </Button>
-          {upload && (
-            <Typography variant="body3">
-              {upload.file.name}. A new upload replaces all values in the form.
-            </Typography>
-          )}
-          <input
-            ref={fileInputRef}
-            className={styles.fileInput}
-            type="file"
-            accept=".csv,text/csv"
-            onChange={readFile}
-          />
-        </div>
+        {isOpeningSavedDataset &&
+          (loadFailed ? (
+            <Alert
+              type="danger"
+              size="s"
+              text="The wizard could not load this dataset. Reload the page to try again."
+              className={styles.alert}
+            />
+          ) : (
+            <Typography variant="body3">Loading the dataset...</Typography>
+          ))}
+        {!isOpeningSavedDataset && (
+          <div className={styles.upload}>
+            <Button
+              variant="outlined"
+              color="secondary"
+              onClick={() => fileInputRef.current!.click()}
+            >
+              {upload ? 'Upload a different CSV' : 'Upload a CSV'}
+            </Button>
+            {upload && (
+              <Typography variant="body3">
+                {upload.file.name}.{' '}
+                {savedDataset
+                  ? 'A new upload keeps the details, and the settings of the columns it still has.'
+                  : 'A new upload replaces all values in the form.'}
+              </Typography>
+            )}
+            <input
+              ref={fileInputRef}
+              className={styles.fileInput}
+              type="file"
+              accept=".csv,text/csv"
+              onChange={readFile}
+            />
+          </div>
+        )}
         {uploadError && (
           <Alert
             type="danger"
@@ -160,7 +211,8 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             <DatasetDetailsFields
               draft={upload.draft}
               rows={upload.rows}
-              existingDatasets={datasets}
+              existingDatasets={otherDatasets}
+              isIdLocked={!!savedDataset}
               onChange={setDraft}
             />
           </WizardSection>

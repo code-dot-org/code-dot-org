@@ -24,13 +24,13 @@ Building AI Systems is a year-long course for high school students, built as par
     <ul style="list-style-type: disc; padding-left: 20px;">
         <li>Explain machine learning as a shift from writing explicit rules to learning patterns from data, and how that differs from the logic-based AI taught in Unit 1.</li><br>
         <li>Read and reason through data literacy basics, categorical vs. numerical data, correlation, outliers, confidently enough to guide students through their first data-driven decisions.</li><br>
-        <li>Build and evaluate both regression and classification models, understanding loss, accuracy, recall, and precision well enough to explain why one model beats another.</li><br>
+        <li>Build regression and classification models, and evaluate them using metrics such as loss, accuracy, recall, and precision.</li><br>
         <li>Reason about bias, representativeness, and feature selection, recognizing how the data and choices behind a model shape what it can and can't do.</li><br>
         <li>Guide real conversations about fairness, safety, and accountability, and understand how this unit aligns to AI-901's Domain 1 content.</li>
     </ul>
 </div>
 
-**Suggested Total Time:** 155 minutes
+**Suggested Total Time:** 120 minutes
 
 **Lesson One Suggested Time:** 15 minutes
 

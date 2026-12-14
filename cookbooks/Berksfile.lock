@@ -88,7 +88,7 @@ GRAPH
   cdo-home-ubuntu (0.1.8)
   cdo-jemalloc (0.1.16)
     ark (>= 0.0.0)
-  cdo-mysql (0.1.78)
+  cdo-mysql (0.1.79)
     apt (>= 0.0.0)
   cdo-nginx (0.0.58)
     apt (>= 0.0.0)

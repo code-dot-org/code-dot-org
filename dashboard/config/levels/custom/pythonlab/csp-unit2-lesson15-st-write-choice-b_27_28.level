@@ -1,0 +1,64 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:18:56.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Rideshare Fares",
+    "long_instructions": "##Do This:\r\n\r\nWrite a Python program that implements the flowchart you built for this scenario in Level 1. Match it diamond-for-diamond with if/elif/else, and only ask about surge pricing with `input()` inside the branch(es) where your flowchart actually nests that question.\r\n\r\n**Run your program** with these three inputs and record in your activity guide what it prints for each:\r\n* Peak time, short distance\r\n* Peak time, medium distance, surge pricing active\r\n* Not peak time, long distance",
+    "thumbnail_url": "https://images.code.org/cbc701fdb92e30eca7bec5c61318823e-ride-hailing.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "documentation",
+        "example",
+        "explainCode",
+        "hint",
+        "pseudocode",
+        "debug"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Rideshare Fare Estimate\n\nis_peak = input(\"Is it peak time? (yes/no): \")\ndistance = input(\"How far is the trip? (short/medium/long): \")\n\n# write your if/elif/else chain here, following your flowchart exactly.\n\n\n\nprint(\"Your fare is $\" + str(fare))",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "encrypted_exemplar_sources": "A3vaHWcrNLyiKjVtNgHDFXFU4wUoGwMZZd5XD39qeii5wGPevnxczbgEwyFi\nWMD1VtUw+hiun2p9xPlDbE2m33rSwIF1oO1W9B9lPC7EzMoyhC0sGYmhvo3e\nLctLEe2JaV47w9f95kqJO4JZQwX2X5xIKVONN34n6wU/Gf5Ngnuv1u+/XoVy\n0Klk11k/Xoaxf/+HPLWj5PLQMULveP7oh8fdPEYlu8anyuAh1AiOtTVnaieM\nYBdgfOBJutIfsRttRVtTzUvIuNtjavCTZN/G/4v3OSRdrEFDSaQ+3gGhTzxH\nkOwesPpi3mFBrz9FnBGyCE4xYH7PWPdVV41zB2mpXNY/84VdiTUUQmd5X7nd\n1O2MJnc5ePwpZracTqyIbtB+m9BY/K+Vw54XOhu2qrzi0BtgVuYd3fkZwthE\nGda/KMf8aJ2+M80UFpZv8wrTVnqSXK6Cq223w2Kj9Yrm5aZGwgMEbIxDRGZO\nsC226njmYT8/Q1s0UFD8UAI7KnNM21xsPz+1rMw68rEGjPl03RVk+25Gt7jl\nQ6dEih7pkdu6AtSp3Atf/BkLiH0mDk8sCaDVHHLA3Tkkd2aUW0DfzRBAZmkh\ndwVXpk2TXaKmvVhsgtStu33w2sL7GswXmRz7sf3SNYXRgQDdADRdm4eXcJ6o\nZFyXllU/Xv6TGyIGcdPO4Ls37OMCzu6WOdBrhKwHindRxhQz8z/K6+7csIeR\nlhWEwFsPwNgy8Df+kAJjK2alWgGrgHFfiHk6gTpP1ssW6CmMxA1SoIcaxWq5\n4S9QM8R8qPP5YW3tHQZBvdD/OwwBJQko9pEndWV2AUbIdbkxn15MA8Dpdc00\nE39iGUZ8AK8IhbQm5tPRECG3FiGHtegQZiR9BhHHHkY0SBSTOa9Morog9HDP\n+tMqFgqaZnkn29EdJlTNxP8TrI0b/Tub+roHfiRosA9EC2+oeKSvyWLulS3o\npCROZIr4UKkQw6ElepEJ3ApC4y8UHV+Kz3gx2uN9nMHjsjG229WgaNfDkcHX\nh0JX6umwHu0Rc6HgwMOOKoNxZUil5UVOhRB1tCx0zW0ibI7SudFPZN2Fr16h\n9jHU/Yfuj7yL7X9xt0ITXKod/y+myyaMP28Lo/od22qX8FH14NeZ9pQ9Hlsr\nMq7dOrbt+yTVnx1tJRmWBd7rRj8KGtGLqA==\n",
+    "bubble_choice_description": "Write the Python code for your rideshare fare flowchart and test it against three trip scenarios.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import contextlib\nimport io\nfrom unittest import TestCase\nfrom unittest.mock import patch\n\n\ndef make_keyword_input(answers):\n    \"\"\"Returns an input() replacement that answers based on keywords\n    found in the prompt text, rather than call order -- this way the\n    test still works correctly whether a program asks questions in a\n    different order or rewords the prompts, as long as the prompt still\n    contains a recognizable keyword.\"\"\"\n    def _input(prompt=\"\"):\n        prompt_lower = prompt.lower()\n        for keyword, answer in answers.items():\n            if keyword in prompt_lower:\n                return answer\n        raise AssertionError(\n            f\"input() was called with a prompt we didn't recognize: \\\"{prompt}\\\". \"\n            f\"Expected it to mention one of: {list(answers.keys())}.\"\n        )\n    return _input\n\n\nclass TestRideshareFare(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n\n    def _run(self, answers):\n        namespace = {}\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=make_keyword_input(answers)), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), namespace)\n        return stdout.getvalue()\n\n    def _assert_fare(self, answers, expected_fare, description):\n        try:\n            output = self._run(answers)\n        except Exception as e:\n            self.fail(f\"{description}: program raised an error: {e}\")\n        self.assertIn(\n            str(expected_fare),\n            output,\n            f\"{description}: expected a fare of ${expected_fare}, but got: {output.strip()}\"\n        )\n\n    def test_peak_short_distance(self):\n        \"\"\"Peak time, short distance -> $6\"\"\"\n        self._assert_fare(\n            {\"peak\": \"yes\", \"distance\": \"short\", \"surge\": \"no\"},\n            6,\n            \"Peak time, short distance\"\n        )\n\n    def test_peak_medium_distance_with_surge(self):\n        \"\"\"Peak time, medium distance, surge pricing active -> $16\"\"\"\n        self._assert_fare(\n            {\"peak\": \"yes\", \"distance\": \"medium\", \"surge\": \"yes\"},\n            16,\n            \"Peak time, medium distance, surge pricing active\"\n        )\n\n    def test_not_peak_long_distance(self):\n        \"\"\"Not peak time, long distance -> $18\"\"\"\n        self._assert_fare(\n            {\"peak\": \"no\", \"distance\": \"long\", \"surge\": \"no\"},\n            18,\n            \"Not peak time, long distance\"\n        )\n\n    def test_does_not_ask_for_surge_when_not_needed(self):\n        \"\"\"Doesn't ask about surge pricing for peak time with a short distance,\n        where the flowchart never nests that question\"\"\"\n        asked_prompts = []\n\n        def _input(prompt=\"\"):\n            asked_prompts.append(prompt.lower())\n            if \"peak\" in prompt.lower():\n                return \"yes\"\n            elif \"distance\" in prompt.lower():\n                return \"short\"\n            elif \"surge\" in prompt.lower():\n                return \"yes\"\n            raise AssertionError(f\"Unexpected input() prompt: {prompt}\")\n\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=_input), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), {})\n\n        self.assertFalse(\n            any(\"surge\" in p for p in asked_prompts),\n            \"Your program asked about surge pricing even for peak time with a short distance, where your \"\n            \"flowchart shouldn't nest that question. Only ask about surge inside the branch(es) that actually need it.\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T21:18:56.453+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-st-write-choice-a_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-st-write-choice-a_27_28\"},{\"changed_at\":\"2026-12-01 21:19:46 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:20:00 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:20:10 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:20:42 +0000\",\"changed\":[\"display_name\",\"thumbnail_url\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:25:22 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:54:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:55:13 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

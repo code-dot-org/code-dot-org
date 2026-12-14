@@ -1,12 +1,13 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2026-05-06T17:05:07.000Z",
   "level_num": "custom",
   "user_id": 14639,
   "properties": {
     "encrypted": "false",
-    "long_instructions": "#### Treat Me\r\n\r\nThis is an example of an \"Only What You Gave Me\" remix, where tracks from the original song are used in new and interesting ways to change how the song sounds and feels. As you listen, consider the following:\r\n\r\n- Notice how the song uses instruments - some sections layer many together, and some sections are really bare. How does that change how the song sounds?\r\n- Notice how the song creates \"moments\" that stand out using effects or vocals. How does that change the way the song sounds?",
+    "long_instructions": "#### Riptide\r\n\r\nThis is an example of an \"Only What You Gave Me\" remix, where tracks from the original song are used in new and interesting ways to change how the song sounds and feels. As you listen, consider the following:\r\n\r\n- Notice how the song uses instruments - some sections layer many together, and some sections are really bare. How does that change how the song sounds?\r\n- Notice how the song creates \"moments\" that stand out using effects or vocals. How does that change the way the song sounds?",
     "offer_browser_tts": "true",
     "use_secondary_finish_button": "false",
     "hide_share_and_remix": "true",
@@ -15,7 +16,7 @@
     },
     "level_data": {
       "library": "launch2024",
-      "packId": "chloe_treat_me",
+      "packId": "chainsmokers_riptide",
       "toolbox": {
         "blocks": {
         }
@@ -86,7 +87,7 @@
                                       "disableNextConnection": false
                                     },
                                     "fields": {
-                                      "sound": "chloe_treat_me/hit_3"
+                                      "sound": "chainsmokers_riptide/open_can"
                                     }
                                   }
                                 }
@@ -117,7 +118,7 @@
                                 "movable": false,
                                 "editable": false,
                                 "extraState": {
-                                  "name": "I Try"
+                                  "name": "pops"
                                 }
                               }
                             }
@@ -204,7 +205,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "chloe_treat_me/drums_claps"
+                                "sound": "chainsmokers_riptide/drums_claps"
                               },
                               "next": {
                                 "block": {
@@ -217,7 +218,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "chloe_treat_me/hit_1"
+                                    "sound": "chainsmokers_riptide/cymbal_short"
                                   },
                                   "next": {
                                     "block": {
@@ -230,7 +231,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "chloe_treat_me/808_chorus"
+                                        "sound": "chainsmokers_riptide/bass_1"
                                       },
                                       "next": {
                                         "block": {
@@ -243,7 +244,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "chloe_treat_me/keys_intro"
+                                            "sound": "chainsmokers_riptide/synth_slide"
                                           }
                                         }
                                       }
@@ -289,7 +290,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "chloe_treat_me/keys_intro"
+                                    "sound": "chainsmokers_riptide/synth_slide"
                                   },
                                   "next": {
                                     "block": {
@@ -302,7 +303,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "chloe_treat_me/808_chorus"
+                                        "sound": "chainsmokers_riptide/bass_1"
                                       },
                                       "next": {
                                         "block": {
@@ -315,7 +316,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "chloe_treat_me/keys_verse"
+                                            "sound": "chainsmokers_riptide/drums_mouth_drums"
                                           },
                                           "next": {
                                             "block": {
@@ -328,7 +329,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "chloe_treat_me/hit_1"
+                                                "sound": "chainsmokers_riptide/cymbal_short"
                                               },
                                               "next": {
                                                 "block": {
@@ -341,7 +342,7 @@
                                                     "disableNextConnection": false
                                                   },
                                                   "fields": {
-                                                    "sound": "groove/drum_beat_patter"
+                                                    "sound": "groove/drum_beat_pattern"
                                                   }
                                                 }
                                               }
@@ -377,7 +378,7 @@
                 "initialMoveConfig": false
               },
               "fields": {
-                "NAME": "I Try"
+                "NAME": "pops"
               },
               "inputs": {
                 "STACK": {
@@ -402,7 +403,7 @@
                             "disableNextConnection": false
                           },
                           "fields": {
-                            "sound": "chloe_treat_me/808_chorus"
+                            "sound": "chainsmokers_riptide/bass_1"
                           },
                           "next": {
                             "block": {
@@ -415,7 +416,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "chloe_treat_me/drums_claps"
+                                "sound": "chainsmokers_riptide/drums_claps"
                               },
                               "next": {
                                 "block": {
@@ -439,7 +440,7 @@
                                           "disableNextConnection": false
                                         },
                                         "fields": {
-                                          "sound": "chloe_treat_me/vocals_i_i_i"
+                                          "sound": "chainsmokers_riptide/vocals_chorus_tag"
                                         },
                                         "next": {
                                           "block": {
@@ -452,7 +453,7 @@
                                               "disableNextConnection": false
                                             },
                                             "fields": {
-                                              "sound": "chloe_treat_me/vocals_try_try_try"
+                                              "sound": "chainsmokers_riptide/vocals_chorus_tag"
                                             }
                                           }
                                         }
@@ -470,7 +471,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "chloe_treat_me/woo"
+                                        "sound": "chainsmokers_riptide/reverse_chord"
                                       },
                                       "next": {
                                         "block": {
@@ -497,7 +498,7 @@
                                                   "disableNextConnection": false
                                                 },
                                                 "fields": {
-                                                  "sound": "chloe_treat_me/hit_2"
+                                                  "sound": "chainsmokers_riptide/cymbal_long"
                                                 }
                                               }
                                             }
@@ -557,7 +558,7 @@
                             "disableNextConnection": false
                           },
                           "fields": {
-                            "sound": "chloe_treat_me/keys_chorus"
+                            "sound": "chainsmokers_riptide/synth_drop"
                           },
                           "next": {
                             "block": {
@@ -595,7 +596,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "chloe_treat_me/808_verse"
+                                            "sound": "chainsmokers_riptide/bass_2"
                                           },
                                           "next": {
                                             "block": {
@@ -621,7 +622,7 @@
                                                     "disableNextConnection": false
                                                   },
                                                   "fields": {
-                                                    "sound": "chloe_treat_me/drums_chorus_beat"
+                                                    "sound": "chainsmokers_riptide/drums_kick_snare_big"
                                                   }
                                                 }
                                               }
@@ -682,7 +683,7 @@
                             "disableNextConnection": false
                           },
                           "fields": {
-                            "sound": "chloe_treat_me/vocals_verse_1"
+                            "sound": "chainsmokers_riptide/vocals_verse_1"
                           },
                           "next": {
                             "block": {
@@ -720,7 +721,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "chloe_treat_me/keys_intro"
+                                            "sound": "chainsmokers_riptide/synth_slide"
                                           },
                                           "next": {
                                             "block": {
@@ -733,7 +734,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "chloe_treat_me/drums_chorus_beat"
+                                                "sound": "chainsmokers_riptide/drums_kick_snare_big"
                                               }
                                             }
                                           }
@@ -770,7 +771,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "chloe_treat_me/vocals_verse_2"
+                                "sound": "chainsmokers_riptide/vocals_verse_2"
                               },
                               "next": {
                                 "block": {
@@ -808,7 +809,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "chloe_treat_me/keys_verse"
+                                                "sound": "chainsmokers_riptide/drums_mouth_drums"
                                               },
                                               "next": {
                                                 "block": {
@@ -821,7 +822,7 @@
                                                     "disableNextConnection": false
                                                   },
                                                   "fields": {
-                                                    "sound": "chloe_treat_me/keys_intro"
+                                                    "sound": "chainsmokers_riptide/synth_slide"
                                                   }
                                                 }
                                               }
@@ -880,7 +881,7 @@
                                               "disableNextConnection": false
                                             },
                                             "fields": {
-                                              "sound": "chloe_treat_me/vocals_chorus_2"
+                                              "sound": "chainsmokers_riptide/vocals_prechorus_1"
                                             }
                                           }
                                         }
@@ -934,7 +935,7 @@
                                                           "disableNextConnection": false
                                                         },
                                                         "fields": {
-                                                          "sound": "chloe_treat_me/drums_verse_beat"
+                                                          "sound": "chainsmokers_riptide/drums_kick_snare_small"
                                                         },
                                                         "next": {
                                                           "block": {
@@ -947,7 +948,7 @@
                                                               "disableNextConnection": false
                                                             },
                                                             "fields": {
-                                                              "sound": "chloe_treat_me/drums_claps"
+                                                              "sound": "chainsmokers_riptide/drums_claps"
                                                             }
                                                           }
                                                         }
@@ -983,7 +984,7 @@
           },
           {
             "id": "c0Zt%?@mJ*sqTL~;;]S0",
-            "name": "I Try",
+            "name": "pops",
             "returnTypes": null
           },
           {
@@ -1005,8 +1006,8 @@
       "playerEnabled": false,
       "validationEnabled": false
     },
-    "display_name": "Treat Me",
-    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/chloe_treat_me/chloe_treat_me.jpg",
+    "display_name": "Riptide",
+    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/chainsmokers_riptide/chainsmokers_riptide.jpg",
     "submittable": "false",
     "validations": [
       {
@@ -1075,10 +1076,11 @@
     ],
     "ai_tutor_available": "true",
     "name_suffix": "_2026",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:07.777+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-remix1_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-remix1_2025-v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:07.777+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-remix1_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-remix1_2025-v2\"},{\"changed_at\":\"2026-12-02 23:27:47 +0000\",\"changed\":[\"predict_settings\",\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-02 23:29:22 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\",\"display_name\",\"thumbnail_url\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

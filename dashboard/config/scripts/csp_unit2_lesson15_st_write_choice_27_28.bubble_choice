@@ -1,0 +1,11 @@
+name 'csp-unit2-lesson15-st-write-choice_27_28'
+display_name 'Write Your Code'
+description '####Now turn the flowchart you built into working Python code — match every diamond with an if/elif/else, then test it with three fixed inputs and record what it outputs.'
+
+sublevels
+level 'csp-unit2-lesson15-st-write-choice-a_27_28'
+level 'csp-unit2-lesson15-st-write-choice-b_27_28'
+level 'csp-unit2-lesson15-st-write-choice-c_27_28'
+level 'csp-unit2-lesson15-st-write-choice-d_27_28'
+
+uses_lab2
