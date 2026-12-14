@@ -103,8 +103,9 @@ Give pads **Is a Teleport Pad** and travelers **Uses Teleport Pads**.`,
 // pad it arrived at, so a robot that takes any pad it touches would leave, land
 // and leave again for ever. \`came from\` is not enough on its own to stop that:
 // what stops it is that arriving does not count as touching, which is what the
-// wait after landing is — a traveler must step OFF a pad before that pad, or
-// any other, can take it again.`,
+// wait after landing is — a traveler with no choice must step OFF a pad before
+// that pad, or any other, can take it again. One that presses a key may go
+// straight back.`,
 });
 rule.uses('Physics');
 rule.uses('Collisions');
@@ -224,7 +225,8 @@ const landed = travels.boolean('landed', 'false', {readonly: true});
  *
  * The whole of what stops the loop — see the header. Arriving puts a traveler
  * ON a pad, so without this an enemy that takes any pad it touches leaves,
- * lands and leaves again for ever, and a player holding the key never stops.
+ * lands and leaves again for ever. Asked of that enemy only: a press of the
+ * action key is said once, so a chooser cannot loop and may go straight back.
  */
 const clear = travels.boolean('clear of pads', 'true', {readonly: true});
 
@@ -323,8 +325,9 @@ const elsewhere = pad =>
 /**
  * `⟨who⟩ use the pad` — the player's half, for a key handler to call.
  *
- * Does nothing off a pad, mid-trip, or on the pad it has just arrived at, so a
- * handler can call it on every press without asking any of those questions.
+ * Does nothing off a pad or mid-trip, so a handler can call it on every press
+ * without asking either question. It does go from the pad it has just arrived
+ * at: a press is a choice, and a chooser may go straight back.
  */
 export const usePad = travels.block({
   returns: 'none',
@@ -339,7 +342,7 @@ export const usePad = travels.block({
     when([
       [
         both(
-          both(not(traveling.of(thisActor())), clear.of(thisActor())),
+          not(traveling.of(thisActor())),
           moreThan(countOf(here.get()), n(0)),
         ),
         [
@@ -409,11 +412,8 @@ chooses.step('offer', 'settle', [
       both(
         both(canBeReached(thisActor()), not(traveling.of(thisActor()))),
         both(
-          clear.of(thisActor()),
-          both(
-            moreThan(countOf(here.get()), n(0)),
-            moreThan(countOf(elsewhere(here.get())), n(0)),
-          ),
+          moreThan(countOf(here.get()), n(0)),
+          moreThan(countOf(elsewhere(here.get())), n(0)),
         ),
       ),
       [offerAction(thisActor(), here.get())],
@@ -499,7 +499,10 @@ travels.step('travel', 'push', [
       here.let(firstActor(padsReached())),
       when([
         [
-          both(takesAny.of(thisActor()), moreThan(countOf(here.get()), n(0))),
+          both(
+            both(takesAny.of(thisActor()), clear.of(thisActor())),
+            moreThan(countOf(here.get()), n(0)),
+          ),
           [usePad({}, thisActor())],
         ],
       ]),

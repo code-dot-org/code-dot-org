@@ -1673,8 +1673,7 @@ export const TILES: readonly Tile[] = [
           {seconds: 0.3},
           // Then ask, and go on asking. Held rather than tapped because a
           // press is one frame and a leg is a quarter of a second — and
-          // holding it is harmless, since `use the pad` does nothing on the
-          // pad it has just arrived at.
+          // holding it is harmless, since a held key is pressed once.
           ...Array.from({length: 6}, () => ({
             hold: ['down arrow'],
             seconds: 0.25,

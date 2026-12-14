@@ -157,17 +157,7 @@ describe('There and back', () => {
     expect(judge(QUEST, readGame(files), world.runCounts()).complete).toBe(
       false,
     );
-    // A pad does not take back what it has just delivered: off it, then on.
-    play(world, 2, ['e']);
-    play(world, 4);
-    expect(judge(QUEST, readGame(files), world.runCounts()).complete).toBe(
-      false,
-    );
-    const landedOn = player.get(PositionProperty);
-    player.set(PositionProperty, {x: -500, y: -500} as never);
-    play(world, 2);
-    player.set(PositionProperty, landedOn);
-    play(world, 4);
+    // A press is a choice, so the pad it arrived at takes it straight back.
     play(world, 2, ['e']);
     play(world, 90);
     expect(judge(QUEST, readGame(files), world.runCounts())).toEqual({

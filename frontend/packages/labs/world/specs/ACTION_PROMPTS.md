@@ -28,10 +28,11 @@ and says so is prompted for.
 - **Flips Switches** offers each key-worked switch its wearer touches,
   when the wearer can be reached (no dialog in front).
 - **Uses Pads on the Action Key** offers the pad whose center its wearer
-  touches, when `use the pad` would go: not mid-trip, clear of the pad
-  it arrived at, and with another pad on the channel. So the pad a
-  traveler has just arrived at offers nothing until it steps off and
-  back on, since a press there does nothing.
+  touches, when `use the pad` would go: not mid-trip, and with another
+  pad on the channel. The pad a traveler has just arrived at offers
+  too: a press there goes straight back. Only a traveler that takes
+  any pad it touches must step off first, which is what stops it
+  leaving, landing and leaving again.
 
 Both offer in `settle`, after contacts are known for the frame.
 

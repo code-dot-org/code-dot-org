@@ -2284,8 +2284,8 @@ const pads: WorldScenario = {
             // anywhere to go, which is the lesson.
             'Teleport#UsesTeleportPadsTrait',
           ],
-          // `use the pad` does nothing off a pad, mid-trip, or on the pad it
-          // just arrived at, so one press is one trip.
+          // `use the pad` does nothing off a pad or mid-trip, and a press is
+          // said once, so one press is one trip.
           code: [
             {
               type: 'world_on_Input_PressesEvent',

@@ -222,7 +222,7 @@ describe('the teleport rows, played', () => {
     expect(coin.get(PositionProperty).x).toBeCloseTo(400, 0);
   });
 
-  it('offers the action key on the pad it would leave by, and not while away', async () => {
+  it('offers the action key on the pad it would leave by, there and back', async () => {
     let source = importStockActor(
       project(),
       stockActorById('teleport-pad')!,
@@ -248,10 +248,12 @@ describe('the teleport rows, played', () => {
     expect(offered()).toEqual([[coin, pads[0]]]);
     play(world, 0.1, ['e']);
     play(world, 1);
-    // Arrived, and not yet clear of the pad it came out of: a press would
-    // do nothing, so nothing is offered.
+    // A press is a choice, so the pad it came out of takes it straight back.
     expect(coin.get(PositionProperty).x).toBeCloseTo(400, 0);
-    expect(offered()).toEqual([]);
+    expect(offered()).toEqual([[coin, pads[1]]]);
+    play(world, 0.1, ['e']);
+    play(world, 1);
+    expect(coin.get(PositionProperty).x).toBeCloseTo(100, 0);
   });
 
   it('works with two stock Teleport Pads, fading the traveler on the way', async () => {
