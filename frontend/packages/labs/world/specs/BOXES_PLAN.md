@@ -187,7 +187,10 @@ Two cases keep the older snap, both because they have no edge to offer:
   it by the quarter tile, its middle on a cell's quadrants, center, edges
   and corners, so small things sit side by side in one cell. An arrow key
   steps it a quarter tile. The size is the one it is drawn at, scale and
-  all.
+  all. BUILT, December 2026: one drawn longer than a tile along an axis
+  snaps along it by the half tile, its middle on a cell's center or on a
+  grid line, so a thing two tiles across covers two whole cells. An arrow
+  key steps it half a tile.
 - **A box turned off the axes.** A quarter turn has sides along the grid, with
   the width and the height swapped, and takes the edge snap. Forty-five
   degrees has no side parallel to a line, so there is nothing to put on one.

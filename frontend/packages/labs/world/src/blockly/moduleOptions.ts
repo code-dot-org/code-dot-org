@@ -284,9 +284,25 @@ export function effectParameters(path: string): EffectParameter[] {
   return projectEffectParams[path] ?? [];
 }
 
-/** Every scene the project holds, by id — what a world registers. */
+let projectSceneOrder: string[] = [];
+
+/** Replace the order the project's scenes come in, as ids. */
+export function setProjectSceneOrder(order: string[]): void {
+  projectSceneOrder = order;
+}
+
+/**
+ * Every scene the project holds, by id, in the project's order: what a world
+ * registers, and so the order `start the next scene` goes by.
+ */
 export function projectScenePaths(): string[] {
-  return Object.keys(projectScenes).sort();
+  const at = (ref: string) => {
+    const found = projectSceneOrder.indexOf(ref);
+    return found < 0 ? Infinity : found;
+  };
+  return Object.keys(projectScenes).sort(
+    (a, b) => at(a) - at(b) || a.localeCompare(b),
+  );
 }
 
 /**

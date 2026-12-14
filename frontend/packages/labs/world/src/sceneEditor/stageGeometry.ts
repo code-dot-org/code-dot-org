@@ -119,9 +119,16 @@ export interface SnapBox {
 /** How many places along a tile a small thing snaps to. */
 const SMALL_STEPS = 4;
 
+/** How many places along a tile a thing longer than a tile snaps to. */
+const LARGE_STEPS = 2;
+
 /** Whether a thing this long fits twice in a tile this long. */
 const small = (length: number, tile: number): boolean =>
   length > 0 && length <= tile / 2;
+
+/** How many places along a tile a thing this long snaps to; 1 is a cell's middle. */
+const stepsFor = (length: number, tile: number): number =>
+  small(length, tile) ? SMALL_STEPS : length > tile ? LARGE_STEPS : 1;
 
 /**
  * Where a dropped actor lands: the center of the tile cell under `pos`, or
@@ -130,6 +137,8 @@ const small = (length: number, tile: number): boolean =>
  * A thing with no box that is half a tile or less along an axis lands on
  * the nearest quarter tile along it: a cell's quadrants, its center, its
  * edges and its corners, so two of them can sit side by side in one cell.
+ * One longer than a tile lands on the nearest half tile: a cell's center or
+ * a grid line, so a thing two tiles across can cover two whole cells.
  *
  * The center rather than the corner, because an actor's position IS its
  * center (the engine draws it centered, the hit test measures from it), so
@@ -147,11 +156,15 @@ export function snapToTile(
   const cell = (at: number, length: number) =>
     Math.floor(at / length) * length + length / 2;
   if (box?.middle) {
-    const quarter = (at: number, length: number) =>
-      (Math.round(at / (length / SMALL_STEPS)) * length) / SMALL_STEPS;
+    const along = (at: number, size: number, length: number) => {
+      const steps = stepsFor(size, length);
+      return steps === 1
+        ? cell(at, length)
+        : (Math.round(at / (length / steps)) * length) / steps;
+    };
     return {
-      x: (small(box.width, tile.width) ? quarter : cell)(pos.x, tile.width),
-      y: (small(box.height, tile.height) ? quarter : cell)(pos.y, tile.height),
+      x: along(pos.x, box.width, tile.width),
+      y: along(pos.y, box.height, tile.height),
     };
   }
   // A BOXED ACTOR SNAPS BY ITS EDGES, not by its middle. A Ground block is a
@@ -185,8 +198,8 @@ export function snapPoint(pos: Vec, tile: Tile, free: boolean): Vec {
 
 /**
  * One keyboard step from `pos`: a whole tile in the direction given, landing
- * on that cell's center, or — free — a single pixel. A small thing with no
- * box steps a quarter tile, which is what it snaps by.
+ * on that cell's center, or — free — a single pixel. A small or a large
+ * thing with no box steps a quarter or a half tile, which is what it snaps by.
  *
  * Snapped AFTER the move rather than before, so an actor placed off-grid is
  * brought onto it by its first nudge, which is what a nudge means; the free
@@ -204,7 +217,7 @@ export function steppedBy(
     return snapToTile({x: pos.x + dx, y: pos.y + dy}, tile, true);
   }
   const step = (length: number, of: number) =>
-    box?.middle && small(length, of) ? of / SMALL_STEPS : of;
+    box?.middle ? of / stepsFor(length, of) : of;
   return snapToTile(
     {
       x: pos.x + dx * step(box?.width ?? 0, tile.width),

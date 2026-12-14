@@ -198,6 +198,37 @@ describe('snapPoint', () => {
   });
 });
 
+describe('a thing bigger than a tile', () => {
+  const boulder = {width: 64, height: 64, middle: true as const};
+
+  it('lands its middle on a grid crossing, or on a cell’s center', () => {
+    // Two tiles across on a crossing covers four whole cells.
+    expect(snapToTile({x: 30, y: 35}, TILE, false, boulder)).toEqual({
+      x: 32,
+      y: 32,
+    });
+    expect(snapToTile({x: 45, y: 50}, TILE, false, boulder)).toEqual({
+      x: 48,
+      y: 48,
+    });
+  });
+
+  it('snaps each way by its own length', () => {
+    const plank = {width: 64, height: 32, middle: true as const};
+    expect(snapToTile({x: 30, y: 30}, TILE, false, plank)).toEqual({
+      x: 32,
+      y: 16,
+    });
+  });
+
+  it('steps half a tile', () => {
+    expect(steppedBy({x: 32, y: 32}, TILE, 1, 0, false, boulder)).toEqual({
+      x: 48,
+      y: 32,
+    });
+  });
+});
+
 describe('steppedBy', () => {
   it('moves a whole tile and stays on the grid', () => {
     expect(steppedBy({x: 48, y: 48}, TILE, 1, 0, false)).toEqual({

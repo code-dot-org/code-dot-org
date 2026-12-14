@@ -138,6 +138,7 @@ import {
   withProperty,
   withSceneEffects,
 } from './sceneModel';
+import {movedTo, withSceneOrder} from './sceneOrder';
 import {SceneStage, type ScenePage} from './SceneStage';
 import {SceneStrip} from './SceneStrip';
 import {
@@ -1751,6 +1752,16 @@ export const SceneEditor = ({
           onNew={() =>
             void requestFileAct({act: 'make', folder: 'scenes', answer: 'id'})
           }
+          onMove={(id, to) => {
+            const now = sourcesRef.current;
+            const ids = placesOf(now.source, 'scenes').map(
+              scene => scene.fileId,
+            );
+            updateSources({
+              ...now,
+              source: withSceneOrder(now.source, movedTo(ids, id, to)),
+            });
+          }}
           isReadOnly={isReadOnly}
         />
       </div>

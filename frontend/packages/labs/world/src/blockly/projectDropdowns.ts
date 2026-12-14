@@ -37,6 +37,7 @@ import {
   setWorldLayers,
   setPlaceAspects,
   setPlaceNames,
+  setProjectSceneOrder,
   setProjectScenes,
   setScriptedScenes,
   setProjectScreens,
@@ -55,6 +56,7 @@ import {
   projectEffectParameters,
   worldLayerOptions,
   projectSceneActorTypes,
+  projectSceneOrder,
   projectPlaceAspects,
   projectPlaceNames,
   projectScreenActorTypes,
@@ -176,6 +178,7 @@ export function refreshProjectDropdowns(
   setProjectEffectParameters(effectParameters);
   const scenes = projectSceneActorTypes(files);
   setProjectScenes(scenes);
+  setProjectSceneOrder(projectSceneOrder(files));
   const withScripts = scriptedScenes(files);
   setScriptedScenes(withScripts);
   setProjectScreens(projectScreenActorTypes(files));

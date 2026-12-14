@@ -1164,3 +1164,15 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
 - **Gap: the background chooser closes while the builder is open and opens
   again if nothing is kept**, and focus is not sent back to the Build from
   words button.
+
+## Reordering scenes in the simple lab (2026-12-14)
+
+- **Two buttons under the scene on the stage** move it a place earlier or
+  later, named for the scene ("Move Level 2 earlier"). Dragging is the
+  pointer's way and has no keyboard form of its own.
+- **A status line says where the scene now is** ("Level 2 is now scene 3 of
+  3."), heard and not seen.
+- **Gap: only the scene on the stage has the buttons**, so moving another
+  from the keyboard means opening it first.
+- **Gap: the mark for where a dragged scene would land is a colored edge**,
+  with nothing said.

@@ -84,6 +84,7 @@ import {
   withoutWorldLayer,
 } from '../sceneEditor/layerRemove';
 import {layerName} from '../sceneEditor/sceneModel';
+import {withSceneLast} from '../sceneEditor/sceneOrder';
 import {projectWorldLayers} from '../sceneEditor/worldLayers';
 
 import {actorUses, withoutPlacementsOf} from './actorUses';
@@ -311,14 +312,17 @@ export const FileMenus = () => {
       // Unopened, for a door with more to do before the file is in front:
       // the Actor Editor gives its actor the new picture first, which it
       // cannot do once its editor has gone (`fileActs`).
-      const written = open ? made : quietly(made, ops.source);
+      const id = Object.keys(made.files).find(
+        each => !(each in placed.source.files),
+      );
+      // A new scene comes after the scenes there are (`sceneOrder`).
+      const ordered =
+        id && makeable.extension === 'scene' ? withSceneLast(made, id) : made;
+      const written = open ? ordered : quietly(ordered, ops.source);
       updateSources({
         ...currentSources,
         source: config.reconcileSource?.(written, ops.source) ?? written,
       });
-      const id = Object.keys(made.files).find(
-        each => !(each in placed.source.files),
-      );
       return id ? {id, name: fileName} : undefined;
     },
     [

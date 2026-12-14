@@ -632,8 +632,8 @@ Missing, each checked against the code:
 10. **The choices row on the stage.** New. It reads and writes placement
     properties the inspector already does.
 11. **The scene strip.** The switcher's pictures of each scene exist
-    (SHELL_FINISH_PLAN.md); the strip, and an order among scenes that "next
-    scene" can follow, do not.
+    (SHELL_FINISH_PLAN.md). BUILT: the strip, and an order among scenes that
+    "next scene" follows.
 12. **Grants that are rows of the card.** An unlock names a rule, an
     actor, a block, a category or an affordance (`progression/types`).
     None names an enhancement or an event offered on the card.
@@ -711,9 +711,19 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
    - BUILT: the scene strip (`SceneStrip`). The project's scenes as a row of
      pictures under the stage, the one on the stage marked, and New scene.
      A starter level opened on a Screen goes to its first scene.
-   - OPEN: scenes are in name order in the strip, and `start the next scene`
-     goes by the scenes' ids in order. The two agree while a file is called
-     what its scene is. An order a learner sets is not built.
+   - BUILT, December 2026: an order among scenes (`sceneOrder`). A scene
+     file holds its place as `order`. The strip lists scenes left to right
+     by it, then by name with numbers read as numbers, and `start the next
+scene` and `this is the last scene?` go by the same order: the game
+     registers its scenes in it. A scene with no place comes before those
+     with one. A new scene is given the place after the last. In the strip
+     a scene is dragged to a new place, or the one on the stage is moved a
+     place by two buttons under it; either numbers every scene. The game
+     takes the new order when the lab next compiles, a second or two after
+     the move.
+   - OPEN: the scene the game starts on is the World's, wherever it is in
+     the order. Moved off the first place, `start the next scene` goes on
+     from where it sits and never reaches the scenes before it.
    - OPEN: New scene asks for a name in the lab's "New scene" dialog. A
      scene cannot be renamed, copied or removed from the strip.
    - BUILT: a scene that names no color is `#002752`, a deep blue, on the
@@ -937,8 +947,9 @@ facing ⟨left/right⟩ ?`. - Size is a range when asked, since grow and shrink 
      starter level's alone. The selection's Size says Large for what it
      called Big. Size was three buttons over the palette (the user,
      2026-12-10) and moved here, with the other two, on 2026-12-13.
-   - BUILT: a small thing snaps by the quarter tile (specs/BOXES_PLAN.md,
-     "A kind with no box"). In the full lab too.
+   - BUILT: a small thing snaps by the quarter tile and a thing bigger than
+     a tile by the half (specs/BOXES_PLAN.md, "A kind with no box"). In the
+     full lab too.
    - OPEN: undo over the scene does not take back what the card did,
      which is written to an actor's file and not the scene's.
    - OPEN: the blocks say "scene" and the strip says "scene".

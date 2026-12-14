@@ -16,6 +16,8 @@ import {useWorldSources} from '../files/useWorldSources';
 import {Switcher, type SwitcherItem} from '../layout/Switcher';
 import {pictureOf} from '../pictures/pictureRegistry';
 
+import {byOrder, sceneOrderOf} from './sceneOrder';
+
 export type Place = SwitcherItem;
 
 /** Which places: a world is what a Main Screen was, and is a screen. */
@@ -36,7 +38,7 @@ const KINDS = {
   },
 } as const;
 
-/** The project's places of one kind, by name, as the switcher lists them. */
+/** The project's places of one kind: scenes in their order, the rest by name. */
 export const placesOf = (source: MultiFileSource, kind: PlaceKind): Place[] =>
   Object.values(source.files)
     .filter(
@@ -47,8 +49,10 @@ export const placesOf = (source: MultiFileSource, kind: PlaceKind): Place[] =>
       fileId: file.id,
       name: fileLabel(file),
       picture: pictureOf(file.id),
+      order: kind === 'scenes' ? sceneOrderOf(file.contents) : undefined,
     }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(byOrder)
+    .map(({fileId, name, picture}) => ({fileId, name, picture}));
 
 export interface PlaceSwitcherProps {
   kind: PlaceKind;

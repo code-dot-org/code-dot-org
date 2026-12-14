@@ -11,6 +11,7 @@ import type {EffectParameter} from '../effect/model/types';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
 import {nameFor, refFor} from '../runtime/fileIds';
 import {layerName} from '../sceneEditor/sceneModel';
+import {byOrder, sceneOrderOf} from '../sceneEditor/sceneOrder';
 import {projectWorldLayers} from '../sceneEditor/worldLayers';
 import {soundLabel} from '../sound/soundFiles';
 
@@ -358,6 +359,19 @@ export function projectPlaceAspects(
     }
   }
   return aspects;
+}
+
+/** The project's scenes as ids, in their order (`sceneEditor/sceneOrder`). */
+export function projectSceneOrder(files: Record<string, string>): string[] {
+  const names = projectPlaceNames(files);
+  return Object.entries(files)
+    .filter(([path]) => /^scenes\/.*\.scene$/.test(path))
+    .map(([path, contents]) => {
+      const ref = refFor(files, path.replace(/\.scene$/, ''));
+      return {ref, order: sceneOrderOf(contents), name: names[ref] ?? ref};
+    })
+    .sort(byOrder)
+    .map(scene => scene.ref);
 }
 
 /**

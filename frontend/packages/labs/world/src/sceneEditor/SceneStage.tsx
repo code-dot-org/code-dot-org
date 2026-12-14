@@ -1613,7 +1613,7 @@ export const SceneStage = ({
    * line, so there is nothing to put on one — a quarter turn does, with the
    * width and the height swapped.
    */
-  /** The middle snap of a thing with no box, if it is small along an axis. */
+  /** The middle snap of a thing with no box, if it is small or large along an axis. */
   const smallSnapBox = (
     drawn: {width: number; height: number},
     scale: Vec,
@@ -1621,9 +1621,11 @@ export const SceneStage = ({
     const width = drawn.width * Math.abs(scale.x);
     const height = drawn.height * Math.abs(scale.y);
     const {tile} = sceneRef.current;
-    return width <= tile.width / 2 || height <= tile.height / 2
-      ? {width, height, middle: true}
-      : undefined;
+    const fits = (length: number, of: number) =>
+      length > of / 2 && length <= of;
+    return fits(width, tile.width) && fits(height, tile.height)
+      ? undefined
+      : {width, height, middle: true};
   };
 
   const snapBoxOf = (actor: Placement): SnapBox | undefined => {
@@ -1631,7 +1633,7 @@ export const SceneStage = ({
     const size = boxOf(actor);
     if (!size) {
       // Its middle, by the size it is drawn at: half a tile or less snaps
-      // by the quarter tile (`snapToTile`).
+      // by the quarter tile, more than a tile by the half (`snapToTile`).
       return smallSnapBox(
         placementSize(actor, sizes, placementSizes),
         at.scale,

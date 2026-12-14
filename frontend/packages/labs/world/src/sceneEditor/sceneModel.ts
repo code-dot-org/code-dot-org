@@ -607,6 +607,8 @@ export interface Transform {
 }
 export interface SceneDoc {
   type: 'scene';
+  /** Its place among the project's scenes (`sceneOrder`). */
+  order?: number;
   /** How many tiles across and down (see {@link SceneSize}). */
   size: SceneSize;
   tile: Tile;
@@ -715,6 +717,7 @@ export function sceneFromRaw(raw: Partial<SceneDoc>): SceneDoc {
       height: raw.tile?.height ?? DEFAULT_TILE,
     },
     actors: Array.isArray(raw.actors) ? raw.actors : [],
+    ...(typeof raw.order === 'number' ? {order: raw.order} : {}),
     ...(raw.blocks ? {blocks: raw.blocks} : {}),
     ...(Array.isArray(raw.layers) && raw.layers.length
       ? {
