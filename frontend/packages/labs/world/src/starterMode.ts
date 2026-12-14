@@ -115,6 +115,11 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         type: 'world_play_effect',
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
+      {
+        kind: 'block',
+        type: 'world_play_effect_then',
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
       'world_do_Health_HealAction',
       'world_do_Health_TakeDamageAction',
       'world_do_Goals_WinTheGameAction',

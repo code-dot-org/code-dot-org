@@ -22,6 +22,8 @@ const REPEAT = 'controls_repeat_ext';
 const HAS_HEALTH = 'Health#HasHealthTrait';
 const IS_DAMAGED = 'world_on_Health_IsDamagedEvent';
 const PLAY_EFFECT = 'world_play_effect';
+const PLAY_EFFECT_THEN = 'world_play_effect_then';
+const PLAYS_EFFECT = [PLAY_EFFECT, PLAY_EFFECT_THEN];
 
 export const QUESTS: readonly Quest[] = [
   {
@@ -266,7 +268,7 @@ export const QUESTS: readonly Quest[] = [
       },
       {
         says: 'Under it, add “play … on …” and choose an effect.',
-        block: {type: PLAY_EFFECT, under: IS_DAMAGED},
+        block: {type: PLAYS_EFFECT, under: IS_DAMAGED},
       },
       {
         says: 'Play your game and get hurt.',
@@ -286,8 +288,8 @@ export const QUESTS: readonly Quest[] = [
     roles: {thing: {placed: 1}},
     steps: [
       {
-        says: 'In your code, put “play … on …” just above a “remove actor”.',
-        block: {type: PLAY_EFFECT},
+        says: 'In your code, add “play … on …, afterwards do” and put a “remove actor” inside it.',
+        block: {type: 'world_remove_actor', under: PLAY_EFFECT_THEN},
       },
       {
         says: 'Play your game until the effect plays on something.',
@@ -306,7 +308,7 @@ export const QUESTS: readonly Quest[] = [
     id: 'set-the-scene',
     title: 'Set the scene',
     says: 'A scene can have a mood of its own. Give yours one.',
-    unlock: {block: PLAY_EFFECT},
+    unlock: {any: PLAYS_EFFECT.map(block => ({block}))},
     needs: 'Use “play … on …” in your code.',
     roles: {},
     steps: [

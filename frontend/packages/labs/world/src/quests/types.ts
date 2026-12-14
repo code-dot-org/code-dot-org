@@ -32,7 +32,8 @@ export interface HasEvidence {
 /** A block exists. */
 export interface BlockEvidence {
   block: {
-    type: string;
+    /** Any one of several, where blocks differ only in shape. */
+    type: string | readonly string[];
     /** A block type it sits under: a hat, a loop. */
     under?: string;
     /** Roles whose kinds it names: its hat's subject, a kind it picks. */

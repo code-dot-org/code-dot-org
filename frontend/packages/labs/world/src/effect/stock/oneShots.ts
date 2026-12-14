@@ -267,7 +267,7 @@ const dissolving = (
 /** Eaten away to nothing: Dissolve, from none of it to all. */
 export const vanishEffect = dissolving(
   'Vanish',
-  'Eats something away to nothing. Remove it afterwards, or it comes back.',
+  'Eats something away to nothing. Remove it when the effect is over, or it comes back.',
   [
     'A vanish dissolves the picture away: all there at the start, none of it at the end.',
     'It is Dissolve with its amount turned by a clock in place of a knob. How far through the vanish it is, as a percentage, is how much is eaten.',

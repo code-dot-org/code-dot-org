@@ -22,9 +22,12 @@ the files (`sceneEffect`), and unlocks on a `play` block in the game's
 code, there being no condition for a second scene.
 
 As built: the user's calls on the three OPEN items were the card, per
-kind; `play` waits; stock only. `play ⟨…⟩ on ⟨actor⟩` owns the blocks
-below it and runs them when the effect is over (`World.playEffectOn`);
-inside an `if` or a `repeat` that is the rest of the inner stack only.
+kind; `play` waits; stock only. The wait was changed on 2026-12-13 (the
+user's call): there are two blocks. `play ⟨…⟩ on ⟨actor⟩` does not wait;
+the blocks below it run at once. `play ⟨…⟩ on ⟨actor⟩, afterwards do`
+holds a stack that runs when the effect is over (`World.playEffectOn`);
+the blocks below it run at once too. Both count as one block run,
+`world#play effect`.
 The stock document is written into the module, so a project needs no
 `.effect` file. Pop brightens; it does not swell.
 
@@ -113,7 +116,7 @@ Flash exists. To be written, each reading Effect Time:
 | Appear  | the reverse                   | an actor |
 
 Vanish ends with nothing drawn, and the actor is still there. Its use is
-before `remove actor`; whether the block waits for it is OPEN.
+inside `afterwards do`, with a `remove actor` in it.
 
 ## Reduced motion
 

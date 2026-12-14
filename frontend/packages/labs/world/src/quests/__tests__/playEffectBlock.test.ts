@@ -1,4 +1,4 @@
-// `play ⟨Flash⟩ on ⟨actor⟩` in the game's code: what is below it waits.
+// `play ⟨Flash⟩ on ⟨actor⟩` in the game's code, with and without `afterwards do`.
 
 import {describe, expect, it} from 'vitest';
 
@@ -25,7 +25,11 @@ describe('play an effect, in the game’s code', () => {
   );
   const hero = refFor(bare, 'actors/hero');
   const wall = refFor(bare, 'actors/wall');
-  const files = {
+  const remove = {
+    type: 'world_remove_actor',
+    inputs: {ACTOR: {block: {type: 'world_object_actor'}}},
+  };
+  const withPlay = (play: object) => ({
     ...bare,
     [MAIN]: JSON.stringify({
       ...JSON.parse(bare[MAIN]),
@@ -38,15 +42,9 @@ describe('play an effect, in the game’s code', () => {
               fields: {SUBJECT: hero, FILTER0: wall},
               next: {
                 block: {
-                  type: 'world_play_effect',
                   fields: {EFFECT: 'flash'},
                   inputs: {ACTOR: {block: {type: 'world_object_actor'}}},
-                  next: {
-                    block: {
-                      type: 'world_remove_actor',
-                      inputs: {ACTOR: {block: {type: 'world_object_actor'}}},
-                    },
-                  },
+                  ...play,
                 },
               },
             },
@@ -54,10 +52,16 @@ describe('play an effect, in the game’s code', () => {
         },
       },
     }),
-  };
-
-  it('flashes the wall, and removes it when the flash is over', async () => {
-    const {world} = await compileProject(files);
+  });
+  const files = withPlay({
+    type: 'world_play_effect_then',
+    inputs: {
+      ACTOR: {block: {type: 'world_object_actor'}},
+      DO: {block: remove},
+    },
+  });
+  const touch = async (project: Record<string, string>) => {
+    const {world} = await compileProject(project);
     world.tick(1 / 60);
     const of = (ref: string) =>
       [...world.actors].filter(one => one.type === ref);
@@ -66,6 +70,18 @@ describe('play an effect, in the game’s code', () => {
     of(hero)[0].set(PositionProperty, touched.get(PositionProperty));
     world.tick(1 / 60);
     world.tick(1 / 60);
+    return {world, of, walls, touched};
+  };
+
+  it('does not hold up the blocks below the plain block', async () => {
+    const {of, walls} = await touch(
+      withPlay({type: 'world_play_effect', next: {block: remove}}),
+    );
+    expect(of(wall).length).toBeLessThan(walls);
+  });
+
+  it('runs what is inside `afterwards do` when the flash is over', async () => {
+    const {world, of, walls, touched} = await touch(files);
     expect(touched.effects().map(one => one.path)).toEqual([
       'stock/effects/flash',
     ]);

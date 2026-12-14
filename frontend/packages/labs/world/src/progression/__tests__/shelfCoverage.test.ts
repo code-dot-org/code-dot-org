@@ -49,6 +49,9 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   Actor: [
     'world_remove_trait',
     'world_remove_effect',
+    // The simple lab's; no lesson teaches a one-shot yet.
+    'world_play_effect',
+    'world_play_effect_then',
     'world_actor_kind',
     'world_ordered_actors',
     'world_take_actors',

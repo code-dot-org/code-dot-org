@@ -39,7 +39,7 @@ const BLOCKS = new Set(
 );
 /** Blocks that are not a rule's, which a quest may name. */
 const BUILT_IN =
-  /^(world_remove_actor|world_add_actor|world_play_effect|controls_\w+)$/;
+  /^(world_remove_actor|world_add_actor|world_play_effect(_then)?|controls_\w+)$/;
 
 const traitsIn = (condition: KindCondition): string[] =>
   'wears' in condition
@@ -85,7 +85,9 @@ describe.each(QUESTS.map(quest => [quest.id, quest] as [string, Quest]))(
       unlock.blocks.forEach(type => expect(blockExists(type), type).toBe(true));
       for (const step of quest.steps) {
         if ('block' in step) {
-          expect(blockExists(step.block.type), step.block.type).toBe(true);
+          for (const type of [step.block.type].flat()) {
+            expect(blockExists(type), type).toBe(true);
+          }
           if (step.block.under) {
             expect(blockExists(step.block.under), step.block.under).toBe(true);
           }

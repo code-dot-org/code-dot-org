@@ -50,9 +50,10 @@ function holds(
   }
   if ('block' in evidence) {
     const {type, under, names = []} = evidence.block;
+    const types = typeof type === 'string' ? [type] : type;
     return game.blocks.some(
       block =>
-        block.type === type &&
+        types.includes(block.type) &&
         (!under || block.under.includes(under)) &&
         names.every(role => cast[role] && block.names.has(cast[role].id)),
     );

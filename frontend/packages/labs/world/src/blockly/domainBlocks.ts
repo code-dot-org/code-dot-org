@@ -829,74 +829,70 @@ export const playEffectOptions = (): Array<[string, string]> => {
     : [['(none yet)', '']];
 };
 
-/**
- * Blocks that generate the chain below them themselves, wherever they sit:
- * what follows `play … on …` runs when the effect is over. The generator is
- * told to stop appending it (`ownTheirChain`).
- */
-const CHAIN_OWNERS: ReadonlySet<string> = new Set(['world_play_effect']);
-
-/** Make `generator` leave the chain below a chain owner to that block. */
-export const ownTheirChain = (generator: JavascriptGenerator): void => {
-  const held = generator as unknown as {
-    scrub_: (block: Block, code: string, thisOnly?: boolean) => string;
-    __ownTheirChain?: true;
-  };
-  if (held.__ownTheirChain) {
-    return;
+/** `world.playEffectOn(…)` for a stock one-shot, `then` run when it is over. */
+const playEffectCode = (
+  block: Block,
+  generator: JavascriptGenerator,
+  then: string,
+): string => {
+  const stock = stockEffect(block.getFieldValue('EFFECT'));
+  if (!stock?.document.oneShot) {
+    return then;
   }
-  const scrub = held.scrub_;
-  held.scrub_ = function (block, code, thisOnly) {
-    return scrub.call(
-      this,
-      block,
-      code,
-      thisOnly || CHAIN_OWNERS.has(block.type),
-    );
-  };
-  held.__ownTheirChain = true;
+  const name = `stockEffect_${stock.id.replace(/\W/g, '_')}`;
+  // Written into the module, so the project needs no `.effect` file for it.
+  addImport(
+    generator,
+    `stockEffect:${stock.id}`,
+    `const ${name} = ${JSON.stringify(stock.document)};`,
+  );
+  const target = actorTarget(block, generator, Order.NONE);
+  const after = then ? `, undefined, () => {\n${then}}` : '';
+  return `${asMine(
+    generator,
+    `world.playEffectOn(WorldLab.all(${target.code}), ${str(
+      `stock/effects/${stock.id}`,
+    )}, ${name}${after})`,
+  )};\n`;
 };
 
-/**
- * Play a stock one-shot on an actor and wait for it: the blocks below run
- * when it is over (specs/SIMPLE_EFFECTS_PLAN.md). The effect is written into
- * the module, so the project needs no `.effect` file for it.
- */
+const playEffectArgs = (): BlockArgDefinition[] => [
+  {type: 'field_dropdown', name: 'EFFECT', options: playEffectOptions},
+  {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+];
+
+/** Play a stock one-shot on an actor; the blocks below do not wait for it. */
 const worldPlayEffect = defineBlock({
   type: 'world_play_effect',
   message0: 'play %1 on %2',
-  args0: [
-    {type: 'field_dropdown', name: 'EFFECT', options: playEffectOptions},
-    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
-  ],
+  args0: playEffectArgs(),
   inputsInline: true,
   previousStatement: true,
   nextStatement: true,
   style: 'default',
   tooltip:
-    'Play an effect on an actor once. The blocks below wait until it is over.',
+    'Play an effect on an actor once. The blocks below run straight away.',
   generator: {
-    javascript(block, generator) {
-      const stock = stockEffect(block.getFieldValue('EFFECT'));
-      const rest = nextChainCode(block, generator);
-      if (!stock?.document.oneShot) {
-        return rest;
-      }
-      const name = `stockEffect_${stock.id.replace(/\W/g, '_')}`;
-      addImport(
-        generator,
-        `stockEffect:${stock.id}`,
-        `const ${name} = ${JSON.stringify(stock.document)};`,
-      );
-      const target = actorTarget(block, generator, Order.NONE);
-      const then = rest ? `, undefined, () => {\n${rest}}` : '';
-      return `${asMine(
-        generator,
-        `world.playEffectOn(WorldLab.all(${target.code}), ${str(
-          `stock/effects/${stock.id}`,
-        )}, ${name}${then})`,
-      )};\n`;
-    },
+    javascript: (block, generator) => playEffectCode(block, generator, ''),
+  },
+});
+
+/** The same, and what is inside it runs when the effect is over. */
+const worldPlayEffectThen = defineBlock({
+  type: 'world_play_effect_then',
+  message0: 'play %1 on %2',
+  args0: playEffectArgs(),
+  message1: 'afterwards do %1',
+  args1: [{type: 'input_statement', name: 'DO'}],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  style: 'default',
+  tooltip:
+    'Play an effect on an actor once. What is inside runs when it is over; the blocks below run straight away.',
+  generator: {
+    javascript: (block, generator) =>
+      playEffectCode(block, generator, generator.statementToCode(block, 'DO')),
   },
 });
 
@@ -10556,6 +10552,7 @@ export const DOMAIN_BLOCKS = [
   worldAddEffect,
   worldRemoveEffect,
   worldPlayEffect,
+  worldPlayEffectThen,
   worldSetEffectKnob,
   worldEffectKnob,
   worldAddPlaceEffect,
@@ -10965,6 +10962,9 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // `remove` is runtime-only (there is nothing to un-declare).
       'world_add_effect',
       'world_remove_effect',
+      // Offered here so the simple lab's Do drawer can hold them (`onlyBlocks`).
+      'world_play_effect',
+      'world_play_effect_then',
       'world_set_effect_knob',
       'world_effect_knob',
       'world_this_actor',
