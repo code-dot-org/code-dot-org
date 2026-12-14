@@ -55,7 +55,7 @@ class GamelabJr < Gamelab
     lock_earlier_blocks
     freeplay_intro
     no_project
-    exemplar_sources
+    encrypted_exemplar_sources
   )
 
   def shared_blocks

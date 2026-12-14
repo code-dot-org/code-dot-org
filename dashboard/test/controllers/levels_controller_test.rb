@@ -217,6 +217,7 @@ class LevelsControllerTest < ActionController::TestCase
   end
 
   test "levelbuilder can update exemplar on a spritelab level" do
+    CDO.stubs(:properties_encryption_key).returns(STUB_ENCRYPTION_KEY)
     exemplar_sources = {"source" => {"blocks" => {"languageVersion" => 0}}, "scenes" => []}
     spritelab_level = create(:spritelab)
     assert_nil spritelab_level.exemplar_sources
