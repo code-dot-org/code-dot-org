@@ -1,8 +1,5 @@
 import {render, screen, within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {readFileSync} from 'node:fs';
-import path from 'node:path';
-import postcss, {Rule} from 'postcss';
 import {useState} from 'react';
 import {vi} from 'vitest';
 
@@ -258,29 +255,6 @@ describe('Design System - Chips', () => {
       );
     });
 
-    it('clears the custom message on change', async () => {
-      const user = userEvent.setup();
-      // A setValues that never updates state, so no re-render runs the reset effect.
-      render(
-        <Chips
-          name="test-chips"
-          values={[]}
-          setValues={vi.fn()}
-          options={options}
-          required
-          requiredMessageText="Pick a grade"
-        />,
-      );
-      const chip1 = getInput('Chip1');
-
-      chip1.checkValidity();
-      expect(chip1.validity.customError).toBe(true);
-
-      await user.click(chip1);
-
-      expect(chip1.validity.customError).toBe(false);
-    });
-
     it('clears the custom message when required turns off without a click', () => {
       const {rerender} = render(
         <TestChips required requiredMessageText="Pick a grade" />,
@@ -484,121 +458,6 @@ describe('Design System - Chips', () => {
         bodyAttributes,
       );
       expect(document.body.getAttribute('style')).toBe(bodyStyle);
-    });
-  });
-});
-
-// jsdom applies no stylesheet cascade, so these read chips.module.scss itself.
-describe('chips.module.scss', () => {
-  const source = readFileSync(
-    path.join(__dirname, '../chips.module.scss'),
-    'utf8',
-  ).replace(/^\s*\/\/.*$/gm, '');
-  const rules: {selector: string; decls: Record<string, string>}[] = [];
-  const resolve = (rule: Rule): string[] => {
-    const parents =
-      rule.parent?.type === 'rule' ? resolve(rule.parent as Rule) : [''];
-    return parents.flatMap(parent =>
-      rule.selectors.map(selector =>
-        selector.includes('&')
-          ? selector.replaceAll('&', parent)
-          : `${parent} ${selector}`.trim(),
-      ),
-    );
-  };
-  postcss.parse(source).walkRules(rule => {
-    const decls: Record<string, string> = {};
-    rule.each(node => {
-      if (node.type === 'decl') decls[node.prop] = node.value;
-    });
-    resolve(rule).forEach(selector => rules.push({selector, decls}));
-  });
-  const declsOf = (selector: string) =>
-    rules.find(rule => rule.selector === selector)?.decls;
-
-  // The last compound selector: what the rule styles.
-  const subjectOf = (selector: string) => {
-    let depth = 0;
-    let start = 0;
-    [...selector].forEach((char, i) => {
-      if ('(['.includes(char)) depth++;
-      if (')]'.includes(char)) depth--;
-      if (depth === 0 && ' >+~'.includes(char)) start = i + 1;
-    });
-    return selector.slice(start);
-  };
-
-  it('gives every rule that styles an MUI slot two classes or more', () => {
-    const muiSlotRules = rules.filter(
-      ({selector, decls}) =>
-        Object.keys(decls).length > 0 &&
-        /\.(chip|chipLabel|chipsContainer)(?![\w-])/.test(subjectOf(selector)),
-    );
-
-    expect(muiSlotRules.length).toBeGreaterThan(10);
-    expect(
-      muiSlotRules
-        .map(({selector}) => selector)
-        .filter(
-          selector => (selector.match(/\.[A-Za-z_][\w-]*/g) ?? []).length < 2,
-        ),
-    ).toEqual([]);
-  });
-
-  it('cancels the MUI Chip root styles legacy never set', () => {
-    expect(declsOf('.chips fieldset .chip')).toMatchObject({
-      display: 'inline-block',
-      height: 'auto',
-      'vertical-align': 'baseline',
-      transition: 'none',
-    });
-  });
-
-  it('cancels the MUI label slot padding, overflow and nowrap', () => {
-    expect(declsOf('.chips fieldset .chipLabel')).toEqual({
-      padding: '0',
-      overflow: 'visible',
-      'text-overflow': 'clip',
-      'white-space': 'normal',
-      'overflow-wrap': 'anywhere',
-    });
-  });
-
-  it('lets a chip wrap instead of overflowing its row', () => {
-    expect(declsOf('.chips fieldset .chip')).toMatchObject({
-      'white-space': 'normal',
-      'overflow-wrap': 'anywhere',
-    });
-    expect(source).not.toMatch(/white-space:\s*nowrap/);
-  });
-
-  it('fills a checked chip and rings a focused one', () => {
-    expect(
-      declsOf(".chips fieldset .chip:has(input[type='checkbox']:checked)"),
-    ).toEqual({
-      border: '1px solid var(--borders-brand-teal-primary)',
-      'background-color': 'var(--background-brand-teal-primary)',
-      color: 'var(--text-neutral-white-fixed)',
-    });
-    expect(
-      declsOf(
-        ".chips fieldset .chip:has(input[type='checkbox']:focus-visible)",
-      ),
-    ).toEqual({
-      outline: '2px solid var(--borders-brand-teal-primary)',
-      'outline-offset': '2px',
-    });
-  });
-
-  it('ports the codeai-next brand block', () => {
-    expect(
-      declsOf(
-        "[data-brand='codeai-next'] .chips fieldset .chip:has(input[type='checkbox']:checked)",
-      ),
-    ).toEqual({
-      'border-color': 'var(--border-selected-primary)',
-      'background-color': 'var(--background-selected-primary)',
-      color: 'var(--text-selected-primary)',
     });
   });
 });

@@ -528,4 +528,7 @@ colors, the ring, the transition, or the chips' bounds. Synthetic pointer events
 `:active`, and Storybook here has no pseudo-states addon, so
 `stories/forcePseudoStates.ts` copies the module's `:hover` and `:active`
 rules onto `data-pseudo-*` attributes at equal specificity, and the story
-pins those attributes.
+pins those attributes. With those play functions checking computed styles in a browser, the
+stylesheet tests (see Deviations) were deleted, as was the test
+that cleared the custom message through a `setValues` that never re-renders,
+a case no consumer has.
