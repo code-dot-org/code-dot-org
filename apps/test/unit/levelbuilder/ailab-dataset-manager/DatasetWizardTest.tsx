@@ -106,6 +106,11 @@ describe('DatasetWizard', () => {
   it.each([
     ['too few rows', 'Pet,Legs\nRex,4', 'The CSV needs at least 2 rows'],
     ['too few columns', 'Pet\nRex\nTweety', 'The CSV needs at least 2 columns'],
+    [
+      'a repeated column name',
+      'Pet,Pet\nRex,Dog\nTweety,Bird',
+      'Each column in the CSV needs a different name',
+    ],
   ])('reports a CSV with %s', async (_, csv, error) => {
     renderWizard()(csv, 'bad.csv');
 

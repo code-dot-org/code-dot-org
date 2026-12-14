@@ -3,6 +3,7 @@ import {Button, Typography} from '@mui/material';
 import React, {useEffect, useRef, useState} from 'react';
 
 import {
+  type CsvResult,
   type DataRow,
   type DatasetError,
   MIN_CSV_COLUMNS,
@@ -42,9 +43,12 @@ interface Upload {
   draft: DatasetDraft;
 }
 
-const PARSE_ERRORS: Record<DatasetError, string> = {
+type CsvReadError = DatasetError | 'duplicateColumns';
+
+const PARSE_ERRORS: Record<CsvReadError, string> = {
   tooFewRows: `The CSV needs at least ${MIN_CSV_ROWS} rows with no empty cells.`,
   tooFewColumns: `The CSV needs at least ${MIN_CSV_COLUMNS} columns.`,
+  duplicateColumns: 'Each column in the CSV needs a different name.',
   loadFailed: 'The wizard could not read this file.',
 };
 
@@ -53,13 +57,16 @@ const BYTES_PER_MB = 2 ** 20;
 const rowsText = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
 
 type CsvRead =
-  | {ok: true; table: CsvTable; rows: DataRow[]; removedRowsCount: number}
-  | {ok: false; reason: DatasetError};
+  | (Extract<CsvResult, {ok: true}> & {table: CsvTable})
+  | {ok: false; reason: CsvReadError};
 
 async function readCsv(file: File): Promise<CsvRead> {
   const table = await readCsvTable(file);
   if (!table) {
     return {ok: false, reason: 'loadFailed'};
+  }
+  if (new Set(table.columns).size < table.columns.length) {
+    return {ok: false, reason: 'duplicateColumns'};
   }
   const csv = parseCsvText(csvFromTable(table));
   return csv.ok ? {...csv, table} : csv;

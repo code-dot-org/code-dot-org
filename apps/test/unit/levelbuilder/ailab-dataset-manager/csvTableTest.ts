@@ -19,6 +19,8 @@ const TABLE = {
 };
 
 describe('readCsvTable', () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it('keeps rows with empty cells and fills missing cells with blanks', async () => {
     const file = new File(
       ['ID,Steps,Note\nA1,4000\n\nA2,,"Rest, mostly",extra'],

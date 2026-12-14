@@ -34,6 +34,7 @@ export {
   selectableColumns,
   tooManyUniqueOptions,
 } from './helpers/columnDetails';
+export type {CsvResult} from './csvReaderWrapper';
 export {
   inferColumnTypes,
   MIN_CSV_COLUMNS,

@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 
-// Every row of a CSV as text, including the rows AI Lab drops for empty cells.
+// A CSV's rows cut or padded to the header's width, including the rows AI Lab
+// drops for empty cells.
 export interface CsvTable {
   columns: string[];
   rows: string[][];
