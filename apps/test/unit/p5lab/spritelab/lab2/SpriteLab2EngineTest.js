@@ -29,6 +29,7 @@ describe('SpriteLab2Engine.doRerun_', () => {
   it('restarts the program once the images have loaded', async () => {
     await SpriteLab2Engine.prototype.doRerun_.call(engine);
 
+    expect(engine.preloadTrimmedImages_).toHaveBeenCalledWith(p5, {});
     expect(p5.allSprites.removeSprites).toHaveBeenCalledTimes(1);
     expect(engine.onP5Setup).toHaveBeenCalledTimes(1);
   });
@@ -57,8 +58,58 @@ describe('SpriteLab2Engine.doRerun_', () => {
   });
 });
 
+describe('SpriteLab2Engine.preloadLabAssets', () => {
+  beforeEach(() => {
+    stubRedux();
+    registerReducers({animationList: (state = {}) => state});
+  });
+  afterEach(restoreRedux);
+
+  it('loads the images on the p5 it was given', async () => {
+    const p5 = {};
+    const engine = {
+      p5Wrapper: {p5: null},
+      preloadTrimmedSpriteImages_:
+        SpriteLab2Engine.prototype.preloadTrimmedSpriteImages_,
+      whenAnimationsAreReadyOrGivenUp_: () => Promise.resolve(),
+      preloadTrimmedImages_: jest.fn(),
+    };
+
+    await SpriteLab2Engine.prototype.preloadLabAssets.call(engine, p5);
+
+    expect(engine.preloadTrimmedImages_).toHaveBeenCalledWith(p5, {});
+  });
+
+  it('hands the wrapper the p5 it was given', async () => {
+    const p5 = {};
+    const list = {
+      orderedKeys: ['key1'],
+      propsByKey: {key1: {name: 'cat', dataURI: 'data:cat'}},
+    };
+    const engine = {
+      p5Wrapper: {p5: null, preloadSpriteImages: jest.fn(async () => {})},
+      preloads_: {},
+      referencedImages: null,
+      areAnimationsReady_: () => false,
+      pruneUnusedPreloads_: jest.fn(),
+    };
+
+    await SpriteLab2Engine.prototype.preloadTrimmedImages_.call(
+      engine,
+      p5,
+      list
+    );
+
+    expect(engine.p5Wrapper.preloadSpriteImages).toHaveBeenCalledWith(
+      p5,
+      list,
+      {multiFrame: true}
+    );
+  });
+});
+
 describe('SpriteLab2Engine.decodeAnimationOnDemand_', () => {
-  let engine;
+  let engine, p5;
 
   const animationList = {
     orderedKeys: ['key1'],
@@ -68,8 +119,9 @@ describe('SpriteLab2Engine.decodeAnimationOnDemand_', () => {
   beforeEach(() => {
     stubRedux();
     registerReducers({animationList: (state = animationList) => state});
+    p5 = {};
     engine = {
-      p5Wrapper: {p5: {}, preloadSpriteImages: jest.fn(async () => {})},
+      p5Wrapper: {p5, preloadSpriteImages: jest.fn(async () => {})},
     };
   });
   afterEach(restoreRedux);
@@ -79,11 +131,22 @@ describe('SpriteLab2Engine.decodeAnimationOnDemand_', () => {
 
   it('returns true for a name that is in the list', async () => {
     expect(await decode('cat')).toBe(true);
-    expect(engine.p5Wrapper.preloadSpriteImages).toHaveBeenCalledTimes(1);
+    expect(engine.p5Wrapper.preloadSpriteImages).toHaveBeenCalledWith(
+      p5,
+      animationList,
+      {multiFrame: true}
+    );
   });
 
   it('returns false for a name that is not in the list', async () => {
     expect(await decode('dog')).toBe(false);
+    expect(engine.p5Wrapper.preloadSpriteImages).not.toHaveBeenCalled();
+  });
+
+  it('returns false when p5 was removed before the call', async () => {
+    engine.p5Wrapper.p5 = null;
+
+    expect(await decode('cat')).toBe(false);
     expect(engine.p5Wrapper.preloadSpriteImages).not.toHaveBeenCalled();
   });
 

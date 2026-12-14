@@ -31,7 +31,7 @@ describe('P5Wrapper.preloadSpriteImages', () => {
   });
 
   it('gives p5 the loaded images', async () => {
-    const preload = wrapper.preloadSpriteImages(animationList, {
+    const preload = wrapper.preloadSpriteImages(fakeP5, animationList, {
       multiFrame: true,
     });
     imageLoaded['data:still']();
@@ -48,13 +48,18 @@ describe('P5Wrapper.preloadSpriteImages', () => {
   it('resolves when p5 was removed before the call', async () => {
     wrapper.p5 = null;
 
-    await wrapper.preloadSpriteImages(animationList, {multiFrame: true});
+    const preload = wrapper.preloadSpriteImages(fakeP5, animationList, {
+      multiFrame: true,
+    });
+    imageLoaded['data:still']();
+    imageLoaded['data:sheet']();
+    await preload;
 
-    expect(fakeP5.loadImage).not.toHaveBeenCalled();
+    expect(wrapper.preloadedSprites).toEqual({});
   });
 
-  it('resolves when p5 is removed while the images load', async () => {
-    const preload = wrapper.preloadSpriteImages(animationList, {
+  it('keeps only the images that loaded before p5 was removed', async () => {
+    const preload = wrapper.preloadSpriteImages(fakeP5, animationList, {
       multiFrame: true,
     });
     imageLoaded['data:still']();
@@ -62,20 +67,21 @@ describe('P5Wrapper.preloadSpriteImages', () => {
     imageLoaded['data:sheet']();
     await preload;
 
+    expect(Object.keys(wrapper.preloadedSprites)).toEqual(['still']);
     expect(fakeP5.loadSpriteSheet).not.toHaveBeenCalled();
-    expect(fakeP5._predefinedSpriteAnimations).toBeUndefined();
   });
 
-  it('resolves when p5 is removed after every image has loaded', async () => {
-    const preload = wrapper.preloadSpriteImages(animationList, {
+  it('keeps nothing an earlier p5 loads once a later run has begun', async () => {
+    const preload = wrapper.preloadSpriteImages(fakeP5, animationList, {
       multiFrame: true,
     });
+    wrapper.p5 = {};
     imageLoaded['data:still']();
     imageLoaded['data:sheet']();
-    wrapper.p5 = null;
     await preload;
 
-    expect(fakeP5._predefinedSpriteAnimations).toBeUndefined();
+    expect(wrapper.preloadedSprites).toEqual({});
+    expect(fakeP5.loadSpriteSheet).not.toHaveBeenCalled();
   });
 });
 
@@ -88,13 +94,25 @@ describe('P5Wrapper.preloadBackgrounds', () => {
     };
     wrapper.p5 = fakeP5;
 
-    const preload = wrapper.preloadBackgrounds();
+    const preload = wrapper.preloadBackgrounds(fakeP5);
     wrapper.p5 = null;
     imagesLoaded.forEach(loaded => loaded());
     await preload;
 
     expect(fakeP5.loadImage).toHaveBeenCalled();
-    expect(fakeP5._preloadedBackgrounds).toBeUndefined();
+    expect(fakeP5._preloadedBackgrounds).toBe(wrapper.preloadedBackgrounds);
+  });
+
+  it('gives a later p5 the images an earlier p5 loaded', async () => {
+    const wrapper = new P5Wrapper();
+    const fakeP5 = {loadImage: jest.fn((url, onLoad) => onLoad({}))};
+    const laterP5 = {loadImage: jest.fn()};
+
+    await wrapper.preloadBackgrounds(fakeP5);
+    await wrapper.preloadBackgrounds(laterP5);
+
+    expect(laterP5.loadImage).not.toHaveBeenCalled();
+    expect(laterP5._preloadedBackgrounds).toBe(wrapper.preloadedBackgrounds);
   });
 });
 
@@ -122,7 +140,7 @@ describe('P5Wrapper.preloadAnimations', () => {
   afterEach(restoreRedux);
 
   it('gives p5 the loaded animations', async () => {
-    const preload = wrapper.preloadAnimations(sheetList, false);
+    const preload = wrapper.preloadAnimations(fakeP5, sheetList, false);
     imageLoaded();
     await preload;
 
@@ -132,27 +150,30 @@ describe('P5Wrapper.preloadAnimations', () => {
   it('resolves when p5 was removed before the call', async () => {
     wrapper.p5 = null;
 
-    await wrapper.preloadAnimations(sheetList, false);
+    const preload = wrapper.preloadAnimations(fakeP5, sheetList, false);
+    imageLoaded();
+    await preload;
 
-    expect(fakeP5.loadImage).not.toHaveBeenCalled();
+    expect(Object.keys(fakeP5._predefinedSpriteAnimations)).toEqual(['sheet']);
   });
 
   it('resolves when p5 is removed while the images load', async () => {
-    const preload = wrapper.preloadAnimations(sheetList, false);
+    const preload = wrapper.preloadAnimations(fakeP5, sheetList, false);
     wrapper.p5 = null;
     imageLoaded();
     await preload;
 
-    expect(fakeP5.loadSpriteSheet).not.toHaveBeenCalled();
+    expect(Object.keys(fakeP5._predefinedSpriteAnimations)).toEqual(['sheet']);
   });
 
   it('leaves a later p5 alone when an earlier load finishes', async () => {
-    const preload = wrapper.preloadAnimations(sheetList, false);
+    const preload = wrapper.preloadAnimations(fakeP5, sheetList, false);
     const laterP5 = {loadSpriteSheet: jest.fn(), loadAnimation: jest.fn()};
     wrapper.p5 = laterP5;
     imageLoaded();
     await preload;
 
     expect(laterP5.loadSpriteSheet).not.toHaveBeenCalled();
+    expect(laterP5._predefinedSpriteAnimations).toBeUndefined();
   });
 });

@@ -1274,7 +1274,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     // Preload images added since the initial execute() — the costume/
     // background commands silently no-op on unknown names. Already-loaded
     // entries are skipped and trims are cached, so re-runs are cheap.
-    await this.preloadTrimmedImages_(getStore().getState().animationList);
+    await this.preloadTrimmedImages_(p5, getStore().getState().animationList);
     // reset() removes p5, and a later execute() makes another one.
     if (this.p5Wrapper.p5 !== p5) {
       return;
@@ -1331,8 +1331,8 @@ export default class SpriteLab2Engine extends SpriteLab {
   // Backgrounds come from the Items tab, not backgrounds.json — and the base
   // preloadBackgrounds() wedges p5 forever on a failed loadImage (the preload
   // count never decrements).
-  preloadLabAssets() {
-    return this.preloadTrimmedSpriteImages_();
+  preloadLabAssets(p5) {
+    return this.preloadTrimmedSpriteImages_(p5);
   }
 
   // A failed image counts as ready, since it will not arrive: the run goes
@@ -1415,9 +1415,9 @@ export default class SpriteLab2Engine extends SpriteLab {
   // Base preloadSpriteImages_ with costume border-trimming (imageTrim.ts).
   // Only images that have loaded are handed to p5: preloading an image with
   // no data logs an error per image and adds nothing.
-  async preloadTrimmedSpriteImages_() {
+  async preloadTrimmedSpriteImages_(p5) {
     await this.whenAnimationsAreReadyOrGivenUp_();
-    return this.preloadTrimmedImages_(getStore().getState().animationList);
+    return this.preloadTrimmedImages_(p5, getStore().getState().animationList);
   }
 
   // Decode only what this scene's program references — the names its
@@ -1426,7 +1426,7 @@ export default class SpriteLab2Engine extends SpriteLab {
   // to another scene re-preloads behind its fade, and a name the compile
   // never saw (one built at runtime) decodes on demand (the setAnimation
   // wrapper in createLibrary). An uncollected program preloads everything.
-  async preloadTrimmedImages_(animationList) {
+  async preloadTrimmedImages_(p5, animationList) {
     // This preload sees every image the scene can use; the watch has
     // nothing to recover.
     if (this.areAnimationsReady_()) {
@@ -1436,7 +1436,8 @@ export default class SpriteLab2Engine extends SpriteLab {
     const scoped = this.referencedImages
       ? filterAnimationsToNames(animationList, this.referencedImages)
       : animationList;
-    await this.p5Wrapper.preloadSpriteImages(
+    const preloaded = await this.p5Wrapper.preloadSpriteImages(
+      p5,
       loadedAnimations(
         await trimAnimationListImages(scoped, {
           keepNames: animationNames(animationList),
@@ -1446,6 +1447,7 @@ export default class SpriteLab2Engine extends SpriteLab {
       {multiFrame: true}
     );
     this.pruneUnusedPreloads_(scoped);
+    return preloaded;
   }
 
   // Frees decoded images the current scene can't reference; a later scene
@@ -1475,11 +1477,15 @@ export default class SpriteLab2Engine extends SpriteLab {
       return false;
     }
     const p5 = this.p5Wrapper.p5;
+    if (!p5) {
+      return false;
+    }
     const single = {
       orderedKeys: [key],
       propsByKey: {[key]: list.propsByKey[key]},
     };
     await this.p5Wrapper.preloadSpriteImages(
+      p5,
       loadedAnimations(
         await trimAnimationListImages(single, {
           keepNames: animationNames(list),
@@ -1489,7 +1495,7 @@ export default class SpriteLab2Engine extends SpriteLab {
       {multiFrame: true}
     );
     // reset() removes p5, and a later execute() makes another one.
-    return !!p5 && this.p5Wrapper.p5 === p5;
+    return this.p5Wrapper.p5 === p5;
   }
 
   /**

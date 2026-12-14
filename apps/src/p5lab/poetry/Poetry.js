@@ -48,10 +48,10 @@ export default class Poetry extends SpriteLab {
     return new PoetryLibrary(args.p5);
   }
 
-  preloadInstructorImage() {
+  preloadInstructorImage(p5) {
     if (!this.preloadInstructorImage_) {
       this.preloadInstructorImage_ = new Promise(resolve => {
-        this.p5Wrapper.p5.loadImage(
+        p5.loadImage(
           '/blockly/media/poetry/octiFinish.png',
           image => resolve(image),
           err => {
@@ -62,15 +62,12 @@ export default class Poetry extends SpriteLab {
       });
     }
 
-    return this.preloadInstructorImage_.then(image => {
-      // reset() can remove p5 during this load.
-      if (this.p5Wrapper.p5) {
-        this.p5Wrapper.p5._preloadedInstructorImage = image;
-      }
-    });
+    return this.preloadInstructorImage_.then(
+      image => (p5._preloadedInstructorImage = image)
+    );
   }
 
-  preloadFrames() {
+  preloadFrames(p5) {
     const frames = {
       bamboo: 'bamboo',
       beaded: 'beaded',
@@ -97,7 +94,7 @@ export default class Poetry extends SpriteLab {
         Object.keys(frames).map(
           frame =>
             new Promise(resolve => {
-              this.p5Wrapper.p5.loadImage(
+              p5.loadImage(
                 `/blockly/media/common_images/${frames[frame]}.png`,
                 image => resolve({name: frame, image}),
                 err => {
@@ -111,11 +108,6 @@ export default class Poetry extends SpriteLab {
     }
 
     return this.preloadFrames_.then(values => {
-      const p5 = this.p5Wrapper.p5;
-      // reset() can remove p5 during this load.
-      if (!p5) {
-        return;
-      }
       p5._preloadedFrames = {};
       values.forEach(value => {
         p5._preloadedFrames[value.name] = value.image;
@@ -123,11 +115,11 @@ export default class Poetry extends SpriteLab {
     });
   }
 
-  preloadLabAssets() {
+  preloadLabAssets(p5) {
     return Promise.all([
-      super.preloadLabAssets(),
-      this.preloadInstructorImage(),
-      this.preloadFrames(),
+      super.preloadLabAssets(p5),
+      this.preloadInstructorImage(p5),
+      this.preloadFrames(p5),
     ]);
   }
 

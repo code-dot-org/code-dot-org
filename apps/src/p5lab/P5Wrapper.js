@@ -587,13 +587,16 @@ P5Wrapper.prototype.afterSetupComplete = function () {
   this.p5._setupEpiloguePhase2();
 };
 
-P5Wrapper.prototype.preloadBackgrounds = function () {
+/**
+ * @param {p5} p5 the p5 to load onto; resetExecution() may have removed it
+ */
+P5Wrapper.prototype.preloadBackgrounds = function (p5) {
   if (!this.preloadBackgrounds_) {
     this.preloadedBackgrounds = {};
     this.preloadBackgrounds_ = Promise.all(
       backgrounds.map(background => {
         return new Promise(resolve => {
-          this.p5.loadImage(
+          p5.loadImage(
             background.sourceUrl,
             image => {
               this.preloadedBackgrounds[background.legacyParam] = image;
@@ -608,12 +611,9 @@ P5Wrapper.prototype.preloadBackgrounds = function () {
       })
     );
   }
-  return this.preloadBackgrounds_.then(() => {
-    // resetExecution() can remove p5 during this load.
-    if (this.p5) {
-      this.p5._preloadedBackgrounds = this.preloadedBackgrounds;
-    }
-  });
+  return this.preloadBackgrounds_.then(
+    () => (p5._preloadedBackgrounds = this.preloadedBackgrounds)
+  );
 };
 
 /**
@@ -623,19 +623,17 @@ P5Wrapper.prototype.preloadBackgrounds = function () {
  * frameSize grid, row by row — which is what Lab2 wants for its generated
  * character sets. Classic Sprite Lab leaves it off: its library art has
  * frames it deliberately shows as stills.
+ * @param {p5} p5 the p5 to load onto; resetExecution() may have removed it
  * @param {AnimationList} animationList
  * @param {{multiFrame?: boolean}} options
  */
 P5Wrapper.prototype.preloadSpriteImages = function (
+  p5,
   animationList,
   {multiFrame = false} = {}
 ) {
   if (!this.preloadedSprites) {
     this.preloadedSprites = {};
-  }
-  // resetExecution() can remove p5 before or during this load.
-  if (!this.p5) {
-    return Promise.resolve();
   }
   this.preloadSpriteImages_ = Promise.all(
     animationList.orderedKeys.map(key => {
@@ -647,17 +645,18 @@ P5Wrapper.prototype.preloadSpriteImages = function (
         return Promise.resolve();
       }
       return new Promise(resolve => {
-        this.p5.loadImage(
+        p5.loadImage(
           props.dataURI,
           image => {
-            if (!this.p5) {
+            // An animation draws only on the canvas of the p5 that made it.
+            if (this.p5 !== p5) {
               resolve();
               return;
             }
             const asSheet =
               multiFrame && props.frameCount > 1 && props.frameSize;
             const loaded = asSheet
-              ? this.animationFromSheet_(image, props)
+              ? this.animationFromSheet_(p5, image, props)
               : image;
             loaded.dataURI = props.dataURI;
             this.preloadedSprites[props.name] = loaded;
@@ -672,21 +671,19 @@ P5Wrapper.prototype.preloadSpriteImages = function (
     })
   );
 
-  return this.preloadSpriteImages_.then(() => {
-    if (this.p5) {
-      this.p5._predefinedSpriteAnimations = this.preloadedSprites;
-    }
-  });
+  return this.preloadSpriteImages_.then(
+    () => (p5._predefinedSpriteAnimations = this.preloadedSprites)
+  );
 };
 
-P5Wrapper.prototype.animationFromSheet_ = function (image, props) {
-  const spriteSheet = this.p5.loadSpriteSheet(
+P5Wrapper.prototype.animationFromSheet_ = function (p5, image, props) {
+  const spriteSheet = p5.loadSpriteSheet(
     image,
     props.frameSize.x,
     props.frameSize.y,
     props.frameCount
   );
-  const animation = this.p5.loadAnimation(spriteSheet);
+  const animation = p5.loadAnimation(spriteSheet);
   animation.looping = props.looping;
   animation.frameDelay = props.frameDelay;
   return animation;
@@ -696,24 +693,21 @@ P5Wrapper.prototype.animationFromSheet_ = function (image, props) {
  * Given a collection of animation metadata for the project, preload each
  * animation, loading it onto the p5 object for use by the setAnimation method
  * later.
+ * @param {p5} p5 the p5 to load onto; resetExecution() may have removed it
  * @param {AnimationList} animationList
  * @param {Boolean} pauseAnimationsByDefault whether animations should be paused
  *
  * @return {Promise} promise that resolves when all animations are loaded
  */
 P5Wrapper.prototype.preloadAnimations = function (
+  p5,
   animationList,
   pauseAnimationsByDefault
 ) {
-  // resetExecution() can remove p5 before this load.
-  if (!this.p5) {
-    return Promise.resolve();
-  }
-  const p5 = this.p5;
   // Preload project animations as _predefinedSpriteAnimations:
-  this.p5._predefinedSpriteAnimations = {};
+  p5._predefinedSpriteAnimations = {};
 
-  this.p5._pauseSpriteAnimationsByDefault = pauseAnimationsByDefault;
+  p5._pauseSpriteAnimationsByDefault = pauseAnimationsByDefault;
   return Promise.all(
     animationList.orderedKeys.map(key => {
       const props = animationList.propsByKey[key];
@@ -721,23 +715,17 @@ P5Wrapper.prototype.preloadAnimations = function (
         ? 1
         : props.frameCount;
       return new Promise(resolve => {
-        const image = this.p5.loadImage(props.dataURI, () => {
-          // resetExecution() removes p5, and a later run makes another one.
-          if (this.p5 !== p5) {
-            resolve();
-            return;
-          }
-          const spriteSheet = this.p5.loadSpriteSheet(
+        const image = p5.loadImage(props.dataURI, () => {
+          const spriteSheet = p5.loadSpriteSheet(
             image,
             props.frameSize.x,
             props.frameSize.y,
             frameCount
           );
-          this.p5._predefinedSpriteAnimations[props.name] =
-            this.p5.loadAnimation(spriteSheet);
-          this.p5._predefinedSpriteAnimations[props.name].looping =
-            props.looping;
-          this.p5._predefinedSpriteAnimations[props.name].frameDelay =
+          p5._predefinedSpriteAnimations[props.name] =
+            p5.loadAnimation(spriteSheet);
+          p5._predefinedSpriteAnimations[props.name].looping = props.looping;
+          p5._predefinedSpriteAnimations[props.name].frameDelay =
             props.frameDelay;
           resolve();
         });

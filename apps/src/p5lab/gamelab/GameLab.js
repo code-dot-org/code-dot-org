@@ -41,6 +41,7 @@ export default class GameLab extends P5Lab {
   /**
    * Wait for animations to be loaded into memory and ready to use, then pass
    * those animations to P5 to be loaded into the engine as animations.
+   * @param {p5} p5 the p5 to load onto; reset() may have removed it
    * @param {Boolean} pauseAnimationsByDefault whether animations should be paused
    * @returns {Promise} which resolves once animations are in memory in the redux
    *          store and we've started loading them into P5.
@@ -48,18 +49,19 @@ export default class GameLab extends P5Lab {
    *          effect on the P5 preloadCount, so we don't need to track it here.
    * @private
    */
-  async preloadAnimations_(pauseAnimationsByDefault) {
+  async preloadAnimations_(p5, pauseAnimationsByDefault) {
     await this.whenAnimationsAreReady();
     // Animations are ready - send them to p5 to be loaded into the engine.
     return this.p5Wrapper.preloadAnimations(
+      p5,
       getStore().getState().animationList,
       pauseAnimationsByDefault
     );
   }
 
-  preloadLabAssets() {
+  preloadLabAssets(p5) {
     return Promise.all([
-      this.preloadAnimations_(this.level.pauseAnimationsByDefault),
+      this.preloadAnimations_(p5, this.level.pauseAnimationsByDefault),
     ]);
   }
 

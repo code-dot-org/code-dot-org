@@ -1166,11 +1166,12 @@ export default class P5Lab {
    */
   onP5Preload() {
     const p5 = this.p5Wrapper.p5;
-    // A p5 removed before the page finished loading still starts once it has.
+    // A p5 made before the page has loaded starts once it loads, even if
+    // reset() has removed that p5.
     if (!p5) {
       return false;
     }
-    this.preloadLabAssets().then(() => {
+    this.preloadLabAssets(p5).then(() => {
       // reset() removes p5, and a later run makes another one.
       if (this.p5Wrapper.p5 !== p5) {
         return;
