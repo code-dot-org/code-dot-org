@@ -353,10 +353,9 @@ becomes **Migrated** when the table is empty. No UI-test file selects on
 this component, so none is at risk; the risk is page CSS and screen-reader
 output.
 
-| Behavior             | Legacy today                                                      | With MUI                                                                                                                                                                                                         | UI tests at risk | After | Moves DOM | Ticket |
-| -------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----- | --------- | ------ |
-| Region               | No `role="region"`, no ids; `slotProps.region.role: undefined`    | `role="region"` on the panel; each open panel becomes a landmark. MUI labels it only from the summary's `id` and `aria-controls` props, so the wrapper must generate both with `useId`, or the region is unnamed | None             |       | no        | RE-233 |
-| Open/close animation | Instant, as native `<details>`; `slotProps.transition.timeout: 0` | `Collapse` animates height (`timeout: 'auto'`); a capture or assertion right after a click must wait for the transition                                                                                          | None             |       | yes       | RE-234 |
+| Behavior             | Legacy today                                                      | With MUI                                                                                                                | UI tests at risk | After | Moves DOM | Ticket |
+| -------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------- | ----- | --------- | ------ |
+| Open/close animation | Instant, as native `<details>`; `slotProps.transition.timeout: 0` | `Collapse` animates height (`timeout: 'auto'`); a capture or assertion right after a click must wait for the transition | None             |       | yes       | RE-234 |
 
 ## Consumer chunks
 
@@ -542,3 +541,11 @@ Heading handed to MUI (RE-232, step 5): the wrapper drops
 `h3.MuiAccordion-heading` (`all: unset`), one level-3 heading per item, named
 by its label. Both consumers render it under their dialog's `<h2>` title, and
 no UI test selected on the old `div`.
+
+Region handed to MUI (RE-233, step 5): the wrapper drops `slotProps.region`
+and gives each summary an `id` and `aria-controls` from one `useId` prefix
+and the item's index, so each panel is `role="region"` labelled by its
+summary, and an open one is a landmark named by its label. Item ids still
+never reach the DOM. The `ExpandedLightAndDark` story turns off axe's
+`landmark-unique`, since its Light and Dark panels repeat one accordion.
+No UI test selected on the panel.
