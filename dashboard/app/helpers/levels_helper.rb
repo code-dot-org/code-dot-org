@@ -209,6 +209,15 @@ module LevelsHelper
     # Unsafe to generate these twice, so use the cached version if it exists.
     return @app_options unless @app_options.nil?
 
+    # A Lab2 page reads only what lab2_options sends, and fetches its own
+    # channel; the rest of this method serves the legacy labs.
+    if @level.uses_lab2?
+      # The page layout's footer shows this.
+      view_options(unit_year: @script.get_course_version&.key) if @script
+      record_section_first_activity
+      return @app_options = lab2_options
+    end
+
     view_options(public_caching: @public_caching)
 
     # In general, we need to allocate a channel if a level is channel-backed.
@@ -391,25 +400,9 @@ module LevelsHelper
       end
     end
 
+    record_section_first_activity
+
     if current_user
-      section =
-        if @script
-          current_user.sections_as_student.detect {|s| s.script_id == @script.id} ||
-            current_user.sections_as_student.first
-        else
-          current_user.sections_as_student.first
-        end
-      if section && section.first_activity_at.nil?
-        section.first_activity_at = DateTime.now
-        # app_options is sometimes referenced from
-        # endpoints that are being redirected to the read
-        # connection (ScriptLevel#show, for example), so
-        # make sure that we're using the write connection
-        # here.
-        ActiveRecord::Base.connected_to(role: :writing) do
-          section.save(validate: false)
-        end
-      end
       @app_options[:experiments] =
         Experiment.get_all_enabled(user: current_user, script: @script).pluck(:name)
       @app_options[:usingTextModePref] = !!current_user.using_text_mode
@@ -420,6 +413,30 @@ module LevelsHelper
     end
 
     @app_options
+  end
+
+  # Stamps the student's section with the time of its first level view.
+  def record_section_first_activity
+    return unless current_user
+
+    section =
+      if @script
+        current_user.sections_as_student.detect {|s| s.script_id == @script.id} ||
+          current_user.sections_as_student.first
+      else
+        current_user.sections_as_student.first
+      end
+    return unless section && section.first_activity_at.nil?
+
+    section.first_activity_at = DateTime.now
+    # app_options is sometimes referenced from
+    # endpoints that are being redirected to the read
+    # connection (ScriptLevel#show, for example), so
+    # make sure that we're using the write connection
+    # here.
+    ActiveRecord::Base.connected_to(role: :writing) do
+      section.save(validate: false)
+    end
   end
 
   # Helper that renders the _apps_dependencies partial with a configuration
@@ -724,7 +741,6 @@ module LevelsHelper
     end
     app_options[:share] = level_options[:share] if level_options[:share]
     app_options[:is_building_quiz_questions] = level_options[:is_building_quiz_questions] if level_options[:is_building_quiz_questions]
-    app_options[:public_caching] = @public_caching
     if @script_level&.lesson
       app_options[:theme] = @script_level.lesson.get_background_for_user(current_user)
     elsif @level.uses_theme_preference? && current_user
