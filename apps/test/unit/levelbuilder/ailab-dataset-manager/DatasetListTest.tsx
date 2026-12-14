@@ -127,6 +127,9 @@ describe('DatasetList', () => {
       _method: 'delete',
       authenticity_token: 'token-1',
     });
+
+    fireEvent.submit(confirm);
+    expect(confirm).toBeDisabled();
   });
 
   it('warns about student projects when the dataset picker shows the dataset', () => {
@@ -174,6 +177,8 @@ describe('DatasetList', () => {
     renderList();
     const showAll = {name: 'Show all datasets'};
     expect(screen.queryByRole('button', showAll)).not.toBeInTheDocument();
+    search('  ');
+    expect(screen.queryByRole('button', showAll)).not.toBeInTheDocument();
 
     search('bird');
     choose('Dataset picker', 'hidden');
@@ -188,6 +193,7 @@ describe('DatasetList', () => {
 
   it('says so when no dataset is saved', () => {
     renderList([]);
+    choose('Dataset picker', 'hidden');
 
     expect(
       screen.getByText('No datasets have been saved yet.')

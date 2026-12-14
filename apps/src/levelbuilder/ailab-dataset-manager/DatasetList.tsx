@@ -65,11 +65,12 @@ function matchesFilters(
 const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [datasetToDelete, setDatasetToDelete] = useState<ListedDataset>();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const matchingDatasets = datasets.filter(dataset =>
     matchesFilters(dataset, filters)
   );
-  const isFiltered = Object.values(filters).some(value => value !== '');
+  const isFiltered = Object.values(filters).some(value => value.trim() !== '');
   const setFilter =
     (name: keyof DatasetFilters) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -129,9 +130,9 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
 
       {matchingDatasets.length === 0 ? (
         <Typography variant="body2">
-          {isFiltered
-            ? 'No datasets match this search.'
-            : 'No datasets have been saved yet.'}
+          {datasets.length === 0
+            ? 'No datasets have been saved yet.'
+            : 'No datasets match this search.'}
         </Typography>
       ) : (
         <table className={styles.datasets}>
@@ -214,7 +215,11 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
       )}
 
       {datasetToDelete && (
-        <form method="post" action={`${LIST_PATH}/${datasetToDelete.id}`}>
+        <form
+          method="post"
+          action={`${LIST_PATH}/${datasetToDelete.id}`}
+          onSubmit={() => setIsDeleting(true)}
+        >
           <input type="hidden" name="_method" value="delete" />
           <RailsAuthenticityToken />
           <Dialog
@@ -225,7 +230,11 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
                 ? FILES_REMOVED
                 : `${FILES_REMOVED} ${PICKER_WARNING}`
             }
-            primaryButtonProps={{type: 'submit', children: 'Delete'}}
+            primaryButtonProps={{
+              type: 'submit',
+              children: 'Delete',
+              disabled: isDeleting,
+            }}
             secondaryButtonProps={{
               children: 'Cancel',
               onClick: closeDeleteDialog,

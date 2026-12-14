@@ -49,7 +49,6 @@ class Ailab < Level
     AilabDatasets.all.pluck('id')
   end
 
-  # The levels whose mode names each dataset, legacy levels included.
   def self.levels_by_dataset_id
     all.each_with_object({}) do |level, levels|
       level.mode_dataset_ids.each {|id| (levels[id] ||= []) << level}

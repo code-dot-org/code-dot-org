@@ -71,7 +71,6 @@ class AilabDatasetsController < ApplicationController
     @levels_by_dataset_id.fetch(dataset_id, [])
   end
 
-  # Why the dataset cannot be deleted, or nil if it can.
   private def deletion_blocker(dataset)
     'A level names this dataset. Remove it from that level first.' if levels_naming(dataset['id']).any?
   end
