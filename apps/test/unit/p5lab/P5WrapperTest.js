@@ -177,3 +177,38 @@ describe('P5Wrapper.preloadAnimations', () => {
     expect(laterP5._predefinedSpriteAnimations).toBeUndefined();
   });
 });
+
+describe('P5Wrapper.startExecution', () => {
+  const realP5 = window.p5;
+  afterEach(() => {
+    window.p5 = realP5;
+  });
+
+  it('hands the preload handler the p5 that is preloading', () => {
+    const made = [];
+    window.p5 = function (sketch) {
+      const p5 = {
+        _onblur: jest.fn(),
+        registerPreloadMethod: jest.fn(),
+        gamelabPreload: jest.fn(),
+      };
+      made.push(p5);
+      sketch(p5);
+    };
+    const wrapper = {
+      setP5FrameRate: jest.fn(),
+      onExecutionStarting: jest.fn(),
+      onPreload: jest.fn(() => false),
+      onSetup: jest.fn(),
+      onDraw: jest.fn(),
+    };
+
+    P5Wrapper.prototype.startExecution.call(wrapper);
+    P5Wrapper.prototype.startExecution.call(wrapper);
+    made[0].preload();
+
+    expect(wrapper.p5).toBe(made[1]);
+    expect(wrapper.onPreload).toHaveBeenCalledWith(made[0]);
+    expect(made[0].gamelabPreload).toHaveBeenCalledTimes(1);
+  });
+});

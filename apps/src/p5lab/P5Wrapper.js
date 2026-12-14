@@ -81,7 +81,8 @@ P5Wrapper.baseP5loadImage = null;
  * @param {!Function} options.gameLab instance of parent GameLab object
  * @param {Number} [options.scale] Scale ratio of containing element (<1 is small)
  * @param {!Function} options.onExecutionStarting callback to run during p5 init
- * @param {!Function} options.onPreload callback to run during preload()
+ * @param {!Function} options.onPreload callback to run during preload(),
+ *   given the p5 that is preloading
  * @param {!Function} options.onSetup callback to run during setup()
  * @param {!Function} options.onDraw callback to run during each draw()
  * @param {boolean} options.spritelab Whether this is a spritelab instance
@@ -332,7 +333,7 @@ P5Wrapper.prototype.startExecution = function () {
       }.bind(p5obj);
 
       p5obj.preload = function () {
-        if (!this.onPreload()) {
+        if (!this.onPreload(p5obj)) {
           // If onPreload() returns false, it means that the preload phase has
           // not completed, so we need to grab increment p5's preloadCount by
           // calling the gamelabPreload() method.

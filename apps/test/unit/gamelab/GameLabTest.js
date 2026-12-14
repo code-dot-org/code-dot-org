@@ -134,4 +134,26 @@ describe('GameLab', () => {
       });
     });
   });
+
+  describe('preloadLabAssets', () => {
+    it('loads animations on the p5 it was given', async () => {
+      const animationList = {orderedKeys: [], propsByKey: {}};
+      registerReducers({animationList: (state = animationList) => state});
+      const p5 = {};
+      const lab = {
+        level: {pauseAnimationsByDefault: true},
+        p5Wrapper: {p5: null, preloadAnimations: sinon.spy()},
+        preloadAnimations_: GameLab.prototype.preloadAnimations_,
+        whenAnimationsAreReady: () => Promise.resolve(),
+      };
+
+      await GameLab.prototype.preloadLabAssets.call(lab, p5);
+
+      expect(lab.p5Wrapper.preloadAnimations).to.have.been.calledWith(
+        p5,
+        animationList,
+        true
+      );
+    });
+  });
 });

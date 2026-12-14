@@ -194,4 +194,29 @@ describe('SpriteLab', () => {
       });
     });
   });
+
+  describe('preloadLabAssets', () => {
+    it('loads images on the p5 it was given', async () => {
+      const animationList = {orderedKeys: [], propsByKey: {}};
+      registerReducers({animationList: (state = animationList) => state});
+      const p5 = {};
+      const lab = {
+        p5Wrapper: {
+          p5: null,
+          preloadSpriteImages: jest.fn(),
+          preloadBackgrounds: jest.fn(),
+        },
+        preloadSpriteImages_: SpriteLab.prototype.preloadSpriteImages_,
+        whenAnimationsAreReady: () => Promise.resolve(),
+      };
+
+      await SpriteLab.prototype.preloadLabAssets.call(lab, p5);
+
+      expect(lab.p5Wrapper.preloadSpriteImages).toHaveBeenCalledWith(
+        p5,
+        animationList
+      );
+      expect(lab.p5Wrapper.preloadBackgrounds).toHaveBeenCalledWith(p5);
+    });
+  });
 });
