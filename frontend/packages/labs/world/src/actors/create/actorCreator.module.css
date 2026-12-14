@@ -115,6 +115,12 @@
   image-rendering: pixelated;
 }
 
+/* A sheet's first cell, drawn as a background. */
+.picture span:not(.initial) {
+  flex: none;
+  image-rendering: pixelated;
+}
+
 .initial {
   color: #e8eaed;
   font-size: 24px;

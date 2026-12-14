@@ -17,6 +17,7 @@ import {buttonActor} from './button';
 import {COIN_ANIMATION, coinActor} from './coin';
 import {DOOR_SPRITE, doorActor} from './door';
 import {dropdownActor} from './dropdown';
+import {ENERGY_ORB_SPRITE, energyOrbActor} from './energyOrb';
 import {GROUND_SPRITE, groundActor} from './ground';
 import {healthBarActor} from './healthBar';
 import {imageActor} from './image';
@@ -50,7 +51,6 @@ import {
   stonePlateActor,
 } from './rewards';
 import {scrollViewActor} from './scrollView';
-import {shotActor} from './shot';
 import {sliderActor} from './slider';
 import {speechBoxActor} from './speechBox';
 import {speechBubbleActor} from './speechBubble';
@@ -370,16 +370,17 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     contents: coinActor,
   },
   {
-    id: 'shot',
+    id: 'energy-orb',
     for: 'game',
-    name: 'Shot',
+    name: 'Energy Orb',
     description:
-      'A small bright square that flies, hits, hurts, and disappears a few seconds later. Something for a shooter to send \u2014 repaint it, or give it a picture of your own.',
+      'A glowing ball that flies, hits, hurts, and disappears a few seconds later. Something for a shooter to send \u2014 repaint it, or give it a picture of your own.',
     // The four things a shot is made of, one rule each: it moves, it can be
     // hit, it hurts what it hits, and it goes away. `Deals Damage` brings
     // `Can Collide` on its own account; naming both is what the file says.
     requires: ['Physics', 'Collisions', 'Expiry', 'Health'],
-    contents: shotActor,
+    sprites: [ENERGY_ORB_SPRITE],
+    contents: energyOrbActor,
   },
   {
     id: 'player',

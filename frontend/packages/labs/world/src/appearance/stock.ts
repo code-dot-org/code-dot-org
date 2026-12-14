@@ -422,6 +422,12 @@ export const STOCK_SPRITES: readonly StockSprite[] = [
     dataUrl: image('leverOn'),
   },
   {
+    id: 'energyOrb',
+    name: 'Energy Orb',
+    description: 'A glowing blue ball with sparks coming off it, for a shot.',
+    dataUrl: image('energyOrb'),
+  },
+  {
     id: 'teleportPad',
     name: 'Teleport Pad',
     description:

@@ -50,12 +50,14 @@ import {labActions, useAppSelector} from '@code-dot-org/lab/redux';
 
 import {setActorDeleteHandler} from '../actors/actorDelete';
 import {isUnder, type PaletteTab} from '../actors/actorPurpose';
+import {purposeOf} from '../actors/actorPurpose';
 import {setActorCreateHandler} from '../actors/create/actorCreate';
 import {ActorCreator, type ActorDraft} from '../actors/create/ActorCreator';
 import {lookOf, withLook, withScale} from '../actors/create/actorLook';
 import {newActorFile} from '../actors/create/newActor';
 import {importStockActor} from '../actors/importStockActor';
 import {STOCK_ACTORS, stockActorById} from '../actors/stock';
+import {stockActorPicture} from '../actors/stock/picture';
 import {offersActor, useAppBuilder} from '../appBuilder';
 import {chooseImageGenerator} from '../appearance/generate/chooseImageGenerator';
 import type {
@@ -74,7 +76,7 @@ import {authoredName} from '../blockly/projectModules';
 import {folderIn, withRandomIds} from '../projectWrite';
 import {useQuestHoldsActor} from '../quests/questsContext';
 import {resolveRuleContents} from '../rules/ruleReference';
-import {modulePathOf} from '../runtime/fileIds';
+import {refFor,modulePathOf} from '../runtime/fileIds';
 import {
   fileIdAt,
   filePath,
@@ -979,23 +981,39 @@ export const FileMenus = () => {
   const copyable = useMemo(
     () =>
       creating
-        ? filesIn(ACTORS_FOLDER).map(({file, name}) => {
-            const key = (filePath(ops.source, file.id) ?? file.name).replace(
-              /\.[^./]+$/,
-              '',
-            );
-            return {
-              fileId: file.id,
-              name,
-              picture:
-                actorIconImage(actorIcon(key) ?? '') ?? actorThumbnail(key),
-              // What it is drawn as, so the picture step opens on the answer
-              // this actor already gives (`create/actorLook`).
-              look: lookOf(file.contents ?? ''),
-            };
-          })
+        ? filesIn(ACTORS_FOLDER)
+            // An interface's wizard copies interface actors, and no other does.
+            .filter(
+              ({file}) =>
+                (purposeOf(file.contents) === 'interface') ===
+                (creatingFor === 'interface'),
+            )
+            .map(({file, name}) => {
+              const key = (filePath(ops.source, file.id) ?? file.name).replace(
+                /\.[^./]+$/,
+                '',
+              );
+              const look = lookOf(file.contents ?? '');
+              return {
+                fileId: file.id,
+                name,
+                // The stage's thumbnails are filed by the kind's id.
+                picture:
+                  actorIconImage(actorIcon(key) ?? '') ??
+                  actorThumbnail(refFor(projectFiles(ops.source), key)) ??
+                  actorThumbnail(key) ??
+                  (look?.kind === 'sprite'
+                    ? filesIn(SPRITES_FOLDER).find(
+                        each => each.file.name === look.value,
+                      )?.file.url
+                    : undefined),
+                // What it is drawn as, so the picture step opens on the answer
+                // this actor already gives (`create/actorLook`).
+                look,
+              };
+            })
         : [],
-    [creating, filesIn, ops.source],
+    [creating, creatingFor, filesIn, ops.source],
   );
 
   // In App Builder, the controls only (`appBuilder`).
@@ -1015,6 +1033,7 @@ export const FileMenus = () => {
             id: actor.id,
             name: actor.name,
             description: actor.description,
+            picture: stockActorPicture(actor),
             look: lookOf(actor.contents),
           }))
         : [],

@@ -21,7 +21,8 @@
 // whatever it was turned toward. Two rows a learner composes rather than one
 // that asks two questions, which is the shelf's rule (specs/ENHANCEMENTS.md).
 //
-// The library holds a Shot for the question this asks (`actors/stock/shot`),
+// The library holds an Energy Orb for the question this asks
+// (`actors/stock/energyOrb`),
 // which is the bullet most projects want and the one the import shelf offers.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';

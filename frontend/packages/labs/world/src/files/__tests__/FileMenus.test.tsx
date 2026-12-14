@@ -95,6 +95,13 @@ const SOURCE: MultiFileSource = {
       contents: actorDocument({name: 'Coin'}),
       folderId: 'f2',
     },
+    g: {
+      id: 'g',
+      name: 'meter.actor',
+      language: 'actor',
+      contents: actorDocument({name: 'Meter', for: 'interface'}),
+      folderId: 'f2',
+    },
     e: {
       id: 'e',
       // A backdrop, which is bytes on a URL rather than text: what makes it a
@@ -579,6 +586,35 @@ describe('the Actor Creator, asked for from the scene', () => {
       source: MultiFileSource;
     };
     expect(written.source.files.a.active).toBe(true);
+  });
+
+  it('offers a game’s actors to copy, and an interface’s only from its tab', async () => {
+    const {unmount} = render(<FileMenus />);
+    void requestActorCreate();
+    fireEvent.click(await screen.findByText('Copy one of mine'));
+    expect(screen.getByRole('button', {name: 'Coin'})).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Meter'})).toBeNull();
+    unmount();
+
+    render(<FileMenus />);
+    void requestActorCreate('interface');
+    fireEvent.click(await screen.findByText('Copy one of mine'));
+    expect(screen.getByRole('button', {name: 'Meter'})).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: 'Coin'})).toBeNull();
+  });
+
+  it('shows a template by its picture', async () => {
+    render(<FileMenus />);
+    void requestActorCreate();
+    fireEvent.click(await screen.findByText('Start from a template'));
+    const tile = (name: string) => screen.getByRole('button', {name});
+    expect(tile('Key').querySelector('img')).not.toBeNull();
+    // An animated one, by its first frame.
+    expect(
+      tile('Coin').querySelector<HTMLElement>('span[style]')?.style
+        .backgroundImage,
+    ).toContain('data:image/png');
+    expect(tile('Energy Orb').querySelector('img')).not.toBeNull();
   });
 
   it('from the Interface tab, offers interface templates and asks no picture', async () => {

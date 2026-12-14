@@ -2186,7 +2186,8 @@ export const TILES: readonly Tile[] = [
       {kind: 'rule', id: 'expires'},
       // …and something to send: the library's bullet, for a shooter that has
       // none of its own yet.
-      {kind: 'actor', id: 'shot'},
+      {kind: 'actor', id: 'energy-orb'},
+      {kind: 'asset', id: 'energyOrb'},
     ],
     check: {
       kind: 'outcome',

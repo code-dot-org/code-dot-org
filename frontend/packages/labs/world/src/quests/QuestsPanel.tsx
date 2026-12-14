@@ -8,6 +8,8 @@ import {useId, useState} from 'react';
 import {MuiDialog as Dialog} from '@code-dot-org/component-library/dialog';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 
+import {cellStyle} from '../actors/stock/picture';
+
 import styles from './quests.module.css';
 import {useQuests} from './questsContext';
 import {QuestSteps} from './QuestSteps';
@@ -40,14 +42,7 @@ const Reward = ({state}: {state: QuestState}) => {
               title={picture.name}
             >
               {picture.cell ? (
-                <span
-                  style={{
-                    width: picture.cell.width,
-                    height: picture.cell.height,
-                    backgroundImage: `url(${picture.url})`,
-                    backgroundPosition: `-${picture.cell.inset}px -${picture.cell.inset}px`,
-                  }}
-                />
+                <span style={cellStyle(picture)} />
               ) : (
                 <img src={picture.url} alt="" />
               )}

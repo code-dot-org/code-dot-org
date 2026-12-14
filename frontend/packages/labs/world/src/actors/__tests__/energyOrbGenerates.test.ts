@@ -13,7 +13,10 @@ import {stockActorById} from '../stock';
 
 /** The empty scenario with a Shot imported and one line placing it. */
 const withAShotInIt = () => {
-  const {source} = importStockActor(EMPTY_APP_PROJECT, stockActorById('shot')!);
+  const {source} = importStockActor(
+    EMPTY_APP_PROJECT,
+    stockActorById('energy-orb')!,
+  );
   const world = Object.values(source.files).find(
     file => file.name === 'main.screen',
   )!;
@@ -31,7 +34,7 @@ const withAShotInIt = () => {
                 next: {
                   block: {
                     type: 'world_add_actor',
-                    fields: {ACTOR: 'actors/shot'},
+                    fields: {ACTOR: 'actors/energy-orb'},
                   },
                 },
               },

@@ -203,8 +203,7 @@ Plus the shape tokens, which is most of what separates one style from another:
 
 The Progress Bar's `#e04040` and `#301820` are deliberately NOT on this list.
 A health bar's red is a game's colour, not an interface's, and it is already a
-per-instance property a project sets. The Shot's `#ffd23f` is the same: that
-is a game actor, and the kit stops at the interface.
+per-instance property a project sets. The kit stops at the interface.
 
 ## The painter has to grow three things first
 
@@ -666,8 +665,7 @@ theme of ⟨that button⟩ to ⟨styles/danger⟩` works while the game runs. A
   outlived it.)
 - **No gradients.** Flat fills with elevation, which is what current interface
   design does anyway and what the painter can reach without a new command.
-- **Nothing for game actors.** The Progress Bar's red and the Shot's yellow
-  stay literal. The kit stops at the interface.
+- **Nothing for game actors.** The Progress Bar's red stays literal. The kit stops at the interface.
 - **No style for the scene editor's own chrome**, which is React and CSS and has
   nothing to do with this.
 

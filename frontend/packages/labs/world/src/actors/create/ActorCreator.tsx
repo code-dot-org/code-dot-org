@@ -91,6 +91,7 @@ import {
   enhanceWith,
   type EnhanceTarget,
 } from '../enhance/enhancements';
+import {cellStyle, type StockPicture} from '../stock/picture';
 
 import styles from './actorCreator.module.css';
 import type {ActorLook} from './actorLook';
@@ -131,6 +132,8 @@ export interface ActorTemplate {
   id: string;
   name: string;
   description: string;
+  /** A picture to draw it by: its first sprite, where it has one. */
+  picture?: StockPicture;
   /** …and the same, read off the workspace the import copies. */
   look?: ActorLook;
 }
@@ -595,19 +598,24 @@ export const ActorCreator = ({
   };
 
   /** What the chosen door asks next, as tiles. */
-  const choices =
+  const choices: Array<{
+    value: string;
+    name: string;
+    picture?: StockPicture;
+    title: string;
+  }> =
     origin === 'copy'
       ? actors.map(one => ({
           value: one.fileId,
           name: one.name,
-          picture: one.picture,
+          picture: one.picture ? {url: one.picture} : undefined,
           title: one.name,
         }))
       : origin === 'template'
         ? templates.map(one => ({
             value: one.id,
             name: one.name,
-            picture: undefined,
+            picture: one.picture,
             title: `${one.name} — ${one.description}`,
           }))
         : [];
@@ -718,8 +726,10 @@ export const ActorCreator = ({
                           onClick={() => setSource(choice.value)}
                         >
                           <span className={styles.picture}>
-                            {choice.picture ? (
-                              <img src={choice.picture} alt="" />
+                            {choice.picture?.cell ? (
+                              <span style={cellStyle(choice.picture)} />
+                            ) : choice.picture ? (
+                              <img src={choice.picture.url} alt="" />
                             ) : (
                               <span
                                 className={styles.initial}

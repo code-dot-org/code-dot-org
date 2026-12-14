@@ -36,9 +36,9 @@ const at = (source: Source, path: string) => {
 };
 
 /** A room's worth of actors, with the library's Shot to send. */
-const project = () => withActors('coin', 'player', 'ground', 'shot');
+const project = () => withActors('coin', 'player', 'ground', 'energy-orb');
 /** The Coin, turned into a turret that sends Shots. */
-const armed = () => shootsAt.apply(project(), COIN, 'actors/shot');
+const armed = () => shootsAt.apply(project(), COIN, 'actors/energy-orb');
 
 describe('the shoots-whenever row, as edits', () => {
   it('writes the firing and the sending, and the rules under both', () => {
@@ -53,7 +53,7 @@ describe('the shoots-whenever row, as edits', () => {
     expect(coin).toContain('world_on_Zapping_HasRechargedEvent');
     expect(coin).toContain('world_do_Zapping_MakeZapAction');
     expect(coin).toContain('world_on_Zapping_ZapsEvent');
-    expect(coin).toContain('"ACTOR": "actors/shot"');
+    expect(coin).toContain('"ACTOR": "actors/energy-orb"');
     expect(at(after, 'rules/zaps.rule')).toBeTruthy();
     expect(at(after, 'rules/expires.rule')).toBeTruthy();
   });
@@ -67,9 +67,9 @@ describe('the shoots-whenever row, as edits', () => {
 
   it('does nothing the second time', () => {
     const once = armed();
-    expect(shootsAt.applied(once, COIN, 'actors/shot')).toBe(true);
+    expect(shootsAt.applied(once, COIN, 'actors/energy-orb')).toBe(true);
     expect(
-      at(shootsAt.apply(once, COIN, 'actors/shot'), 'actors/coin.actor'),
+      at(shootsAt.apply(once, COIN, 'actors/energy-orb'), 'actors/coin.actor'),
     ).toBe(at(once, 'actors/coin.actor'));
   });
 
@@ -80,7 +80,7 @@ describe('the shoots-whenever row, as edits', () => {
     expect(coin.match(/world_on_Zapping_ZapsEvent/g)).toHaveLength(1);
     expect(coin.match(/world_on_Zapping_HasRechargedEvent/g)).toHaveLength(1);
     expect(coin).toContain('"ACTOR": "actors/ground"');
-    expect(shootsAt.applied(again, COIN, 'actors/shot')).toBe(false);
+    expect(shootsAt.applied(again, COIN, 'actors/energy-orb')).toBe(false);
     expect(shootsAt.applied(again, COIN, 'actors/ground')).toBe(true);
   });
 
@@ -168,7 +168,7 @@ describe('the shoots-whenever row, played', () => {
     ).world;
 
   const shots = (world: World) =>
-    [...world.actors].filter(actor => actor.type === 'actors/shot');
+    [...world.actors].filter(actor => actor.type === 'actors/energy-orb');
   const coin = (world: World) =>
     [...world.actors].find(actor => actor.type === 'actors/coin')!;
 

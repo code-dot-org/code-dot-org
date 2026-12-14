@@ -108,6 +108,8 @@ export const SPRITE_NAMES = [
   // A teleport pad: a low base with a glowing ring on top, so it reads as
   // something to stand on and as nothing like a plate.
   'teleportPad',
+  // Something to shoot: round, so it has no way it must face.
+  'energyOrb',
   // Three floors that do something to you (rules/surfaces). Each fills the
   // cell the way `ground` does, so a row of them lies flat and what you can
   // see is what acts on you — and each is told apart by COLOR before shape,
@@ -1075,6 +1077,17 @@ const STATIC = {
   },
   leverOn(c) {
     leverDrawing(c, 1);
+  },
+  energyOrb(c) {
+    c.disc(16, 16, 9, [36, 70, 150]); // the glow's edge
+    c.disc(16, 16, 7.5, [60, 140, 230]); // the glow
+    c.disc(16, 16, 5.5, [120, 215, 255]); // the ball
+    c.disc(15, 15, 3, [215, 248, 255]); // lit from within
+    c.rect(13, 13, 2, 2, [255, 255, 255]); // and a glint
+    // Sparks thrown off it.
+    c.rect(5, 9, 1, 1, [150, 225, 255]);
+    c.rect(26, 21, 1, 1, [150, 225, 255]);
+    c.rect(24, 6, 1, 1, [150, 225, 255]);
   },
   teleportPad(c) {
     // An ellipse is a squashed circle, as many points as reads round here.
