@@ -5,7 +5,7 @@
 
 import {ellipsify} from '@cdo/apps/utils';
 
-import {APP_HEIGHT, APP_WIDTH} from '../../constants';
+import {APP_HEIGHT, APP_WIDTH, BubbleType} from '../../constants';
 
 // p5's own text rendering, the parts the drawing uses.
 interface BubbleCanvas {
@@ -378,7 +378,7 @@ function thinkShapes(p5: BubbleCanvas, layout: BubbleLayout): void {
 
 /**
  * Draws a bubble for `text` over a sprite whose top center is (spriteX,
- * spriteY), kept inside `view`; `bubbleType` 'think' trails circles instead
+ * spriteY), kept inside `view`; `BubbleType.THINK` trails circles instead
  * of a tail.
  */
 export function drawSpeechBubble(
@@ -407,7 +407,7 @@ export function drawSpeechBubble(
   p5.strokeWeight(STROKE);
   p5.strokeJoin(p5.ROUND);
   p5.fill(FILL);
-  if (bubbleType === 'think') {
+  if (bubbleType === BubbleType.THINK) {
     thinkShapes(p5, layout);
   } else {
     sayPath(p5, layout);
@@ -428,4 +428,18 @@ export function drawSpeechBubble(
   );
   p5.pop();
   return layout;
+}
+
+/** A bubble as a screen reader hears it: who speaks, then the words. */
+export function spokenBubble(
+  speaker: string | undefined,
+  text: string,
+  bubbleType?: string
+): string {
+  if (!speaker || !text.trim()) {
+    return text;
+  }
+  return `${speaker} ${
+    bubbleType === BubbleType.THINK ? 'thinks' : 'says'
+  }: ${text}`;
 }

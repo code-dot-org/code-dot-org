@@ -12,7 +12,9 @@ module Services
 
       def call
         ActiveRecord::Base.transaction do
-          user.authentication_options << rehydrated_user.authentication_options.first
+          auth_option = rehydrated_user.authentication_options.first
+          # `<<` returns false, without raising, when the record fails validation.
+          raise ActiveRecord::RecordInvalid, auth_option unless user.authentication_options << auth_option
           if rehydrated_user.lti_user_identities.empty?
             Services::Lti.create_lti_user_identity(user)
           else

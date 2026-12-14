@@ -51,6 +51,8 @@
     left_align: left_align,
     show_ai_analysis: show_ai_analysis,
     responses: responses,
+    # The redux roster may not be loaded yet, e.g. under ta-teacher-panel until the drawer opens.
+    student_count: @section&.students&.count,
     answer_is_visible: answer_is_visible,
     teacher_markdown: teacher_markdown,
     reportingData: {
