@@ -13,6 +13,7 @@ class AilabDatasetsController < ApplicationController
 
   # GET /ailab_datasets
   def index
+    view_options(full_width: true)
     @datasets = AilabDatasets.all.sort_by {|dataset| dataset['id'].downcase}.map {|dataset| list_entry(dataset)}
   end
 

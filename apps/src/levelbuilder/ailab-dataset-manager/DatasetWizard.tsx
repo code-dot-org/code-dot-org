@@ -114,6 +114,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   const [upload, setUpload] = useState<Upload>();
   const [uploadError, setUploadError] = useState<string>();
   const [loadFailed, setLoadFailed] = useState(false);
+  const [savingMakesCopy, setSavingMakesCopy] = useState(isBundled);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -151,14 +152,16 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
 
   const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});
 
-  const addSavedDataset = ({id, name}: DatasetDraft) =>
+  const addSavedDataset = ({id, name}: DatasetDraft) => {
     setDatasets(known => [
       ...known.filter(dataset => dataset.id !== id),
       {id, name: name.trim()},
     ]);
+    setSavingMakesCopy(false);
+  };
   const otherDatasets = datasets.filter(({id}) => id !== savedDataset?.id);
   const isOpeningSavedDataset = !!savedDataset && !upload;
-  const saveEffect = isBundled
+  const saveEffect = savingMakesCopy
     ? 'Saving makes a saved copy of this bundled dataset, which lab2 levels use in its place.'
     : 'Saving replaces the files of this dataset.';
 

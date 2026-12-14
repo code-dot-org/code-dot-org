@@ -314,6 +314,19 @@ describe('DatasetWizard', () => {
       expect(screen.queryByText(/Legacy levels/)).not.toBeInTheDocument();
     });
 
+    it('says that saving replaces the files once the saved copy exists', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      renderEditor({isBundled: true});
+      fireEvent.click(
+        await screen.findByRole('button', {name: 'Save dataset'})
+      );
+      await screen.findByText(/The dataset is saved/);
+
+      expect(
+        screen.getByText(/Saving replaces the files of this dataset/)
+      ).toBeInTheDocument();
+    });
+
     it('lists the legacy levels that keep the bundled version of a saved copy', async () => {
       renderEditor({legacyLevelNames: ['Pets Intro', 'Pets Quiz']});
       await screen.findByRole('textbox', {name: /^Dataset ID/});

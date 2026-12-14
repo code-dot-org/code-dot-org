@@ -251,6 +251,9 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to '/ailab_datasets'
     assert_equal 'Birds was deleted.', flash[:notice]
     assert_nil AilabDatasets.stored('birds')
+
+    follow_redirect!
+    assert_select '.alert-success', 'Birds was deleted.'
   end
 
   test "destroy refuses a dataset that a level uses" do
