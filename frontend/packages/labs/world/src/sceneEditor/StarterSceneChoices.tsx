@@ -4,22 +4,18 @@
 // (specs/STARTER_MODE_PLAN.md). The scene's counterpart to `StarterChoices`;
 // it writes what the scene's inspector would (`BackgroundField`).
 
-import {Button, Typography} from '@mui/material';
+import {Typography} from '@mui/material';
 
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
-import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 
-import {requestAppearanceImport} from '../appearance/appearanceImport';
-import {label} from '../blockly/label';
 import {ColorSwatch} from '../colorPicker/ColorField';
 import {DEFAULT_SCENE_COLOR} from '../engine/core/sceneColor';
 
 import styles from './sceneEditor.module.css';
 import type {SceneSlotDoc} from './sceneModel';
+import {StarterBackgroundButton} from './StarterBackgroundButton';
 import type {StarterSceneSize} from './starterChoices';
 import {StarterEffectButton, type StarterEffect} from './StarterEffectButton';
-import {useAfterImport} from './useAfterImport';
 
 export interface StarterSceneChoicesProps {
   /** The background as the scene says it, or nothing. */
@@ -51,9 +47,6 @@ export const StarterSceneChoices = ({
   sceneSize,
   onSceneSize,
 }: StarterSceneChoicesProps) => {
-  const importThen = useAfterImport(backgrounds, file =>
-    onBackground({sprite: file}),
-  );
   const picture = slot?.sprite || undefined;
   return (
     <div
@@ -63,23 +56,10 @@ export const StarterSceneChoices = ({
       data-testid="starter-scene-choices"
     >
       <div className={styles.starterChoice}>
-        <Typography variant="body4" component="span" aria-hidden>
-          Background
-        </Typography>
-        <SimpleDropdown
-          name="starter-background"
-          labelText="Background"
-          isLabelVisible={false}
-          size="xs"
-          selectedValue={picture ?? ''}
-          items={[
-            {value: '', text: 'Color'},
-            ...backgrounds.map(file => ({
-              value: file,
-              text: label(file.replace(/\.[^.]+$/, '')),
-            })),
-          ]}
-          onChange={event => onBackground({sprite: event.target.value})}
+        <StarterBackgroundButton
+          current={picture ?? ''}
+          backgrounds={backgrounds}
+          onChoose={file => onBackground({sprite: file})}
         />
         {!picture && (
           <ColorSwatch
@@ -89,17 +69,6 @@ export const StarterSceneChoices = ({
             onValue={value => onColor(value || undefined)}
           />
         )}
-        <Button
-          variant="outlined"
-          color="secondary"
-          size="small"
-          startIcon={<FontAwesomeV6Icon iconName="image" iconStyle="solid" />}
-          onClick={() =>
-            importThen(() => requestAppearanceImport('background'), undefined)
-          }
-        >
-          Get more…
-        </Button>
       </div>
       {picture && (
         <div className={styles.starterChoice} role="group" aria-label="Fit">

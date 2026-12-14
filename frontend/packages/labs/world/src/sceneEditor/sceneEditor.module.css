@@ -1283,3 +1283,17 @@
 .starterWaitingMark {
   color: #8a5a00;
 }
+
+/* The chooser's ways of making a background of one's own, above its grid. */
+.starterBackgroundMakes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The Color tile, which has no picture to show. */
+.starterBackgroundWord {
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

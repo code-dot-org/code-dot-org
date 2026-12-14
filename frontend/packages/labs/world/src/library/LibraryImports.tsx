@@ -42,6 +42,7 @@ import {purposeHere} from '../actors/PurposeFilter';
 import type {StockActor} from '../actors/stock';
 import {
   setAppearanceImportHandler,
+  setStockBackgroundHandler,
   type AppearanceKind,
 } from '../appearance/appearanceImport';
 import {BackgroundLibraryDialog} from '../appearance/BackgroundLibraryDialog';
@@ -52,10 +53,11 @@ import {
   importStockBackground,
   importStockSprite,
 } from '../appearance/importStock';
-import type {
-  StockAnimation,
-  StockBackground,
-  StockSprite,
+import {
+  stockBackground,
+  type StockAnimation,
+  type StockBackground,
+  type StockSprite,
 } from '../appearance/stock';
 import {effectWithheld} from '../blockly/domainBlocks';
 import {
@@ -162,6 +164,8 @@ export const LibraryImports = () => {
   // the dialog opened.
   const sourcesRef = useRef(currentSources);
   sourcesRef.current = currentSources;
+  const updateSourcesRef = useRef(updateSources);
+  updateSourcesRef.current = updateSources;
 
   /** A shelf, and the promise the asker waits on while it is open. */
   const open = useCallback(
@@ -193,6 +197,21 @@ export const LibraryImports = () => {
     );
     setSoundImportHandler(() => open('sound'));
     setAppearanceImportHandler(kind => open(kind));
+    setStockBackgroundHandler(async id => {
+      const chosen = stockBackground(id);
+      if (!chosen) {
+        return undefined;
+      }
+      const dataUrl = await fetchStockBackground(chosen);
+      const {source, value} = importStockBackground(
+        sourcesRef.current.source,
+        chosen,
+        dataUrl,
+      );
+      updateSourcesRef.current({...sourcesRef.current, source});
+      refreshFor(source);
+      return value;
+    });
     // Cleared on unmount so nothing can open a dialog that is no longer here.
     return () => {
       setEffectImportHandler(null);
@@ -206,6 +225,7 @@ export const LibraryImports = () => {
       setActorEnhanceHandler(null);
       setSoundImportHandler(null);
       setAppearanceImportHandler(null);
+      setStockBackgroundHandler(null);
     };
   }, [open]);
 

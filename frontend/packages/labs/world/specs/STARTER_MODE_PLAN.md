@@ -674,11 +674,16 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      was dragged. Front and behind are two buttons, since "in front" is
      against whatever overlaps, not a state to mark.
    - BUILT: the scene's choices (`StarterSceneChoices`). With nothing
-     selected, the same bar offers the scene's Background: Color, the
-     default, or one of the project's backgrounds by name. With Color, a
-     swatch beside it opens the picker, with no hex to type; with a
-     picture, Fit (Stretch, Tile) takes its place. Get more… opens the
-     backdrop library. It writes what the scene's inspector would: the back
+     selected, the same bar says the scene's Background on a button:
+     Color, the default, or a picture's name. The button opens a chooser
+     (`StarterBackgroundButton`): a grid of Color, then the pictures the
+     learner uploaded or drew, then every stock background, as though the
+     project held them all. A stock one is put in the project the first
+     time it is chosen. Above the grid, Upload… and Draw with AI… make a
+     background of the learner's own. With Color, a swatch beside the
+     button opens the picker, with no hex to type; with a picture, Fit
+     (Stretch, Tile) takes its place. It writes what the scene's inspector
+     would: the back
      layer's background, or a screen's own, and the scene's background
      color. The offset is not offered.
    - BUILT: on a line of its own under the background, Scene size: Small,

@@ -1,11 +1,14 @@
-import {act, fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
-const requestAppearanceImport = vi.fn((kind: string) =>
-  Promise.resolve(kind ? 'cave.png' : undefined),
+const requestStockBackground = vi.fn((id: string) =>
+  Promise.resolve<string | undefined>(`${id}.png`),
 );
 vi.mock('../../appearance/appearanceImport', () => ({
-  requestAppearanceImport: (kind: string) => requestAppearanceImport(kind),
+  requestStockBackground: (id: string) => requestStockBackground(id),
+}));
+vi.mock('../../files/useWorldSources', () => ({
+  useWorldSources: () => ({currentSources: {source: {files: {}, folders: {}}}}),
 }));
 
 const {StarterSceneChoices} = await import('../StarterSceneChoices');
@@ -29,15 +32,33 @@ const setup = (
 };
 
 describe('StarterSceneChoices', () => {
-  it('offers the project’s backgrounds by name, and a color', () => {
-    const {onBackground} = setup();
-    const choose = screen.getByLabelText('Background');
-    expect(screen.getByRole('option', {name: 'Dark Forest'})).toBeTruthy();
-    expect(screen.getByRole('option', {name: 'Color'})).toBeTruthy();
-    fireEvent.change(choose, {target: {value: 'darkForest.png'}});
-    expect(onBackground).toHaveBeenCalledWith({sprite: 'darkForest.png'});
-    fireEvent.change(choose, {target: {value: ''}});
-    expect(onBackground).toHaveBeenLastCalledWith({sprite: ''});
+  it('says the background on a button, and chooses one the project holds', () => {
+    const {onBackground} = setup({backgrounds: ['mine.png', 'cave.png']});
+    fireEvent.click(screen.getByRole('button', {name: 'Background: Color'}));
+    const tiles = within(screen.getByRole('dialog'))
+      .getAllByRole('button', {pressed: false})
+      .map(tile => tile.getAttribute('aria-label'));
+    // The color, then the learner's own, then the stock ones.
+    expect(
+      within(screen.getByRole('dialog')).getByRole('button', {pressed: true}),
+    ).toHaveAccessibleName('Color');
+    expect(tiles[0]).toBe('Mine');
+    expect(tiles.filter(name => name === 'Cave')).toHaveLength(1);
+    fireEvent.doubleClick(screen.getByRole('button', {name: 'Mine'}));
+    expect(onBackground).toHaveBeenCalledWith({sprite: 'mine.png'});
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(requestStockBackground).not.toHaveBeenCalled();
+  });
+
+  it('goes back to the color', () => {
+    const {onBackground} = setup({
+      slot: {sprite: 'cave.png'},
+      backgrounds: ['cave.png'],
+    });
+    fireEvent.click(screen.getByRole('button', {name: 'Background: Cave'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Color'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Choose'}));
+    expect(onBackground).toHaveBeenCalledWith({sprite: ''});
   });
 
   it('asks stretched or tiled only of a picture', () => {
@@ -57,10 +78,11 @@ describe('StarterSceneChoices', () => {
     expect(onBackground).toHaveBeenCalledWith({repeat: true});
   });
 
-  it('takes one brought in once the project has it', async () => {
+  it('brings a stock one in the first time it is chosen, then shows it', async () => {
     const {onBackground, view, props} = setup();
-    fireEvent.click(screen.getByRole('button', {name: /Get more/}));
-    expect(requestAppearanceImport).toHaveBeenCalledWith('background');
+    fireEvent.click(screen.getByRole('button', {name: 'Background: Color'}));
+    fireEvent.doubleClick(screen.getByRole('button', {name: 'Cave'}));
+    expect(requestStockBackground).toHaveBeenCalledWith('cave');
     await act(async () => {});
     expect(onBackground).not.toHaveBeenCalled();
     view.rerender(
@@ -70,6 +92,7 @@ describe('StarterSceneChoices', () => {
       />,
     );
     expect(onBackground).toHaveBeenCalledWith({sprite: 'cave.png'});
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('picks the color behind everything from a swatch, with no text', () => {

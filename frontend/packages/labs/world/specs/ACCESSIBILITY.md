@@ -1145,3 +1145,14 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   picture only, and nothing says in words what a play looked like beyond
   the description. For a viewer who asks for less motion no row plays;
   the stills stand.
+
+## The simple lab's background chooser (2026-12-14)
+
+- **A grid of pictures, each a button named for its background.** Reached
+  and chosen from the keyboard: a tile is pressed, then Choose. The names
+  of stock backgrounds are made from their file names ("Desert road"),
+  which say what a picture is of and nothing more.
+- **Gap: a background the learner uploaded or drew is named for its
+  file**, which is whatever the upload was called.
+- **Gap: nothing says a stock background is being fetched** beyond the
+  Choose button reading "Adding…".

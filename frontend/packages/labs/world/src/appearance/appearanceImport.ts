@@ -30,3 +30,12 @@ const seam = importSeam<[kind: AppearanceKind]>();
 
 export const setAppearanceImportHandler = seam.register;
 export const requestAppearanceImport = seam.request;
+
+const stock = importSeam<[id: string]>();
+
+export const setStockBackgroundHandler = stock.register;
+/**
+ * Put a stock background in the project without a dialog, and answer its file
+ * name. Rejects when its picture cannot be fetched.
+ */
+export const requestStockBackground = stock.request;
