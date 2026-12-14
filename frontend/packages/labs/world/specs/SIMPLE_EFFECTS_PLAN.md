@@ -34,11 +34,14 @@ its menu (2026-12-13): the full lab's effect library dialog, given the
 stock one-shots that fit an actor. Each row is the effect's still, name
 and description. The row pointed at or focused plays, again and again
 with a rest between. One a quest holds back is listed, locked, with the
-quest that pays it, and cannot be chosen. NOT BUILT: the effect shown on
-the picture of the actor the block acts on (a sample sprite is used); the
-same chooser for a kind's effect on its card and a scene's effect.
-The stock document is written into the module, so a project needs no
-`.effect` file. Pop brightens; it does not swell.
+quest that pays it, and cannot be chosen.
+
+A kind's effect on its card and a scene's effect beside Background are
+each a button that says the effect held and opens the same chooser, given
+the looping effects that fit, with a first row for none
+(`StarterEffectButton`). On a card each effect is shown on the kind's own
+picture. NOT BUILT: a `play` block's chooser shows a sample sprite, not
+the actor the block acts on.
 
 The full lab's effects are `.effect` files: a node graph compiled to a
 shader, with knobs, added to an actor or a place by blocks

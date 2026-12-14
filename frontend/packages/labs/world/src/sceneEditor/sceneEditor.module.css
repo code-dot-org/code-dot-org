@@ -877,6 +877,13 @@
   gap: 8px;
 }
 
+/* A kind's effect on its card: the word, then the button that says it. */
+.starterEffect {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .starterChannel > svg {
   flex: none;
   margin-bottom: 8px;

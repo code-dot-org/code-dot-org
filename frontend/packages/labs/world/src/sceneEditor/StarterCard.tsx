@@ -18,7 +18,7 @@ import {STARTER_VERBS} from '../starterMode';
 import {ChannelSwatch} from './ChannelMenu';
 import {CHANNEL_PALETTE, channelNamed, channelSaid} from './channels';
 import styles from './sceneEditor.module.css';
-import type {StarterEffectChoice} from './starterEffects';
+import {StarterEffectButton, type StarterEffect} from './StarterEffectButton';
 import {StarterVerbDialog} from './StarterVerbDialog';
 import type {StarterVerb} from './starterVerbs';
 
@@ -57,11 +57,7 @@ export interface StarterCardProps {
    * The one looping effect its kind wears, '' for none, and what could be
    * chosen (specs/SIMPLE_EFFECTS_PLAN.md). Absent leaves the line out.
    */
-  effect?: {
-    current: string;
-    choices: readonly StarterEffectChoice[];
-    onChoose: (id: string) => void;
-  };
+  effect?: StarterEffect;
   /** The kind of game, which sorts what could be added. */
   gameKind?: GameKind;
   isReadOnly: boolean;
@@ -182,17 +178,14 @@ export const StarterCard = ({
         </div>
       )}
       {effect && effect.choices.length > 0 && (
-        <div className={styles.starterChannel}>
-          <SimpleDropdown
-            name="starter-effect"
-            labelText="Effect"
-            size="xs"
-            disabled={isReadOnly}
-            selectedValue={effect.current}
-            items={[{value: '', text: 'None'}, ...effect.choices]}
-            onChange={event => effect.onChoose(event.target.value)}
-          />
-        </div>
+        <StarterEffectButton
+          className={styles.starterEffect}
+          effect={effect}
+          label="Effect"
+          name="starter-effect"
+          own={picture}
+          disabled={isReadOnly}
+        />
       )}
       {verbs.length > 0 && (
         <>

@@ -18,7 +18,7 @@ import {DEFAULT_SCENE_COLOR} from '../engine/core/sceneColor';
 import styles from './sceneEditor.module.css';
 import type {SceneSlotDoc} from './sceneModel';
 import type {StarterSceneSize} from './starterChoices';
-import type {StarterEffectChoice} from './starterEffects';
+import {StarterEffectButton, type StarterEffect} from './StarterEffectButton';
 import {useAfterImport} from './useAfterImport';
 
 export interface StarterSceneChoicesProps {
@@ -34,11 +34,7 @@ export interface StarterSceneChoicesProps {
    * The scene's one effect, '' for none, and what could be chosen
    * (specs/SIMPLE_EFFECTS_PLAN.md). Absent leaves the choice off the bar.
    */
-  effect?: {
-    current: string;
-    choices: readonly StarterEffectChoice[];
-    onChoose: (id: string) => void;
-  };
+  effect?: StarterEffect;
   /** Undefined where it is none of the three. */
   sceneSize: StarterSceneSize | undefined;
   /** Resize the scene; absent leaves the size off the bar. */
@@ -122,20 +118,12 @@ export const StarterSceneChoices = ({
         </div>
       )}
       {effect && effect.choices.length > 0 && (
-        <div className={styles.starterChoice}>
-          <Typography variant="body4" component="span" aria-hidden>
-            Effect
-          </Typography>
-          <SimpleDropdown
-            name="starter-scene-effect"
-            labelText="Scene effect"
-            isLabelVisible={false}
-            size="xs"
-            selectedValue={effect.current}
-            items={[{value: '', text: 'None'}, ...effect.choices]}
-            onChange={event => effect.onChoose(event.target.value)}
-          />
-        </div>
+        <StarterEffectButton
+          className={styles.starterChoice}
+          effect={effect}
+          label="Scene effect"
+          name="starter-scene-effect"
+        />
       )}
       {onSceneSize && (
         <>

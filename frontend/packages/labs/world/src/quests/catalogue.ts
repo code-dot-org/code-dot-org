@@ -327,6 +327,12 @@ export const QUESTS: readonly Quest[] = [
 ];
 
 /** The quest that pays out a stock effect, if one does. */
+/** Why an effect a quest holds back cannot be chosen yet. */
+export const effectLockedSays = (effectId: string): string =>
+  `Earn this in the quest “${
+    questPayingEffect(effectId)?.title ?? 'a quest'
+  }”.`;
+
 export const questPayingEffect = (effectId: string): Quest | undefined =>
   QUESTS.find(quest =>
     quest.reward.some(

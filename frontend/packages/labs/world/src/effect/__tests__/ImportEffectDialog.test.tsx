@@ -154,6 +154,7 @@ describe('ImportEffectDialog', () => {
       expect(screen.getAllByRole('button', {pressed: false})).toHaveLength(
         oneShots.length,
       );
+      expect(screen.queryByRole('button', {name: /^None/})).toBeNull();
       expect(screen.queryByRole('heading', {level: 3})).toBeNull();
       expect(screen.queryByText(/^Knobs:/)).toBeNull();
     });
@@ -164,6 +165,19 @@ describe('ImportEffectDialog', () => {
       expect(screen.getByRole('button', {pressed: true})).toHaveTextContent(
         /^Pop/,
       );
+    });
+
+    it('offers none where asked, chosen as it opens when nothing is held', () => {
+      const onNone = vi.fn();
+      const onImport = vi.fn();
+      chooser({none: {name: 'None', says: 'No effect.'}, onNone, onImport});
+
+      expect(screen.getByRole('button', {pressed: true})).toHaveTextContent(
+        /^None/,
+      );
+      fireEvent.click(screen.getByRole('button', {name: 'Choose'}));
+      expect(onNone).toHaveBeenCalledOnce();
+      expect(onImport).not.toHaveBeenCalled();
     });
 
     it('shows a locked one with why, and does not choose it', () => {

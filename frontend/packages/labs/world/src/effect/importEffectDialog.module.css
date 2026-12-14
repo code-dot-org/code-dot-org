@@ -149,3 +149,16 @@
   align-items: center;
   font-weight: 600;
 }
+
+/* The square of the row for no effect: an empty frame the pictures' size. */
+.noSquare {
+  display: block;
+  border: 2px dashed currentcolor;
+  border-radius: 4px;
+  opacity: 0.4;
+}
+
+/* A child of the scrolling list itself, which would otherwise squash it. */
+.none {
+  flex: none;
+}

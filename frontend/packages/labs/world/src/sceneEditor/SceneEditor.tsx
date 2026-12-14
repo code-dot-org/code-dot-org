@@ -1395,7 +1395,8 @@ export const SceneEditor = ({
         current: starterEffectOf(
           actorAt(currentSources.source, cardTarget)?.effects,
         ),
-        choices: KIND_EFFECTS.filter(one => earnedEffect(one.value)),
+        choices: KIND_EFFECTS,
+        earned: earnedEffect,
         onChoose: id => {
           const source = withKindEffect(currentSources.source, cardTarget, id);
           updateSources({...currentSources, source});

@@ -5180,9 +5180,8 @@ export const SceneStage = ({
             onStarterSceneEffect && !canDock
               ? {
                   current: starterEffectOf(scene.effects),
-                  choices: starterSceneEffects.filter(one =>
-                    earnedEffect(one.value),
-                  ),
+                  choices: starterSceneEffects,
+                  earned: earnedEffect,
                   onChoose: onStarterSceneEffect,
                 }
               : undefined

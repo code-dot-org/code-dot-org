@@ -77,7 +77,7 @@ import {importStockEffect} from '../effect/importStockEffect';
 import {STOCK_EFFECTS, type StockEffect} from '../effect/stock';
 import {requestFileAct} from '../files/fileActs';
 import {useWorldSources} from '../files/useWorldSources';
-import {questPayingEffect} from '../quests/catalogue';
+import {effectLockedSays} from '../quests/catalogue';
 import {ImportRuleDialog} from '../rules/ImportRuleDialog';
 import {importStockRule} from '../rules/importStockRule';
 import {removeRule, type HeldRule} from '../rules/removeRule';
@@ -142,9 +142,7 @@ const lockedOneShots = (): ReadonlyMap<string, string> =>
   new Map(
     ONE_SHOTS.filter(effect => effectWithheld(effect.id)).map(effect => [
       effect.id,
-      `Earn this in the quest “${
-        questPayingEffect(effect.id)?.title ?? 'a quest'
-      }”.`,
+      effectLockedSays(effect.id),
     ]),
   );
 

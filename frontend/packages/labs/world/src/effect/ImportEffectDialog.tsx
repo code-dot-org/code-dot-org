@@ -70,6 +70,9 @@ export interface ImportEffectDialogProps {
   primaryLabel?: string;
   /** Leave each effect's knobs unnamed: nothing here sets them. */
   plain?: boolean;
+  /** A first row for having no effect, in these words; chosen, `onNone`. */
+  none?: {name: string; says: string};
+  onNone?: () => void;
 }
 
 export const ImportEffectDialog = ({
@@ -83,6 +86,8 @@ export const ImportEffectDialog = ({
   description = 'Pick one to copy into your project. You can open it afterwards and change anything you like.',
   primaryLabel = 'Import',
   plain,
+  none,
+  onNone,
 }: ImportEffectDialogProps) => {
   const listed = effects ?? STOCK_EFFECTS;
   const groups = useMemo(
@@ -92,12 +97,13 @@ export const ImportEffectDialog = ({
   // Picking a row selects it; `Import` is what commits. A click that copies a
   // file into the project the moment it lands is a decision made by the mouse,
   // and reading the next row down is how somebody decides they wanted that one.
-  const [chosen, setChosen] = useState<StockEffect | null>(
+  const [chosen, setChosen] = useState<StockEffect | 'none' | null>(
     () =>
       listed.find(
         effect => effect.id === currentId && !locked?.has(effect.id),
-      ) ?? null,
+      ) ?? (none && !currentId ? 'none' : null),
   );
+  const chosenId = chosen === 'none' ? undefined : chosen?.id;
   const documents = useMemo(
     () => listed.map(effect => effect.document),
     [listed],
@@ -240,7 +246,8 @@ export const ImportEffectDialog = ({
       primaryButtonProps={{
         children: primaryLabel,
         disabled: chosen === null,
-        onClick: () => chosen && onImport(chosen),
+        onClick: () =>
+          chosen === 'none' ? onNone?.() : chosen && onImport(chosen),
       }}
       secondaryButtonProps={{
         children: 'Cancel',
@@ -250,6 +257,33 @@ export const ImportEffectDialog = ({
         /* In the library's order, which is the order they teach in: the first
            is the one to read if you have never seen a shader. */
         <div className={styles.list} ref={listRef}>
+          {none && (
+            <Button
+              className={`${styles.effect} ${styles.none}`}
+              variant={chosen === 'none' ? 'contained' : 'outlined'}
+              color="secondary"
+              size="small"
+              fullWidth
+              aria-pressed={chosen === 'none'}
+              onClick={() => setChosen('none')}
+              onDoubleClick={() => onNone?.()}
+            >
+              <span aria-hidden="true" className={styles.preview}>
+                <span
+                  className={styles.noSquare}
+                  style={{width: PREVIEW_SIZE, height: PREVIEW_SIZE}}
+                />
+              </span>
+              <span className={styles.words}>
+                <Typography component="span" variant="label2" color="inherit">
+                  {none.name}
+                </Typography>
+                <Typography component="span" variant="body4" color="inherit">
+                  {none.says}
+                </Typography>
+              </span>
+            </Button>
+          )}
           {groups.map((group, shelf) => (
             <section
               key={group.name}
@@ -279,12 +313,12 @@ export const ImportEffectDialog = ({
                         // kind of thing as every other button on the site — and its
                         // selected state is the one the system already has a look for.
                         variant={
-                          chosen?.id === effect.id ? 'contained' : 'outlined'
+                          chosenId === effect.id ? 'contained' : 'outlined'
                         }
                         color="secondary"
                         size="small"
                         fullWidth
-                        aria-pressed={chosen?.id === effect.id}
+                        aria-pressed={chosenId === effect.id}
                         // Not `disabled`: a locked one is still looked at.
                         aria-disabled={why ? true : undefined}
                         onClick={() => !why && setChosen(effect)}
