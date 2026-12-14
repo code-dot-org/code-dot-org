@@ -138,9 +138,7 @@ function installLabBlocks(): void {
 
 /**
  * Install the level's DB-backed block pools; returns category -> block type
- * names, and the pool each type came from, which the toolbox needs because
- * only one pool is filtered. Lab-owned blocks install via installLabBlocks,
- * not here.
+ * names, and the pool each type came from.
  */
 export function installSharedBlocks(sharedBlocks: BlockDefinition[]): {
   blocksByCategory: {[category: string]: string[]};

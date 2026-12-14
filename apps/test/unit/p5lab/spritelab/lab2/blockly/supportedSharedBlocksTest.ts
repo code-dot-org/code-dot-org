@@ -70,12 +70,12 @@ describe('filterToSupportedSharedBlocks', () => {
     ).toEqual({Sprites: ['gamelab_moveForward', 'GameDev_setVelocity']});
   });
 
-  it('treats a block of unknown pool as the curated pool', () => {
+  it('keeps a block whose pool is unknown', () => {
     expect(
       filterToSupportedSharedBlocks(
-        {Sprites: ['gamelab_moveForward', 'mystery_block']},
-        {}
+        {Sprites: ['gamelab_glideTo', 'mystery_block']},
+        fromCuratedPool('gamelab_glideTo')
       )
-    ).toEqual({Sprites: ['gamelab_moveForward']});
+    ).toEqual({Sprites: ['mystery_block']});
   });
 });
