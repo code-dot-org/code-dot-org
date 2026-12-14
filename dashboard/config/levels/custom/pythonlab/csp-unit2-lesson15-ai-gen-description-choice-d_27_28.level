@@ -1,0 +1,59 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:50:30.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Choose Your Own Scenario",
+    "long_instructions": "##Do This:\r\n\r\n1. Without attaching your flowchart, write the AI Tutor a plain-language description of the scenario — what inputs it needs and what it should output.\r\n2. Ask the AI Tutor to write Python code from your description.\r\n3. Run the AI's code with the same three test inputs from Levels 2 and 3 and record what it prints for each.\r\n4. Decide whether you'd accept or reject the AI's code, and explain why.",
+    "thumbnail_url": "https://images.code.org/9a9e048bf253b7baddafe51acf49c8ff-algorithm.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "buildPython",
+        "explainCode"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Choose Your Own Scenario — AI-generated from your description\n\n",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "bubble_choice_description": "Describe your own scenario to the AI Tutor in your own words and test the code it generates against your own three scenarios.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import ast\nfrom unittest import TestCase\n\n\nclass TestCustomScenario(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        \"\"\"Parse the source only -- same limitation as 2d: no known\n        scenario means no way to verify correctness, only that the\n        basic shape of a complete program is present.\"\"\"\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n        cls.tree = ast.parse(cls.source)\n\n    def test_uses_input(self):\n        \"\"\"Asks the user for input\"\"\"\n        has_input_call = any(\n            isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == \"input\"\n            for n in ast.walk(self.tree)\n        )\n        self.assertTrue(\n            has_input_call,\n            \"We didn't find any input() calls.\"\n        )\n\n    def test_defines_and_prints_result(self):\n        \"\"\"Defines a result variable and prints it\"\"\"\n        defines_result = any(\n            isinstance(node, ast.Assign)\n            and any(isinstance(t, ast.Name) and t.id == \"result\" for t in node.targets)\n            for node in ast.walk(self.tree)\n        )\n        self.assertTrue(\n            defines_result,\n            \"We didn't find a 'result' variable being assigned anywhere.\"\n        )\n        has_print = any(\n            isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == \"print\"\n            for n in ast.walk(self.tree)\n        )\n        self.assertTrue(\n            has_print,\n            \"We didn't find a print() call.\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T21:50:30.627+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-ai-gen-description-choice-c_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-ai-gen-description-choice-c_27_28\"},{\"changed_at\":\"2026-12-01 21:50:43 +0000\",\"changed\":[\"display_name\",\"thumbnail_url\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:50:48 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:50:54 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:53:53 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 18:08:16 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 18:08:24 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

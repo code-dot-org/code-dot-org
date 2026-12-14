@@ -3,6 +3,7 @@ import _ from 'lodash';
 import sinon from 'sinon'; // eslint-disable-line no-restricted-imports
 
 import reducer, {
+  navigateToLevelId,
   sendAdaptiveStepReport,
   initProgress,
   mergeResults,
@@ -32,6 +33,8 @@ import {
 import * as progressReduxSelectors from '@cdo/apps/code-studio/progressReduxSelectors';
 import {ViewType, setViewType} from '@cdo/apps/code-studio/viewAsRedux';
 import {TestResults} from '@cdo/apps/constants';
+import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
+import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
 import {getLevelResult} from '@cdo/apps/templates/progress/progressHelpers';
 import {PUZZLE_PAGE_NONE} from '@cdo/apps/templates/progress/progressTypes';
 import {LevelStatus, LevelKind} from '@cdo/generated-scripts/sharedConstants';
@@ -2079,6 +2082,88 @@ describe('progressReduxTest', () => {
         assert.deepEqual(expectedDispatchActions, getDispatchActions());
         assert.deepEqual(responseData, serverResponseData);
       });
+    });
+  });
+
+  describe('navigateToLevelId', () => {
+    const channel = {id: 'abc', isOwner: true, projectType: 'music'};
+    let sourcesStore;
+    let projectManager;
+
+    beforeEach(async () => {
+      sourcesStore = {
+        load: jest.fn().mockResolvedValue({source: 'loaded'}),
+        save: jest.fn().mockImplementation(async () => new Response('')),
+        getCurrentVersionId: jest.fn().mockReturnValue(null),
+      };
+      const channelsStore = {
+        load: jest.fn().mockResolvedValue(channel),
+        save: jest
+          .fn()
+          .mockImplementation(
+            async () => new Response(JSON.stringify(channel))
+          ),
+        getAbuseScore: jest.fn().mockResolvedValue(0),
+        getSharingDisabled: jest.fn().mockResolvedValue(false),
+        getIsTeacherOfProjectOwner: jest.fn().mockResolvedValue(false),
+      };
+      projectManager = new ProjectManager({
+        sourcesStore,
+        channelsStore,
+        channelId: channel.id,
+        reduceChannelUpdates: false,
+        isStandaloneProjectLevel: false,
+        metricsReporter: {
+          logError: jest.fn(),
+          logWarning: jest.fn(),
+          publishMetric: jest.fn(),
+        },
+      });
+      await projectManager.load();
+      Lab2Registry.getInstance().setProjectManager(projectManager);
+      // A Lab2 level, and a next level that needs a page load.
+      jest
+        .spyOn(progressReduxSelectors, 'getCurrentLevel')
+        .mockReturnValue({id: '1', usesLab2: true});
+      jest
+        .spyOn(progressReduxSelectors, 'levelById')
+        .mockReturnValue({id: '2', usesLab2: false, path: '/s/test/2'});
+    });
+
+    afterEach(() => {
+      projectManager.destroy();
+      Lab2Registry.getInstance().clearProjectManager(projectManager);
+      jest.restoreAllMocks();
+    });
+
+    const navigate = () =>
+      navigateToLevelId('2')(
+        jest.fn(),
+        () => ({progress: {currentLessonId: 1, currentLevelId: '1'}}),
+        undefined
+      );
+
+    it('saves unsaved work before leaving for a level that needs a page load', async () => {
+      await projectManager.save({source: 'first'}, true);
+      // The first save started the save interval, so this save is queued
+      // until the interval ends.
+      await projectManager.save({source: 'second'});
+      expect(sourcesStore.save).toHaveBeenCalledTimes(1);
+
+      await navigate();
+
+      expect(sourcesStore.save).toHaveBeenCalledTimes(2);
+      expect(sourcesStore.save.mock.calls[1][1]).toEqual({source: 'second'});
+      expect(projectManager.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('leaves the project manager saving when the page stays in use', async () => {
+      await navigate();
+
+      await projectManager.save({source: 'later'}, true);
+
+      expect(sourcesStore.save).toHaveBeenCalledTimes(1);
+      expect(sourcesStore.save.mock.calls[0][1]).toEqual({source: 'later'});
     });
   });
 

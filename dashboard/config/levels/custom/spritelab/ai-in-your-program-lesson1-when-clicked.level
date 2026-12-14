@@ -1,0 +1,605 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-03T22:49:31.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "## Talk When Clicked\n\nGoal: Make your sprite talk when you click it.\n\nYou can change when a sprite speaks. With **when clicked**, it waits for a click instead of talking right away.\n\nAdd **when clicked** and type what your sprite says. Select **Run**, then click your sprite.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "toolbox_definition": {
+      "kind": "flyoutToolbox",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "fields": {
+            "ANIMATION_NAME": "\"Sprite 1\"",
+            "POSITION": "right"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSay",
+          "fields": {
+            "SPEECH": ""
+          },
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "fields": {
+                  "ANIMATION": "\"Sprite 1\""
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteClicked",
+          "fields": {
+            "CONDITION": "\"when\""
+          },
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "fields": {
+                  "ANIMATION": "\"Sprite 1\""
+                }
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "gamelab_spriteSay",
+              "fields": {
+                "SPEECH": ""
+              },
+              "inputs": {
+                "SPRITE": {
+                  "block": {
+                    "type": "gamelab_allSpritesWithAnimation",
+                    "fields": {
+                      "ANIMATION": "\"Sprite 1\""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          }
+        }
+      ]
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+
+        ],
+        "propsByKey": {
+        }
+      },
+      "source": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "id": "Q7%_2`$N^:sYx9$+/,z|",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false,
+              "next": {
+                "block": {
+                  "type": "gamelab_setBackgroundImageAs",
+                  "id": "petShopBgS1",
+                  "fields": {
+                    "IMG": "\"pet shop\""
+                  },
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "Rl(y!NHX5:~@/eZdbRYS",
+                      "fields": {
+                        "ANIMATION_NAME": "\"cat\"",
+                        "POSITION": "left"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_spriteSay",
+                          "id": "iR2knSv1Z~(6$hHoQ`2~",
+                          "fields": {
+                            "SPEECH": "Hi! Can you say hi?"
+                          },
+                          "inputs": {
+                            "SPRITE": {
+                              "block": {
+                                "type": "gamelab_allSpritesWithAnimation",
+                                "id": "Fw.;B6P18bU)j`s*B=v^",
+                                "fields": {
+                                  "ANIMATION": "\"cat\""
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Make It Talk",
+          "source": {
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "Q7%_2`$N^:sYx9$+/,z|",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "petShopBgS1",
+                      "fields": {
+                        "IMG": "\"pet shop\""
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "Rl(y!NHX5:~@/eZdbRYS",
+                          "fields": {
+                            "ANIMATION_NAME": "\"cat\"",
+                            "POSITION": "left"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_spriteSay",
+                              "id": "iR2knSv1Z~(6$hHoQ`2~",
+                              "fields": {
+                                "SPEECH": "Hi! Can you say hi?"
+                              },
+                              "inputs": {
+                                "SPRITE": {
+                                  "block": {
+                                    "type": "gamelab_allSpritesWithAnimation",
+                                    "id": "Fw.;B6P18bU)j`s*B=v^",
+                                    "fields": {
+                                      "ANIMATION": "\"cat\""
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "scene-2",
+          "name": "Pet Rock Names",
+          "source": {
+            "variables": [
+              {
+                "name": "AI answer",
+                "id": "v_aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "(g?(.,yd_|eYR!/JuD*T",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "petShopBg01",
+                      "fields": {
+                        "IMG": "\"pet shop\""
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "ECWO0{n7I8}rjnW3o}as",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "fields": {
+                            "ANIMATION_NAME": "\"rock 1\"",
+                            "POSITION": "left"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "spritelab2_makeSpriteAtPosition",
+                              "id": "/Hh(naG)QsxQ2I-kCYp?",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "fields": {
+                                "ANIMATION_NAME": "\"rock 2\"",
+                                "POSITION": "right"
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "gamelab_setSizes",
+                                  "id": "rockSizeS2",
+                                  "deletable": false,
+                                  "movable": false,
+                                  "editable": false,
+                                  "fields": {
+                                    "PROPERTY": "\"scale\""
+                                  },
+                                  "inputs": {
+                                    "SPRITE": {
+                                      "block": {
+                                        "type": "gamelab_getAllSprites",
+                                        "id": "rockSizeAll",
+                                        "deletable": false,
+                                        "movable": false,
+                                        "editable": false
+                                      }
+                                    },
+                                    "N": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "rockSizeNum",
+                                        "deletable": false,
+                                        "movable": false,
+                                        "editable": false,
+                                        "fields": {
+                                          "NUM": 55
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "{{oxJ$U91Twhax+5UzsT",
+                  "x": 20,
+                  "y": 296,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "fields": {
+                    "CONDITION": "\"when\""
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": ":9NOTr)VSsd$o)xOju/B",
+                        "deletable": false,
+                        "movable": false,
+                        "editable": false,
+                        "fields": {
+                          "ANIMATION": "\"rock 1\""
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSay",
+                      "id": "q==z;FFIX+]`#io{zCT%",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "SPEECH": "Gerald"
+                      },
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "yJ_u7g;d)tG`|N+^3]?Z",
+                            "deletable": false,
+                            "movable": false,
+                            "editable": false,
+                            "fields": {
+                              "ANIMATION": "\"rock 1\""
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "5-^SK^BNK!v}qkf+_gI1",
+                  "x": 20,
+                  "y": 464,
+                  "deletable": false,
+                  "movable": false,
+                  "fields": {
+                    "CONDITION": "\"when\""
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": "e6@G47zc%z=xAZ]zA-tT",
+                        "deletable": false,
+                        "movable": false,
+                        "fields": {
+                          "ANIMATION": "\"rock 2\""
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_askAI",
+                      "id": "F`Z(w9:nE$w!!9/}{NUd",
+                      "deletable": false,
+                      "movable": false,
+                      "inputs": {
+                        "PROMPT": {
+                          "block": {
+                            "type": "text",
+                            "id": "[!z:v??L4u@k4,m2@35$",
+                            "fields": {
+                              "TEXT": "Give one new name for a pet rock. Only say the name."
+                            }
+                          }
+                        },
+                        "VAR": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "IRZvP*4QYdK16+OfbO%[",
+                            "deletable": false,
+                            "movable": false,
+                            "editable": false,
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "ahQ]^oDNmtau[T97~~S:",
+                  "x": 20,
+                  "y": 628,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "jT`#MHcXps4,sofHpAAm",
+                        "deletable": false,
+                        "movable": false,
+                        "editable": false,
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_aiAnswer"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_spriteSayValue",
+                      "id": "TlWt)IAhVFnRH,q@KZKA",
+                      "deletable": false,
+                      "movable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "78$GI[J!`%{,}?fs`BYe",
+                            "deletable": false,
+                            "movable": false,
+                            "fields": {
+                              "ANIMATION": "\"rock 2\""
+                            }
+                          }
+                        },
+                        "SPEECH": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "$JD2(!r^2Bk=#6lglNU9",
+                            "deletable": false,
+                            "movable": false,
+                            "editable": false,
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "v_aiAnswer"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "procedures": [
+
+            ]
+          }
+        }
+      ]
+    },
+    "objectives": {
+      "title": "**Talk When Clicked**",
+      "collapsedText": "Talk When Clicked",
+      "items": [
+        {
+          "id": "click",
+          "text": "Add **when clicked**.",
+          "check": {
+            "kind": "block",
+            "type": "gamelab_spriteClicked",
+            "scene": "scene-1"
+          }
+        },
+        {
+          "id": "say",
+          "text": "Put a **say** block under it.",
+          "check": {
+            "kind": "block",
+            "type": "gamelab_spriteSay",
+            "under": "gamelab_spriteClicked",
+            "scene": "scene-1"
+          }
+        },
+        {
+          "id": "run",
+          "text": "Select **Run**.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "project_template_level_name": "ai-in-your-program-lesson1-project-template",
+    "level_mode": {
+      "kind": "code"
+    },
+    "starter_images": [
+      {
+        "name": "cat",
+        "imageType": "sprite",
+        "src": "/level_starter_assets/ai-in-your-program-lesson1-project-template/uuid/94ef0732-0c61-4619-9baf-4e9444732dfb.png",
+        "frameSize": {
+          "x": 512,
+          "y": 512
+        },
+        "pixelGridSize": 1,
+        "frameCount": 1
+      },
+      {
+        "name": "rock 1",
+        "imageType": "sprite",
+        "src": "/level_starter_assets/ai-in-your-program-lesson1-project-template/uuid/8a9c61fc-ae4b-416d-a06b-3de2886bcad9.png",
+        "frameSize": {
+          "x": 128,
+          "y": 128
+        },
+        "frameCount": 1,
+        "pixelGridSize": 1
+      },
+      {
+        "name": "rock 2",
+        "imageType": "sprite",
+        "src": "/level_starter_assets/ai-in-your-program-lesson1-project-template/uuid/4bd536b4-39b6-4c68-9160-5c4000ef00ff.png",
+        "frameSize": {
+          "x": 128,
+          "y": 128
+        },
+        "frameCount": 1,
+        "pixelGridSize": 1
+      },
+      {
+        "name": "pet shop",
+        "imageType": "background",
+        "src": "/level_starter_assets/ai-in-your-program-lesson1-project-template/uuid/8274fe67-9a92-4c80-b1f7-210bc28e9353.png",
+        "frameSize": {
+          "x": 1024,
+          "y": 1024
+        },
+        "frameCount": 1,
+        "pixelGridSize": 1
+      }
+    ],
+    "pinned_scene": {
+      "id": "scene-1",
+      "name": "Make It Talk"
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-03T22:49:31.396+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson1-project-template\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson1-project-template\"},{\"changed_at\":\"2026-12-03 22:49:43 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 22:50:02 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:45:09 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:56:18 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:56:52 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 18:54:47 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:29:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 00:10:44 +0000\",\"changed\":[\"starter_images\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 01:06:22 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:09:38 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:24:45 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:24:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:26:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:48:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:09:26 +0000\",\"changed\":[\"starter_images\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:24:44 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:24:55 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 05:22:08 +0000\",\"changed\":[\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:07:27 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:47:20 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:02:43 +0000\",\"changed\":[\"long_instructions\",\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 22:15:51 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

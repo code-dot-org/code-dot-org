@@ -1,0 +1,65 @@
+name 'pl-aif-y2-u3-s3-freq-dist-anomaly'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Frequency Distributions and Anomaly Detection</h1>
+
+<p>After playing Flip and judging Alice, your students put names to two ideas. This page gives you the language they'll use and connects it to real AI work.</p>
+
+<h2>Frequency distributions</h2>
+
+<p>When students count how many flips landed on heads and how many landed on tails, they've built a frequency distribution. Each flip falls into one of two categories, and the distribution shows how much data is in each. Distributions can have more than two categories, and most real ones do.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>frequency distribution:</strong> describes how much data is in different categories.</p>
+</div>
+</div>
+
+<div style="overflow-x: auto; margin: 16px 0;">
+  <div role="table" aria-label="Frequency distributions for Alice and Bob: Alice has 17 heads and 3 tails, Bob has 11 heads and 9 tails" style="min-width: 320px; max-width: 480px; border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Player</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Heads</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Tails</div>
+      </div>
+    </div>
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px;">Alice</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">17</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">3</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px;">Bob</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">11</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">9</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Anomaly detection</h2>
+
+<p>A fair coin should land on heads and tails about equally, so Alice's 17 heads is unexpected. Noticing that, and asking what it might mean, is anomaly detection. The lesson presents it as a real-world use of AI: finding unexpected events in data and inferring what they could mean.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>anomaly detection:</strong> the process of analyzing data for unexpected events.</p>
+</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> Listen for probabilistic language when students discuss Alice, like "It seems likely she cheated, but there's a small chance she didn't." Students first practiced this kind of reasoning in Unit 2.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_4_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 4 lesson plan: Analyzing Categorical Data</a></p>
+</div>
+</div>
+MARKDOWN

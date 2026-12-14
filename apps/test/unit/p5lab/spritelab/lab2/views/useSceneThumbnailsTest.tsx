@@ -5,11 +5,14 @@ import {Scene, Sources} from '@cdo/apps/p5lab/spritelab/lab2/types';
 import useSceneThumbnails from '@cdo/apps/p5lab/spritelab/lab2/views/useSceneThumbnails';
 import HttpClient from '@cdo/apps/util/HttpClient';
 
-const reclaim = jest.fn((url?: string) => Promise.resolve(true));
-jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/useReclaimAsset', () => ({
-  __esModule: true,
-  default: () => (url?: string) => reclaim(url),
-}));
+const deleteAsset = jest.fn((url?: string) => Promise.resolve(true));
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/useDeleteAssetWhenUnreferenced',
+  () => ({
+    __esModule: true,
+    default: () => (url?: string) => deleteAsset(url),
+  })
+);
 jest.mock('@cdo/apps/p5lab/spritelab/lab2/sceneThumbnails', () => ({
   ...jest.requireActual('@cdo/apps/p5lab/spritelab/lab2/sceneThumbnails'),
   THUMBNAIL_QUIET_MS: 0,
@@ -22,7 +25,7 @@ jest.mock('@cdo/apps/redux', () => ({
 }));
 
 describe('useSceneThumbnails', () => {
-  it("hands a scene's old thumbnail to useReclaimAsset instead of deleting it", async () => {
+  it("hands a scene's old thumbnail to useDeleteAssetWhenUnreferenced instead of deleting it directly", async () => {
     const remove = jest.spyOn(HttpClient, 'delete');
     const scenes = [
       {
@@ -60,7 +63,7 @@ describe('useSceneThumbnails', () => {
     });
     const stored = (sources as unknown as {scenes: Scene[]}).scenes[0];
     expect(stored.thumbnail?.url).toMatch(/^\/v3\/assets\/chan\/scene-thumb-/);
-    expect(reclaim.mock.calls).toEqual([['/v3/assets/chan/old.png']]);
+    expect(deleteAsset.mock.calls).toEqual([['/v3/assets/chan/old.png']]);
     expect(remove).not.toHaveBeenCalled();
     remove.mockRestore();
   });

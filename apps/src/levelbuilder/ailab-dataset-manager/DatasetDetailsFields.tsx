@@ -26,6 +26,7 @@ interface DatasetDetailsFieldsProps {
   draft: DatasetDraft;
   rows: DataRow[];
   existingDatasets: ExistingDataset[];
+  isIdLocked?: boolean;
   onChange: (draft: DatasetDraft) => void;
 }
 
@@ -52,7 +53,7 @@ function idWarning(
 
 const DatasetDetailsFields: React.FunctionComponent<
   DatasetDetailsFieldsProps
-> = ({draft, rows, existingDatasets, onChange}) => {
+> = ({draft, rows, existingDatasets, isIdLocked = false, onChange}) => {
   const pickerHintId = useId();
   const update = (changes: Partial<DatasetDraft>) =>
     onChange({...draft, ...changes});
@@ -99,7 +100,12 @@ const DatasetDetailsFields: React.FunctionComponent<
         name="dataset_id"
         value={draft.id}
         onChange={event => update({id: event.target.value})}
-        helperMessage="Levels and the dataset's file names use this ID."
+        readOnly={isIdLocked}
+        helperMessage={
+          isIdLocked
+            ? 'Levels refer to datasets by this ID, so it cannot change.'
+            : "Levels and the dataset's file names use this ID."
+        }
         errorMessage={idError(draft.id)}
         size="s"
         className={styles.fullWidth}
