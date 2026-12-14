@@ -294,4 +294,17 @@ describe('a card whose actor waits on another', () => {
     fireEvent.click(screen.getByRole('button', {name: label}));
     expect(onChoose).toHaveBeenCalled();
   });
+
+  it('offers a camera its zoom, and keeps one that is none of the three', () => {
+    const onChoose = vi.fn();
+    card({camera: true, zoom: {current: 1.5, onChoose}});
+    const zoom = screen.getByRole('combobox', {name: 'Zoom'});
+    expect(
+      within(zoom)
+        .getAllByRole('option')
+        .map(option => option.textContent),
+    ).toEqual(['1.5×', 'Normal', 'Zoomed out', 'Zoomed in']);
+    fireEvent.change(zoom, {target: {value: '2'}});
+    expect(onChoose).toHaveBeenCalledWith(2);
+  });
 });

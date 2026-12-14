@@ -58,10 +58,19 @@ export interface StarterCardProps {
    * chosen (specs/SIMPLE_EFFECTS_PLAN.md). Absent leaves the line out.
    */
   effect?: StarterEffect;
+  /** How much the camera magnifies (`Camera.zoom`); on its card alone. */
+  zoom?: {current: number; onChoose: (zoom: number) => void};
   /** The kind of game, which sorts what could be added. */
   gameKind?: GameKind;
   isReadOnly: boolean;
 }
+
+/** What a camera's card offers for its zoom. */
+export const STARTER_ZOOMS = [
+  {zoom: 1, name: 'Normal'},
+  {zoom: 0.5, name: 'Zoomed out'},
+  {zoom: 2, name: 'Zoomed in'},
+] as const;
 
 export const StarterCard = ({
   name,
@@ -78,6 +87,7 @@ export const StarterCard = ({
   channel,
   waiting,
   effect,
+  zoom,
   gameKind,
   isReadOnly,
 }: StarterCardProps) => {
@@ -174,6 +184,28 @@ export const StarterCard = ({
               })),
             ]}
             onChange={event => channel.onChoose(event.target.value)}
+          />
+        </div>
+      )}
+      {zoom && (
+        <div className={styles.starterChannel}>
+          <SimpleDropdown
+            name="starter-zoom"
+            labelText="Zoom"
+            size="xs"
+            disabled={isReadOnly}
+            selectedValue={String(zoom.current)}
+            items={[
+              // A zoom the full lab set stays said, not snapped to one of three.
+              ...(STARTER_ZOOMS.some(one => one.zoom === zoom.current)
+                ? []
+                : [{value: String(zoom.current), text: `${zoom.current}×`}]),
+              ...STARTER_ZOOMS.map(one => ({
+                value: String(one.zoom),
+                text: one.name,
+              })),
+            ]}
+            onChange={event => zoom.onChoose(Number(event.target.value) || 1)}
           />
         </div>
       )}

@@ -213,6 +213,12 @@ import {
   withStarterSize,
 } from './starterChoices';
 import {StarterChoices} from './StarterChoices';
+import {
+  cameraTravels,
+  distanceLayer,
+  starterDistanceOf,
+  type StarterDistance,
+} from './starterDistance';
 import {starterEffectChoices, starterEffectOf} from './starterEffects';
 import {StarterSceneChoices} from './StarterSceneChoices';
 import {useAfterImport} from './useAfterImport';
@@ -510,6 +516,10 @@ export interface SceneStageProps {
   starter?: boolean;
   /** Choose the scene's one effect in the simple lab; absent leaves it out. */
   onStarterSceneEffect?: (id: string) => void;
+  /** Move a starter scene's background nearer or farther. */
+  onStarterSceneDistance?: (to: StarterDistance) => void;
+  /** The game camera's zoom, which decides whether distance shows. */
+  starterZoom?: number;
   /**
    * The kinds that have a file of their own, by type, with the name each
    * declares: what `Enhance ⟨Hero⟩…` and `Open ⟨Hero⟩` say and act on.
@@ -732,6 +742,8 @@ export const SceneStage = ({
   appBuilder = false,
   starter = false,
   onStarterSceneEffect,
+  onStarterSceneDistance,
+  starterZoom = 1,
   kinds,
   onEnhanceKind,
   onOpenKind,
@@ -4310,7 +4322,10 @@ export const SceneStage = ({
   // sets — offered in the inspector with nothing selected, so that a scene has
   // a background without the Layers panel having to be found first. A
   // screen's is its own, since a screen has no layers.
-  const backLayer = layers[0];
+  // A starter scene's is on the layer its distance names (`starterDistance`).
+  const backLayer = starter
+    ? {id: distanceLayer(starterDistanceOf(scene))}
+    : layers[0];
   const backgroundProps = {
     background: canDock
       ? scene.background
@@ -5196,6 +5211,16 @@ export const SceneStage = ({
                   choices: starterSceneEffects,
                   earned: earnedEffect,
                   onChoose: onStarterSceneEffect,
+                }
+              : undefined
+          }
+          distance={
+            onStarterSceneDistance &&
+            !canDock &&
+            cameraTravels(scene.size, starterZoom)
+              ? {
+                  current: starterDistanceOf(scene),
+                  onChoose: onStarterSceneDistance,
                 }
               : undefined
           }

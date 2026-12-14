@@ -496,6 +496,25 @@ describe('a camera’s zoom', () => {
   });
 });
 
+describe('the game’s camera', () => {
+  it('is the first Viewport’s, and the screen’s where there is none', () => {
+    const world = makeWorld();
+    expect(world.gameCamera()).toBe(world.activeCamera());
+    const win = placeWindow(world);
+    expect(world.gameCamera()).toBe(world.cameraOf(win));
+  });
+
+  it('is zoomed by a number, and anything else is 1', () => {
+    const world = makeWorld();
+    const camera = world.cameraOf(placeWindow(world))!;
+    world.zoomCamera(camera, 0.5);
+    expect(camera.zoom).toBe(0.5);
+    world.zoomCamera(camera, -1);
+    expect(camera.zoom).toBe(1);
+    expect(() => world.zoomCamera(undefined, 2)).not.toThrow();
+  });
+});
+
 describe('a camera’s rotation', () => {
   // Which way its top points, in degrees (specs/KART_PLAN.md).
 

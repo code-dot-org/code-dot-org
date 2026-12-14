@@ -61,6 +61,22 @@ describe('StarterSceneChoices', () => {
     expect(onBackground).toHaveBeenCalledWith({sprite: ''});
   });
 
+  it('asks how far away a picture is, where it is told distance shows', () => {
+    const onChoose = vi.fn();
+    const {view, props} = setup({slot: {sprite: 'darkForest.png'}});
+    expect(
+      screen.queryByRole('group', {name: 'Background distance'}),
+    ).toBeNull();
+    view.rerender(
+      <StarterSceneChoices
+        {...props}
+        distance={{current: 'close', onChoose}}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', {name: 'Far'}));
+    expect(onChoose).toHaveBeenCalledWith('far');
+  });
+
   it('offers no color under a picture, and no way to fit it', () => {
     setup({
       slot: {sprite: 'darkForest.png'},

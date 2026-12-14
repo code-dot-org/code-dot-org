@@ -2763,6 +2763,22 @@ describe('world_start_scene generator', () => {
     expect(emit('world_restart_scene', {}, {})).toBe('world.restartScene();\n');
   });
 
+  it('zooms a camera named, and the game’s own by a word', () => {
+    expect(
+      emit('world_set_camera_zoom', {}, {}, {CAMERA: 'cam', VALUE: '2'}),
+    ).toBe('world.zoomCamera(cam, 2);\n');
+    expect(emit('world_set_camera_zoom', {}, {})).toBe(
+      'world.zoomCamera(undefined, 1);\n',
+    );
+    expect(emit('world_camera_zoom', {}, {}, {CAMERA: 'cam'})).toEqual([
+      '(cam?.zoom ?? 1)',
+      expect.any(Number),
+    ]);
+    expect(emit('world_zoom_game_camera', {ZOOM: '0.5'}, {})).toBe(
+      'world.zoomCamera(world.gameCamera(), 0.5);\n',
+    );
+  });
+
   it('names only event hats as events', () => {
     // The add-an-event menu takes a `world_on_` type for a hat (`isEventHat`).
     const misnamed = (

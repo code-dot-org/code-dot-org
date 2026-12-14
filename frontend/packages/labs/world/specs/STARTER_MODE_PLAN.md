@@ -687,6 +687,15 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      would: the back
      layer's background, or a screen's own, and the scene's background
      color. The offset is not offered.
+   - BUILT, December 2026: beside a picture, Distance: Close, Near or Far.
+     Close is the actors' layer, where the picture moves with the scene.
+     Near and Far are two layers of the World behind it, `near` at depth 2
+     and `far` at depth 4 (core/Layer), which move a half and a quarter as
+     far as the camera; the World gets both the first time one is chosen, and
+     the scene's picture moves to the layer named (`starterDistance`). The
+     choice is shown only where the camera has somewhere to go: a scene
+     larger than what the camera takes in at its zoom. An actor's layer
+     cannot be moved back without the actors, hence layers of their own.
    - BUILT: on a line of its own under the background, Scene size: Small,
      Medium or Large, 10, 20 or 30 tiles square (`STARTER_SCENE_SIZES`). Ten
      is the viewport, and stays so; a bigger scene is more screens of it. A
@@ -703,6 +712,17 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      Ease's `smoothness`), Ignores small moves, and Stays inside the scene.
      Taking one away takes its trait and its rule's values; the rule stays
      in the project. The full editor's shelf does not offer them.
+   - BUILT, December 2026: the camera's card has Zoom: Normal, Zoomed out
+     or Zoomed in, the camera's `zoom` at 1, 0.5 or 2 on the game Viewport's
+     stored camera; a zoom the full lab set to anything else is listed as it
+     is. The Do drawer has `make the camera ⟨zoomed in⟩` for the game's
+     camera (`World.gameCamera`), and the full toolbox has that with
+     `set zoom of ⟨camera⟩ to ⟨number⟩` and `zoom of ⟨camera⟩`.
+   - OPEN: a Small scene has no camera card, so it cannot be zoomed in from
+     the card, though zoomed in its camera would have somewhere to go.
+     Deferred, the user's call, 2026-12-14.
+   - OPEN: zoomed out, a camera that follows nobody shows the space past
+     the scene's left and top, since a zoom is about the view's middle.
    - BUILT: the camera's card is gone while the scene is Small, and what it
      was given stays on the camera, ready for when the scene grows again. A
      camera that follows still moves on a scene one screen big. Kept on

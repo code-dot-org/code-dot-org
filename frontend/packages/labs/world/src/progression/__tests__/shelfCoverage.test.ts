@@ -84,6 +84,9 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
   Cameras: [
     'world_camera_of',
     'world_all_cameras',
+    'world_zoom_game_camera',
+    'world_set_camera_zoom',
+    'world_camera_zoom',
     'world_add_camera_trait',
     'world_remove_camera_trait',
     'world_this_camera',

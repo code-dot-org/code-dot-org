@@ -7872,6 +7872,92 @@ const worldStartNextScene = defineBlock({
   },
 });
 
+/** `set zoom of ⟨camera⟩ to ⟨number⟩`: 2 shows half as much, twice the size. */
+const worldSetCameraZoom = defineBlock({
+  type: 'world_set_camera_zoom',
+  message0: 'set zoom of %1 to %2',
+  args0: [
+    {type: 'input_value', name: 'CAMERA', check: 'Actor'},
+    {type: 'input_value', name: 'VALUE', check: 'Number'},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [worldContextExtension, valueShadowExtension],
+  style: 'sprite_blocks',
+  tooltip:
+    'How much a camera magnifies. 1 is normal; 2 shows half as much of the ' +
+    'scene at twice the size; 0.5 shows twice as much at half the size.',
+  generator: {
+    javascript(block, generator) {
+      const camera =
+        generator.valueToCode(block, 'CAMERA', Order.NONE) || 'undefined';
+      const value = generator.valueToCode(block, 'VALUE', Order.NONE) || '1';
+      return `world.zoomCamera(${camera}, ${value});\n`;
+    },
+  },
+});
+registerValueShadows('world_set_camera_zoom', [
+  {name: 'CAMERA', shadow: {type: 'world_camera_of'}},
+  {name: 'VALUE', shadow: {type: 'math_number', fields: {NUM: 2}}},
+]);
+
+/** `zoom of ⟨camera⟩`: 1 for anything that is not a camera. */
+const worldCameraZoom = defineBlock({
+  type: 'world_camera_zoom',
+  message0: 'zoom of %1',
+  args0: [{type: 'input_value', name: 'CAMERA', check: 'Actor'}],
+  inputsInline: true,
+  output: 'Number',
+  extensions: [worldContextExtension, valueShadowExtension],
+  style: 'sprite_blocks',
+  tooltip: 'How much a camera magnifies; 1 is normal.',
+  generator: {
+    javascript(block, generator) {
+      const camera =
+        generator.valueToCode(block, 'CAMERA', Order.NONE) || 'undefined';
+      return [`(${camera}?.zoom ?? 1)`, Order.ATOMIC] as [string, number];
+    },
+  },
+});
+registerValueShadows('world_camera_zoom', [
+  {name: 'CAMERA', shadow: {type: 'world_camera_of'}},
+]);
+
+/**
+ * `zoom the camera ⟨in⟩`: the game's own camera, by the three words the
+ * starter's camera card uses (specs/STARTER_MODE_PLAN.md), with no camera to
+ * name.
+ */
+const worldZoomGameCamera = defineBlock({
+  type: 'world_zoom_game_camera',
+  message0: 'make the camera %1',
+  args0: [
+    {
+      type: 'field_dropdown',
+      name: 'ZOOM',
+      options: [
+        ['zoomed in', '2'],
+        ['normal', '1'],
+        ['zoomed out', '0.5'],
+      ],
+    },
+  ],
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [worldContextExtension],
+  style: 'sprite_blocks',
+  tooltip:
+    'Change how much of the scene the game’s camera shows: zoomed in shows ' +
+    'half as much, twice the size; zoomed out shows twice as much.',
+  generator: {
+    javascript(block) {
+      const zoom = Number(block.getFieldValue('ZOOM')) || 1;
+      return `world.zoomCamera(world.gameCamera(), ${zoom});\n`;
+    },
+  },
+});
+
 /** `restart the current scene` — the World's scene, placed again: a level restarted. */
 const worldRestartScene = defineBlock({
   type: 'world_restart_scene',
@@ -10643,6 +10729,9 @@ export const DOMAIN_BLOCKS = [
   ActorVariable.getterBlock,
   worldAllActors,
   worldCameraOf,
+  worldSetCameraZoom,
+  worldCameraZoom,
+  worldZoomGameCamera,
   worldAllCameras,
   worldThisCamera,
   worldSceneSize,
@@ -11137,6 +11226,9 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // inspector's (specs/ONE_WORLD_PLAN.md).
       'world_camera_of',
       'world_all_cameras',
+      'world_zoom_game_camera',
+      'world_set_camera_zoom',
+      'world_camera_zoom',
       // How a camera rule reaches the camera every world already has. Listed
       // with the camera blocks, because that is where somebody wiring one up
       // is looking — the actor pair stays with the runtime blocks.

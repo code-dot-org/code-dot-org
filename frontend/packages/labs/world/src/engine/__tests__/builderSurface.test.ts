@@ -63,6 +63,8 @@ const RUNTIME_ONLY: Record<string, string> = {
   isButtonDown: 'the same, for the mouse',
   mousePosition: 'the pointer is somewhere on a screen there is not one of yet',
   query: 'a query reads a running world',
+  gameCamera: 'a Viewport has its camera once the world is built',
+  zoomCamera: 'the same: there is no camera yet to zoom',
   offerAction: 'an offer lasts one frame, and a world being described has none',
   textWidth:
     'a world still being described has no canvas behind it — the driver lends ' +

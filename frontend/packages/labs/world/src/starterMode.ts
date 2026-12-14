@@ -128,6 +128,7 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_start_next_scene',
       'world_start_scene',
       'world_restart_scene',
+      'world_zoom_game_camera',
     ],
   },
   {

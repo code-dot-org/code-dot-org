@@ -1782,6 +1782,21 @@ export class World {
     return camera;
   }
 
+  /**
+   * The camera the game is seen through: the first Viewport's, or the
+   * screen's in a World with no Viewport.
+   */
+  gameCamera(): Camera {
+    return this.viewportSpaces[0]?.camera ?? this.activeCamera();
+  }
+
+  /** Set how much a camera magnifies; anything but a size above zero is 1. */
+  zoomCamera(camera: Camera | undefined, zoom: number): void {
+    if (camera) {
+      camera.zoom = validZoom(zoom);
+    }
+  }
+
   /** The screen's camera, which the view of the screen is taken through. */
   activeCamera(): Camera {
     return this.cameraList[0];

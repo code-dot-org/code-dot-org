@@ -1186,3 +1186,12 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   status line says so, but nothing warns of it beforehand.
 - **Gap: the pictures differ only to the eye.** Each has the same words for
   its name, so a screen reader hears no difference between picture 3 and 4.
+
+## A background's distance, and the camera's zoom (2026-12-14)
+
+- **Distance is three buttons in a named group**, "Background distance", and
+  Zoom a labeled dropdown on the camera's card.
+- **Gap: both change only what is seen.** Nothing is said of what Near or
+  Zoomed in did, and a learner who cannot see the game has no account of it.
+- **Gap: Distance comes and goes** with the scene's size and the camera's
+  zoom, with nothing said when it does.

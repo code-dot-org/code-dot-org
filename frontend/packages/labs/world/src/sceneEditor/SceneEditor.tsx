@@ -33,6 +33,7 @@ import {requestActorCreate} from '../actors/create/actorCreate';
 import {lookOf} from '../actors/create/actorLook';
 import {requestActorEnhance} from '../actors/enhance/actorEnhance';
 import {actorAt} from '../actors/enhance/actorPatch';
+import {cameraAt, editCamera} from '../actors/enhance/cameraAbilities';
 import {stockActorsWearing, withExpected} from '../actors/enhance/giveExpected';
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
@@ -52,6 +53,7 @@ import {
 } from '../blockly/expectations';
 import {eventsNarrowerFor, type NarrowEvents} from '../blockly/kindEvents';
 import {fileIdForModule} from '../blockly/openModule';
+import type {PlacementCamera} from '../blockly/placementCameras';
 import {
   projectActorOptions,
   projectPlaceNames,
@@ -147,6 +149,11 @@ import {
   writeScreenWorldLayers,
 } from './screenProperties';
 import {StarterCard} from './StarterCard';
+import {
+  withDistanceLayers,
+  withStarterDistance,
+  type StarterDistance,
+} from './starterDistance';
 import {
   holdStockEffect,
   starterEffectChoices,
@@ -927,6 +934,29 @@ export const SceneEditor = ({
       refreshFor(source);
     });
   };
+  /** Where the scene's background is, its layer made by the same write. */
+  const chooseSceneDistance = (to: StarterDistance) => {
+    const now = latestSources.current;
+    const layers = withDistanceLayers(worldLayers);
+    const next = fitLayout(withStarterDistance(scene, to));
+    setScene(next);
+    writeFile(document.write(contentsRef.current, next), undefined, written => {
+      const files = {
+        ...now.source.files,
+        [fileId]: {...now.source.files[fileId], contents: written},
+      };
+      const main = fileIdAt({...now.source, files}, mainScreenPath);
+      if (main) {
+        files[main] = {
+          ...files[main],
+          contents: writeScreenWorldLayers(files[main].contents ?? '', layers),
+        };
+      }
+      const source = {...now.source, files};
+      updateSources({...now, source});
+      refreshFor(source);
+    });
+  };
   // What the world's window offers besides the world's own properties
   // (`worldRuleProperties`, specs/WORLD_RULE_FIELDS_PLAN.md).
   const ruleProperties = useMemo(() => worldRuleProperties(files), [files]);
@@ -1560,11 +1590,26 @@ export const SceneEditor = ({
     bigScene &&
     !cardTarget &&
     showsVerbs(starterTier);
+  const gameZoom = cameraAt(currentSources.source, cameraTarget)?.zoom ?? 1;
   const cameraCard = cameraShown && (
     <StarterCard
       gameKind={gameKind}
       name={cameraTarget.name}
       camera
+      zoom={{
+        current: gameZoom,
+        onChoose: zoom =>
+          updateSources({
+            ...currentSources,
+            source: editCamera(currentSources.source, cameraTarget, held => {
+              const next: PlacementCamera = {...held, zoom};
+              if (zoom === 1) {
+                delete next.zoom;
+              }
+              return next;
+            }),
+          }),
+      }}
       verbs={starterVerbsFor(currentSources.source, cameraTarget)}
       onGive={(id, answer) =>
         updateSources({
@@ -2156,6 +2201,10 @@ export const SceneEditor = ({
             }
             starter={starter}
             onStarterSceneEffect={starter ? chooseSceneEffect : undefined}
+            onStarterSceneDistance={
+              starter && hasMainScreen ? chooseSceneDistance : undefined
+            }
+            starterZoom={gameZoom}
             withheld={withheld}
             appBuilder={appBuilder}
             eventsFor={eventsFor}

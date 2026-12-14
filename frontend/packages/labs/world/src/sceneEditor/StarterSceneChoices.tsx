@@ -15,6 +15,7 @@ import styles from './sceneEditor.module.css';
 import type {SceneSlotDoc} from './sceneModel';
 import {StarterBackgroundButton} from './StarterBackgroundButton';
 import type {StarterSceneSize} from './starterChoices';
+import type {StarterDistance} from './starterDistance';
 import {StarterEffectButton, type StarterEffect} from './StarterEffectButton';
 
 export interface StarterSceneChoicesProps {
@@ -31,6 +32,14 @@ export interface StarterSceneChoicesProps {
    * (specs/SIMPLE_EFFECTS_PLAN.md). Absent leaves the choice off the bar.
    */
   effect?: StarterEffect;
+  /**
+   * How far behind the scene its picture is; absent where the camera has
+   * nowhere to go and distance would not show.
+   */
+  distance?: {
+    current: StarterDistance;
+    onChoose: (to: StarterDistance) => void;
+  };
   /** Undefined where it is none of the three. */
   sceneSize: StarterSceneSize | undefined;
   /** Resize the scene; absent leaves the size off the bar. */
@@ -44,6 +53,7 @@ export const StarterSceneChoices = ({
   color,
   onColor,
   effect,
+  distance,
   sceneSize,
   onSceneSize,
 }: StarterSceneChoicesProps) => {
@@ -70,6 +80,27 @@ export const StarterSceneChoices = ({
           />
         )}
       </div>
+      {picture && distance && (
+        <div
+          className={styles.starterChoice}
+          role="group"
+          aria-label="Background distance"
+        >
+          <Typography variant="body4" component="span" aria-hidden>
+            Distance
+          </Typography>
+          <SegmentedButtons
+            size="xs"
+            selectedButtonValue={distance.current}
+            onChange={value => distance.onChoose(value as StarterDistance)}
+            buttons={[
+              {value: 'close', label: 'Close'},
+              {value: 'near', label: 'Near'},
+              {value: 'far', label: 'Far'},
+            ]}
+          />
+        </div>
+      )}
       {effect && effect.choices.length > 0 && (
         <StarterEffectButton
           className={styles.starterChoice}
