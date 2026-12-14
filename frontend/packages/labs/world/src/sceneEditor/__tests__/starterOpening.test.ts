@@ -2,8 +2,11 @@
 
 import {describe, expect, it} from 'vitest';
 
+import {compileProject} from '../../__tests__/support/compileProject';
 import {unmetExpectations} from '../../blockly/expectations';
 import {projectKindTraits} from '../../blockly/kindTraits';
+import {PositionProperty} from '../../engine';
+import {keyName} from '../../engine/core/keys';
 import {WORLD_SCENARIOS} from '../../fixtures/scenarios';
 import {GAME_KINDS} from '../../gameKind';
 import {MAIN_SCREEN_PATH} from '../../mainWorld';
@@ -48,6 +51,18 @@ describe('a first scene', () => {
     ['turn-based', 'grid-controls'],
   ] as const)('for %s has the Hero move its way', (kind, id) => {
     expect(held(withOpening(EMPTY, kind, SCENE))).toContain(id);
+  });
+
+  it('from above keeps the Hero inside its walls', async () => {
+    const {world} = await compileProject(
+      projectFiles(withOpening(EMPTY, 'top-down', SCENE)),
+    );
+    const hero = [...world.actors].find(actor => actor.id === 'hero')!;
+    for (let frame = 0; frame < 400; frame++) {
+      world.setInput([keyName('left arrow')]);
+      world.tick(1 / 60);
+    }
+    expect(hero.get(PositionProperty).x).toBeGreaterThan(16);
   });
 
   it('for a side scroller has gravity, and none from above', () => {

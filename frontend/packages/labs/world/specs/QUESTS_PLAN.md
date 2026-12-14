@@ -237,6 +237,12 @@ Changed from the draft:
 - **A quest for a game it does not suit.** A side scroller is offered
   "Secret passage" only once it has a switch, so most sort themselves;
   whether a quest also names its kinds of game.
+- **Secret passage in a turn-based game.** A plate is pressed by what
+  can move and can collide. What steps on the grid is neither, so the
+  quest's last step cannot be ticked there with a plate.
+- **There and back.** A pad does not take back what it has just
+  delivered: the traveler steps off and on again before the second
+  trip, and the step does not say so.
 - **Words.** Titles, steps and reward text are English in the
   catalogue (`specs/LOCALIZATION.md`).
 

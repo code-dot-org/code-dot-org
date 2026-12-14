@@ -185,14 +185,6 @@ an effect" is a new condition for the validator.
 
 ## OPEN
 
-- **Where a kind's effect is chosen.** "Among its properties": the card,
-  as above, or the bar under the map that holds Size, Facing and Turn.
-  The card is per kind; the bar would make it per placement.
-- **Vanish and removal.** Whether `play Vanish` followed by
-  `remove actor` waits, or the learner is given `then` (a block that runs
-  what is under it when the one-shot ends).
 - **Cost.** The Phaser filter path was little tried
   (specs/EFFECTS_PLAN.md). No stock effect has been timed on school
   hardware. Step 2 is where it is found out.
-- **A learner's own one-shots.** The full lab can mark one; whether the
-  simple lab's list shows a project's own effects or stock only.
