@@ -118,6 +118,17 @@ describe('DatasetWizard', () => {
     expect(screen.queryByText('2. Dataset details')).not.toBeInTheDocument();
   });
 
+  it('counts a row with missing trailing cells, as AI Lab does', async () => {
+    renderWizard()(
+      'Pet,Legs,Color\nRex,4,Brown\nTweety,2\nNemo,0,Orange',
+      'pets.csv'
+    );
+
+    expect(
+      await screen.findByText('This CSV has 3 rows and 3 columns.')
+    ).toBeInTheDocument();
+  });
+
   it('refuses a CSV over the size limit without reading it', async () => {
     renderWizard()(`Pet,Legs\n${'Rex,4\n'.repeat(900_000)}`, 'big.csv');
 

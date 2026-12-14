@@ -8,11 +8,11 @@ import {
   type DatasetError,
   MIN_CSV_COLUMNS,
   MIN_CSV_ROWS,
-  parseCsvText,
+  parseCsvFile,
 } from '@cdo/apps/ailab/engine';
 
 import ColumnFields from './ColumnFields';
-import {csvFromTable, type CsvTable, readCsvTable} from './csvTable';
+import {type CsvTable, readCsvTable} from './csvTable';
 import {fetchSavedDataset} from './datasetApi';
 import DatasetDetailsFields, {
   type ExistingDataset,
@@ -61,14 +61,16 @@ type CsvRead =
   | {ok: false; reason: CsvReadError};
 
 async function readCsv(file: File): Promise<CsvRead> {
-  const table = await readCsvTable(file);
+  const [table, csv] = await Promise.all([
+    readCsvTable(file),
+    parseCsvFile(file),
+  ]);
   if (!table) {
     return {ok: false, reason: 'loadFailed'};
   }
   if (new Set(table.columns).size < table.columns.length) {
     return {ok: false, reason: 'duplicateColumns'};
   }
-  const csv = parseCsvText(csvFromTable(table));
   return csv.ok ? {...csv, table} : csv;
 }
 
