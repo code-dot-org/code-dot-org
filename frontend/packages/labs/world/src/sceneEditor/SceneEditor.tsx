@@ -82,7 +82,7 @@ import {fingerprintOf} from '../pictures/fingerprint';
 import {setDrawnPicture} from '../pictures/pictureRegistry';
 import {useMaybeProgression} from '../progression/progressionContext';
 import type {Affordance} from '../progression/types';
-import {useQuestHoldsActor} from '../quests/questsContext';
+import {useQuestHoldsActor, useQuestHoldsEffect} from '../quests/questsContext';
 import {gameViewSize} from '../runtime/declaredSizes';
 import {browserTextMetrics} from '../runtime/driver/textMetrics';
 import {pathFor, refFor} from '../runtime/fileIds';
@@ -251,6 +251,7 @@ export const SceneEditor = ({
   // (`appBuilder`).
   const appBuilder = useAppBuilder();
   const earned = useQuestHoldsActor();
+  const earnedEffect = useQuestHoldsEffect();
   // …and a starter level, most of the editor (`starterMode`).
   const starterTier = useStarterTier();
   const levelKind = useLevelGameKind();
@@ -1394,7 +1395,7 @@ export const SceneEditor = ({
         current: starterEffectOf(
           actorAt(currentSources.source, cardTarget)?.effects,
         ),
-        choices: KIND_EFFECTS,
+        choices: KIND_EFFECTS.filter(one => earnedEffect(one.value)),
         onChoose: id => {
           const source = withKindEffect(currentSources.source, cardTarget, id);
           updateSources({...currentSources, source});

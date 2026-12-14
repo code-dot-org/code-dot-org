@@ -6,8 +6,9 @@ import {stockActorById} from '../../actors/stock';
 import {callBlockType, eventBlockType} from '../../blockly/domainBlocks';
 import {projectRuleMetas} from '../../blockly/projectModules';
 import {memberValue} from '../../blockly/ruleRegistry';
+import {stockEffect} from '../../effect/stock';
 import {STOCK_RULES} from '../../rules/stock';
-import {questPaying, QUESTS} from '../catalogue';
+import {questPaying, QUESTS, questPayingEffect} from '../catalogue';
 import type {GameCondition, KindCondition, Quest} from '../types';
 
 const RULES = projectRuleMetas(
@@ -21,6 +22,7 @@ const TRAITS = new Set(
 const RAN = new Set([
   'block world#add actor',
   'block world#remove actor',
+  'block world#play effect',
   ...RULES.flatMap(rule => [
     ...rule.events.map(event => `event ${rule.id}#${event.id}`),
     // An action on a trait runs as the trait's, not the rule's.
@@ -36,7 +38,8 @@ const BLOCKS = new Set(
   ]),
 );
 /** Blocks that are not a rule's, which a quest may name. */
-const BUILT_IN = /^(world_remove_actor|world_add_actor|controls_\w+)$/;
+const BUILT_IN =
+  /^(world_remove_actor|world_add_actor|world_play_effect|controls_\w+)$/;
 
 const traitsIn = (condition: KindCondition): string[] =>
   'wears' in condition
@@ -103,20 +106,26 @@ describe.each(QUESTS.map(quest => [quest.id, quest] as [string, Quest]))(
             ? [step.has]
             : 'block' in step
               ? (step.block.names ?? [])
-              : (step.ran.on ?? []).filter(
-                  (role): role is string => role !== null,
-                );
+              : 'ran' in step
+                ? (step.ran.on ?? []).filter(
+                    (role): role is string => role !== null,
+                  )
+                : [];
         named.forEach(role => expect(roles.has(role), role).toBe(true));
       }
       expect(quest.title).not.toBe('');
       expect(quest.needs).not.toBe('');
     });
 
-    it('pays in stock actors that exist, and says how to use them', () => {
+    it('pays in stock actors or effects that exist, and says how to use them', () => {
       expect(quest.reward.length).toBeGreaterThan(0);
       expect(quest.rewardSays).not.toBe('');
       for (const target of quest.reward) {
-        expect(target.kind).toBe('actor');
+        expect(['actor', 'effect']).toContain(target.kind);
+        if (target.kind === 'effect') {
+          expect(stockEffect(target.id)?.fits, target.id).toBeDefined();
+          expect(questPayingEffect(target.id)).toBe(quest);
+        }
         if (target.kind === 'actor') {
           expect(stockActorById(target.id), target.id).toBeDefined();
           expect(questPaying(target.id)).toBe(quest);
@@ -126,7 +135,8 @@ describe.each(QUESTS.map(quest => [quest.id, quest] as [string, Quest]))(
 
     it('does not end on a step that only reads the code', () => {
       const last = quest.steps[quest.steps.length - 1];
-      expect('ran' in last).toBe(true);
+      // A scene's effect is not code, so it cannot be there and never run.
+      expect('ran' in last || 'sceneEffect' in last).toBe(true);
     });
   },
 );

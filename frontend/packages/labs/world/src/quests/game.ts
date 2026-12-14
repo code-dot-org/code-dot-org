@@ -26,6 +26,8 @@ export interface GameBlock {
 export interface Game {
   kinds: readonly GameKind[];
   blocks: readonly GameBlock[];
+  /** How many scenes have an effect of their own. */
+  sceneEffects?: number;
 }
 
 interface SavedBlock {
@@ -130,8 +132,12 @@ export function readGame(files: Readonly<Record<string, string>>): Game {
   const kindIds = new Set(idOf.values());
 
   const placed = new Map<string, number>();
+  let sceneEffects = 0;
   for (const [path, contents] of Object.entries(files)) {
     const doc = path.endsWith('.scene') ? parsed(contents) : undefined;
+    if (Array.isArray(doc?.effects) && doc.effects.length) {
+      sceneEffects++;
+    }
     for (const one of (doc?.actors as {type?: string}[] | undefined) ?? []) {
       if (one.type) {
         placed.set(one.type, (placed.get(one.type) ?? 0) + 1);
@@ -152,5 +158,6 @@ export function readGame(files: Readonly<Record<string, string>>): Game {
       };
     }),
     blocks,
+    sceneEffects,
   };
 }

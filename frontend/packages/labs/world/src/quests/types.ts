@@ -58,7 +58,22 @@ export interface RanEvidence {
   };
 }
 
-export type Evidence = HasEvidence | BlockEvidence | RanEvidence;
+/** Some scene has an effect of its own. */
+export interface SceneEffectEvidence {
+  sceneEffect: true;
+}
+
+export type Evidence =
+  | HasEvidence
+  | BlockEvidence
+  | RanEvidence
+  | SceneEffectEvidence;
+
+/**
+ * What a quest pays: stock actors as a lesson unlocks them, or a stock
+ * effect by its id (specs/SIMPLE_EFFECTS_PLAN.md).
+ */
+export type QuestReward = UnlockTarget | {kind: 'effect'; id: string};
 
 export type Step = Evidence & {
   /** The step as the learner reads it. */
@@ -77,6 +92,6 @@ export interface Quest {
   /** The kinds of actor the steps talk about. No two are the same kind. */
   roles: Readonly<Record<string, KindCondition>>;
   steps: readonly Step[];
-  reward: readonly UnlockTarget[];
+  reward: readonly QuestReward[];
   rewardSays: string;
 }

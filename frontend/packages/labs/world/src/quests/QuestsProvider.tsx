@@ -12,12 +12,18 @@ import {
 
 import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
 
+import {setWithheldEffects} from '../blockly/domainBlocks';
 import {useWorldSources} from '../files/useWorldSources';
 import {showsQuests, type WorldLevelProperties} from '../levelData';
 import {projectFiles} from '../runtime/projectFiles';
 import {useMaybeWorldRuntime} from '../runtime/WorldRuntimeContext';
 
-import {questPaying, QUESTS} from './catalogue';
+import {
+  questPaying,
+  QUESTS,
+  EFFECTS_PAID,
+  questPayingEffect,
+} from './catalogue';
 import {readGame, type Game} from './game';
 import styles from './quests.module.css';
 import {QUESTS_TAB, QuestsContext, type QuestsValue} from './questsContext';
@@ -99,6 +105,18 @@ const Held = ({children}: {children: ReactNode}) => {
     },
     [paidOut],
   );
+  const holdsEffect = useCallback(
+    (id: string) => {
+      const quest = questPayingEffect(id);
+      return !quest || paidOut.includes(quest.id);
+    },
+    [paidOut],
+  );
+  // The `play … on …` block's list is a dropdown's, read outside React.
+  useEffect(() => {
+    setWithheldEffects(new Set(EFFECTS_PAID.filter(id => !holdsEffect(id))));
+    return () => setWithheldEffects(new Set());
+  }, [holdsEffect]);
 
   const value = useMemo<QuestsValue>(() => {
     const fresh = states.filter(state => state.isNew).length;
@@ -114,13 +132,23 @@ const Held = ({children}: {children: ReactNode}) => {
       active: states.find(state => state.active),
       ...(badge ? {badge} : {}),
       holdsActor,
+      holdsEffect,
       requestedTab,
       open,
       seen,
       activate,
       accept,
     };
-  }, [states, holdsActor, requestedTab, open, seen, activate, accept]);
+  }, [
+    states,
+    holdsActor,
+    holdsEffect,
+    requestedTab,
+    open,
+    seen,
+    activate,
+    accept,
+  ]);
 
   return (
     <QuestsContext.Provider value={value}>

@@ -57,6 +57,9 @@ function holds(
         names.every(role => cast[role] && block.names.has(cast[role].id)),
     );
   }
+  if ('sceneEffect' in evidence) {
+    return (game.sceneEffects ?? 0) > 0;
+  }
   const {what, owner, id, on = [], times = 1} = evidence.ran;
   let count = 0;
   for (const run of runs) {

@@ -62,6 +62,7 @@ import {STYLED} from '../engine/rules/styled';
 import {VIEWPORT} from '../engine/rules/viewport';
 import fields from '../formFields.module.css';
 import type {Affordance} from '../progression/types';
+import {useQuestHoldsEffect} from '../quests/questsContext';
 import type {ActorSchema, PropertySchema} from '../runtime/messages';
 import {thumbnailArea} from '../runtime/thumbnailFit';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../runtime/viewport';
@@ -902,6 +903,7 @@ export const SceneStage = ({
   // Latest scene, for gesture handlers that commit once at the end (a drag mutates
   // it live for feedback but writes `onChange` only on release).
   const sceneRef = useRef(scene);
+  const earnedEffect = useQuestHoldsEffect();
   sceneRef.current = scene;
   // Active pan gesture: the pointer/offset at drag start (a ref so pointermove
   // doesn't need it in a dependency).
@@ -5178,7 +5180,9 @@ export const SceneStage = ({
             onStarterSceneEffect && !canDock
               ? {
                   current: starterEffectOf(scene.effects),
-                  choices: starterSceneEffects,
+                  choices: starterSceneEffects.filter(one =>
+                    earnedEffect(one.value),
+                  ),
                   onChoose: onStarterSceneEffect,
                 }
               : undefined

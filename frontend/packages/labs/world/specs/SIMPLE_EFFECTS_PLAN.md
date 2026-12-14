@@ -1,11 +1,25 @@
 # Effects in the simple lab
 
-BUILT in part, 2026-12-13, from the conversation of that day. Built:
-steps 1 to 3 of the order below (the `oneShot` field, the six one-shots,
-the `play` block), and step 4 (a kind's effect on its card, a scene's
-beside Background; `sceneEditor/starterEffects.ts`). NOT BUILT: reduced
-motion, effects as rewards, and a control in the effect editor that marks
-an effect a one-shot.
+BUILT, 2026-12-13, from the conversation of that day: all six steps of
+the order below. NOT BUILT: a setting in the lab for less motion (the
+browser's own `prefers-reduced-motion` is followed, in the game's frame);
+halving a flash; a control in the effect editor that marks an effect a
+one-shot or says its `motion`; scene transitions; timing on school
+hardware.
+
+Reduced motion as built: an effect document says `motion: 'moves'` or
+`'flashes'`. For a viewer who asks for less motion the driver does not
+draw one that moves, and draws a play of one that flashes only if a
+second has passed since the last flash drawn. The engine is not told, so
+a one-shot still ends on time and what follows it still runs.
+
+Rewards as built: a quest's reward may be `{kind: 'effect', id}`. An
+effect some quest pays is left out of the `play` block's list, a card's
+and a scene's until that quest's reward is accepted; every other effect
+is offered from the start. Ouch pays Jolt, Gone in a puff pays Sparkle,
+Set the scene pays Rain and Snow. Set the scene has one step, read from
+the files (`sceneEffect`), and unlocks on a `play` block in the game's
+code, there being no condition for a second scene.
 
 As built: the user's calls on the three OPEN items were the card, per
 kind; `play` waits; stock only. `play ⟨…⟩ on ⟨actor⟩` owns the blocks

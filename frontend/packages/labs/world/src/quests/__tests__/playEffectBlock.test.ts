@@ -8,6 +8,9 @@ import {COLLECTOR_SOURCE} from '../../fixtures/collector';
 import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
 import {withStarterVerb} from '../../sceneEditor/starterVerbs';
+import {questById} from '../catalogue';
+import {readGame} from '../game';
+import {judge} from '../judge';
 
 const MAIN = 'screens/main.screen';
 
@@ -71,6 +74,10 @@ describe('play an effect, in the game’s code', () => {
       world.tick(1 / 60);
     }
     expect(of(wall).length).toBeLessThan(walls);
+    expect(
+      judge(questById('gone-in-a-puff')!, readGame(files), world.runCounts())
+        .complete,
+    ).toBe(true);
     expect(world.runCounts().filter(run => run.what === 'block')).toEqual(
       expect.arrayContaining([
         expect.objectContaining({id: 'play effect', kinds: [wall]}),

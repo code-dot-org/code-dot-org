@@ -168,3 +168,20 @@ describe('Again and again', () => {
     });
   });
 });
+
+describe('the quests that pay in effects', () => {
+  it('ticks Set the scene when a scene has an effect', () => {
+    const quest = questById('set-the-scene')!;
+    const files = projectFiles(COLLECTOR_SOURCE);
+    expect(judge(quest, readGame(files), []).complete).toBe(false);
+    const scene = Object.keys(files).find(path => path.endsWith('.scene'))!;
+    const lit = {
+      ...files,
+      [scene]: JSON.stringify({
+        ...JSON.parse(files[scene]),
+        effects: [{effect: 'effects/vignette', on: true}],
+      }),
+    };
+    expect(judge(quest, readGame(lit), []).complete).toBe(true);
+  });
+});

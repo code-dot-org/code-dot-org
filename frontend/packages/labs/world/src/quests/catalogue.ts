@@ -19,6 +19,9 @@ const USES_PADS = 'Teleport#UsesTeleportPadsTrait';
 const STARTS_TOUCHING = 'world_on_Collisions_StartsTouchingEvent';
 const IS_STOMPED_BY = 'world_on_Collisions_IsStompedByEvent';
 const REPEAT = 'controls_repeat_ext';
+const HAS_HEALTH = 'Health#HasHealthTrait';
+const IS_DAMAGED = 'world_on_Health_IsDamagedEvent';
+const PLAY_EFFECT = 'world_play_effect';
 
 export const QUESTS: readonly Quest[] = [
   {
@@ -249,7 +252,90 @@ export const QUESTS: readonly Quest[] = [
     rewardSays:
       'A gold star, to collect. Press New actor and pick it to add it to your game.',
   },
+  {
+    id: 'ouch',
+    title: 'Ouch',
+    says: 'A hit should look like a hit. Make whoever gets hurt show it.',
+    unlock: {kind: {wears: HAS_HEALTH}},
+    needs: 'Give an actor “Has health”.',
+    roles: {hurt: {wears: HAS_HEALTH}},
+    steps: [
+      {
+        says: 'In your code, add “when … is damaged” and pick who gets hurt.',
+        block: {type: IS_DAMAGED, names: ['hurt']},
+      },
+      {
+        says: 'Under it, add “play … on …” and choose an effect.',
+        block: {type: PLAY_EFFECT, under: IS_DAMAGED},
+      },
+      {
+        says: 'Play your game and get hurt.',
+        ran: {what: 'block', owner: 'world', id: 'play effect', on: ['hurt']},
+      },
+    ],
+    reward: [{kind: 'effect', id: 'jolt'}],
+    rewardSays:
+      'Jolt shakes an actor for a moment. Choose it in a “play … on …” block.',
+  },
+  {
+    id: 'gone-in-a-puff',
+    title: 'Gone in a puff',
+    says: 'Things that just disappear are easy to miss. Send one off with an effect first.',
+    unlock: {block: 'world_remove_actor'},
+    needs: 'Use “remove actor” in your code.',
+    roles: {thing: {placed: 1}},
+    steps: [
+      {
+        says: 'In your code, put “play … on …” just above a “remove actor”.',
+        block: {type: PLAY_EFFECT},
+      },
+      {
+        says: 'Play your game until the effect plays on something.',
+        ran: {what: 'block', owner: 'world', id: 'play effect', on: ['thing']},
+      },
+      {
+        says: 'It is removed when the effect is over.',
+        ran: {what: 'block', owner: 'world', id: 'remove actor', on: ['thing']},
+      },
+    ],
+    reward: [{kind: 'effect', id: 'sparkle'}],
+    rewardSays:
+      'Sparkle sends a glint of light across an actor. Choose it in a “play … on …” block.',
+  },
+  {
+    id: 'set-the-scene',
+    title: 'Set the scene',
+    says: 'A scene can have a mood of its own. Give yours one.',
+    unlock: {block: PLAY_EFFECT},
+    needs: 'Use “play … on …” in your code.',
+    roles: {},
+    steps: [
+      {
+        says: 'Click an empty spot in your scene and choose an Effect beside Background.',
+        sceneEffect: true,
+      },
+    ],
+    reward: [
+      {kind: 'effect', id: 'rain'},
+      {kind: 'effect', id: 'snow'},
+    ],
+    rewardSays:
+      'Two kinds of weather. Click an empty spot in a scene and choose one as its Effect.',
+  },
 ];
+
+/** The quest that pays out a stock effect, if one does. */
+export const questPayingEffect = (effectId: string): Quest | undefined =>
+  QUESTS.find(quest =>
+    quest.reward.some(
+      target => target.kind === 'effect' && target.id === effectId,
+    ),
+  );
+
+/** Every stock effect some quest pays out. */
+export const EFFECTS_PAID: readonly string[] = QUESTS.flatMap(quest =>
+  quest.reward.flatMap(target => (target.kind === 'effect' ? [target.id] : [])),
+);
 
 /** The quest that pays out a stock actor, if one does. */
 export const questPaying = (actorId: string): Quest | undefined =>

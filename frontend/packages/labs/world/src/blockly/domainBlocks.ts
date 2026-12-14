@@ -809,14 +809,11 @@ const worldAddEffect = defineBlock({
   },
 });
 
-/** The stock one-shots `play … on …` may offer; all of them when unset. */
-let playableEffects: ReadonlySet<string> | undefined;
+/** Stock one-shots `play … on …` leaves out: rewards not yet earned. */
+let withheldEffects: ReadonlySet<string> = new Set();
 
-/** Withhold the stock one-shots not named, as a level with quests does. */
-export const setPlayableEffects = (
-  ids: ReadonlySet<string> | undefined,
-): void => {
-  playableEffects = ids;
+export const setWithheldEffects = (ids: ReadonlySet<string>): void => {
+  withheldEffects = ids;
 };
 
 /** The stock effects that play once on an actor, as the block lists them. */
@@ -825,7 +822,7 @@ export const playEffectOptions = (): Array<[string, string]> => {
     stock =>
       stock.document.oneShot &&
       stock.fits?.includes('actor') &&
-      (!playableEffects || playableEffects.has(stock.id)),
+      !withheldEffects.has(stock.id),
   );
   return held.length
     ? held.map(stock => [stock.document.name, stock.id])

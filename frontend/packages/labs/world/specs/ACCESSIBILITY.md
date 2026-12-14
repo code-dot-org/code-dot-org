@@ -1127,3 +1127,13 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
 - OPEN: the strip's step list opens over the game and does not close on
   Escape or when focus leaves it.
 - OPEN: steps of a quest that is not the active one tick in silence.
+
+## Effects in the simple lab (2026-12-13)
+
+- Less motion is taken from the browser's `prefers-reduced-motion` only.
+  A viewer cannot ask for it in the lab, and cannot refuse it there.
+- A flash is rate-limited for such a viewer, not dimmed.
+- A project's own effect that moves is drawn unless its file says
+  `motion`; nothing in the effect editor sets it.
+- The Effect choices on a card and beside Background are named dropdowns.
+  What an effect looks like is said nowhere in words.
