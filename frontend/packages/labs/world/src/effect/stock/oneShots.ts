@@ -74,6 +74,8 @@ interface Change {
   seconds: number;
   /** What the comment says in place of the loop's own. */
   about: string[];
+  /** In place of the loop's own (`EffectDocument.motion`). */
+  motion?: EffectDocument['motion'];
   /** Knobs of the loop the one-shot does without. */
   dropKnobs?: string[];
   /** Nodes of the loop the one-shot does without, with their wires. */
@@ -95,6 +97,7 @@ function once(loop: EffectDocument, change: Change): EffectDocument {
     name: change.name,
     description: change.description,
     oneShot: {seconds: {parameter: 'seconds'}},
+    ...(change.motion ? {motion: change.motion} : {}),
     // Drawn part of the way through: its first frame shows nothing of it.
     stillTime: change.seconds / 2,
     parameters: [
@@ -181,6 +184,7 @@ export const popEffect = once(pulseEffect, {
   name: 'Pop',
   description: 'Brightens something for a moment and lets it settle, once.',
   seconds: 0.35,
+  motion: 'flashes',
   about: [
     'A pop is one beat of a pulse: brighter, then itself again.',
     'It is Pulse with its clock changed. A sine of half a turn rises from 0 to 1 and falls back to 0, and how far through the pop it is says how far round that half turn to go.',

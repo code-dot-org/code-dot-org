@@ -23,6 +23,7 @@ const CELL = 24;
  */
 export const snowEffect: EffectDocument = {
   ...emptyEffectDocument('Snow'),
+  motion: 'moves',
   description:
     'Draws snowflakes drifting down over the picture, swaying as they fall. On the world it falls over the whole scene.',
   testTexture: 'gradient',

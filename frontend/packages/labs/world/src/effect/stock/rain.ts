@@ -24,6 +24,7 @@ const SLOT = 48;
  */
 export const rainEffect: EffectDocument = {
   ...emptyEffectDocument('Rain'),
+  motion: 'moves',
   description:
     'Draws streaks of rain falling over the picture, slanted by the wind. On the world it falls over the whole scene.',
   testTexture: 'gradient',

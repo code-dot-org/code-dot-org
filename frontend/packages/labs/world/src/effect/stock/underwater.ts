@@ -19,6 +19,7 @@ import type {EffectDocument} from '../model/types';
  */
 export const underwaterEffect: EffectDocument = {
   ...emptyEffectDocument('Underwater'),
+  motion: 'moves',
   description:
     'Makes the picture sway gently both ways and turn the color of the water, as if seen from under the sea.',
   testTexture: 'gradient',

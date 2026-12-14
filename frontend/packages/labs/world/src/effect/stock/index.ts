@@ -153,8 +153,6 @@ export interface StockEffect {
    * of actor, a scene, or neither when absent.
    */
   fits?: ReadonlyArray<'actor' | 'scene'>;
-  /** It moves while it plays; not drawn for a viewer who asks for less motion. */
-  moves?: true;
 }
 
 /** A shelf of the library: effects that do the same kind of thing. */
@@ -197,7 +195,6 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
         id: 'filmGrain',
         document: filmGrainEffect,
         fits: ['scene'],
-        moves: true,
       },
     ],
   },
@@ -231,15 +228,14 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
   {
     name: 'Weather and water',
     effects: [
-      {id: 'heatHaze', document: heatHazeEffect, fits: ['scene'], moves: true},
+      {id: 'heatHaze', document: heatHazeEffect, fits: ['scene']},
       {
         id: 'underwater',
         document: underwaterEffect,
         fits: ['scene'],
-        moves: true,
       },
-      {id: 'rain', document: rainEffect, fits: ['scene'], moves: true},
-      {id: 'snow', document: snowEffect, fits: ['scene'], moves: true},
+      {id: 'rain', document: rainEffect, fits: ['scene']},
+      {id: 'snow', document: snowEffect, fits: ['scene']},
     ],
   },
   {
@@ -260,7 +256,7 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
     effects: [
       {id: 'pop', document: popEffect, fits: ['actor']},
       {id: 'sparkle', document: sparkleEffect, fits: ['actor']},
-      {id: 'jolt', document: joltEffect, fits: ['actor'], moves: true},
+      {id: 'jolt', document: joltEffect, fits: ['actor']},
       {id: 'vanish', document: vanishEffect, fits: ['actor']},
       {id: 'appear', document: appearEffect, fits: ['actor']},
     ],

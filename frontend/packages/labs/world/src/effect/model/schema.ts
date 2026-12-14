@@ -88,6 +88,7 @@ export const effectDocumentSchema = z.object({
   testTexture: z.string().optional(),
   stillTime: z.number().nonnegative().optional(),
   padding: z.number().min(0).optional(),
+  motion: z.enum(['moves', 'flashes']).optional(),
   oneShot: z
     .object({
       seconds: z.union([

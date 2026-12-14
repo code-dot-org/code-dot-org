@@ -212,6 +212,12 @@ export interface EffectDocument extends EffectGraphScope {
    * or as the id of a float parameter that says (`oneShot.ts`).
    */
   oneShot?: {seconds: number | {parameter: string}};
+  /**
+   * What a viewer who asks for less motion is spared
+   * (specs/SIMPLE_EFFECTS_PLAN.md): one that `moves` is not drawn, one that
+   * `flashes` is drawn at most once a second.
+   */
+  motion?: 'moves' | 'flashes';
 }
 
 /**

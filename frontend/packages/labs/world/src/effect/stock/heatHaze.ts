@@ -18,6 +18,7 @@ import type {EffectDocument} from '../model/types';
  */
 export const heatHazeEffect: EffectDocument = {
   ...emptyEffectDocument('Heat Haze'),
+  motion: 'moves',
   description:
     'Makes the picture shimmer sideways in rising waves, like hot air over a road or a fire.',
   // Straight edges show the shimmer.

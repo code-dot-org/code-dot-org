@@ -69,6 +69,9 @@ interface LiveEffect {
  * new Phaser game with a new renderer, and a render node registered with the
  * old one means nothing to it.
  */
+// WCAG 2.3.1 allows three flashes a second; one is well inside it.
+const FLASH_GAP_MS = 1000;
+
 export class EffectRegistry {
   private readonly compiled = new Map<string, RegisteredEffect>();
   /**
@@ -111,9 +114,56 @@ export class EffectRegistry {
   private readonly phaser: PhaserNamespace;
   private readonly onError: EffectErrorReporter;
 
-  constructor(phaser: PhaserNamespace, onError: EffectErrorReporter) {
+  constructor(
+    phaser: PhaserNamespace,
+    onError: EffectErrorReporter,
+    // Whether the viewer asks for less motion, asked each frame.
+    lessMotion: () => boolean = () => false,
+    now: () => number = () => performance.now(),
+  ) {
     this.phaser = phaser;
     this.onError = onError;
+    this.lessMotion = lessMotion;
+    this.now = now;
+  }
+
+  private readonly lessMotion: () => boolean;
+  private readonly now: () => number;
+  /** When a flash was last let through, for a viewer who asks for less motion. */
+  private lastFlash = -Infinity;
+  /** Whether each play of a flashing effect on an object was let through. */
+  private readonly flashes = new WeakMap<
+    object,
+    Map<string, {plays: number; shown: boolean}>
+  >();
+
+  /** The effects left for a viewer who asks for less motion. */
+  private spared(
+    target: object,
+    effects: readonly AppliedEffectSpec[],
+  ): readonly AppliedEffectSpec[] {
+    if (!this.lessMotion()) {
+      return effects;
+    }
+    return effects.filter(effect => {
+      const motion = (effect.document as {motion?: string} | undefined)?.motion;
+      if (motion !== 'flashes') {
+        return motion !== 'moves';
+      }
+      const seen = this.flashes.get(target) ?? new Map();
+      this.flashes.set(target, seen);
+      const plays = effect.plays ?? 0;
+      const was = seen.get(effect.path);
+      if (was?.plays === plays) {
+        return was.shown;
+      }
+      const shown = this.now() - this.lastFlash >= FLASH_GAP_MS;
+      if (shown) {
+        this.lastFlash = this.now();
+      }
+      seen.set(effect.path, {plays, shown});
+      return shown;
+    });
   }
 
   /**
@@ -184,13 +234,14 @@ export class EffectRegistry {
   private reconcileInto(
     scene: Phaser.Scene,
     target: object,
-    effects: readonly AppliedEffectSpec[],
+    all: readonly AppliedEffectSpec[],
     attach: (
       registered: RegisteredEffect,
       values: AppliedEffectSpec['values'],
     ) => AppliedEffect,
   ): void {
     const object = target;
+    const effects = this.spared(target, all);
     let live = this.attached.get(object);
     if (effects.length === 0 && !live?.size) {
       return;

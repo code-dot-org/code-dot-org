@@ -645,7 +645,15 @@ export class PhaserBinding {
     // Compiled shaders for this game, keyed by effect path. It lives as long as
     // the binding does: a restart builds a new renderer, and render nodes
     // registered with the old one mean nothing to it.
-    const effectRegistry = new EffectRegistry(Phaser, onEffectError);
+    const lessMotion =
+      typeof matchMedia === 'function'
+        ? matchMedia('(prefers-reduced-motion: reduce)')
+        : undefined;
+    const effectRegistry = new EffectRegistry(
+      Phaser,
+      onEffectError,
+      () => lessMotion?.matches ?? false,
+    );
     // The textures rasterized from kinds that describe their own picture. Lives
     // as long as the binding does, for the same reason the effect registry
     // does: its textures belong to this scene's texture manager, and a restart

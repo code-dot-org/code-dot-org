@@ -19,6 +19,7 @@ import type {EffectDocument} from '../model/types';
  */
 export const flashEffect: EffectDocument = {
   ...emptyEffectDocument('Flash'),
+  motion: 'flashes',
   description:
     'Flashes something a color for a moment, as when it gets hit, then fades back.',
   // The flash keeps the sprite's outline, which only a shape with see-through edges shows.

@@ -25,6 +25,7 @@ import type {EffectDocument} from '../model/types';
  */
 export const filmGrainEffect: EffectDocument = {
   ...emptyEffectDocument('Film Grain'),
+  motion: 'moves',
   description:
     'Sprinkles flickering specks over the picture, like a scratchy old film.',
   // An even blend from dark to light shows the specks on every shade, and fills the frame so none of it is hidden.

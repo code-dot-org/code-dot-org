@@ -20,6 +20,7 @@ import type {EffectDocument} from '../model/types';
  */
 export const waveEffect: EffectDocument = {
   ...emptyEffectDocument('Wave'),
+  motion: 'moves',
   description:
     'Makes the picture ripple up and down along its width, like a flag in the wind.',
   // Straight edges show the sway; a soft picture would only blur.

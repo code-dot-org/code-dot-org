@@ -24,6 +24,7 @@ import type {EffectDocument} from '../model/types';
  */
 export const shakeEffect: EffectDocument = {
   ...emptyEffectDocument('Shake'),
+  motion: 'moves',
   description:
     'Jolts the picture side to side and up and down, as if it had been hit.',
   // A shape with see-through space round it shows the jolt; a full picture would only change at its edges.

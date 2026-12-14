@@ -19,6 +19,7 @@ import type {EffectDocument} from '../model/types';
  */
 export const rippleEffect: EffectDocument = {
   ...emptyEffectDocument('Ripple'),
+  motion: 'moves',
   description: 'Waves the picture sideways, like a flag in the wind.',
   // Straight lines are what make a wobble legible; the checkerboard's edges bend visibly where a soft image would only smear.
   testTexture: 'checker',

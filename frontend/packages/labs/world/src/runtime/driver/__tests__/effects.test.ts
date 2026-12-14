@@ -439,4 +439,48 @@ describe('EffectRegistry.reconcile', () => {
       expect(errors).toHaveLength(2);
     });
   });
+
+  describe('for a viewer who asks for less motion', () => {
+    let clock: number;
+    const doc = (motion?: string) => ({motion}) as never;
+    const spec = (path: string, motion?: string, plays = 0) => ({
+      path,
+      document: doc(motion),
+      plays,
+    });
+
+    beforeEach(() => {
+      clock = 0;
+      registry = new EffectRegistry(
+        phaser,
+        message => errors.push(message),
+        () => true,
+        () => clock,
+      );
+    });
+
+    it('does not draw an effect that moves, and draws one that does not', () => {
+      const object = gameObject();
+      registry.reconcile(scene, object, [
+        spec('effects/rain', 'moves'),
+        spec('effects/glow'),
+      ]);
+      expect(applyEffectToActor).toHaveBeenCalledTimes(1);
+    });
+
+    it('draws a flash at most once a second', () => {
+      const one = gameObject();
+      const other = gameObject();
+      registry.reconcile(scene, one, [spec('effects/flash', 'flashes', 1)]);
+      clock = 300;
+      registry.reconcile(scene, other, [spec('effects/flash', 'flashes', 1)]);
+      expect(applyEffectToActor).toHaveBeenCalledTimes(1);
+      // The same play is not let through later for having waited.
+      clock = 1500;
+      registry.reconcile(scene, other, [spec('effects/flash', 'flashes', 1)]);
+      expect(applyEffectToActor).toHaveBeenCalledTimes(1);
+      registry.reconcile(scene, other, [spec('effects/flash', 'flashes', 2)]);
+      expect(applyEffectToActor).toHaveBeenCalledTimes(2);
+    });
+  });
 });
