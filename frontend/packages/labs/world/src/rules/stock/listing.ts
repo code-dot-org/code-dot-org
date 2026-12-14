@@ -210,7 +210,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   cameraFollow: {
     name: 'Camera Follow',
-    version: '27af5992',
+    version: '2811abd7',
     requires: ['camera'],
   },
   cameraEase: {
@@ -230,7 +230,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   grid: {
     name: 'Grid',
-    version: 'bc804240',
+    version: 'd253dfcb',
     requires: [],
   },
   carry: {

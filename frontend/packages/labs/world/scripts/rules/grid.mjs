@@ -1,4 +1,9 @@
-import {position, setPosition} from './builtins.mjs';
+import {
+  Appearance,
+  position,
+  setDrawnOffset,
+  setPosition,
+} from './builtins.mjs';
 import {
   add,
   allWithTrait,
@@ -6,13 +11,14 @@ import {
   atMost,
   axisOf,
   both,
+  either,
   defineRule,
   doc,
   filter,
   firstActor,
-  frameTime,
   give,
   hasTrait,
+  lessThan,
   minus,
   moduleFor,
   n,
@@ -23,6 +29,7 @@ import {
   param,
   thisActor,
   time,
+  times,
   vector,
   vectorLength,
   vectorMinus,
@@ -81,11 +88,10 @@ Tile**, and anything shovable **Can Be Pushed**.`,
 // refusal logic in blocks, and getting it subtly wrong — the classic bug being
 // a crate pushed into another crate.
 //
-// A STEP TAKES TIME so the eye can follow it, and the timing is a deadline
-// rather than a speed. Each frame covers the fraction of what is left that
-// this frame is of the time left, which arrives exactly on the deadline
-// whatever the frame rate does, and needs no memory of where the step began.
-// A slow frame makes a longer jump rather than a late arrival.
+// A STEP TAKES TIME so the eye can follow it, and only the PICTURE crosses the
+// square. The actor stays on the square it left until the deadline, its drawn
+// offset gliding toward the next one, and then moves there whole. Its box is
+// never between two squares, so nothing beside the path is touched on the way.
 //
 // TILE SIZE IS THE ACTOR'S, not the world's. The engine has a tile size and the
 // scene editor draws that grid, but an actor is the thing that has to agree with
@@ -111,6 +117,7 @@ export const FillsATile = rule.traitRef('Fills a Tile');
 const mover = rule
   .trait('Steps on the Grid')
   .describe('Moves a whole square at a time, and only where it fits.');
+mover.uses(Appearance);
 
 /**
  * How big a square is, in pixels.
@@ -222,16 +229,22 @@ const oneOver = (from, by) =>
  * step lands on its target exactly, but an actor placed by hand in the scene
  * editor is only as square as the person who dragged it.
  */
-const fillerAt = where =>
-  firstActor(
+const fillerAt = where => {
+  const near = point => atMost(vectorLength(vectorMinus(point, where)), half());
+  return firstActor(
     filter(found, {
       from: allWithTrait(FillsATile),
-      where: atMost(
-        vectorLength(vectorMinus(posOf(found.get()), where)),
-        half(),
+      where: either(
+        near(posOf(found.get())),
+        // The square a filler is crossing to is taken from the step's start.
+        both(
+          hasTrait(found.get(), StepsOnTheGrid),
+          both(stepping.of(found.get()), near(target.of(found.get()))),
+        ),
       ),
     }),
   );
+};
 
 // ── Stepping ─────────────────────────────────────────────────────────────────
 
@@ -346,6 +359,7 @@ named('right', 1, 0);
 // ── Crossing ─────────────────────────────────────────────────────────────────
 
 const remaining = rule.local('remaining', 'Number');
+const gone = rule.local('gone', 'Number');
 
 mover.step('cross the square', 'move', [
   when([
@@ -361,6 +375,7 @@ mover.step('cross the square', 'move', [
                 'Due, or overdue. Land exactly on the square — an actor a pixel off its tile is a board that stops adding up.',
               ),
               moveTo(thisActor(), target.of(thisActor())),
+              setDrawnOffset(thisActor(), n(0), n(0)),
               stepping.set(thisActor(), no()),
               arrives({}, thisActor()),
             ],
@@ -369,16 +384,27 @@ mover.step('cross the square', 'move', [
             yes(),
             [
               doc(
-                'Cover the fraction of what is left that this frame is of the time left. Arrives on the deadline at any frame rate, and needs no memory of where the step began.',
+                'Only the picture moves: it is drawn the part of the way that the step’s time has run. The actor itself stays on the square it left until it arrives.',
               ),
-              moveTo(
+              gone.let(
+                minus(n(1), over(remaining.get(), stepTime.of(thisActor()))),
+              ),
+              when([[lessThan(gone.get(), n(0)), [gone.set(n(0))]]]),
+              setDrawnOffset(
                 thisActor(),
-                vectorPlus(
-                  posOf(thisActor()),
-                  vectorTimes(
-                    vectorMinus(target.of(thisActor()), posOf(thisActor())),
-                    over(frameTime(), remaining.get()),
+                times(
+                  minus(
+                    axisOf('x', target.of(thisActor())),
+                    position.x(thisActor()),
                   ),
+                  gone.get(),
+                ),
+                times(
+                  minus(
+                    axisOf('y', target.of(thisActor())),
+                    position.y(thisActor()),
+                  ),
+                  gone.get(),
                 ),
               ),
             ],

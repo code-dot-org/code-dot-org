@@ -82,6 +82,26 @@ export const setScale = (subject, x, y) => ({
   inputs: {ACTOR: value(subject), X: value(x), Y: value(y)},
 });
 
+/** What a `use trait` names, for Appearance's own. */
+export const Appearance = 'Appearance#AppearanceTrait';
+
+/** Where the picture is drawn against the actor's position, a point. */
+export const drawnOffset = {
+  axis: (which, subject) => ({
+    type: 'world_get_Appearance_DrawnOffsetProperty',
+    fields: {COMPONENT: which},
+    inputs: {ACTOR: value(subject)},
+  }),
+  x: subject => drawnOffset.axis('x', subject),
+  y: subject => drawnOffset.axis('y', subject),
+};
+
+/** `set drawn offset of <subject> x <…> y <…>`. */
+export const setDrawnOffset = (subject, x, y) => ({
+  type: 'world_set_Appearance_DrawnOffsetProperty',
+  inputs: {ACTOR: value(subject), X: value(x), Y: value(y)},
+});
+
 /** `set opacity of <subject> to <…>`: 0 is unseen, 1 is solid. */
 export const setOpacity = (subject, amount) => ({
   type: 'world_set_Appearance_OpacityProperty',

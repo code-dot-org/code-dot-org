@@ -109,6 +109,14 @@ BUILT.
   turns back on `is blocked`, the turn that found the way shut being spent
   finding it. Each requires Steps on the Grid, Takes a Turn and Fills a
   Tile, so an enemy is bumped into rather than walked through.
+- **A step moves the picture, then the actor** (BUILT). For the length
+  of a step the actor stays on the square it left and its drawn offset
+  glides to the next; on the deadline the position moves a whole square
+  and the offset returns to zero. Its box is never between squares. A
+  filler's target square is taken from the step's start. Steps on the
+  Grid requires Appearance. Camera Follow adds the followed actor's
+  drawn offset, so the view glides with the picture. OPEN: an animation
+  moment that moves the drawn offset fights a step for it.
 - **`bumps into ⟨what⟩`**, Grid's, raised beside `is blocked` when what
   was in the way is an actor. It carries what was bumped and does no more:
   hurting it is a handler's, as with a stomp. This is what "hurts what it

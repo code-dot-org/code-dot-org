@@ -1,12 +1,15 @@
-import {position, rotation} from './builtins.mjs';
+import {Appearance, drawnOffset, position, rotation} from './builtins.mjs';
 import {Aimed, goal} from './camera.mjs';
 import {
   add,
   anyOf,
   defineRule,
   doc,
+  hasTrait,
   inThisSpace,
   moduleFor,
+  n,
+  pick,
   thisCamera,
   when,
 } from './dsl.mjs';
@@ -75,6 +78,14 @@ const look = follows.point('look offset', {x: 0, y: 0});
 /** Off, the view stays level whichever way the actor turns. */
 const turns = follows.boolean('turns with the actor', false);
 
+// Followed where it is DRAWN: a grid step glides the picture, not the actor.
+const drawnShift = which =>
+  pick(
+    hasTrait(inThisSpace(target.of(thisCamera())), Appearance),
+    drawnOffset.axis(which, inThisSpace(target.of(thisCamera()))),
+    n(0),
+  );
+
 follows.step('aim at the actor', 'aim', [
   doc(
     'Where the camera WANTS to be: the actor it follows, plus whatever `look` offset the project set — ahead of a runner, or above a jumper.\n\nOnly an actor IN THIS CAMERA’S SPACE counts. `any Pilot` is every Pilot in the world, and a camera in a Viewport following one in the main scene would track a place that means nothing where it is looking; with none in its own space it stays where it is.\n\nThis only sets the goal. What actually happens to the view is the rest of the camera pipeline: a deadzone may ignore it, easing may approach it slowly, and being confined to the scene may refuse part of it.',
@@ -86,11 +97,17 @@ follows.step('aim at the actor', 'aim', [
         goal.set(
           thisCamera(),
           add(
-            position.x(inThisSpace(target.of(thisCamera()))),
+            add(
+              position.x(inThisSpace(target.of(thisCamera()))),
+              drawnShift('x'),
+            ),
             look.x(thisCamera()),
           ),
           add(
-            position.y(inThisSpace(target.of(thisCamera()))),
+            add(
+              position.y(inThisSpace(target.of(thisCamera()))),
+              drawnShift('y'),
+            ),
             look.y(thisCamera()),
           ),
         ),
