@@ -38,7 +38,7 @@ export {
   inferColumnTypes,
   MIN_CSV_COLUMNS,
   MIN_CSV_ROWS,
-  parseCsvFile,
+  parseCsvText,
 } from './csvReaderWrapper';
 export type {Lab2Instructions} from './lab2Instructions';
 export {LAB2_INSTRUCTIONS} from './lab2Instructions';

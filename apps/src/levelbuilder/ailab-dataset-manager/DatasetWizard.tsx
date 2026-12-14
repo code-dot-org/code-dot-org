@@ -7,10 +7,11 @@ import {
   type DatasetError,
   MIN_CSV_COLUMNS,
   MIN_CSV_ROWS,
-  parseCsvFile,
+  parseCsvText,
 } from '@cdo/apps/ailab/engine';
 
 import ColumnFields from './ColumnFields';
+import {csvFromTable, type CsvTable, readCsvTable} from './csvTable';
 import {fetchSavedDataset} from './datasetApi';
 import DatasetDetailsFields, {
   type ExistingDataset,
@@ -35,6 +36,7 @@ interface DatasetWizardProps {
 
 interface Upload {
   file: File;
+  table: CsvTable;
   rows: DataRow[];
   removedRowsCount: number;
   draft: DatasetDraft;
@@ -50,14 +52,28 @@ const BYTES_PER_MB = 2 ** 20;
 
 const rowsText = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
 
+type CsvRead =
+  | {ok: true; table: CsvTable; rows: DataRow[]; removedRowsCount: number}
+  | {ok: false; reason: DatasetError};
+
+async function readCsv(file: File): Promise<CsvRead> {
+  const table = await readCsvTable(file);
+  if (!table) {
+    return {ok: false, reason: 'loadFailed'};
+  }
+  const csv = parseCsvText(csvFromTable(table));
+  return csv.ok ? {...csv, table} : csv;
+}
+
 async function readSavedDataset(dataset: SavedDataset): Promise<Upload> {
   const {file, metadata} = await fetchSavedDataset(dataset);
-  const csv = await parseCsvFile(file);
+  const csv = await readCsv(file);
   if (!csv.ok) {
     throw new Error(csv.reason);
   }
   return {
     file,
+    table: csv.table,
     rows: csv.rows,
     removedRowsCount: csv.removedRowsCount,
     draft: draftFromSaved(dataset, metadata, csv.rows),
@@ -103,7 +119,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
       );
       return;
     }
-    const csv = await parseCsvFile(file);
+    const csv = await readCsv(file);
     if (!csv.ok) {
       setUploadError(PARSE_ERRORS[csv.reason]);
       return;
@@ -111,6 +127,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
     setUploadError(undefined);
     setUpload(current => ({
       file,
+      table: csv.table,
       rows: csv.rows,
       removedRowsCount: csv.removedRowsCount,
       draft: savedDataset
