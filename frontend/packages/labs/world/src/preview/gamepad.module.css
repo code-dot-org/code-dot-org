@@ -1,32 +1,111 @@
 /* A Game Boy's face: a light shell, a dark cross on one side, two raised
    buttons on the other set on a diagonal, Action low and Jump high, each
-   told by a colored shape. The colors are
-   the device's own, the same in both themes. */
+   told by a colored shape. */
 .pad {
+  --shell-top: #d8d6d0;
+  --shell-bottom: #c4c2bc;
+  --shell-edge: #9a9892;
+  --shell-shine: rgba(255, 255, 255, 0.6);
+  --well: #b6b4ae;
+  --face: #2f2f36;
+  --face-light: #3a3a42;
+  --face-edge: #1c1c22;
+  --knob: #6a6a74;
+  --glyph: #9a9aa4;
+  --glyph-off: #4a4a52;
+  --glyph-held: #e8e8ee;
+  --caption: #3a3a40;
+
   flex: none;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  background: #c8c6c0;
-  border-top: 1px solid #a8a6a0;
+  justify-content: center;
+  container-type: inline-size;
+  background: var(--background-neutral-primary, #fff);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.mirrored {
+/* Narrow, the shell is a strip across the pane. */
+.body {
+  flex: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--shell-bottom);
+  border-top: 1px solid var(--shell-edge);
+}
+
+/* Dark: a charcoal shell, with the controls lighter than it so they still
+   read as raised. */
+:global([data-theme='Dark']) .pad {
+  --shell-top: #4a4a54;
+  --shell-bottom: #3a3a43;
+  --shell-edge: #1f1f25;
+  --shell-shine: rgba(255, 255, 255, 0.14);
+  --well: #2a2a31;
+  --face: #6b6b78;
+  --face-light: #7a7a88;
+  --face-edge: #3f3f4a;
+  --knob: #a0a0ae;
+  --glyph: #e2e2ea;
+  --glyph-off: #8a8a96;
+  --glyph-held: #ffffff;
+  --caption: #d4d4dc;
+}
+
+.mirrored .body {
   flex-direction: row-reverse;
 }
 
-/* Fullscreen: as wide as the game's picture above it, and under it. */
-.fitted {
-  box-sizing: border-box;
-  width: 100%;
-  align-self: center;
-  border-inline: 1px solid #a8a6a0;
-  border-radius: 0 0 12px 12px;
+/* With room, a controller: a raised body with its controls in wells. */
+@container (min-width: 400px) {
+  .body {
+    flex: 0 1 440px;
+    margin: 8px 12px 14px;
+    padding: 16px 28px 22px;
+    border-top: none;
+    border-radius: 20px 20px 36px 36px;
+    background: linear-gradient(var(--shell-top), var(--shell-bottom));
+    box-shadow:
+      inset 0 2px 0 var(--shell-shine),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.08),
+      0 5px 0 var(--shell-edge),
+      0 9px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .well,
+  .socket {
+    background: var(--well);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.3),
+      inset 0 -1px 0 var(--shell-shine);
+  }
+
+  .well {
+    padding: 6px;
+  }
+
+  .socket {
+    padding: 5px;
+  }
+
+  .buttons {
+    height: 108px;
+  }
+
+  .face {
+    gap: 8px;
+  }
+}
+
+.well,
+.socket {
+  display: flex;
+  border-radius: 50%;
 }
 
 .spacer {
@@ -34,16 +113,18 @@
 }
 
 /* The cross: a three by three grid with the middle as its hub. */
+/* The shadow is the cross's thickness: one edge under the whole shape. */
 .dpad {
   display: grid;
   grid-template-columns: repeat(3, 32px);
   grid-template-rows: repeat(3, 32px);
+  filter: drop-shadow(0 3px 0 var(--face-edge));
 }
 
 .arrow,
 .hub {
-  background: #2f2f36;
-  color: #9a9aa4;
+  background: var(--face);
+  color: var(--glyph);
   border: none;
   padding: 0;
   display: flex;
@@ -58,7 +139,7 @@
 
 .arrow:disabled {
   cursor: default;
-  color: #4a4a52;
+  color: var(--glyph-off);
 }
 
 .up {
@@ -86,8 +167,8 @@
 }
 
 .arrow.held {
-  background: #1c1c22;
-  color: #e8e8ee;
+  background: var(--face-edge);
+  color: var(--glyph-held);
 }
 
 /* The joystick: a well, and a knob that follows the finger within it. */
@@ -95,7 +176,7 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: radial-gradient(circle, #3a3a42 0%, #2f2f36 70%);
+  background: radial-gradient(circle, var(--face-light) 0%, var(--face) 70%);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
@@ -107,8 +188,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #6a6a74;
-  box-shadow: 0 2px 0 #1c1c22;
+  background: var(--knob);
+  box-shadow: 0 2px 0 var(--face-edge);
   pointer-events: none;
 }
 
@@ -136,12 +217,12 @@
   height: 48px;
   border-radius: 50%;
   border: none;
-  background: #2f2f36;
+  background: var(--face);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 3px 0 #1c1c22;
+  box-shadow: 0 3px 0 var(--face-edge);
 }
 
 /* Action while pressing it would do something: a lever, a pad. */
@@ -149,7 +230,7 @@
   /* The ring comes first so it draws over the button's lower edge. */
   box-shadow:
     0 0 0 5px rgba(240, 122, 58, 0.9),
-    0 3px 0 #1c1c22,
+    0 3px 0 var(--face-edge),
     0 0 16px 4px rgba(240, 122, 58, 0.75);
   animation: ready 1.2s ease-in-out infinite alternate;
 }
@@ -158,7 +239,7 @@
   from {
     box-shadow:
       0 0 0 4px rgba(240, 122, 58, 0.65),
-      0 3px 0 #1c1c22,
+      0 3px 0 var(--face-edge),
       0 0 8px 2px rgba(240, 122, 58, 0.4);
   }
 }
@@ -171,15 +252,15 @@
 
 .round.held {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #1c1c22;
-  background: #1c1c22;
+  box-shadow: 0 1px 0 var(--face-edge);
+  background: var(--face-edge);
 }
 
 .caption {
   font:
     600 11px/1 system-ui,
     sans-serif;
-  color: #3a3a40;
+  color: var(--caption);
   white-space: nowrap;
 }
 

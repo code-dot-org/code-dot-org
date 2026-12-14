@@ -66,15 +66,29 @@ choice is the viewer's, kept in this browser (`localStorage`), and the
 pad works without it. The button shows only for a game the pad has
 something for.
 
+## The body
+
+BUILT, December 2026. Where the pane is 400 pixels across or more the pad
+is a controller: a rounded body up to 440 pixels wide, centered under the
+game, with a lower edge and a shadow that give it thickness, and the cross
+and each button set in a shallow well. In a narrower pane it is a flat
+strip across the pane, as it was. The controls are the same size in both.
+The body costs about 45 pixels more height than the strip.
+
+The shell is light gray in the light theme and charcoal in the dark one,
+where the cross and the buttons are lighter than the shell so that they
+still read as raised. The buttons' shapes keep their colors in both.
+
+OPEN: the body is not given up when the pane is short, only when it is
+narrow.
+
 ## Fullscreen
 
-BUILT, December 2026. In fullscreen the pad is as wide as the game's
-picture and sits centered under it; it spanned the screen, with the arrows
-and the buttons at its two edges. The picture's width is the lesser of the
-frame's width and the frame's height times the picture's shape. The game
-says its shape, width over height, when it begins and as it changes (the
-`view_shape` message), since only the running game knows it. Out of
-fullscreen the pad fills its pane as before.
+BUILT, December 2026. In fullscreen the pad is never wider than the game's
+picture, and sits centered under it. The picture's width is the lesser of
+the frame's width and the frame's height times the picture's shape. The
+game says its shape, width over height, when it begins and as it changes
+(the `view_shape` message), since only the running game knows it.
 
 ## Accessibility
 

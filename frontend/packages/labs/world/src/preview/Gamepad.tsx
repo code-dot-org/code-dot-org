@@ -224,70 +224,79 @@ export const Gamepad = ({
   return (
     <section
       aria-label="Gamepad"
-      className={classNames(
-        styles.pad,
-        side === 'right' && styles.mirrored,
-        maxWidth !== undefined && styles.fitted,
-      )}
-      style={maxWidth === undefined ? undefined : {maxWidth}}
+      className={classNames(styles.pad, side === 'right' && styles.mirrored)}
     >
-      {layout.dpad && stick ? (
-        <Stick lit={layout.dpad} onKey={onKey} />
-      ) : layout.dpad ? (
-        <div role="group" aria-label="Arrows" className={styles.dpad}>
-          {ARROWS.map(([direction, icon]) => (
-            <PadButton
-              key={direction}
-              keyName={`${direction} arrow`}
-              label={`${keyLabel(`${direction} arrow`)}`}
-              className={classNames(styles.arrow, styles[direction])}
-              disabled={!layout.dpad?.[direction]}
-              onKey={onKey}
-            >
-              <FontAwesomeV6Icon iconName={icon} iconStyle="solid" />
-            </PadButton>
-          ))}
-          <span className={styles.hub} aria-hidden />
-        </div>
-      ) : (
-        <span className={styles.spacer} />
-      )}
-      {hasButtons ? (
-        <div role="group" aria-label="Buttons" className={styles.buttons}>
-          {layout.action && (
-            <span className={classNames(styles.face, styles.action)}>
-              <PadButton
-                keyName={layout.action}
-                label={`Action, ${keyLabel(layout.action)}${offering ? ', ready' : ''}`}
-                className={classNames(styles.round, offering && styles.ready)}
-                onKey={onKey}
-              >
-                <FaceShape shape="circle" />
-              </PadButton>
-              <span className={styles.caption} aria-hidden>
-                Action · {keyLabel(layout.action)}
+      <div
+        className={styles.body}
+        style={maxWidth === undefined ? undefined : {maxWidth}}
+      >
+        {layout.dpad && stick ? (
+          <Stick lit={layout.dpad} onKey={onKey} />
+        ) : layout.dpad ? (
+          <div className={styles.well}>
+            <div role="group" aria-label="Arrows" className={styles.dpad}>
+              {ARROWS.map(([direction, icon]) => (
+                <PadButton
+                  key={direction}
+                  keyName={`${direction} arrow`}
+                  label={`${keyLabel(`${direction} arrow`)}`}
+                  className={classNames(styles.arrow, styles[direction])}
+                  disabled={!layout.dpad?.[direction]}
+                  onKey={onKey}
+                >
+                  <FontAwesomeV6Icon iconName={icon} iconStyle="solid" />
+                </PadButton>
+              ))}
+              <span className={styles.hub} aria-hidden />
+            </div>
+          </div>
+        ) : (
+          <span className={styles.spacer} />
+        )}
+        {hasButtons ? (
+          <div role="group" aria-label="Buttons" className={styles.buttons}>
+            {layout.action && (
+              <span className={classNames(styles.face, styles.action)}>
+                <span className={styles.socket}>
+                  <PadButton
+                    keyName={layout.action}
+                    label={`Action, ${keyLabel(layout.action)}${offering ? ', ready' : ''}`}
+                    className={classNames(
+                      styles.round,
+                      offering && styles.ready,
+                    )}
+                    onKey={onKey}
+                  >
+                    <FaceShape shape="circle" />
+                  </PadButton>
+                </span>
+                <span className={styles.caption} aria-hidden>
+                  Action · {keyLabel(layout.action)}
+                </span>
               </span>
-            </span>
-          )}
-          {layout.jump && (
-            <span className={classNames(styles.face, styles.jump)}>
-              <PadButton
-                keyName={layout.jump}
-                label={`Jump, ${keyLabel(layout.jump)}`}
-                className={styles.round}
-                onKey={onKey}
-              >
-                <FaceShape shape="triangle" />
-              </PadButton>
-              <span className={styles.caption} aria-hidden>
-                Jump · {keyLabel(layout.jump)}
+            )}
+            {layout.jump && (
+              <span className={classNames(styles.face, styles.jump)}>
+                <span className={styles.socket}>
+                  <PadButton
+                    keyName={layout.jump}
+                    label={`Jump, ${keyLabel(layout.jump)}`}
+                    className={styles.round}
+                    onKey={onKey}
+                  >
+                    <FaceShape shape="triangle" />
+                  </PadButton>
+                </span>
+                <span className={styles.caption} aria-hidden>
+                  Jump · {keyLabel(layout.jump)}
+                </span>
               </span>
-            </span>
-          )}
-        </div>
-      ) : (
-        <span className={styles.spacer} />
-      )}
+            )}
+          </div>
+        ) : (
+          <span className={styles.spacer} />
+        )}
+      </div>
     </section>
   );
 };
