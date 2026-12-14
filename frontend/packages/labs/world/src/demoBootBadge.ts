@@ -9,6 +9,8 @@
 // as the single dominant boot cost. Compare it across browsers and across the
 // `?world-esbuild-worker=1` toggle (esbuild on a Web Worker vs the main thread).
 
+import {DEV_CHROME} from './devChrome';
+
 const round = (ms: number) => Math.round(ms);
 
 function mark(name: string): number | null {
@@ -19,6 +21,7 @@ function mark(name: string): number | null {
 export function mountBootBadge(): void {
   const badge = document.createElement('div');
   badge.setAttribute('data-world-boot-badge', '');
+  badge.setAttribute(DEV_CHROME, '');
   Object.assign(badge.style, {
     position: 'fixed',
     bottom: '8px',

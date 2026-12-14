@@ -46,6 +46,7 @@ import App from './App';
 import {useFreeIcons} from './blockly/extensions/glyphIcon';
 import {mountBootBadge} from './demoBootBadge';
 import {needsIconProxy, proxiedIconSheet} from './dev/iconProxyRoute';
+import {DEV_CHROME, DEV_CHROME_CSS, markDevChrome} from './devChrome';
 import {
   DEFAULT_SCENARIO_TAG,
   fixtureLabel,
@@ -318,6 +319,7 @@ const fullHeight = (
     styles={{
       '#root div[data-theme]:not(#instructions)': {height: '100%'},
       'body > [class*="_tooltip_"]': {height: 'max-content'},
+      [DEV_CHROME_CSS]: {display: 'none'},
     }}
   />
 );
@@ -344,6 +346,7 @@ function ScenarioSwitcher({value}: {value: string}) {
   }
   return (
     <label
+      {...{[DEV_CHROME]: ''}}
       style={{
         position: 'fixed',
         bottom: 72,
@@ -428,6 +431,9 @@ if (rootElement && showTree) {
   // Demo-only: show the real boot time on-page so it can be read with DevTools
   // closed (see demoBootBadge for why that matters).
   mountBootBadge();
+  if (new URLSearchParams(window.location.search).get('devChrome') !== 'off') {
+    markDevChrome();
+  }
 
   // Icons Free cannot draw are silent — the element renders, sized and empty —
   // so the build that uses Free says so instead. Watching rather than sampling:

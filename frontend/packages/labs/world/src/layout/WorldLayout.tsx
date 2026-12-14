@@ -46,6 +46,7 @@ import {fileIdAt} from '../runtime/projectFiles';
 
 import {useAddress} from './address';
 import {Breadcrumb} from './Breadcrumb';
+import {DevChromeButton} from './DevChromeButton';
 import {ShortcutsContext} from './ShortcutsContext';
 import {
   follow,
@@ -362,7 +363,12 @@ const WorldLayout = () => {
               extraSettings={starter ? [] : [blocklyThemeSetting]}
               // The way into the progression map, in the panel's bottom icon strip
               // (specs/PROGRESSION_UI.md).
-              extraLinks={starter ? undefined : <ProgressionButton />}
+              extraLinks={
+                <>
+                  {!starter && <ProgressionButton />}
+                  <DevChromeButton />
+                </>
+              }
               extraTabs={questTabs}
               requestedTab={quests?.requestedTab}
             />
