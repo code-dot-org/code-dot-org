@@ -304,7 +304,8 @@ describe('DatasetWizard', () => {
       );
     });
 
-    it('says that saving a bundled dataset makes a saved copy', async () => {
+    it('says that saving a bundled dataset makes a saved copy, and then replaces its files', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
       renderEditor({isBundled: true});
       await screen.findByRole('textbox', {name: /^Dataset ID/});
 
@@ -312,14 +313,8 @@ describe('DatasetWizard', () => {
         screen.getByText(/Saving makes a saved copy of this bundled dataset/)
       ).toBeInTheDocument();
       expect(screen.queryByText(/Legacy levels/)).not.toBeInTheDocument();
-    });
 
-    it('says that saving replaces the files once the saved copy exists', async () => {
-      jest.mocked(saveDataset).mockResolvedValue([]);
-      renderEditor({isBundled: true});
-      fireEvent.click(
-        await screen.findByRole('button', {name: 'Save dataset'})
-      );
+      fireEvent.click(screen.getByRole('button', {name: 'Save dataset'}));
       await screen.findByText(/The dataset is saved/);
 
       expect(

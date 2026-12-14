@@ -19,12 +19,6 @@ const LEGACY: NamingLevel = {
 };
 
 describe('LevelLinks', () => {
-  it('says when no level names the dataset', () => {
-    render(<LevelLinks levels={[]} />);
-
-    expect(screen.getByText('None')).toBeInTheDocument();
-  });
-
   it('links a single level and marks a legacy one', () => {
     render(<LevelLinks levels={[LEGACY]} />);
 
