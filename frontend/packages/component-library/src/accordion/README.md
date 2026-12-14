@@ -30,6 +30,12 @@ A closed panel is hidden and is no landmark. Keep labels unique on a
 page: two open items with one label are two landmarks of one name, which
 axe reports as `landmark-unique`.
 
+Each panel opens and closes with MUI's `Collapse` height animation, timed
+from the panel's height: about 240ms for a 100px panel. `aria-expanded`
+flips at once, but a closing panel stays visible until the animation
+ends. A test or screenshot taken right after a click must wait for the
+closed panel to be hidden, or for an open one's `.MuiCollapse-entered`.
+
 `MuiAccordion` is not one of these wrappers: it names MUI's own part,
 imported as `import {Accordion as MuiAccordion} from '@mui/material'`.
 
@@ -65,13 +71,13 @@ import {
 </MuiAccordion>
 ```
 
-The bare one keeps MUI's height animation, which the wrapper turns off;
-both put the summary in MUI's `<h3>` and the panel in a `role="region"`.
+The bare one behaves as the wrapper does: the summary sits in MUI's
+`<h3>`, the panel is a `role="region"`, and it animates open and closed.
 MUI names the region only from the summary's `id` and `aria-controls`.
 The wrapper generates both; a bare one without them has an unnamed
 region. See
 [ACCORDION_MIGRATION_TO_MUI.md](ACCORDION_MIGRATION_TO_MUI.md) for the
-migration plan and its deferred changes.
+migration plan.
 
 For guidelines on how to use this component and the features it
 offers, [visit Storybook](https://code-dot-org.github.io/code-dot-org/component-library-storybook)

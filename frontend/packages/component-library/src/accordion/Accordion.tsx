@@ -1,7 +1,6 @@
 import {
   Accordion as MuiAccordion,
   AccordionDetails,
-  AccordionProps as MuiAccordionProps,
   AccordionSummary,
   Typography,
 } from '@mui/material';
@@ -25,17 +24,13 @@ export type AccordionItem = {
 };
 
 export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
-  /** Items in order. All start closed; each opens and closes on its own, on click, Enter or Space. */
+  /** Items in order. All start closed; each opens and closes on its own, on click, Enter or Space,
+   *  and MUI animates its panel's height over a time that grows with the content. */
   items: AccordionItem[];
   /** Class for the root `<div>`, applied after the module class. The root carries no MUI styles,
    *  so a consumer class meets only the 1rem column layout. */
   className?: string;
 }
-
-const LEGACY_SLOT_PROPS: MuiAccordionProps['slotProps'] = {
-  // No height animation: see "Deferred changes" in ACCORDION_MIGRATION_TO_MUI.md.
-  transition: {timeout: 0},
-};
 
 /**
  * ###  Status: ```Ready for dev```
@@ -61,7 +56,7 @@ const Accordion: React.FC<AccordionProps> = ({
       {...HTMLAttributes}
     >
       {items.map(({id, label, content}, index) => (
-        <MuiAccordion key={id} slotProps={LEGACY_SLOT_PROPS}>
+        <MuiAccordion key={id}>
           <AccordionSummary
             // MUI names the panel's region only from these two props.
             id={`${idPrefix}-${index}-summary`}

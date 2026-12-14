@@ -353,9 +353,8 @@ becomes **Migrated** when the table is empty. No UI-test file selects on
 this component, so none is at risk; the risk is page CSS and screen-reader
 output.
 
-| Behavior             | Legacy today                                                      | With MUI                                                                                                                | UI tests at risk | After | Moves DOM | Ticket |
-| -------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------- | ----- | --------- | ------ |
-| Open/close animation | Instant, as native `<details>`; `slotProps.transition.timeout: 0` | `Collapse` animates height (`timeout: 'auto'`); a capture or assertion right after a click must wait for the transition | None             |       | yes       | RE-234 |
+| Behavior | Legacy today | With MUI | UI tests at risk | After | Moves DOM | Ticket |
+| -------- | ------------ | -------- | ---------------- | ----- | --------- | ------ |
 
 ## Consumer chunks
 
@@ -549,3 +548,10 @@ summary, and an open one is a landmark named by its label. Item ids still
 never reach the DOM. The `ExpandedLightAndDark` story turns off axe's
 `landmark-unique`, since its Light and Dark panels repeat one accordion.
 No UI test selected on the panel.
+
+Open/close animation handed to MUI (RE-234, step 5): the wrapper drops
+`slotProps.transition`, so each panel's `Collapse` animates its height for
+a time MUI computes from that height (`timeout: 'auto'`), and a closing
+panel stays visible until the animation ends. The `ExpandedLightAndDark`
+play waits for every panel to finish opening, and no UI test opens an
+accordion. The Deferred changes table is empty.

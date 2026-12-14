@@ -3,9 +3,7 @@ import type {Components, Theme} from '@mui/material/styles';
 
 /**
  * Styles for MUI's Accordion, AccordionSummary and AccordionDetails. The
- * override is global; the
- * legacy behavior (no animation) lives in the
- * Accordion wrapper (src/accordion/Accordion.tsx), not here.
+ * override is global and sets no behavior.
  */
 
 const {expanded, focusVisible, expandIconWrapper} = accordionSummaryClasses;
