@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import CurriculumCatalogCard from '@cdo/apps/templates/curriculumCatalog/CurriculumCatalogCard';
-import i18n from '@cdo/locale';
 
 import style from './recommended-courses-banner.module.scss';
 
@@ -25,7 +24,7 @@ export default function RecommendedCoursesBanner({
   return (
     <div className={style.banner}>
       <Typography variant="body3" component="h4" className={style.heading}>
-        {i18n.recommendedForYou()}
+        Recommended for you
       </Typography>
       <div className={style.cards}>
         {displayableCourses.map(course => (
