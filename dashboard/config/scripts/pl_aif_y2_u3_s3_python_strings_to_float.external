@@ -1,0 +1,59 @@
+name 'pl-aif-y2-u3-s3-python-strings-to-float'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>From Strings to Statistics in Python</h1>
+
+<p>Students will analyze delivery times for two apps, but there's a catch they don't expect: the numbers they read from a CSV file aren't numbers yet. Here's the whole path from the file to the statistics, using jelly bean guesses so the lab still holds a few surprises.</p>
+
+<h2>Step 1: The file gives you strings</h2>
+
+<p><code style="font-size: 14px;">csv.DictReader</code> reads every value in a file as text, even when it looks like a number. Adding two strings joins them instead of adding them, so "43" plus "42" is "4342". To do math, students first convert each value with the <code style="font-size: 14px;">float</code> function.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>float:</strong> a data type used to store numbers with a decimal point.</p>
+</div>
+</div>
+
+<h2>Step 2: Collect the numbers in a list</h2>
+
+<p>Each pass through the loop converts one value and adds it to a list with <code style="font-size: 14px;">append</code>. When the loop ends, the list holds the whole column as numbers.</p>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 14px 18px; margin: 16px 0; font-family: 'Courier New', monospace; font-size: 14px; color: #222222; line-height: 1.7; white-space: pre; overflow-x: auto;">import csv
+import statistics
+
+file = open("guesses.csv")
+reader = csv.DictReader(file)
+
+guesses = []
+for row in reader:
+&nbsp;&nbsp;&nbsp;&nbsp;guess = float(row["guess"])
+&nbsp;&nbsp;&nbsp;&nbsp;guesses.append(guess)
+
+file.close()
+
+print(statistics.mean(guesses))
+print(statistics.stdev(guesses))</div>
+
+<h2>Step 3: Let the statistics module do the math</h2>
+
+<div style="font-size: 16px; color: #222222; margin-bottom: 8px;">Once the numbers are in a list, Python's <code style="font-size: 14px;">statistics</code> module does the math. Each function takes the list and returns one number.</div>
+
+<div style="font-size: 16px; color: #222222; margin-bottom: 8px; line-height: 1.8;">&bull; <code style="font-size: 14px;">statistics.mean(list)</code> calculates the mean.</div>
+<div style="font-size: 16px; color: #222222; margin-bottom: 8px; line-height: 1.8;">&bull; <code style="font-size: 14px;">statistics.stdev(list)</code> calculates the standard deviation.</div>
+<div style="font-size: 16px; color: #222222; margin-bottom: 16px; line-height: 1.8;">&bull; <code style="font-size: 14px;">import statistics</code> goes at the top of the program, the same way students import <code style="font-size: 14px;">csv</code>.</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> If a student's statistics call fails, check whether the list holds strings. Printing the list is the fastest test: numbers print without quotation marks, strings print with them.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_5_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 5 lesson plan: Analyzing Numerical Data</a></p>
+</div>
+</div>
+MARKDOWN

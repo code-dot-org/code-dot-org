@@ -1,0 +1,17 @@
+name 'pl-aif-y2-u3-s5-data-stories'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Check the Story Against the Data</h1>
+
+<p>Lesson 9 is a Career Journeys lesson. Data journalists collect, analyze, and present data to tell stories and report news, and your students try the job two ways: judging other people's data stories, then telling their own. Start with the judging. Check three data stories against the raw data, find what might mislead a reader, then flip to a more honest version.</p>
+
+---
+<div style="width: 100%;">
+  <iframe src="https://amandadennard-dotcom.github.io/AIFY2/unit-3/data-stories.html" title="Check the story against the data: find what might mislead a reader in three data stories" style="width: 100%; height: 1450px; border: 0;"></iframe>
+</div>
+
+---
+
+MARKDOWN

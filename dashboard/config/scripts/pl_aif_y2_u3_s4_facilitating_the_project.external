@@ -1,0 +1,73 @@
+name 'pl-aif-y2-u3-s4-facilitating-the-project'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating the Analyze a Dataset Project
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Day 1 warm-up and dataset choice:</strong> students study the columns of a musician's album sales data and discuss what questions it could answer, while you build a board list of question patterns. Then they meet the project requirements and rubric and choose one of five datasets</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Begin data investigation (Day 1):</strong> in Levels 1 and 2, students explore their dataset, write down questions, and start writing Python. They finish with the Day 1 Reflection in their Planning Guide</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Day 2 pair share:</strong> students show a partner their progress, name where they're stuck, and trade suggestions</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Conduct data analysis (Day 2):</strong> students keep coding in Level 2, then interpret their results in Level 3 by writing about the answers to their questions</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">5</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Share data analysis (Day 2):</strong> in small groups, each student shares the dataset they chose, the questions they asked, and what they learned</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Questions the Data Can't Answer
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Asks Something No Column Holds</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"Which flights are good?" or "Do passengers like the airline?"</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Names a Column and a Calculation</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"Do thunderstorms cause more delays than other weather conditions?"</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which column would help you answer that?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What would your program print?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Try starting with one of the patterns on the board, like 'What percent of...'."</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> If a student can't come up with questions, point to one or two columns and ask why an organization might want to know about them. For students who are ready, push toward questions about how two columns relate, like whether weather affects delays.</div>
+</div>
+
+## Watch for: Freezing at the Open-Ended Code
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Faces the Blank TODO</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Tries to answer every question at once, or doesn't know where to start after the starter code.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: One Question at a Time</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Picks one question, writes code for it, runs it, and checks the result against the CSV before moving on.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+MARKDOWN
