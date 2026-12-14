@@ -1,0 +1,75 @@
+name 'self-paced-DataMakesAI-L1-Certificate'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Receiving a Certificate for This Module
+
+<div style="text-align: center; width: 60%; margin: 20px auto;">
+  <img src="https://images.code.org/3c1a4c73b4ae82cc41d2a0961c529b56-image-1740605049082.png" alt="A sample certificate of completion." style="width: 100%; border-radius: 10px;">
+</div>
+
+When you finish this module, you'll be eligible for a certificate of completion like the one above. **Yours will show your name, the module title, and the total number of hours.** You must complete **every level** in this module to access your certificate.
+
+We encourage you to share your certificate on social media to celebrate your success!
+
+## FAQ
+
+##### Select the arrows below to expand each section.
+
+<details style="background-color: #F1F2F4; padding: 10px 15px; margin-bottom: 10px; border-radius: 10px; font-size: 16px;">
+<summary style="font-weight: bold; cursor: pointer;">How do I complete a level?</summary>
+<div style="margin: 15px 20px 5px 20px;">
+
+Completion varies by level type:
+
+* 📖 **Text-Only Level**: Read the text and select the "Continue" button.
+* 📽️ **Video Level**: Watch the video and select the "Continue" button.
+* 💻 **Coding Activity Level**: Complete the coding task. Some levels require a correct answer. You have unlimited attempts.
+* ✅ **Check for Understanding Level**: Answer the check for understanding correctly (such as vocabulary matching or multiple choice). You have unlimited attempts.
+* 📝 **Open Reflection Level**: Submit a response to the question or questions.
+
+</div>
+</details>
+
+<details style="background-color: #F1F2F4; padding: 10px 15px; margin-bottom: 10px; border-radius: 10px; font-size: 16px;">
+<summary style="font-weight: bold; cursor: pointer;">When will I receive my certificate?</summary>
+<div style="margin: 15px 20px 5px 20px;">
+
+You'll see a congratulations page once you've completed every level in a self-paced module. If a module has more than one unit (see the image below), you'll see the congratulations page once every level in every unit is complete.
+
+<div style="text-align: center; margin: 20px auto;">
+  <img src="https://images.code.org/8cadf9c2f9d2b4020ca430fbeda4b3a3-image-1740603921364.05.16 PM.png" alt="A self-paced module made up of two units." style="width: 80%; border-radius: 10px;">
+  <div style="font-size: 14px; margin-top: 5px;">An example of a self-paced module with two units.</div>
+</div>
+
+This module has only one unit.
+
+</div>
+</details>
+
+<details style="background-color: #F1F2F4; padding: 10px 15px; margin-bottom: 10px; border-radius: 10px; font-size: 16px;">
+<summary style="font-weight: bold; cursor: pointer;">Where can I find the certificates I've earned?</summary>
+<div style="margin: 15px 20px 5px 20px;">
+
+You can find all your certificates on your <a href="https://studio.code.org/my-professional-learning" target="_blank" rel="noopener noreferrer">My Professional Learning page</a>. Self-paced certificates appear in the "My Self Paced Professional Learning Courses" section, in the Actions column, once you've completed the module.
+
+</div>
+</details>
+
+<details style="background-color: #F1F2F4; padding: 10px 15px; margin-bottom: 10px; border-radius: 10px; font-size: 16px;">
+<summary style="font-weight: bold; cursor: pointer;">Why can't I access my certificate?</summary>
+<div style="margin: 15px 20px 5px 20px;">
+
+Make sure *every* level in the unit is complete. Your unit overview page should look similar to this image:
+
+<div style="text-align: center; margin: 20px auto;">
+  <img src="https://images.code.org/54d59fd9d8f3902629e435c144d68643-image-1740604568303.16.04 PM.png" alt="A unit overview page where every level is marked complete." style="width: 80%; border-radius: 10px;">
+  <div style="font-size: 14px; margin-top: 5px;">Every level is complete in this unit.</div>
+</div>
+
+You may need to return to some levels to complete them. If every level is complete and you still can't access your certificate, <a href="https://support.code.org/hc/en-us/requests/new" target="_blank" rel="noopener noreferrer">contact our support team</a>.
+
+</div>
+</details>
+MARKDOWN

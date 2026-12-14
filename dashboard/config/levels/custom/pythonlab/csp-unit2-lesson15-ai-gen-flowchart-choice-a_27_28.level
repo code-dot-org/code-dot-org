@@ -1,0 +1,59 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:36:54.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Streaming Subscription",
+    "long_instructions": "##Do This:\r\n\r\n1. Add your flowchart from your backpack to your files.\r\n2. Add the flowchart to your AI Tutor chat.\r\n3. Write your own prompt asking it to turn the flowchart into code — don't restate the branching logic yourself.\r\n4. Run the AI's code with the same three test inputs from Level 2 and record what it prints for each.\r\n5. Compare the AI's code to your flowchart and your Level 2 code. Note anything that doesn't match.\r\n6. Decide whether you'd accept or reject the AI's code, and explain why.",
+    "thumbnail_url": "https://images.code.org/21137dc3ec6319dc2f8f6d29e0bd0be0-platform.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "buildPython",
+        "explainCode"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Streaming Subscription Price — AI-generated from your flowchart\n\n",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "bubble_choice_description": "Give the AI Tutor your streaming price flowchart and test the code it generates against your three scenarios.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import contextlib\nimport io\nfrom unittest import TestCase\nfrom unittest.mock import patch\n\n\ndef make_keyword_input(answers):\n    \"\"\"Returns an input() replacement that answers based on keywords\n    found in the prompt text, rather than call order -- this way the\n    test still works correctly whether a program asks questions in a\n    different order or rewords the prompts, as long as the prompt still\n    contains a recognizable keyword.\"\"\"\n    def _input(prompt=\"\"):\n        prompt_lower = prompt.lower()\n        for keyword, answer in answers.items():\n            if keyword in prompt_lower:\n                return answer\n        raise AssertionError(\n            f\"input() was called with a prompt we didn't recognize: \\\"{prompt}\\\". \"\n            f\"Expected it to mention one of: {list(answers.keys())}.\"\n        )\n    return _input\n\n\nclass TestStreamingSubscriptionPrice(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n\n    def _run(self, answers):\n        namespace = {}\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=make_keyword_input(answers)), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), namespace)\n        return stdout.getvalue()\n\n    def _assert_price(self, answers, expected_price, description):\n        try:\n            output = self._run(answers)\n        except Exception as e:\n            self.fail(f\"{description}: program raised an error: {e}\")\n        expected_str = f\"{expected_price:.2f}\"\n        self.assertIn(\n            expected_str,\n            output,\n            f\"{description}: expected a price of ${expected_str}, but got: {output.strip()}\"\n        )\n\n    def test_new_subscriber_premium(self):\n        \"\"\"New subscriber, Premium plan -> $9.99\"\"\"\n        self._assert_price(\n            {\"new\": \"yes\", \"plan\": \"premium\", \"promo\": \"no\"},\n            9.99,\n            \"New subscriber, Premium plan\"\n        )\n\n    def test_returning_subscriber_premium_with_promo(self):\n        \"\"\"Returning subscriber, Premium plan, has a promo code -> $12.99\"\"\"\n        self._assert_price(\n            {\"new\": \"no\", \"plan\": \"premium\", \"promo\": \"yes\"},\n            12.99,\n            \"Returning subscriber, Premium plan, with promo\"\n        )\n\n    def test_returning_subscriber_basic(self):\n        \"\"\"Returning subscriber, Basic plan -> $4.99\"\"\"\n        self._assert_price(\n            {\"new\": \"no\", \"plan\": \"basic\", \"promo\": \"no\"},\n            4.99,\n            \"Returning subscriber, Basic plan\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01 21:37:11 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:37:26 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:38:42 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:43:01 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:50:36 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:50:49 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

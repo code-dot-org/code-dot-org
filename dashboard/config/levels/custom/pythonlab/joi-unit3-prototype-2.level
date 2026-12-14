@@ -1,0 +1,47 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-09T16:36:30.000Z",
+  "level_num": "custom",
+  "user_id": 22366,
+  "properties": {
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# What Are We Doing This Weekend?\n# A quick quiz that finds weekend plans that fit at least 1 answer.\n\n# Each plan is one string. The words in it are what the quiz looks for.\nplans = [\n    \"skate park - free, outdoor, active\",\n    \"arcade - cheap, indoor, active\",\n    \"movie night at home - free, indoor, chill\",\n    \"trampoline park - pricey, indoor, active\",\n    \"bonfire - free, outdoor, chill\",\n    \"bowling - cheap, indoor, chill\",\n    \"hiking trail - free, outdoor, active\",\n    \"escape room - pricey, indoor, chill\"\n]\n\n# Prints the title and explains the quiz.\ndef show_options():\n    print(\"=== WHAT ARE WE DOING THIS WEEKEND? ===\")\n    print(\"Answer 3 questions. I'll show you the plans that fit.\")\n    print(\"Type one of the choices for each question.\")\n    print(\"\")\n\n# Counts how many of the user's answers one plan matches and returns that score.\ndef get_score(plan, answers):\n    score = 0\n    for answer in answers:\n        is_match = answer in plan\n        if is_match:\n            score = score + 1\n    return score\n\n# Prints every plan that scores at least the minimum, with its score.\ndef show_fits(options, answers, minimum):\n    count = 0\n    for option in options:\n        score = get_score(option, answers)\n        if score >= minimum:\n            print(option + \" (matches \" + str(score) + \" of 3)\")\n            count = count + 1\n    if count == 0:\n        print(\"Nothing fits. Run the quiz again with different answers.\")\n    else:\n        print(\"Total plans that fit: \" + str(count))\n\n# Main program\nshow_options()\n\nanswers = []\nanswers.append(input(\"Cost: free, cheap, or pricey? \"))\nanswers.append(input(\"Where: indoor or outdoor? \"))\nanswers.append(input(\"Energy: active or chill? \"))\n\nprint(\"\")\nprint(\"PLANS THAT FIT AT LEAST 1 ANSWER\")\nshow_fits(plans, answers, 1)",
+          "folderId": "0",
+          "active": true
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "encrypted": "false",
+    "long_instructions": "**What Are We Doing This Weekend?** \r\n\r\nA friend group wants weekend plans but has limits on cost, place, and energy. This program asks three quick questions, scores each plan by how many answers it matches, and prints every plan that fits at least one, along with its score.",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+
+      ],
+      "answerTypeCustomizations": {
+      }
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-09 16:53:46 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-09 16:54:11 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-09 16:54:40 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"}]"
+}]]></config>
+</Pythonlab>

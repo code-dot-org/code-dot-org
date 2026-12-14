@@ -36,13 +36,13 @@ markdown <<MARKDOWN
   <div style="background: #E4E2F8; border-left: 6px solid #4C42CF; padding: 18px 20px; border-radius: 10px;">
     <h3>Section 4 - Regression, Start to Finish</h3>
     <div style="font-size: 13px; color: #1F1976; margin-bottom: 6px;">Aligns to curriculum Lessons 5-7</div>
-    <div style="font-size: 16px; line-height: 1.5;">Build a regression model, test it with loss, then confront what happens when the training data itself is biased.</div>
+    <div style="font-size: 16px; line-height: 1.5;">Build a regression, evaluate its loss, then confront what happens if the training data itself is biased.</div>
   </div>
 
   <div style="background: #FFFFFF; border: 1px solid #E4E2F8; border-left: 6px solid #4C42CF; padding: 18px 20px; border-radius: 10px;">
     <h3>Section 5 - Classification, Start to Finish</h3>
     <div style="font-size: 13px; color: #555555; margin-bottom: 6px;">Aligns to curriculum Lessons 8-9</div>
-    <div style="font-size: 16px; line-height: 1.5;">Build a classifier with nearest neighbors, then evaluate it with accuracy, recall, and precision.</div>
+    <div style="font-size: 16px; line-height: 1.5;">Build a classifier with nearest neighbors, then evaluate its accuracy, recall, and precision.</div>
   </div>
 
   <div style="background: #E4E2F8; border-left: 6px solid #4C42CF; padding: 18px 20px; border-radius: 10px;">

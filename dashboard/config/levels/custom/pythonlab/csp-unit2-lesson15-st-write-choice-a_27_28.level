@@ -1,0 +1,63 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:17:42.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Streaming Subscription",
+    "long_instructions": "##Do This:\r\n\r\nWrite a Python program that implements the flowchart you built for this scenario in Level 1. Your code should match it exactly — one if/elif/else for every diamond, and each variable collected with `input()` only at the point your flowchart actually introduces it (don't ask for `has_promo` up front if your flowchart only asks it inside certain branches).\r\n\r\n**Run your program** with these three inputs and record in your activity guide what it prints for each:\r\n* New subscriber, Premium plan\r\n* Returning subscriber, Premium plan, has a promo code\r\n* Returning subscriber, Basic plan",
+    "thumbnail_url": "https://images.code.org/b9f682d3b7a1f045e10ae2a6cce888dd-platform.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "example",
+        "hint",
+        "pseudocode",
+        "documentation",
+        "debug"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Streaming Subscription Price\n\nis_new = input(\"Are you a new subscriber? (yes/no): \")\nplan = input(\"Which plan? (premium/standard/basic): \")\n\n# write your if/elif/else chain here, following your flowchart exactly.\n\n\n\nprint(\"Your price is $\" + str(price))",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "encrypted_exemplar_sources": "A3vaHWcrNLyiKjVtNgHDFXFU4wUoGwMZZd5XD39qeii5wGPevnxczbgEwyFi\nWMD1VtUw+hiun2p9xPlDbE2m33rSwIF1oO1W9B9lPC7EzMq4RCUWqHkVmsxa\n7/YKgYq+kxhYu8hVICuz4ZtDs/BNdWmmVa5WhTn3FVpPvFcsgDqXHPI7tDHR\nELaxY7R1XUj2MI7sM/rCX0Mq/aIQ1An5M88GC6eXUJbX5dF62zGyGWO4jjlf\nc5AT9uDuhez9eZm7gXS5wHx2FA4pvwrDdsavOeTWBXIiKmR89+aQaFn9SUWd\nMlXk+98U7qcRcnvLvDd/e5mqS6gChbsyepdnr6aLYhUY64fcbe3ikLgZjKpN\nVrRLUT9LLJ2W21J8MHOUplEoiLTXqcNgwWtf19Hw3jd6j5tQiHJOeqi7FVKf\n7zdPTobY3ekvWw8IugVaHtUYxKt4AHMJ5bg86m7VHtn1hQG7obE9sSDTizii\nYDJ9YHM29sPGQpnas8QIihHWOIraD/vg+D8wJ+Y7J3tgLs2J2iHXV/31VQU6\nuySNiMxBsRWYO6zWunZ2jW0lBuqHu4RgfRqyZPfxK1plTLYrWOflM8i94rOw\n5ARbRyDIhHWla2rBdwZqmbD5SjwW08J+6nXdQnlnk/s4k6zd/KmcAK/99FhN\n4uxbqqYXQFEuKmuYIPw1gKkVumivuQ9780V3FfOd07FDQg3aKNvliaIOpuf8\nQWLaH/vHRd8B3z+hkWLdFQCBXfAznTjO3UZPoqhD/J6FCbP5z4TxCH1Jsq6x\nri0NcaR/eNT4d0EMMz8IympfHD2jfglPtOYsKp4e2VrO8OZQZHVMSvF/XTro\nKpYeDMVEtHehylssmYFtZfYNY/uSfaqbig/YWJyDcZ+GcgpA4XUyasjHSlms\nykmU5eyjq2iRZRQAL4F2MQKNhSMym2xns7SlpFLWhxKDl8uzcrbYH0auoZwg\n+f+gANYboZoIGwCZVxb5JB0t/Ep/zatQQo2aXnPIWqqaT4b7r3buwO3FWnxI\nBCf6kNiNhh6Pl05ewsim/r7TEglL7TA9s1WQJRKwAXxKDvH0r4Hga8SP1Mkb\nNccxildD29PagKDaJ/EewKGlDQCEHqk+jIikVYin8ZBRA47v3x3y6r4F2gTy\nhFi6PWN9iIU8Fw6oc87/9MkzBDuC5sjgOvGEiCpQqakWfZlTn+fsXLNnWSGs\nPLOdqOW+pzn8V41ALY8aiFDGD9TnSpHTAZX5Rg==\n",
+    "bubble_choice_description": "Write the Python code for your streaming price flowchart and test it against three subscriber scenarios.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import contextlib\nimport io\nfrom unittest import TestCase\nfrom unittest.mock import patch\n\n\ndef make_keyword_input(answers):\n    \"\"\"Returns an input() replacement that answers based on keywords\n    found in the prompt text, rather than call order -- this way the\n    test still works correctly whether a program asks questions in a\n    different order or rewords the prompts, as long as the prompt still\n    contains a recognizable keyword.\"\"\"\n    def _input(prompt=\"\"):\n        prompt_lower = prompt.lower()\n        for keyword, answer in answers.items():\n            if keyword in prompt_lower:\n                return answer\n        raise AssertionError(\n            f\"input() was called with a prompt we didn't recognize: \\\"{prompt}\\\". \"\n            f\"Expected it to mention one of: {list(answers.keys())}.\"\n        )\n    return _input\n\n\nclass TestStreamingSubscriptionPrice(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n\n    def _run(self, answers):\n        namespace = {}\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=make_keyword_input(answers)), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), namespace)\n        return stdout.getvalue()\n\n    def _assert_price(self, answers, expected_price, description):\n        try:\n            output = self._run(answers)\n        except Exception as e:\n            self.fail(f\"{description}: program raised an error: {e}\")\n        expected_str = f\"{expected_price:.2f}\"\n        self.assertIn(\n            expected_str,\n            output,\n            f\"{description}: expected a price of ${expected_str}, but got: {output.strip()}\"\n        )\n\n    def test_new_subscriber_premium(self):\n        \"\"\"New subscriber, Premium plan -> $9.99\"\"\"\n        self._assert_price(\n            {\"new\": \"yes\", \"plan\": \"premium\", \"promo\": \"no\"},\n            9.99,\n            \"New subscriber, Premium plan\"\n        )\n\n    def test_returning_subscriber_premium_with_promo(self):\n        \"\"\"Returning subscriber, Premium plan, has a promo code -> $12.99\"\"\"\n        self._assert_price(\n            {\"new\": \"no\", \"plan\": \"premium\", \"promo\": \"yes\"},\n            12.99,\n            \"Returning subscriber, Premium plan, with promo\"\n        )\n\n    def test_returning_subscriber_basic(self):\n        \"\"\"Returning subscriber, Basic plan -> $4.99\"\"\"\n        self._assert_price(\n            {\"new\": \"no\", \"plan\": \"basic\", \"promo\": \"no\"},\n            4.99,\n            \"Returning subscriber, Basic plan\"\n        )\n\n    def test_does_not_ask_for_promo_when_not_needed(self):\n        \"\"\"Doesn't ask about a promo code for a new subscriber on the Premium plan,\n        where the flowchart never reaches that question\"\"\"\n        asked_prompts = []\n\n        def _input(prompt=\"\"):\n            asked_prompts.append(prompt.lower())\n            if \"new\" in prompt.lower():\n                return \"yes\"\n            elif \"plan\" in prompt.lower():\n                return \"premium\"\n            elif \"promo\" in prompt.lower():\n                return \"yes\"\n            raise AssertionError(f\"Unexpected input() prompt: {prompt}\")\n\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=_input), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), {})\n\n        self.assertFalse(\n            any(\"promo\" in p for p in asked_prompts),\n            \"Your program asked about a promo code even for a new subscriber on the Premium plan, where your \"\n            \"flowchart shouldn't reach that question. Only ask has_promo inside the branches that actually need it.\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01 21:18:17 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:18:29 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:18:37 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:25:16 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:45:26 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:48:41 +0000\",\"changed\":[\"validation_file\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:50:06 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:26:40 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:26:58 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

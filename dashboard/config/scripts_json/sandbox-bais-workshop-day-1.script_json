@@ -1,0 +1,864 @@
+{
+  "script": {
+    "name": "sandbox-bais-workshop-day-1",
+    "wrapup_video_id": null,
+    "login_required": false,
+    "properties": {
+      "is_migrated": true
+    },
+    "new_name": null,
+    "family_name": null,
+    "serialized_at": "2026-12-02 21:54:17 UTC",
+    "hide_within_course": false,
+    "published_state": "in_development",
+    "instruction_type": null,
+    "instructor_audience": null,
+    "participant_audience": null,
+    "seeding_key": {
+      "script.name": "sandbox-bais-workshop-day-1"
+    }
+  },
+  "lesson_groups": [
+    {
+      "key": "",
+      "user_facing": false,
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "key": "lesson-1",
+      "name": "Course Overview",
+      "absolute_position": 1,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    },
+    {
+      "key": "Debugging Intelligent Systems",
+      "name": "Debugging Intelligent Systems",
+      "absolute_position": 2,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 2,
+      "properties": {
+        "overview": "**How can I find and fix errors in my code?**\n\nIn this lesson, students learn strategies for finding and fixing bugs. Students start by looking at pseudocode and evaluating it for logical errors. They then get practice with software testing by looking at sample inputs and outputs for buggy programs and identifying the circumstances that cause programs to make mistakes. Students also get hands-on practice with debugging in Python, troubleshooting and fixing a variety of different errors that can arise in Python code.",
+        "preparation": "- Print copies of the Finding Bugs Activity Guide (one for each pair of students)",
+        "student_overview": "**How can I find and fix errors in my code?**\n\nIn this lesson, you'll learn strategies for finding and fixing bugs. You'll evaluate pseudocode for logical errors, get practice with software testing, and get hands-on practice with debugging in Python."
+      },
+      "seeding_key": {
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    },
+    {
+      "key": "lesson-3",
+      "name": "Teaching Clinic: Diagnosing Coding Errors",
+      "absolute_position": 3,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 3,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    }
+  ],
+  "lesson_activities": [
+    {
+      "key": "02d775d5-34f1-4955-8c64-1f1c298b821b",
+      "position": 1,
+      "properties": {
+        "duration": 10,
+        "name": "Warm-Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b",
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    },
+    {
+      "key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3",
+      "position": 2,
+      "properties": {
+        "duration": 30,
+        "name": "Activity"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3",
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    },
+    {
+      "key": "6599527b-b177-4737-a399-ef9672ca2b4d",
+      "position": 3,
+      "properties": {
+        "duration": 5,
+        "name": "Wrap-Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "6599527b-b177-4737-a399-ef9672ca2b4d",
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    },
+    {
+      "key": "cda01a8e-e730-468f-b15a-5ec8382fa8f3",
+      "position": 4,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "cda01a8e-e730-468f-b15a-5ec8382fa8f3",
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    },
+    {
+      "key": "72cf0e1d-c396-440f-bc18-395cd0e17be8",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "72cf0e1d-c396-440f-bc18-395cd0e17be8",
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1"
+      }
+    }
+  ],
+  "activity_sections": [
+    {
+      "key": "7b057a7f-2d3c-42f5-ae18-e19a7d3d10d8",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this Activity:** Students connect the role of a QA engineer to finding bugs in algorithms and code, exploring skills that QA engineers use to troubleshoot software.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define _debugging_."
+      },
+      "seeding_key": {
+        "activity_section.key": "7b057a7f-2d3c-42f5-ae18-e19a7d3d10d8",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "bc52ea4b-0982-46af-acfd-99940435b23b",
+      "position": 2,
+      "properties": {
+        "description": "When you’re writing a program, it’s normal if the program doesn’t work perfectly the first time! Debugging is how we find problems in our programs and figure out how to fix them.",
+        "remarks": true
+      },
+      "seeding_key": {
+        "activity_section.key": "bc52ea4b-0982-46af-acfd-99940435b23b",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "c091d706-b9d3-4a97-a0d9-a83a61004a12",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Spotlight the role of a QA Engineer. Explain that QA engineers are responsible for testing software products and making sure they work. QA engineers can help find bugs in computer software and identify when and why those bugs happen.\n\n<i class=\"fa fa-video-camera\" aria-hidden=\"true\"></i> **Video:** Show the “Role of a QA engineer” video, which introduces students to a real QA engineer talking about their responsibilities and priorities.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the warm-up activity. Students will see the pseudocode for a buggy algorithm and will work with their partner to identify the bug."
+      },
+      "seeding_key": {
+        "activity_section.key": "c091d706-b9d3-4a97-a0d9-a83a61004a12",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "e8ee92b1-a48d-4fa5-8156-d029262deeb8",
+      "position": 4,
+      "properties": {
+        "description": "In a moment, you’ll see the pseudocode for an algorithm for a music app. The algorithm should player the user’s favorite songs: playing all the 4-star and 5-star songs and skipping the 1-star, 2-star, and 3-star songs.",
+        "remarks": true,
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Students may need to be reminded that pseudocode is a way to plan out code using plain language. The structure of pseudocode can look like a programming language like Python, but is written to make it easier to focus on the logic rather than the language.\n"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "e8ee92b1-a48d-4fa5-8156-d029262deeb8",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "1a869640-d78c-426e-98e9-54b7636934a6",
+      "position": 5,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Help students find a partner.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Direct students to work with their partner to take the role of QA engineers by reading the pseudocode, discussing the logic, and identifying the bug.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students discuss, check in with pairs as they work through the pseudocode. For pairs that are having trouble finding the bug, suggest some debugging strategies:\n- Encourage students to read the code out loud.\n- Prompt students to trace the code one line at a time. For each line, they can consider what the computer will do with that line and whether that makes sense.\n- Have students imagine some sample inputs to the program (for example, a list of 5-star songs, or a list of 2-star songs). Ask them to run through the pseudocode and see how the program would behave for the sample input.\n- Ask students how they would have written the code so that they can evaluate whether their logic matches the pseudocode.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "You can also point students to the debugging strategies in their Unit Guide if they need help getting started with finding the bug.\n"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "1a869640-d78c-426e-98e9-54b7636934a6",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "d91478ce-a87c-42ee-8c0f-d54206043695",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Once most pairs have had a chance to discuss the pseudocode, invite one or more pairs to share with the class what bug they identified. Once the class has identified the bug (rating >= 4 or rating <= 5 will play all songs, not just the 4-star and 5-star songs), move on."
+      },
+      "seeding_key": {
+        "activity_section.key": "d91478ce-a87c-42ee-8c0f-d54206043695",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "9bc1bd2f-383a-40aa-9402-d726e7e8cf92",
+      "position": 7,
+      "properties": {
+        "description": "Today, we’ll be exploring strategies we can use to help find and fix bugs in our programs.",
+        "remarks": true
+      },
+      "seeding_key": {
+        "activity_section.key": "9bc1bd2f-383a-40aa-9402-d726e7e8cf92",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "82b41047-8c9f-48aa-ba73-63e3625835c3",
+      "position": 8,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the lesson objectives.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the Question of the Day."
+      },
+      "seeding_key": {
+        "activity_section.key": "82b41047-8c9f-48aa-ba73-63e3625835c3",
+        "lesson_activity.key": "02d775d5-34f1-4955-8c64-1f1c298b821b"
+      }
+    },
+    {
+      "key": "d11fd808-0e7a-4068-b00b-c2803f8c39cb",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this Activity:** Students look at a program description and some sample input/output pairs and identify bugs. Through this activity, students learn to critically evaluate the results of running a program multiple times and to use those results to consider where possible bugs in programs might be.\n",
+        "duration": "15",
+        "name": "Finding Bugs"
+      },
+      "seeding_key": {
+        "activity_section.key": "d11fd808-0e7a-4068-b00b-c2803f8c39cb",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "8e026729-0d7d-4a61-a782-deec0ea52fb0",
+      "position": 2,
+      "properties": {
+        "description": "In order to fix bugs in our programs, we have to find those bugs first! A great way to find bugs is by testing our code. We can run our code multiple times and see what happens.",
+        "remarks": true
+      },
+      "seeding_key": {
+        "activity_section.key": "8e026729-0d7d-4a61-a782-deec0ea52fb0",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "999f36c7-d312-4e67-abaf-6dd5ec03edce",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Make sure each student has a partner. You can re-use the partner groups from the warm-up activity or help students find new partners.\n"
+      },
+      "seeding_key": {
+        "activity_section.key": "999f36c7-d312-4e67-abaf-6dd5ec03edce",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "bc4dcff9-4ce5-4e26-89b8-2fe166ec4429",
+      "position": 4,
+      "properties": {
+        "description": "In this activity, you’ll see a description of three different programs. Then, you’ll see some inputs and outputs for that program, but the output won’t always match what the program is supposed to do. You and your partner should look at the inputs and outputs and discuss together what the bug in each program is.",
+        "remarks": true
+      },
+      "seeding_key": {
+        "activity_section.key": "bc4dcff9-4ce5-4e26-89b8-2fe166ec4429",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "b6205e8a-3f64-4bd5-bc9b-050ee80db4e2",
+      "position": 5,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Give each pair a copy of the Finding Bugs Activity Guide.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students work through the activity guide in pairs. The activity guide describes three different programs, each of which has been implemented with a logical bug. Students should evaluate the inputs and outputs to identify the mistakes and suggest where the bug might be.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Walk around as pairs work through the activity guide. If students are struggling, suggest strategies to help them first identify which outputs are incorrect. For example, you might have students read the program description and then predict what the outputs should be by looking only at the input column. Then, they can compare their predicted output to the actual output produced by the program. Once students have identified which outputs are wrong, encourage them to think about what kinds of inputs lead to the program making mistakes.\n\n<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** *What strategies are helpful for finding and fixing bugs?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should identify how they approached the process of debugging, with the goal of identifying general strategies that QA engineers and other software developers can use for debugging their programs. Strong responses will identify problem-solving techniques that can be used to identify errors, such as “we walked through the inputs one at a time” or “we tried to find patterns in the mistakes the program makes”. If students jump straight to describing their solution, follow up by asking them how they identified that problem. Once students have brainstormed a few strategies, you can move on.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Encourage students to add to the debugging strategies list in their Unit Guide as they share their debugging strategies.\n"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "b6205e8a-3f64-4bd5-bc9b-050ee80db4e2",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "1a768e3d-1c4f-493d-ae14-a18e3498e3ad",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this Activity:** Students get practice debugging real Python programs by reading code, running code, reading error messages, and fixing errors in code. Through the process, students are also exposed to smart home devices as possible applications of programming logic.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the idea of “smart” devices in the home. Over time, companies that make thermostats, door locks, lightbulbs, vacuum cleaners, and other home products have been building more intelligent features into those products.",
+        "duration": "15",
+        "name": "Debugging a Smart Home"
+      },
+      "seeding_key": {
+        "activity_section.key": "1a768e3d-1c4f-493d-ae14-a18e3498e3ad",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "5fb7bc1b-a0bd-4f81-87cc-e30132071526",
+      "position": 7,
+      "properties": {
+        "description": "In order for smart home devices to work, they need to be programmed to know what to do, and someone needs to verify that they work correctly. In this activity, we’ll act as QA engineers identifying and fixing bugs in these kinds of programs.",
+        "remarks": true
+      },
+      "seeding_key": {
+        "activity_section.key": "5fb7bc1b-a0bd-4f81-87cc-e30132071526",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa",
+      "position": 8,
+      "properties": {
+        "progression_name": "Debug a Smart Home"
+      },
+      "seeding_key": {
+        "activity_section.key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "b99a6810-ad26-489c-8406-ab6dea4b420e",
+      "position": 9,
+      "properties": {
+        "progression_name": "Check Your Understanding"
+      },
+      "seeding_key": {
+        "activity_section.key": "b99a6810-ad26-489c-8406-ab6dea4b420e",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "d7e80ef9-ac22-47a8-9462-fb4ec85421c4",
+      "position": 10,
+      "properties": {
+        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 9, Level 1 to complete Levels 1 through 4.\n- Level 1: Students find and fix a syntax error in a smart speaker program.\n- Level 2: Students find and fix a type error in a robot vacuum program.\n- Level 3: Students find and fix a logical error in a smart lightbulb program.\n- Level 4: Students answer a free-response question that involves reading and understanding a Python error message.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** For each level, encourage students to start by running the program and seeing what happens. For students that are having trouble reading error messages, point them towards the parts of the error message where Python identifies the line number and the piece of code that is causing the problem. You can also encourage students to talk through the code with a classmate or talk to the AI Tutor to help them identify and fix bugs.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Each level focuses on a different type of error. Syntax errors are mistakes in words and symbols in the code that prevent the computer from understanding the program. Type errors are mistakes where the computer expects one type but gets another (like using an integer where a string should be). Logical errors are mistakes where the instructions defined by the program cause an incorrect result. Students don’t need to know the names for each of these types of errors, but consider introducing them if it helps students understand the error messages they see or how errors differ from one another."
+          },
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Use Level 4 as formative assessment of whether students are able to extract relevant information from a Python-generated error. If students are having trouble interpreting the error message, prompt them with questions that help them identify relevant parts of the error message that can help with debugging. For example, you might ask “What’s the name of the variable that Python is complaining about?”, “What line of code is causing the problem?”, or “What does it mean for a variable to be defined?”\n"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "d7e80ef9-ac22-47a8-9462-fb4ec85421c4",
+        "lesson_activity.key": "004b3e31-586f-45e5-aaad-e0e674f4c2c3"
+      }
+    },
+    {
+      "key": "65a88d93-891b-4218-93c6-dd9f6a921cee",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day. Direct students to answer the Question of the Day in their Unit Guide.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Key Vocabulary."
+      },
+      "seeding_key": {
+        "activity_section.key": "65a88d93-891b-4218-93c6-dd9f6a921cee",
+        "lesson_activity.key": "6599527b-b177-4737-a399-ef9672ca2b4d"
+      }
+    },
+    {
+      "key": "ad6dfe0c-fb0f-42c7-9569-0246fdd8887b",
+      "position": 1,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "ad6dfe0c-fb0f-42c7-9569-0246fdd8887b",
+        "lesson_activity.key": "cda01a8e-e730-468f-b15a-5ec8382fa8f3"
+      }
+    },
+    {
+      "key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f",
+        "lesson_activity.key": "72cf0e1d-c396-440f-bc18-395cd0e17be8"
+      }
+    }
+  ],
+  "script_levels": [
+    {
+      "chapter": 1,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Debug a Smart Home"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level1_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa"
+      },
+      "level_keys": [
+        "aif-y2-logic-based-ai-lesson9-level1_pl"
+      ]
+    },
+    {
+      "chapter": 2,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Debug a Smart Home"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level2_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa"
+      },
+      "level_keys": [
+        "aif-y2-logic-based-ai-lesson9-level2_pl"
+      ]
+    },
+    {
+      "chapter": 3,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": true,
+      "properties": {
+        "progression": "Debug a Smart Home"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level3_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa"
+      },
+      "level_keys": [
+        "aif-y2-logic-based-ai-lesson9-level3_pl"
+      ]
+    },
+    {
+      "chapter": 4,
+      "position": 4,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Check Your Understanding"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level4_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "b99a6810-ad26-489c-8406-ab6dea4b420e"
+      },
+      "level_keys": [
+        "aif-y2-logic-based-ai-lesson9-level4_pl"
+      ]
+    },
+    {
+      "chapter": 5,
+      "position": 5,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-survey_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "ad6dfe0c-fb0f-42c7-9569-0246fdd8887b"
+      },
+      "level_keys": [
+        "aif-y2-logic-based-ai-lesson9-survey_pl"
+      ]
+    },
+    {
+      "chapter": 6,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-a"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      },
+      "level_keys": [
+        "pl-ws-bais-day1-debug-a"
+      ]
+    },
+    {
+      "chapter": 7,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-b"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      },
+      "level_keys": [
+        "pl-ws-bais-day1-debug-b"
+      ]
+    },
+    {
+      "chapter": 8,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-c"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      },
+      "level_keys": [
+        "pl-ws-bais-day1-debug-c"
+      ]
+    },
+    {
+      "chapter": 9,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-d"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      },
+      "level_keys": [
+        "pl-ws-bais-day1-debug-d"
+      ]
+    }
+  ],
+  "levels_script_levels": [
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-logic-based-ai-lesson9-level1_pl",
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level1_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-logic-based-ai-lesson9-level2_pl",
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level2_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-logic-based-ai-lesson9-level3_pl",
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level3_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "befaa6d3-75cc-47f0-8642-e01c71b49ffa"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-logic-based-ai-lesson9-level4_pl",
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-level4_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "b99a6810-ad26-489c-8406-ab6dea4b420e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-logic-based-ai-lesson9-survey_pl",
+        "script_level.level_keys": [
+          "aif-y2-logic-based-ai-lesson9-survey_pl"
+        ],
+        "lesson.key": "Debugging Intelligent Systems",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "ad6dfe0c-fb0f-42c7-9569-0246fdd8887b"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-ws-bais-day1-debug-a",
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-a"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-ws-bais-day1-debug-b",
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-b"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-ws-bais-day1-debug-c",
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-c"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-ws-bais-day1-debug-d",
+        "script_level.level_keys": [
+          "pl-ws-bais-day1-debug-d"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "sandbox-bais-workshop-day-1",
+        "activity_section.key": "db2f48a9-9cc1-4d4b-aa97-4294e067ce1f"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "name": "[EXEMPLAR] Finding Bugs",
+      "url": "https://docs.google.com/document/d/1cqQKhz3iYqTbZYiwJcaYc-yp_O4A_vW0bu3Nfp97pOo/edit?usp=sharing",
+      "key": "_exemplar_finding_bugs",
+      "properties": {
+        "audience": "Verified Teacher",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Exemplar"
+      },
+      "seeding_key": {
+        "resource.key": "_exemplar_finding_bugs"
+      }
+    },
+    {
+      "name": "Debugging Intelligent Systems",
+      "url": "https://docs.google.com/presentation/d/18KkrJFJjvQIk5qNDASWm9hMREqtCvkSufOmjQT6SLDk/edit?slide=id.g3da8e719530_0_6#slide=id.g3da8e719530_0_6",
+      "key": "debugging_intelligent_systems",
+      "properties": {
+        "audience": "Verified Teacher",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Slides"
+      },
+      "seeding_key": {
+        "resource.key": "debugging_intelligent_systems"
+      }
+    },
+    {
+      "name": "Finding Bugs",
+      "url": "https://docs.google.com/document/d/1-NBL1ln6cX7PmROZ2J-IO00n8hqkeoxSbWo_gYbPUTM/edit?usp=sharing",
+      "key": "finding_bugs",
+      "properties": {
+        "audience": "Student",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Activity Guide"
+      },
+      "seeding_key": {
+        "resource.key": "finding_bugs"
+      }
+    }
+  ],
+  "lessons_resources": [
+    {
+      "seeding_key": {
+        "lesson.key": "Debugging Intelligent Systems",
+        "resource.key": "_exemplar_finding_bugs"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "Debugging Intelligent Systems",
+        "resource.key": "debugging_intelligent_systems"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "Debugging Intelligent Systems",
+        "resource.key": "finding_bugs"
+      }
+    }
+  ],
+  "scripts_resources": [
+
+  ],
+  "scripts_student_resources": [
+
+  ],
+  "vocabularies": [
+    {
+      "key": "debug",
+      "word": "debug",
+      "definition": "to find out why your code isn't working and fix the problem so your program runs the way you expect",
+      "properties": {
+      },
+      "seeding_key": {
+        "vocabulary.key": "debug"
+      }
+    }
+  ],
+  "lessons_vocabularies": [
+    {
+      "seeding_key": {
+        "lesson.key": "Debugging Intelligent Systems",
+        "vocabulary.key": "debug"
+      }
+    }
+  ],
+  "lessons_programming_expressions": [
+
+  ],
+  "objectives": [
+    {
+      "key": "64ad05e4-3411-4990-ae88-a38b76525b94",
+      "properties": {
+        "description": "Identify bugs in logic and code."
+      },
+      "seeding_key": {
+        "lesson.key": "Debugging Intelligent Systems",
+        "objective.key": "64ad05e4-3411-4990-ae88-a38b76525b94"
+      }
+    },
+    {
+      "key": "f013c02e-fdc1-4290-a144-ca9dc8f50104",
+      "properties": {
+        "description": "Fix bugs in a Python program."
+      },
+      "seeding_key": {
+        "lesson.key": "Debugging Intelligent Systems",
+        "objective.key": "f013c02e-fdc1-4290-a144-ca9dc8f50104"
+      }
+    }
+  ],
+  "objectives_script_levels": [
+
+  ],
+  "lessons_standards": [
+
+  ],
+  "lessons_opportunity_standards": [
+
+  ],
+  "jit_pl_concepts_lessons": [
+
+  ],
+  "rubrics": [
+
+  ],
+  "learning_goals": [
+
+  ],
+  "learning_goal_evidence_levels": [
+
+  ]
+}

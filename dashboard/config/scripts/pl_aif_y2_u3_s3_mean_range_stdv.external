@@ -1,0 +1,81 @@
+name 'pl-aif-y2-u3-s3-mean-range-stdv'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Describing Data with Statistics</h1>
+
+<p>In Lesson 5, students guess how many jelly beans are in a jar, then use statistics to pick two winners: the group whose guesses average closest to the real number, and the group whose guesses are the most alike. Those two prizes need two different statistics.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>statistic:</strong> a single number that tells you something about a dataset.</p>
+</div>
+</div>
+
+<h2>Mean: the group as a whole</h2>
+
+<p>The mean is a quick way to get a general sense of a dataset. Students add up every guess, then divide by how many guesses there are. Here's one group's data, from the activity guide's example.</p>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; margin: 24px 0;">
+  <div style="overflow-x: auto; flex: 0 1 340px;">
+    <div role="table" aria-label="One group's jelly bean guesses: 2,000, 1,000, 1,500, and 1,234" style="border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+      <div role="rowgroup">
+        <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+          <div role="columnheader" style="flex: 1; padding: 8px 10px;">Student</div>
+          <div role="columnheader" style="flex: 1; padding: 8px 10px;">Guess</div>
+        </div>
+      </div>
+      <div role="rowgroup">
+        <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">1</div><div role="cell" style="flex: 1; padding: 8px 10px;">2,000</div></div>
+        <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">2</div><div role="cell" style="flex: 1; padding: 8px 10px;">1,000</div></div>
+        <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">3</div><div role="cell" style="flex: 1; padding: 8px 10px;">1,500</div></div>
+        <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">4</div><div role="cell" style="flex: 1; padding: 8px 10px;">1,234</div></div>
+      </div>
+    </div>
+  </div>
+  <img src="https://images.code.org/763b34874af24a4b602a89f334fe1dec-image-1797008602254.png" alt="A purple jar filled with jelly beans in several colors" style="flex: 0 1 220px; width: 220px; max-width: 100%; border-radius: 8px;">
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>mean:</strong> the average of a set of numbers, found by adding them all up and dividing by how many there are.</p>
+</div>
+</div>
+
+<p>The guesses add up to 5,734. Divided by 4 guesses, the mean is 1,433.5.</p>
+
+<h2>Range: how spread out the guesses are</h2>
+
+<p>The range tells you how far apart the guesses are. Students find the largest and smallest guess and subtract. For this group, 2,000 minus 1,000 is a range of 1,000.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>range:</strong> the difference between the largest and smallest values in a dataset.</p>
+</div>
+</div>
+
+<h2>Standard deviation: the typical spread</h2>
+
+<p>Standard deviation also describes how spread out data is, but it works differently from the range. The range gives you the single biggest difference. The standard deviation tells you how far data typically falls from the mean, by comparing every data point to it. The formula is complicated, so students never compute it by hand. Python's <code style="font-size: 14px;">statistics</code> module does it for them.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>standard deviation:</strong> how far data typically falls from the mean.</p>
+</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> A quick way to keep the two spread statistics apart: if you want the biggest spread, look at the range. If you want the average spread, look at the standard deviation.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_5_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 5 lesson plan: Analyzing Numerical Data</a></p>
+</div>
+</div>
+
+
+MARKDOWN
