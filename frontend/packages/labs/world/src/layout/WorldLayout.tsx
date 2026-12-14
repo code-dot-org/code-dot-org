@@ -317,6 +317,8 @@ const WorldLayout = () => {
           icon: 'scroll',
           content: <QuestsPanel />,
           badge: questBadge,
+          first: true,
+          holdsInstructions: true,
           onShow: questsSeen,
         },
       ],

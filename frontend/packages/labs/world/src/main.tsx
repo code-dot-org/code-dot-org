@@ -305,7 +305,9 @@ if (!showTree) {
 //   the lab's flex layout has a height to divide. Scoped to `#root` so it does
 //   NOT match `<div data-theme>` menus/dialogs that portal to `<body>` (those
 //   also carry `data-theme`, and a `height: 100%` would stretch them to the
-//   whole window).
+//   whole window). Not the instructions either, which carry `data-theme` and
+//   take their height from their own class: on a tab they share
+//   (`extraTabs`, `holdsInstructions`) they are as tall as their text.
 // - The DSCO tooltip portals to `<body>` with `height: fit-content`, which
 //   Chromium resolves against the full-height viewport here (stretching it to
 //   the whole window). `max-content` renders it at its content height, as
@@ -314,7 +316,7 @@ if (!showTree) {
 const fullHeight = (
   <GlobalStyles
     styles={{
-      '#root div[data-theme]': {height: '100%'},
+      '#root div[data-theme]:not(#instructions)': {height: '100%'},
       'body > [class*="_tooltip_"]': {height: 'max-content'},
     }}
   />

@@ -563,8 +563,9 @@ export const WORLD_SCENARIOS: Record<WorldScenarioTag, WorldScenario> = {
     ),
     levelData: {interface: 'events'},
     instructions:
-      '## Your own game\n\nPick what kind of game to make, then give each ' +
-      'actor what it can do.',
+      '## Make your game!\n\nYou are free to pick what you would like to ' +
+      'make! Try to discover and complete these quests to unlock characters ' +
+      'and effects as you go!',
   },
 };
 

@@ -145,10 +145,16 @@ its shelf by lessons; `levelData.quests: false` turns them off.
 
 The tab is a change to the shared packages: `ResourcePanel` (`labs/base`)
 takes `extraTabs` and `requestedTab`, and Codebridge's `InfoPanel` passes
-them through. To be backported to the stack branches that own them.
+them through. A tab that says `first` is drawn above the panel's own. One
+that says `holdsInstructions` has the level's instructions drawn at its
+top by the panel's own `Instructions`, and the panel then has no
+Instructions tab. To be backported to the stack branches that own them.
 
-**The Quests tab**, beside Instructions and the AI tutor. Top to bottom:
+**The Quests tab**, the first tab. Top to bottom:
 
+0. The level's instructions, as its Instructions tab would draw them. A
+   level with quests has no Instructions tab. The empty starter's say
+   "Make your game!" and that the learner is free to pick what to make.
 1. Completed, reward waiting: "Accept reward".
 2. Unlocked, newest first, the unopened marked "New": title,
    description, steps, the reward, and "Accept" (or "Active").
