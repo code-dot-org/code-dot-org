@@ -13,6 +13,10 @@ interface BaseMainInstructionsContentProps {
   handleInstructionsTextClick?: (id: string) => void;
   /** When true, renders a TextToSpeech play button to read the text */
   showTts?: boolean;
+  /** The text is in English on a page in another language. */
+  untranslated?: boolean;
+  /** The level's TTS override, read in place of the text */
+  ttsOverride?: string;
 }
 
 interface MainInstructionsContentWithMarkdown
@@ -71,6 +75,8 @@ const MainInstructionsContent = forwardRef<
       markdownClassName,
       handleInstructionsTextClick,
       showTts,
+      untranslated,
+      ttsOverride,
     },
     ref
   ) => {
@@ -99,6 +105,8 @@ const MainInstructionsContent = forwardRef<
               contentRef={
                 (ref || contentRef) as MutableRefObject<HTMLDivElement | null>
               }
+              untranslated={untranslated}
+              ttsOverride={ttsOverride}
             />
           </div>
         )}

@@ -140,6 +140,8 @@ const SummaryResponses = ({
 
   const hasAiAnalysis = scriptData.show_ai_analysis;
 
+  const totalStudentCount = scriptData.student_count ?? students.length;
+
   return (
     <div className={styles.summaryContainer} id="summary-container">
       {/* Student Responses */}
@@ -156,7 +158,7 @@ const SummaryResponses = ({
           >
             <p>
               <span>
-                {scriptData.responses[levelNumber].length}/{students.length}{' '}
+                {scriptData.responses[levelNumber].length}/{totalStudentCount}{' '}
                 {i18n.studentsAnswered()}
               </span>
             </p>
@@ -225,7 +227,7 @@ const SummaryResponses = ({
           <FreeResponseAIEvaluation
             responses={responsesForAi}
             levelData={levelData}
-            totalNumberOfStudents={students.length}
+            totalNumberOfStudents={totalStudentCount}
           />
         )}
 

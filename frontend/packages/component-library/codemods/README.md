@@ -4,8 +4,27 @@ This directory contains automated code transformation scripts (codemods) for mig
 
 ## Available Codemods
 
-None. A component's codemod is deleted with its DSCO source, once no
-import is left for it to rewrite.
+A component's codemod outlives its DSCO source, so branches cut earlier can
+still move their imports, and is deleted with the component's last Deferred
+changes row, or at step 4 when it has none. The `button` and `dialog`
+codemods predate this rule and went at step 4. The `chips` codemod went at
+step 4 too: nothing imported the `Mui` names by then, and typecheck flags a
+stale import on an older branch.
+
+### `textField-to-mui.ts`
+
+Moves `TextField` imports from `@code-dot-org/component-library/textField` to
+`MuiTextField`. The props are unchanged, so only imports and mock
+factories (`jest.mock`, `vi.mock`, `doMock`) change; see `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
+
+- Rewrites the default import and `TextFieldProps`, keeping local names
+- Adds the `MuiTextField` key to `jest.mock`, `vi.mock` and `doMock` factories
+- Reports Enzyme string selectors and import shapes it cannot rewrite
+
+```bash
+TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/textField-to-mui.ts \
+  --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
+```
 
 ## Usage
 

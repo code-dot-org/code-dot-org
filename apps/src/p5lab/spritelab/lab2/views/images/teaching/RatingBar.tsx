@@ -7,6 +7,8 @@ import {IconButton as MuiIconButton} from '@mui/material';
 import classNames from 'classnames';
 import React, {useEffect, useId, useRef, useState} from 'react';
 
+import useThemeMode from '@cdo/apps/pixelEditor/useThemeMode';
+
 import {Verdict} from '../../sentence/verdict';
 
 import ReasonOptions, {ReasonOption} from './ReasonOptions';
@@ -14,6 +16,7 @@ import ReasonOptions, {ReasonOption} from './ReasonOptions';
 import styles from '../images-tab.module.scss';
 
 interface RatingBarProps {
+  groupRef?: React.RefCallback<HTMLElement>;
   verdict: Verdict | null;
   onJudge: (verdict: Verdict) => void;
   /** The reasons picked for the verdict, when the question is done. */
@@ -50,6 +53,7 @@ export const RATING_QUESTIONS: Record<
 };
 
 const RatingBar: React.FunctionComponent<RatingBarProps> = ({
+  groupRef,
   verdict,
   onJudge,
   onReasons,
@@ -66,6 +70,7 @@ const RatingBar: React.FunctionComponent<RatingBarProps> = ({
     onAsking?.(!!asking);
   }, [asking, onAsking]);
   useEffect(() => () => onAskingRef.current?.(false), []);
+  const mode = useThemeMode();
   const [picked, setPicked] = useState<string[]>([]);
   const judge = (next: Verdict) => {
     onJudge(next);
@@ -83,55 +88,62 @@ const RatingBar: React.FunctionComponent<RatingBarProps> = ({
   return (
     <>
       <div
+        ref={groupRef}
+        tabIndex={-1}
         className={styles.ratingBar}
         role="group"
         aria-labelledby={questionId}
       >
-        <span id={questionId} className={styles.ratingQuestion}>
-          How did AI do?
-        </span>
-        <MuiIconButton
-          aria-label="Good"
-          aria-pressed={verdict === 'up'}
-          className={classNames(
-            styles.thumb,
-            verdict === 'up' && styles.thumbChosen
-          )}
-          disabled={disabled}
-          onClick={() => judge('up')}
+        <div
+          data-theme={mode === 'dark' ? 'Light' : 'Dark'}
+          className={styles.ratingSurface}
         >
-          <FontAwesomeV6Icon
-            iconName="thumbs-up"
-            iconStyle="regular"
-            aria-hidden
-          />
-        </MuiIconButton>
-        <MuiIconButton
-          aria-label="Not so good"
-          aria-pressed={verdict === 'down'}
-          className={classNames(
-            styles.thumb,
-            verdict === 'down' && styles.thumbChosen
-          )}
-          disabled={disabled}
-          onClick={() => judge('down')}
-        >
-          <FontAwesomeV6Icon
-            iconName="thumbs-down"
-            iconStyle="regular"
-            aria-hidden
-          />
-        </MuiIconButton>
-        {onDismiss && (
+          <span id={questionId} className={styles.ratingQuestion}>
+            How did AI do?
+          </span>
           <MuiIconButton
-            aria-label="Dismiss"
-            className={styles.dismiss}
+            aria-label="Good"
+            aria-pressed={verdict === 'up'}
+            className={classNames(
+              styles.thumb,
+              verdict === 'up' && styles.thumbChosen
+            )}
             disabled={disabled}
-            onClick={onDismiss}
+            onClick={() => judge('up')}
           >
-            <FontAwesomeV6Icon iconName="xmark" aria-hidden />
+            <FontAwesomeV6Icon
+              iconName="thumbs-up"
+              iconStyle="regular"
+              aria-hidden
+            />
           </MuiIconButton>
-        )}
+          <MuiIconButton
+            aria-label="Not so good"
+            aria-pressed={verdict === 'down'}
+            className={classNames(
+              styles.thumb,
+              verdict === 'down' && styles.thumbChosen
+            )}
+            disabled={disabled}
+            onClick={() => judge('down')}
+          >
+            <FontAwesomeV6Icon
+              iconName="thumbs-down"
+              iconStyle="regular"
+              aria-hidden
+            />
+          </MuiIconButton>
+          {onDismiss && (
+            <MuiIconButton
+              aria-label="Dismiss"
+              className={styles.dismiss}
+              disabled={disabled}
+              onClick={onDismiss}
+            >
+              <FontAwesomeV6Icon iconName="xmark" aria-hidden />
+            </MuiIconButton>
+          )}
+        </div>
       </div>
       {question && asking && (
         <Modal
