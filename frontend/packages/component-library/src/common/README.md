@@ -43,14 +43,14 @@ import {updatePositionedElementStyles} from '@code-dot-org/dsco/common/helpers';
 Common hooks.
 
 ```tsx
-import {useBodyScrollLock} from '@code-dot-org/dsco/common/hooks';
+import {useEscapeKeyHandler} from '@code-dot-org/dsco/common/hooks';
 // OR
-import useBodyScrollLock from '@code-dot-org/dsco/common/hooks/useBodyScrollLock';
+import useEscapeKeyHandler from '@code-dot-org/dsco/common/hooks/useEscapeKeyHandler';
 
 // ...
 // ...
 // ...
-useBodyScrollLock();
+useEscapeKeyHandler(onClose);
 ```
 
 ## [types](types)

@@ -11,7 +11,6 @@ import {
 } from 'react';
 
 import CloseButton from '@/closeButton';
-import useBodyScrollLock from '@/common/hooks/useBodyScrollLock';
 import useEscapeKeyHandler from '@/common/hooks/useEscapeKeyHandler';
 
 import moduleStyles from './customDialog.module.scss';
@@ -57,6 +56,8 @@ let detachedContainer: HTMLDivElement | null = null;
 const getDetachedContainer = () => {
   if (!detachedContainer) {
     detachedContainer = document.createElement('div');
+    // MUI locks `body` for a container whose parent is a DocumentFragment; a parentless div would lock only itself.
+    document.createDocumentFragment().appendChild(detachedContainer);
   }
   return detachedContainer;
 };
@@ -65,8 +66,8 @@ const getDetachedContainer = () => {
  * ###  Status: ```Ready for dev```
  *
  * Design System: CustomDialog on MUI `Dialog`, rendered in place (no portal).
- * The focus trap is MUI's. Scroll lock and Escape come from the DSCO hooks in
- * `src/common/hooks`, not from MUI.
+ * The focus trap and the body scroll lock are MUI's. Escape comes from the
+ * DSCO hook in `src/common/hooks`, not from MUI.
  */
 const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
   mode = 'light',
@@ -82,7 +83,6 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useBodyScrollLock(true);
   useEscapeKeyHandler(onClose);
 
   // Runs after MUI's trap has focused its container and after mount effects; focus that anything moved since stays put.
@@ -127,10 +127,9 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
   return (
     <MuiDialog
       open
-      // Portal, scroll lock, Escape and the plain panel stay legacy; see Deferred changes in DIALOG_MIGRATION_TO_MUI.md.
+      // Portal, Escape and the plain panel stay legacy; see Deferred changes in DIALOG_MIGRATION_TO_MUI.md.
       disablePortal
       container={getDetachedContainer}
-      disableScrollLock
       disableEscapeKeyDown
       // Overlays MUI does not track (BaseDialog, persistent drawers, Bootstrap modals) open over the dialog and must keep focus; Tab still wraps.
       disableEnforceFocus
