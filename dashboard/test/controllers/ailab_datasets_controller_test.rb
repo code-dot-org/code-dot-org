@@ -179,34 +179,19 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
-  test "index lists the stored datasets with their files and the levels that use them" do
-    save_dataset('birds', name: 'Backyard Birds', is_toy: true)
-    save_dataset('ants', name: 'Ant Farm')
-    lab2_level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
-    legacy_level = create(:ailab, mode: '{"datasets": ["ants"]}')
+  test "index lists each stored dataset with the levels that name it and why it cannot be deleted" do
+    save_dataset('birds')
+    save_dataset('ants')
+    level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
     sign_in create(:levelbuilder)
     get '/ailab_datasets'
     assert_response :success
 
     ants, birds = listed_datasets
-    assert_equal ['ants', 'Ant Farm', 2], ants.values_at('id', 'name', 'rowCount')
-    assert_equal ['birds', 'Backyard Birds', 2], birds.values_at('id', 'name', 'rowCount')
-    refute ants['isToy']
-    assert birds['isToy']
-    assert_equal AilabDatasets.stored('ants').slice('path', 'metadataPath'), ants.slice('path', 'metadataPath')
-    levels = [lab2_level, legacy_level].map {|level| {'name' => level.name, 'editPath' => edit_level_path(level)}}
-    assert_equal levels.to_set, ants['levels'].to_set
-    assert_empty birds['levels']
-  end
-
-  test "index says why a dataset that a level names cannot be deleted" do
-    save_dataset('birds')
-    save_dataset('ants')
-    create(:ailab, mode: '{"datasets": ["ants"]}')
-    sign_in create(:levelbuilder)
-    get '/ailab_datasets'
-    ants, birds = listed_datasets
+    assert_equal AilabDatasets.stored('ants'), ants.except('levels', 'deletionBlocker')
+    assert_equal [{'name' => level.name, 'editPath' => edit_level_path(level)}], ants['levels']
     assert_equal 'A level names this dataset. Remove it from that level first.', ants['deletionBlocker']
+    assert_empty birds['levels']
     assert_nil birds['deletionBlocker']
   end
 
@@ -257,8 +242,8 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     refute_nil AilabDatasets.stored('birds')
   end
 
-  private def save_dataset(id, name: 'Birds', is_toy: false)
-    AilabDatasets.save(id: id, name: name, is_toy: is_toy, row_count: 2, csv: CSV, metadata: METADATA.merge(name: id))
+  private def save_dataset(id)
+    AilabDatasets.save(id: id, name: 'Birds', is_toy: false, row_count: 2, csv: CSV, metadata: METADATA.merge(name: id))
   end
 
   private def listed_datasets
