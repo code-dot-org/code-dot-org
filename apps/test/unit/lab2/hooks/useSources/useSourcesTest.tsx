@@ -723,7 +723,7 @@ describe('useSources', () => {
 
     afterEach(() => appOptions.remove());
 
-    it('loads no project, so the exemplar has nothing to overwrite', async () => {
+    it("builds no project manager, so nothing can be written to the viewer's project", async () => {
       const {result} = renderUseSources();
       await flush();
 
