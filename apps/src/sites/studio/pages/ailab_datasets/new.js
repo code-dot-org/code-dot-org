@@ -10,6 +10,7 @@ $(document).ready(function () {
     <DatasetWizard
       existingDatasets={getScriptData('datasets')}
       maxCsvBytes={getScriptData('maxCsvBytes')}
+      savedDataset={getScriptData('savedDataset') ?? undefined}
     />,
     document.getElementById('ailab-dataset-wizard')
   );

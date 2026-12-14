@@ -1,0 +1,117 @@
+name 'pl-aif-y2-u3-s5-facilitating-vis-data-part2'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Visualizing Data (Part 2)
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> students compare two plots of the same sample data and say which is better, then you introduce the three goals: clarity, accessibility, and honesty</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Documentation:</strong> in Level 1, students choose their data and see a basic plot. You define documentation and keyword argument and hand out the matplotlib documentation handout</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Labels and clarity:</strong> in Level 2, students add a title, axis labels, and a legend using the handout</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Style and accessibility:</strong> in Level 3, students update the color and marker of their data points</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">5</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Limits and honesty:</strong> in Level 4, students update their plot's limits, then complete a Check Your Understanding in Level 5. You wrap up by reviewing the objectives and the Question of the Day</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Calls in the Wrong Order
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Labels After Show, Legend Before Scatter</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Puts <code style="font-size: 14px;">plt.title</code> or <code style="font-size: 14px;">plt.xlabel</code> after <code style="font-size: 14px;">plt.show</code>, or calls <code style="font-size: 14px;">plt.legend</code> before <code style="font-size: 14px;">plt.scatter</code>, and the labels or legend never appear.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Builds the Plot in Order</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Draws the data first, adds the legend after it, adds labels, and ends with <code style="font-size: 14px;">plt.show</code>.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What's the last function your program should call?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What does <code style="font-size: 14px;">plt.legend</code> need to describe before you ask for it?"</div>
+</div>
+
+## Watch for: Values Without Names
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Writes the Value, Not the Keyword</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Writes <code style="font-size: 14px;">"blue"</code> or <code style="font-size: 14px;">"*"</code> inside <code style="font-size: 14px;">plt.scatter</code> without <code style="font-size: 14px;">color=</code> or <code style="font-size: 14px;">marker=</code>.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Copies the Shape of the Example</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Writes <code style="font-size: 14px;">color="blue", marker="*"</code> the way the handout's example does.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Look at the example in the handout. How is color written there?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which of these values is matched by name, and which by position?"</div>
+</div>
+
+## Watch for: Limits That Hide the Data
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Limits Outside the Data</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Picks limits outside the range of the data, or swaps the two numbers, so the points disappear from the plot.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Limits That Fit the Data</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Starts the axis at the lowest value and ends it at the highest, with every point inside, and says why.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which number starts the axis, and which ends it?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Does every data point fall between your limits?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> Limits are written as a tuple, which students haven't seen. Describe it as similar to a list, but of a fixed length, and let the handout's example show the parentheses.</div>
+</div>
+
+## Moments Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Which visualization is better? Why?":</strong> students aren't expected to know the vocabulary yet. Strong answers name a feature of the better plot, like descriptive labels, a legend that tells the groups apart, markers that help a color-blind viewer, or a true 0 to 10 vertical scale. Tie what they notice to the three goals, then move on once they've found the features.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; If there's time at the end:</strong> invite students to present their plots and explain why they chose the labels, colors, markers, and limits they did. That's the clearest evidence that they connect each customization to a goal.</div>
+</div>
+
+## Assessment: Customizations and Goals
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 5 Check Your Understanding:</strong> use it to assess whether students connect labels, colors, markers, and limits to the goals of clarity, accessibility, and honesty. Look for students to say that a clear plot is labeled, an accessible plot has alternative forms of marking, and an honest plot presents the data in a form that's true to its nature.</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_8_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 8 lesson plan: Visualizing Data (Part 2)</a></p>
+  </div>
+</div>
+MARKDOWN

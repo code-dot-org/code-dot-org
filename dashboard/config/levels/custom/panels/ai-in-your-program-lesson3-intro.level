@@ -1,0 +1,37 @@
+<Panels>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 73,
+  "created_at": "2026-12-09T05:55:10.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "encrypted": "false",
+    "offer_browser_tts": "false",
+    "panels": [
+      {
+        "text": "###How do I steer AI toward what I need?",
+        "imageUrl": "https://images.code.org/9bcde2429890176c5cde908f5a2376d1-105586-01-steer-ai.png",
+        "key": "ai-in-your-program-lesson3-intro-2d1aa481-8302-43ce-a48d-c070b7a60f58",
+        "layout": "text-top-center"
+      },
+      {
+        "text": "###You steer AI with your words.\n\nChange a word, and the result changes.\n\n***Invent a new ice cream that tastes like ___***\n",
+        "imageUrl": "https://images.code.org/79e9dfc0cf4b956b34623235e64da687-105586-02-change-a-word.png",
+        "key": "ai-in-your-program-lesson3-intro-374fe447-8447-4f69-8591-2a1d38f6b457",
+        "fadeInOverPrevious": true,
+        "layout": "text-top-center"
+      },
+      {
+        "text": "###Today, find out:\n\n- What AI is **good at**\n- What it **needs help** with\n- What is **not a good fit** for your program",
+        "imageUrl": "https://images.code.org/28e6cae8a42b6d4ec9d029aaaae90f21-105586-03-good-fit.png",
+        "key": "ai-in-your-program-lesson3-intro-382b2658-45e6-4211-9212-bb8311b1bfa8",
+        "fadeInOverPrevious": true,
+        "layout": "text-top-center"
+      }
+    ],
+    "use_links": "false"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-09 05:57:45 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:12:00 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:12:26 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:14:09 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 16:47:52 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+}]]></config>
+</Panels>

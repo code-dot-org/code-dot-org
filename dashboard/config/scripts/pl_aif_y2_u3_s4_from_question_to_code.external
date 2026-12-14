@@ -1,0 +1,70 @@
+name 'pl-aif-y2-u3-s4-from-question-to-code'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>From Question to Code</h1>
+
+<p>In Level 2 of Lesson 6, your students get an editor with only the file open. The skill they need is turning a question into code. Here is one airline question traced all the way through, using different constructs from the lab you'll try next.</p>
+
+<h2>The Question</h2>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #1F1976;">
+<p><strong>What percent of flights have an arrival delay of more than 15 minutes?</strong></p>
+</div>
+</div>
+
+<h2>Step 1: Match Each Part of the Question to Code</h2>
+
+<div style="overflow-x: auto; margin: 16px 0;">
+  <div role="table" aria-label="How each part of the question becomes Python" style="min-width: 420px; border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">In the question</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">In Python</div>
+      </div>
+    </div>
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">"each flight"</div><div role="cell" style="flex: 1; padding: 8px 10px;">A <code style="font-size: 14px;">for</code> loop over the rows</div></div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">"arrival delay"</div><div role="cell" style="flex: 1; padding: 8px 10px;">One column, read as a number with <code style="font-size: 14px;">float</code></div></div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">"more than 15 minutes"</div><div role="cell" style="flex: 1; padding: 8px 10px;">An <code style="font-size: 14px;">if</code> statement with <code style="font-size: 14px;">&gt;</code></div></div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px;">"what percent"</div><div role="cell" style="flex: 1; padding: 8px 10px;">A counter, divided by the total, times 100</div></div>
+    </div>
+  </div>
+</div>
+
+<h2>Step 2: Write the Code</h2>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 14px 18px; margin: 16px 0; font-family: 'Courier New', monospace; font-size: 14px; color: #222222; line-height: 1.7; white-space: pre; overflow-x: auto;">import csv
+
+file = open("airline.csv")
+flights = list(csv.DictReader(file))
+
+late = 0
+for flight in flights:
+    if float(flight["arrival_delay_minutes"]) &gt; 15:
+        late = late + 1
+
+percent = late / len(flights) * 100
+print("Percent of flights more than 15 minutes late:")
+print(round(percent, 1))
+
+file.close()</div>
+
+<h2>Step 3: Say What the Output Means</h2>
+
+<p>Suppose the program prints 18.4. The project isn't finished until the student writes the answer in words that point back to the question: "About 18% of flights arrived more than 15 minutes late." That sentence is the difference between Convincing and Limited in Interpreting Data.</p>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> Students will recognize pieces of this from earlier lessons. The <code style="font-size: 14px;">float</code> cast is from Lesson 5, and the counter is the pattern from Lesson 4. If a student is stuck, ask which part of their question matches which of those tools.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_6_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 6 lesson plan: Analyze a Dataset Project</a></p>
+</div>
+</div>
+MARKDOWN

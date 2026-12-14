@@ -1,0 +1,47 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-09T16:36:33.000Z",
+  "level_num": "custom",
+  "user_id": 22366,
+  "properties": {
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# What Can I Eat?\n# Finds the meals on a menu that don't have ingredients the user avoids.\n\n# Each meal is one string: the name, then its ingredients.\nmenu = [\n    \"cheese pizza - cheese, tomato sauce, wheat crust\",\n    \"pepperoni pizza - cheese, tomato sauce, pepperoni, wheat crust\",\n    \"chicken tacos - chicken, corn tortilla, salsa, onion\",\n    \"bean burrito - black beans, rice, cheese, flour tortilla\",\n    \"veggie stir fry - broccoli, carrots, rice, soy sauce\",\n    \"cheeseburger - beef, cheese, wheat bun, pickles\",\n    \"peanut noodles - noodles, peanuts, soy sauce, carrots\",\n    \"fruit bowl - mango, pineapple, strawberries\"\n]\n\n# Ingredients a vegetarian avoids.\nmeats = [\n    \"beef\",\n    \"chicken\",\n    \"pork\",\n    \"bacon\",\n    \"ham\",\n    \"pepperoni\",\n    \"sausage\",\n    \"salami\",\n    \"turkey\",\n    \"steak\",\n    \"ribs\",\n    \"lamb\",\n    \"duck\",\n    \"fish\",\n    \"tuna\",\n    \"salmon\",\n    \"shrimp\",\n    \"crab\"\n]\n\n# Prints the title and explains the program.\ndef show_options():\n    print(\"=== WHAT CAN I EAT? ===\")\n    print(\"Tell me what you avoid. I'll show you the meals that work.\")\n    print(\"\")\n\n# Checks one meal against the avoid list.\n# Stops and returns False at the first ingredient found in the meal.\ndef is_okay(meal, avoid):\n    for ingredient in avoid:\n        if ingredient in meal:\n            return False\n    return True\n\n# Checks every meal and returns a list of the ones that are okay.\ndef find_meals(options, avoid):\n    meals = []\n    for option in options:\n        meal_is_okay = is_okay(option, avoid)\n        if meal_is_okay:\n            meals.append(option)\n    return meals\n\n# Main program\nshow_options()\n\n# Build the list of ingredients the user avoids.\navoid = []\n\nvegetarian = input(\"Are you vegetarian? (yes or no) \")\nif vegetarian == \"yes\":\n    for meat in meats:\n        avoid.append(meat)\n\nfood = input(\"Type an ingredient you avoid, or type done: \")\nwhile food != \"done\":\n    avoid.append(food)\n    food = input(\"Type another ingredient, or type done: \")\n\n# Find the meals and print the results.\nresults = find_meals(menu, avoid)\n\nprint(\"\")\ncount = 0\nfor result in results:\n    count = count + 1\n    print(str(count) + \". \" + result)\n\nif count == 0:\n    print(\"No meals fit. Ask the restaurant about other options.\")\nelse:\n    print(\"Total meals without the ingredients on your list: \" + str(count))\nprint(\"Always check with the restaurant before you order.\")",
+          "folderId": "0",
+          "active": true
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "encrypted": "false",
+    "long_instructions": "**What Can I Eat? Version 2**\r\n\r\nSomeone who is vegetarian or avoids certain ingredients needs to know which meals on a menu work for them. This program builds a list of ingredients to avoid, starting with a built-in list of meats for vegetarians and adding anything else the user types in. It then checks every meal on the menu and prints only the ones that contain none of those ingredients.",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+
+      ],
+      "answerTypeCustomizations": {
+      }
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-09 17:00:37 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-09 17:00:58 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"}]"
+}]]></config>
+</Pythonlab>

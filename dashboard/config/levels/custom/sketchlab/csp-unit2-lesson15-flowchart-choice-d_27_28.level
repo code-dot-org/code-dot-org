@@ -1,0 +1,189 @@
+<Sketchlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 75,
+  "created_at": "2026-12-01T18:42:14.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Choose Your Own Scenario",
+    "long_instructions": "##Do This:\r\n\r\nDesign your own scenario with at least two branching questions, where one answer path requires an extra question that the other path doesn't. Before you start building, check your scenario with your teacher or a partner to confirm it has genuine nested (not just sequential) decisions.\r\n\r\nSave your flowchart in your backpack — you'll use it again in later levels.",
+    "thumbnail_url": "https://images.code.org/73f2c35b23b6f0daaabd8f53406663b4-algorithm.png",
+    "hide_share_and_remix": "false",
+    "require_edit_to_continue": "true",
+    "bubble_choice_description": "Design your own scenario with at least one branching question that only applies down certain paths.",
+    "start_sources": {
+      "source": {
+        "nodes": [
+          {
+            "id": "a259b2ba-e443-4f39-a163-fc73c92ff079",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": ""
+            },
+            "position": {
+              "x": 213.066650390625,
+              "y": 293.5
+            },
+            "width": 229.5681569361691,
+            "height": 439.4289234780547,
+            "measured": {
+              "width": 230,
+              "height": 439
+            },
+            "dragging": false
+          },
+          {
+            "id": "1cf34656-0d0d-49ad-bd89-43ad5cc8e024",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "Start / End",
+              "backgroundColor": "var(--sketchlab-bg-pink)"
+            },
+            "position": {
+              "x": 221.3499755859375,
+              "y": 299.25
+            },
+            "width": 208.4000244140625,
+            "height": 84.79998779296875,
+            "measured": {
+              "width": 208,
+              "height": 85
+            },
+            "dragging": false
+          },
+          {
+            "id": "8c39457a-edb1-4070-a631-6e783bfe9822",
+            "type": "shape",
+            "data": {
+              "shapeType": "diamond",
+              "label": "Decision",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 245.3499755859375,
+              "y": 480.25
+            },
+            "width": 160,
+            "height": 120,
+            "measured": {
+              "width": 160,
+              "height": 120
+            },
+            "dragging": false
+          },
+          {
+            "id": "ded479cb-af7c-4c78-a0cb-619c91da9bfe",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Process",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": 230.91325901994202,
+              "y": 396.07969166325273
+            },
+            "width": 190.5773378157353,
+            "height": 63.941602882180405,
+            "measured": {
+              "width": 191,
+              "height": 64
+            },
+            "dragging": false
+          },
+          {
+            "id": "1ea88c11-b1bf-4d22-bdd9-bdb19f9254ba",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "Variable",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": 217.26267665872848,
+              "y": 612.6689317945066
+            },
+            "width": 223.33867993828585,
+            "height": 92.33485307455771,
+            "measured": {
+              "width": 223,
+              "height": 92
+            },
+            "dragging": false
+          },
+          {
+            "id": "13e8b879-bd17-409a-851b-d423ca2c02fc",
+            "type": "text",
+            "data": {
+              "text": "Flowchart Components",
+              "strokeColor": "transparent"
+            },
+            "position": {
+              "x": 250.93411314972172,
+              "y": 241.33138330994035
+            },
+            "width": 160,
+            "height": 51.64848583936316,
+            "measured": {
+              "width": 160,
+              "height": 52
+            },
+            "dragging": false
+          },
+          {
+            "id": "b4b0e499-66b5-4c42-8afe-3ddaa9337c11",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": ""
+            },
+            "position": {
+              "x": 463.98523666752476,
+              "y": 287.34760385899244
+            },
+            "width": 2533.1481184088834,
+            "height": 1964.9780212998794,
+            "measured": {
+              "width": 2533,
+              "height": 1965
+            },
+            "dragging": false
+          },
+          {
+            "id": "f395e26d-60c3-4c26-895c-0ce20bac42b8",
+            "type": "text",
+            "data": {
+              "text": "Your Workspace",
+              "strokeColor": "transparent"
+            },
+            "position": {
+              "x": 1593.0903337201578,
+              "y": 234.29748564211388
+            },
+            "width": 160,
+            "height": 51.64848583936316,
+            "measured": {
+              "width": 160,
+              "height": 52
+            },
+            "dragging": false
+          }
+        ],
+        "edges": [
+
+        ],
+        "viewport": {
+          "x": -31.972992122677965,
+          "y": 53.19356126458496,
+          "zoom": 0.4475125354639861
+        }
+      }
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T18:42:14.737+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-flowchart-choice-c_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-flowchart-choice-c_27_28\"},{\"changed_at\":\"2026-12-01 18:45:40 +0000\",\"changed\":[\"display_name\",\"long_instructions\",\"thumbnail_url\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 18:48:30 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 20:36:41 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 20:37:32 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Sketchlab>

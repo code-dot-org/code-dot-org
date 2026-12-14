@@ -1,0 +1,15 @@
+name 'pl-aif-y2-u3-l7-conversational-ai-sim'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Look Through a Finished Project</h1>
+
+<div style="font-size: 16px; color: #222222; margin-bottom: 12px;">Step through one complete student project, from research question to gallery walk summary. Notice what you'd coach at each step, because this is the kind of work your students will turn in.</div>
+
+<div style="width: 100%;">
+  <iframe src="https://amandadennard-dotcom.github.io/AIFY2/unit-3/finished-project-walkthrough.html" title="Look through a finished data research project, step by step" style="width: 100%; height: 1350px; border: 0;"></iframe>
+</div>
+
+<div style="font-size: 16px; color: #222222; margin-top: 12px;"><b>Reflect:</b> What might your students find challenging about this?</div>
+MARKDOWN

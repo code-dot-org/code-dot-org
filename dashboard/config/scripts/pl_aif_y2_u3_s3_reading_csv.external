@@ -1,0 +1,70 @@
+name 'pl-aif-y2-u3-s3-reading-csv'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Reading CSV Files in Python</h1>
+
+<p>In Lesson 2, your students learned that a CSV file is a table written as text. In Lesson 3, they write the code that reads one. The lesson plan says the video below can stand in for the slide walkthrough, and students can watch it too.</p>
+
+<div style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; margin: 16px 0;">
+  <iframe src="https://www.youtube-nocookie.com/embed/e9QNnkIZCxc" title="CSV Files, a video from CS50" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+
+<p>Video: "CSV Files," CS50.</p>
+
+<h2>The five steps in code</h2>
+
+<p>Whether students watch the video or follow your slides, the code is the same five steps in the same order.</p>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 14px 18px; margin: 16px 0; font-family: 'Courier New', monospace; font-size: 14px; color: #222222; line-height: 1.7; white-space: pre; overflow-x: auto;">import csv
+
+file = open("table.csv")
+reader = csv.DictReader(file)
+
+for row in reader:
+ &nbsp;&nbsp;&nbsp;&nbsp;print(row["age"])
+
+file.close()</div>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Import</strong> the <code style="font-size: 14px;">csv</code> module so Python has its functions.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Open</strong> the file by passing its file path to <code style="font-size: 14px;">open</code>.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Create a DictReader</strong> from the open file. It reads one line at a time and turns each into a dictionary.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Loop</strong> over the reader. Each pass gives you one row as a dictionary, which you use the way you've used dictionaries before.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">5</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Close</strong> the file when you're done, so Python knows you've finished with it.</div>
+  </div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>file path:</strong> a string that represents the location of a file on your computer. "table.csv" names a file in the same place as the program. "data/table.csv" tells the program to look inside a folder called data.</p>
+</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> The keys in each dictionary are the column names from the file's first line. That is why the header row your students wrote in Lesson 2 matters: it becomes the words they use to look up values.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_3_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 3 lesson plan: Working with Data Files</a></p>
+</div>
+</div>
+MARKDOWN
