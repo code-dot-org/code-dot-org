@@ -17,18 +17,14 @@ export interface ListedDataset extends SavedDataset {
   deletionBlocker: string | null;
 }
 
-export interface DatasetFilters {
-  q: string;
-  picker: string;
-  usage: string;
-}
-
 interface DatasetListProps {
   datasets: ListedDataset[];
-  filters: DatasetFilters;
 }
 
 const LIST_PATH = '/ailab_datasets';
+
+const NO_FILTERS = {q: '', picker: '', usage: ''};
+type DatasetFilters = typeof NO_FILTERS;
 
 const PICKER_ITEMS = [
   {value: '', text: 'All'},
@@ -46,14 +42,34 @@ const FILES_REMOVED = 'This removes its CSV and metadata files.';
 const PICKER_WARNING =
   'Student projects that chose it in the dataset picker may be lost.';
 
-const DatasetList: React.FunctionComponent<DatasetListProps> = ({
-  datasets,
-  filters: appliedFilters,
-}) => {
-  const [filters, setFilters] = useState(appliedFilters);
+function matchesFilters(
+  dataset: ListedDataset,
+  {q, picker, usage}: DatasetFilters
+) {
+  const query = q.trim().toLowerCase();
+  const searched = [
+    dataset.id,
+    dataset.name,
+    ...dataset.levels.map(level => level.name),
+  ];
+  const isNamed = dataset.levels.length > 0;
+  return (
+    searched.some(text => text.toLowerCase().includes(query)) &&
+    (picker !== 'shown' || !dataset.isToy) &&
+    (picker !== 'hidden' || dataset.isToy) &&
+    (usage !== 'used' || isNamed) &&
+    (usage !== 'unused' || !isNamed)
+  );
+}
+
+const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [datasetToDelete, setDatasetToDelete] = useState<ListedDataset>();
 
-  const isFiltered = Object.values(appliedFilters).some(value => value !== '');
+  const matchingDatasets = datasets.filter(dataset =>
+    matchesFilters(dataset, filters)
+  );
+  const isFiltered = Object.values(filters).some(value => value !== '');
   const setFilter =
     (name: keyof DatasetFilters) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -75,7 +91,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({
         </Typography>
       </header>
 
-      <form method="get" action={LIST_PATH} className={styles.filters}>
+      <div className={styles.filters}>
         <MuiTextField
           label="Search by dataset ID, dataset name or level name"
           name="q"
@@ -100,15 +116,18 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({
           onChange={setFilter('usage')}
           size="s"
         />
-        <Button type="submit" variant="outlined" color="secondary">
-          Search
-        </Button>
         {isFiltered && (
-          <Link href={LIST_PATH} text="Show all datasets" size="s" />
+          <Button
+            variant="text"
+            color="secondary"
+            onClick={() => setFilters(NO_FILTERS)}
+          >
+            Show all datasets
+          </Button>
         )}
-      </form>
+      </div>
 
-      {datasets.length === 0 ? (
+      {matchingDatasets.length === 0 ? (
         <Typography variant="body2">
           {isFiltered
             ? 'No datasets match this search.'
@@ -128,7 +147,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({
             </tr>
           </thead>
           <tbody>
-            {datasets.map(dataset => (
+            {matchingDatasets.map(dataset => (
               <tr key={dataset.id}>
                 <td>{dataset.id}</td>
                 <td>{dataset.name}</td>

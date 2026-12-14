@@ -3,12 +3,10 @@ import '@testing-library/jest-dom';
 import React from 'react';
 
 import DatasetList, {
-  type DatasetFilters,
   type ListedDataset,
 } from '@cdo/apps/levelbuilder/ailab-dataset-manager/DatasetList';
 import RailsAuthenticityToken from '@cdo/apps/lib/util/RailsAuthenticityToken';
 
-const NO_FILTERS: DatasetFilters = {q: '', picker: '', usage: ''};
 const BLOCKER = 'A level names this dataset. Remove it from that level first.';
 
 const ANTS: ListedDataset = {
@@ -32,14 +30,29 @@ const BIRDS: ListedDataset = {
   deletionBlocker: null,
 };
 
-const renderList = (datasets = [ANTS, BIRDS], filters = NO_FILTERS) =>
-  render(<DatasetList datasets={datasets} filters={filters} />);
+const CATS: ListedDataset = {...ANTS, id: 'cats', name: 'Cats', isToy: true};
+
+const renderList = (datasets = [ANTS, BIRDS]) =>
+  render(<DatasetList datasets={datasets} />);
 
 const rowOf = (id: string) =>
   within(screen.getByRole('row', {name: new RegExp(`^${id} `)}));
 
-const searchForm = () =>
-  screen.getByRole<HTMLInputElement>('textbox', {name: /^Search by/}).form;
+const searchBox = () => screen.getByRole('textbox', {name: /^Search by/});
+
+const search = (query: string) =>
+  fireEvent.change(searchBox(), {target: {value: query}});
+
+const choose = (filter: string, value: string) =>
+  fireEvent.change(screen.getByRole('combobox', {name: filter}), {
+    target: {value},
+  });
+
+const listedIds = () =>
+  screen
+    .queryAllByRole('row')
+    .slice(1)
+    .map(row => within(row).getAllByRole('cell')[0].textContent);
 
 const openDeleteDialog = (name: string) => {
   fireEvent.click(screen.getByRole('button', {name: `Delete ${name}`}));
@@ -126,39 +139,58 @@ describe('DatasetList', () => {
     ).toBeInTheDocument();
   });
 
-  it('searches with a GET form that shows the applied filters', () => {
-    renderList([BIRDS], {q: 'bird', picker: 'hidden', usage: 'unused'});
+  it('searches dataset IDs, dataset names and level names as the text changes', () => {
+    renderList();
 
-    expect(searchForm()).toHaveAttribute('method', 'get');
-    expect(searchForm()).toHaveAttribute('action', '/ailab_datasets');
-    expect(searchForm()).toHaveFormValues({
-      q: 'bird',
-      picker: 'hidden',
-      usage: 'unused',
-    });
-    expect(
-      screen.getByRole('link', {name: 'Show all datasets'})
-    ).toHaveAttribute('href', '/ailab_datasets');
-
-    fireEvent.change(screen.getByRole('combobox', {name: 'Named by levels'}), {
-      target: {value: 'used'},
-    });
-    expect(searchForm()).toHaveFormValues({usage: 'used'});
-  });
-
-  it('says whether no dataset is saved or none matches the search', () => {
-    const {unmount} = renderList([]);
-    expect(
-      screen.getByText('No datasets have been saved yet.')
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('link', {name: 'Show all datasets'})
-    ).not.toBeInTheDocument();
-    unmount();
-
-    renderList([], {...NO_FILTERS, q: 'whales'});
+    search('BACKYARD');
+    expect(listedIds()).toEqual(['birds']);
+    search(' ants ');
+    expect(listedIds()).toEqual(['ants']);
+    search('ant level');
+    expect(listedIds()).toEqual(['ants']);
+    search('whales');
+    expect(listedIds()).toEqual([]);
     expect(
       screen.getByText('No datasets match this search.')
+    ).toBeInTheDocument();
+  });
+
+  it('filters on the dataset picker and on being named by levels', () => {
+    renderList([ANTS, BIRDS, CATS]);
+
+    choose('Dataset picker', 'shown');
+    expect(listedIds()).toEqual(['ants']);
+    choose('Dataset picker', 'hidden');
+    expect(listedIds()).toEqual(['birds', 'cats']);
+    choose('Named by levels', 'used');
+    expect(listedIds()).toEqual(['cats']);
+    choose('Dataset picker', '');
+    expect(listedIds()).toEqual(['ants', 'cats']);
+    choose('Named by levels', 'unused');
+    expect(listedIds()).toEqual(['birds']);
+  });
+
+  it('shows all datasets again on request once a filter is set', () => {
+    renderList();
+    const showAll = {name: 'Show all datasets'};
+    expect(screen.queryByRole('button', showAll)).not.toBeInTheDocument();
+
+    search('bird');
+    choose('Dataset picker', 'hidden');
+    fireEvent.click(screen.getByRole('button', showAll));
+
+    expect(listedIds()).toEqual(['ants', 'birds']);
+    expect(searchBox()).toHaveValue('');
+    expect(screen.getByRole('combobox', {name: 'Dataset picker'})).toHaveValue(
+      ''
+    );
+  });
+
+  it('says so when no dataset is saved', () => {
+    renderList([]);
+
+    expect(
+      screen.getByText('No datasets have been saved yet.')
     ).toBeInTheDocument();
   });
 });

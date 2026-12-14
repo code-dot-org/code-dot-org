@@ -210,41 +210,6 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_nil birds['deletionBlocker']
   end
 
-  test "index searches dataset IDs, dataset names and the names of the levels that use them" do
-    save_dataset('birds', name: 'Backyard Birds')
-    save_dataset('ants', name: 'Ant Farm')
-    level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
-    sign_in create(:levelbuilder)
-
-    {'BACKYARD' => %w[birds], ' ants ' => %w[ants], level.name => %w[ants], 'whales' => []}.each do |query, ids|
-      get '/ailab_datasets', params: {q: query}
-      assert_equal ids, listed_ids, query
-    end
-    assert_equal({'q' => 'whales', 'picker' => '', 'usage' => ''}, JSON.parse(css_select('script[data-filters]').first['data-filters']))
-  end
-
-  test "index filters on the dataset picker and on use by levels" do
-    save_dataset('birds')
-    save_dataset('ants', is_toy: true)
-    save_dataset('cats', is_toy: true)
-    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
-    create(:ailab, mode: '{"datasets": ["birds"]}')
-    sign_in create(:levelbuilder)
-
-    {
-      {} => %w[ants birds cats],
-      {picker: 'shown'} => %w[birds],
-      {picker: 'hidden'} => %w[ants cats],
-      {usage: 'used'} => %w[ants birds],
-      {usage: 'unused'} => %w[cats],
-      {picker: 'hidden', usage: 'used'} => %w[ants],
-      {picker: 'shown', usage: 'unused'} => [],
-    }.each do |filters, ids|
-      get '/ailab_datasets', params: filters
-      assert_equal ids, listed_ids, filters.to_s
-    end
-  end
-
   test "destroy deletes a dataset that no level uses" do
     save_dataset('birds')
     sign_in create(:levelbuilder)
@@ -298,10 +263,6 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
 
   private def listed_datasets
     JSON.parse(css_select('script[data-datasets]').first['data-datasets'])
-  end
-
-  private def listed_ids
-    listed_datasets.map {|dataset| dataset['id']}
   end
 
   private def upload(text)

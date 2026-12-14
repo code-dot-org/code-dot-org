@@ -13,11 +13,7 @@ class AilabDatasetsController < ApplicationController
 
   # GET /ailab_datasets
   def index
-    matching_datasets = AilabDatasets.stored_entries.select do |dataset|
-      matches_search?(dataset) && matches_picker_filter?(dataset) && matches_usage_filter?(dataset)
-    end
-    @datasets = matching_datasets.map {|dataset| list_entry(dataset)}
-    @filters = [:q, :picker, :usage].index_with {|name| params[name].to_s}
+    @datasets = AilabDatasets.stored_entries.map {|dataset| list_entry(dataset)}
   end
 
   # GET /ailab_datasets/new
@@ -83,28 +79,6 @@ class AilabDatasetsController < ApplicationController
   private def list_entry(dataset)
     levels = levels_naming(dataset['id']).map {|level| {'name' => level.name, 'editPath' => edit_level_path(level)}}
     dataset.merge('levels' => levels, 'deletionBlocker' => deletion_blocker(dataset))
-  end
-
-  private def matches_search?(dataset)
-    query = params[:q].to_s.strip.downcase
-    searched = [dataset['id'], dataset['name'], *levels_naming(dataset['id']).map(&:name)]
-    searched.any? {|text| text.downcase.include?(query)}
-  end
-
-  private def matches_picker_filter?(dataset)
-    case params[:picker]
-    when 'shown' then !dataset['isToy']
-    when 'hidden' then dataset['isToy']
-    else true
-    end
-  end
-
-  private def matches_usage_filter?(dataset)
-    case params[:usage]
-    when 'used' then levels_naming(dataset['id']).any?
-    when 'unused' then levels_naming(dataset['id']).empty?
-    else true
-    end
   end
 
   private def dataset_names

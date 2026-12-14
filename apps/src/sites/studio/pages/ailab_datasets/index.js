@@ -7,10 +7,7 @@ import getScriptData from '@cdo/apps/util/getScriptData';
 
 $(document).ready(function () {
   createReactRoot(
-    <DatasetList
-      datasets={getScriptData('datasets')}
-      filters={getScriptData('filters')}
-    />,
+    <DatasetList datasets={getScriptData('datasets')} />,
     document.getElementById('ailab-dataset-list')
   );
 });
