@@ -284,17 +284,26 @@ export const ReactNodeLabel: Story = {
   play: async ({canvasElement}) => {
     const summary = within(canvasElement).getByRole('button', {name: /Unit 3/});
     const root = itemOf(summary).parentElement!;
+    const heading = within(canvasElement).getByRole('heading', {
+      level: 3,
+      name: /Unit 3/,
+    });
 
+    expect(heading).toContainElement(summary);
+    // MUI's all: unset keeps the UA's h3 margin and bold 1.17em off the item.
+    expect(getComputedStyle(heading).margin).toBe('0px');
     // A <button> keeps the UA font unless the theme sets font: inherit.
-    for (const property of [
-      'fontFamily',
-      'fontSize',
-      'fontWeight',
-      'lineHeight',
-    ] as const) {
-      expect(getComputedStyle(summary)[property]).toBe(
-        getComputedStyle(root)[property],
-      );
+    for (const element of [heading, summary]) {
+      for (const property of [
+        'fontFamily',
+        'fontSize',
+        'fontWeight',
+        'lineHeight',
+      ] as const) {
+        expect(getComputedStyle(element)[property]).toBe(
+          getComputedStyle(root)[property],
+        );
+      }
     }
   },
 };

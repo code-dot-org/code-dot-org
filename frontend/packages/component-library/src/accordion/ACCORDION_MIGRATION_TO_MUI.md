@@ -355,7 +355,6 @@ output.
 
 | Behavior             | Legacy today                                                      | With MUI                                                                                                                                                                                                         | UI tests at risk | After | Moves DOM | Ticket |
 | -------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----- | --------- | ------ |
-| Heading              | No heading; `slotProps.heading.component: 'div'`                  | The summary sits in an `<h3>` (`all: unset`); a heading per item in the page outline. A page rule such as `.x h3` outranks the reset                                                                             | None             |       | yes       | RE-232 |
 | Region               | No `role="region"`, no ids; `slotProps.region.role: undefined`    | `role="region"` on the panel; each open panel becomes a landmark. MUI labels it only from the summary's `id` and `aria-controls` props, so the wrapper must generate both with `useId`, or the region is unnamed | None             |       | no        | RE-233 |
 | Open/close animation | Instant, as native `<details>`; `slotProps.transition.timeout: 0` | `Collapse` animates height (`timeout: 'auto'`); a capture or assertion right after a click must wait for the transition                                                                                          | None             |       | yes       | RE-234 |
 
@@ -537,3 +536,9 @@ convention. Five stories cover the former Story gaps: `ExpandedLightAndDark`,
 because a play function cannot move the pointer, so its capture shows no
 hover. `WrappingLabel` pins a centered chevron; `ButtonBase` already sets
 `align-items: center`, and the override repeats it.
+
+Heading handed to MUI (RE-232, step 5): the wrapper drops
+`slotProps.heading`, so each summary `<button>` sits alone in MUI's
+`h3.MuiAccordion-heading` (`all: unset`), one level-3 heading per item, named
+by its label. Both consumers render it under their dialog's `<h2>` title, and
+no UI test selected on the old `div`.

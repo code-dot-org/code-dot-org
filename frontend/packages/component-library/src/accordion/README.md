@@ -17,9 +17,15 @@ import {FAQAccordion} from '@code-dot-org/component-library/accordion/faqAccordi
 ```
 
 The default export of `accordion` is `Accordion`, and that of
-`accordion/faqAccordion` is `FAQAccordion`. `MuiAccordion` is not one of
-these wrappers: it names MUI's own part, imported as
-`import {Accordion as MuiAccordion} from '@mui/material'`.
+`accordion/faqAccordion` is `FAQAccordion`.
+
+Each summary `<button>` sits in MUI's `<h3>`, so every item is a heading
+in the page outline, named by its label. Place the accordion under an
+`<h2>`. MUI's `all: unset` keeps the global `h3` styles off it, but a
+page rule such as `.x h3` outranks that reset and reaches the item.
+
+`MuiAccordion` is not one of these wrappers: it names MUI's own part,
+imported as `import {Accordion as MuiAccordion} from '@mui/material'`.
 
 That bare MUI `Accordion` gets the same look from the theme. Pass the
 chevron as its `expandIcon`; the theme colors and flips it:
@@ -53,8 +59,8 @@ import {
 </MuiAccordion>
 ```
 
-The bare one keeps MUI's own `<h3>`, `role="region"` and height animation,
-which the wrapper turns off. MUI names the region only from the
+The bare one keeps MUI's own `role="region"` and height animation, which
+the wrapper turns off; both put the summary in MUI's `<h3>`. MUI names the region only from the
 summary's `id` and `aria-controls`; without them the region is unnamed. See
 [ACCORDION_MIGRATION_TO_MUI.md](ACCORDION_MIGRATION_TO_MUI.md) for the
 migration plan and its deferred changes.
