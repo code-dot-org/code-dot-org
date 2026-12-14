@@ -1,7 +1,7 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button, IconButton, Typography} from '@mui/material';
-import React, {useId, useState} from 'react';
+import React, {useEffect, useId, useRef, useState} from 'react';
 
 import {
   addColumn,
@@ -43,6 +43,9 @@ interface NameEdit {
 
 const handleEditKeys =
   (commit: () => void, cancel: () => void) => (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
     if (event.key === 'Enter') {
       commit();
     } else if (event.key === 'Escape') {
@@ -59,11 +62,23 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
   const [page, setPage] = useState(0);
   const [cellEdit, setCellEdit] = useState<CellEdit>();
   const [nameEdit, setNameEdit] = useState<NameEdit>();
+  const [fieldToFocus, setFieldToFocus] = useState<string>();
+  const editorRef = useRef<HTMLDivElement>(null);
 
   const pageCount = Math.max(1, Math.ceil(table.rows.length / PAGE_SIZE));
   const shownPage = Math.min(page, pageCount - 1);
   const firstRowIndex = shownPage * PAGE_SIZE;
   const shownRows = table.rows.slice(firstRowIndex, firstRowIndex + PAGE_SIZE);
+
+  useEffect(() => {
+    if (!fieldToFocus) {
+      return;
+    }
+    editorRef.current
+      ?.querySelector<HTMLInputElement>(`[name="${fieldToFocus}"]`)
+      ?.focus();
+    setFieldToFocus(undefined);
+  }, [fieldToFocus]);
 
   const commitCell = () => {
     if (!cellEdit) {
@@ -76,16 +91,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     }
   };
 
-  const commitName = () => {
-    if (!nameEdit) {
-      return;
-    }
-    const {columnIndex, value} = nameEdit;
-    const error = columnNameError(table, columnIndex, value);
-    if (error) {
-      setNameEdit({...nameEdit, error});
-      return;
-    }
+  const applyName = ({columnIndex, value}: NameEdit) => {
     setNameEdit(undefined);
     const from = table.columns[columnIndex];
     const to = value.trim();
@@ -94,9 +100,41 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     }
   };
 
+  const nameEditError = (edit: NameEdit) =>
+    columnNameError(table, edit.columnIndex, edit.value);
+
+  const submitName = () => {
+    if (!nameEdit) {
+      return;
+    }
+    const error = nameEditError(nameEdit);
+    if (error) {
+      setNameEdit({...nameEdit, error});
+    } else {
+      applyName(nameEdit);
+    }
+  };
+
+  const commitOrRevertName = () => {
+    if (!nameEdit) {
+      return;
+    }
+    if (nameEditError(nameEdit)) {
+      setNameEdit(undefined);
+    } else {
+      applyName(nameEdit);
+    }
+  };
+
   const handleAddRow = () => {
     onChange(addRow(table));
     setPage(Math.floor(table.rows.length / PAGE_SIZE));
+    setFieldToFocus(`cell_${table.rows.length}_0`);
+  };
+
+  const handleAddColumn = () => {
+    onChange(addColumn(table));
+    setFieldToFocus(`column_name_${table.columns.length}`);
   };
 
   const handleDeleteColumn = (columnIndex: number) => {
@@ -110,7 +148,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
       : table.rows[rowIndex][columnIndex];
 
   return (
-    <div id={id} className={styles.editor}>
+    <div id={id} ref={editorRef} className={styles.editor}>
       <div className={styles.toolbar}>
         <Button
           variant="outlined"
@@ -124,7 +162,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
           variant="outlined"
           color="secondary"
           size="small"
-          onClick={() => onChange(addColumn(table))}
+          onClick={handleAddColumn}
         >
           Add column
         </Button>
@@ -177,8 +215,8 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
                         onChange={event =>
                           setNameEdit({columnIndex, value: event.target.value})
                         }
-                        onBlur={commitName}
-                        onKeyDown={handleEditKeys(commitName, () =>
+                        onBlur={commitOrRevertName}
+                        onKeyDown={handleEditKeys(submitName, () =>
                           setNameEdit(undefined)
                         )}
                         size="s"

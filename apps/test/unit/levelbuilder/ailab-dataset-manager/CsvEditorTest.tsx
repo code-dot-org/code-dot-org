@@ -1,6 +1,6 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
-import React from 'react';
+import React, {useState} from 'react';
 
 import CsvEditor, {
   PAGE_SIZE,
@@ -23,6 +23,11 @@ function renderEditor(table = TABLE) {
   const setTable = (nextTable: CsvTable) =>
     rerender(<CsvEditor id="editor" table={nextTable} onChange={onChange} />);
   return {onChange, setTable};
+}
+
+function EditableEditor({initialTable}: {initialTable: CsvTable}) {
+  const [table, setTable] = useState(initialTable);
+  return <CsvEditor id="editor" table={table} onChange={setTable} />;
 }
 
 const field = (name: string) => screen.getByRole('textbox', {name});
@@ -98,7 +103,7 @@ describe('CsvEditor', () => {
     const {onChange} = renderEditor();
 
     fireEvent.change(field('Name of column 2'), {target: {value: ' '}});
-    fireEvent.blur(field('Name of column 2'));
+    fireEvent.keyDown(field('Name of column 2'), {key: 'Enter'});
     expect(field('Name of column 2')).toHaveAccessibleDescription(
       'A column name cannot be blank.'
     );
@@ -117,13 +122,56 @@ describe('CsvEditor', () => {
     renderEditor();
 
     fireEvent.change(field('Name of column 2'), {target: {value: 'ID'}});
-    fireEvent.blur(field('Name of column 2'));
+    fireEvent.keyDown(field('Name of column 2'), {key: 'Enter'});
     fireEvent.keyDown(field('Name of column 2'), {key: 'Escape'});
 
     expect(field('Name of column 2')).toHaveValue('Steps');
     expect(
       screen.queryByText('Another column is named "ID".')
     ).not.toBeInTheDocument();
+  });
+
+  it('drops a refused column name when the field loses focus', () => {
+    const {onChange} = renderEditor();
+
+    fireEvent.change(field('Name of column 2'), {target: {value: 'ID'}});
+    fireEvent.blur(field('Name of column 2'));
+
+    expect(field('Name of column 2')).toHaveValue('Steps');
+    expect(field('Name of column 2')).not.toHaveAttribute('aria-invalid');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('drops a refused column name when a column is deleted', () => {
+    renderEditor({
+      columns: ['ID', 'Steps', 'Sleep'],
+      rows: [['A1', '4000', '7']],
+    });
+
+    fireEvent.change(field('Name of column 3'), {target: {value: 'ID'}});
+    fireEvent.keyDown(field('Name of column 3'), {key: 'Enter'});
+    fireEvent.click(screen.getByRole('button', {name: 'Delete column Steps'}));
+
+    expect(field('Name of column 3')).toHaveValue('Sleep');
+  });
+
+  it('waits for an input method to finish before Enter commits', () => {
+    const {onChange} = renderEditor();
+
+    fireEvent.change(field('ID, row 1'), {target: {value: 'B1'}});
+    fireEvent.keyDown(field('ID, row 1'), {key: 'Enter', isComposing: true});
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('focuses the new row or column', () => {
+    render(<EditableEditor initialTable={TABLE} />);
+
+    fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
+    expect(field('ID, row 3')).toHaveFocus();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Add column'}));
+    expect(field('Name of column 3')).toHaveFocus();
   });
 
   it('adds and deletes rows', () => {
