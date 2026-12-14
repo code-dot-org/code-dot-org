@@ -50,7 +50,7 @@ class AichatRequestsController < ApplicationController
     if model_id == SharedConstants::AI_CHAT_MODEL_IDS[:CHATGPT] && should_throttle_token_count?(model_id, current_user.id)
       log_token_throttling(current_user.id)
 
-      return head :too_many_requests
+      return render status: :too_many_requests, json: {reason: SharedConstants::AI_CHAT_RATE_LIMIT_REASONS[:DAILY_LIMIT]}
     end
 
     # Create the request object.

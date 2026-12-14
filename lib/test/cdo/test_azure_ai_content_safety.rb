@@ -21,7 +21,7 @@ class AzureAiContentSafetyTest < Minitest::Test
       endpoint: FAKE_ENDPOINT,
       api_key: FAKE_API_KEY
     )
-    @image_data = StringIO.new('fake-image-bytes')
+    @image_data = 'fake-image-bytes'
   end
 
   # --- moderate_image returns raw Azure JSON ---
@@ -52,7 +52,7 @@ class AzureAiContentSafetyTest < Minitest::Test
 
   def test_sends_base64_encoded_image_in_json_body
     image_bytes = 'test-image-bytes'
-    @image_data = StringIO.new(image_bytes)
+    @image_data = image_bytes
     expected_body = {image: {content: Base64.strict_encode64(image_bytes)}}.to_json
     fake_response = stub_http_success(AZURE_RESPONSE)
 

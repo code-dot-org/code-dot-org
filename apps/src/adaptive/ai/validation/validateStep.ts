@@ -1,4 +1,4 @@
-// Judges one piece of work on a project step against the step's condition
+// Judges one piece of work on a level step against the step's condition
 // and the skill it measures, and shapes the verdict as the attempt progress
 // keeps. A judge that cannot answer records nothing. A reason the student
 // should not read gives way to a plain one; the verdict stands.

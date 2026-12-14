@@ -129,6 +129,13 @@ $container-width: 309px;
   }
 }
 
+// Declared after the _english and _notEnglish variants so its width wins.
+.buttonsContainer_recommended {
+  button {
+    width: 100%;
+  }
+}
+
 .centerExpandedCard {
   display: flex;
 }

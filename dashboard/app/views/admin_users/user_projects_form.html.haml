@@ -7,6 +7,10 @@
     datetime.try(:strftime, '%F %T')
   end
 
+  def project_url(project)
+    CDO.studio_url("projects/#{project['type']}/#{project['channel']}/")
+  end
+
 = form_tag url_for(action: 'user_projects_form'), method: 'get', class: 'form-inline', enforce_utf8: false do
   = text_field_tag :user_identifier, params[:user_identifier], class: 'form-control', placeholder: 'user id, email, or username', size: 80
   %button.btn{type: 'submit'}
@@ -37,14 +41,17 @@
       %th Name
       %th Type
       %th Channel
+      %th Link
       %th Updated At
       %th Published At
     %tbody
       - @projects_list.each do |project|
+        - project_link = project_url(project)
         %tr
           %td= project["name"]
           %td= project["type"]
           %td= project["channel"]
+          %td= link_to project_link, project_link, target: "_blank", rel: "noopener noreferrer"
           %td= format_time(project["updatedAt"]&.to_datetime)
           %td= format_time(project["publishedAt"]&.to_datetime)
 
@@ -54,15 +61,19 @@
       %th Name
       %th Type
       %th Channel
+      %th Link
       %th Updated At
       %th Published At
       %th
     %tbody
       - @deleted_projects_list.each do |project|
+        - project_link = project_url(project)
         %tr
           %td= project["name"]
           %td= project["type"]
           %td= project["channel"]
+          -# The link 404s until the project is restored; it is here so an admin can match a URL from a support report.
+          %td= link_to project_link, project_link, target: "_blank", rel: "noopener noreferrer"
           %td= format_time(project["updatedAt"]&.to_datetime)
           %td= format_time(project["publishedAt"]&.to_datetime)
           %td
