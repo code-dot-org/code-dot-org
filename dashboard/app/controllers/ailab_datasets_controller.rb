@@ -6,7 +6,6 @@ class AilabDatasetsController < ApplicationController
   before_action :require_levelbuilder_mode, except: [:csv, :metadata]
   authorize_resource class: false, except: [:csv, :metadata]
   before_action :require_stored_dataset, only: [:edit, :destroy, :csv, :metadata]
-  helper_method :levels_naming, :deletion_blocker
 
   # The files go into the repository, so a very large upload is refused.
   MAX_CSV_BYTES = 5.megabytes
@@ -14,9 +13,11 @@ class AilabDatasetsController < ApplicationController
 
   # GET /ailab_datasets
   def index
-    @datasets = AilabDatasets.stored_entries.select do |dataset|
+    matching_datasets = AilabDatasets.stored_entries.select do |dataset|
       matches_search?(dataset) && matches_picker_filter?(dataset) && matches_usage_filter?(dataset)
     end
+    @datasets = matching_datasets.map {|dataset| list_entry(dataset)}
+    @filters = [:q, :picker, :usage].index_with {|name| params[name].to_s}
   end
 
   # GET /ailab_datasets/new
@@ -77,6 +78,11 @@ class AilabDatasetsController < ApplicationController
   # Why the dataset cannot be deleted, or nil if it can.
   private def deletion_blocker(dataset)
     'A level names this dataset. Remove it from that level first.' if levels_naming(dataset['id']).any?
+  end
+
+  private def list_entry(dataset)
+    levels = levels_naming(dataset['id']).map {|level| {'name' => level.name, 'editPath' => edit_level_path(level)}}
+    dataset.merge('levels' => levels, 'deletionBlocker' => deletion_blocker(dataset))
   end
 
   private def matches_search?(dataset)
