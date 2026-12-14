@@ -261,6 +261,7 @@ export const FromPreviewMessage = {
   ENGINE_ERROR: 'engine_error',
   THUMBNAILS: 'thumbnails_ready',
   OFFERING: 'offering',
+  VIEW_SHAPE: 'view_shape',
   RUNS: 'runs',
 } as const;
 
@@ -300,6 +301,15 @@ export interface BuiltMessage {
 export interface OfferingMessage {
   type: typeof FromPreviewMessage.OFFERING;
   offering: boolean;
+}
+
+/**
+ * The game picture's width over its height, sent when a game begins and as
+ * it changes, so the page can fit what it puts beside the picture.
+ */
+export interface ViewShapeMessage {
+  type: typeof FromPreviewMessage.VIEW_SHAPE;
+  aspect: number;
 }
 
 /**
@@ -451,6 +461,7 @@ export type FromPreview =
   | BuiltMessage
   | ConsoleMessage
   | OfferingMessage
+  | ViewShapeMessage
   | RunsMessage
   | EngineErrorMessage
   | ThumbnailsReadyMessage;

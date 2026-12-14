@@ -82,6 +82,14 @@ describe('the gamepad', () => {
     ]);
   });
 
+  it('is no wider than it is told, and fills its row told nothing', () => {
+    const {rerender} = render(<Gamepad layout={layout} onKey={vi.fn()} />);
+    const pad = screen.getByRole('region', {name: 'Gamepad'});
+    expect(pad.style.maxWidth).toBe('');
+    rerender(<Gamepad layout={layout} onKey={vi.fn()} maxWidth={640} />);
+    expect(pad.style.maxWidth).toBe('640px');
+  });
+
   it('shows only what there is', () => {
     render(<Gamepad layout={{jump: 'space'}} onKey={() => {}} />);
     expect(screen.queryByRole('group', {name: 'Arrows'})).toBeNull();

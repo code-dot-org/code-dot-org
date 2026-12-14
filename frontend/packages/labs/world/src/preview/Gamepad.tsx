@@ -208,6 +208,8 @@ export interface GamepadProps {
   stick?: boolean;
   /** Whether pressing Action would do something now: it glows. */
   offering?: boolean;
+  /** The most it may be across, in pixels; unset, it fills its row. */
+  maxWidth?: number;
 }
 
 export const Gamepad = ({
@@ -216,12 +218,18 @@ export const Gamepad = ({
   side = 'left',
   stick = false,
   offering = false,
+  maxWidth,
 }: GamepadProps) => {
   const hasButtons = Boolean(layout.jump || layout.action);
   return (
     <section
       aria-label="Gamepad"
-      className={classNames(styles.pad, side === 'right' && styles.mirrored)}
+      className={classNames(
+        styles.pad,
+        side === 'right' && styles.mirrored,
+        maxWidth !== undefined && styles.fitted,
+      )}
+      style={maxWidth === undefined ? undefined : {maxWidth}}
     >
       {layout.dpad && stick ? (
         <Stick lit={layout.dpad} onKey={onKey} />

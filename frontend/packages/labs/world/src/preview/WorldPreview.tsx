@@ -62,6 +62,7 @@ export const WorldPreview = () => {
     focusPreview,
     padKey,
     offering,
+    viewAspect,
   } = useWorldRuntime();
   // The buttons the game reads, under it (`Gamepad`).
   const {currentSources} = useWorldSources();
@@ -83,6 +84,7 @@ export const WorldPreview = () => {
   // filling the screen. The header costs about thirty pixels of it.
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [frame, setFrame] = useState<{width: number; height: number}>();
   // The sandbox is a separate origin and can't read the lab's CSS variables, so
   // resolve the design-system colors here and send them down. `theme` (light /
   // dark) is a dependency so they re-send when the lab's theme flips.
@@ -119,6 +121,22 @@ export const WorldPreview = () => {
       setPreviewColors(background, border);
     }
   }, [previewIframe, theme, setPreviewColors]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !fullscreen || typeof ResizeObserver === 'undefined') {
+      setFrame(undefined);
+      return;
+    }
+    const watch = new ResizeObserver(([entry]) =>
+      setFrame({
+        width: entry.contentRect.width,
+        height: entry.contentRect.height,
+      }),
+    );
+    watch.observe(container);
+    return () => watch.disconnect();
+  }, [fullscreen]);
 
   // FOLLOWED, NOT REMEMBERED. Escape leaves fullscreen without going through
   // the button, and so does the browser's own control — a flag set when the
@@ -229,6 +247,7 @@ export const WorldPreview = () => {
           offering={offering}
           side={padChoice.endsWith('right') ? 'right' : 'left'}
           stick={padChoice.startsWith('stick')}
+          maxWidth={frame && Math.min(frame.width, frame.height * viewAspect)}
         />
       )}
     </PanelContainer>

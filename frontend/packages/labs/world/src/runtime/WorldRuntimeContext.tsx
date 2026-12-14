@@ -95,6 +95,8 @@ interface WorldRuntimeValue {
   padKey: (key: string, down: boolean) => void;
   /** Whether pressing the action key would do something in the game now. */
   offering: boolean;
+  /** The game picture's width over its height. */
+  viewAspect: number;
   /** What has run in the game since it last began (specs/QUESTS_PLAN.md). */
   runs: readonly RunCount[];
   /**
@@ -177,6 +179,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   const [consoleLog, setConsoleLog] = useState<ConsoleLine[]>([]);
   const [status, setStatus] = useState<RuntimeStatus>('idle');
   const [offering, setOffering] = useState(false);
+  const [viewAspect, setViewAspect] = useState(1);
   const [runs, setRuns] = useState<readonly RunCount[]>([]);
   // True once the project has compiled at least once — esbuild is warm and the
   // sandbox surfaces are up, so thumbnails can be rendered without racing the
@@ -286,6 +289,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
         pushConsole({level, text: args.map(String).join(' ')}),
       onEngineError: message => pushConsole({level: 'error', text: message}),
       onOffering: setOffering,
+      onViewShape: setViewAspect,
       onRuns: setRuns,
     });
     managers.current = {compile, preview};
@@ -717,6 +721,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
     padKey: (key: string, down: boolean) =>
       managers.current?.preview.padKey(key, down),
     offering,
+    viewAspect,
     runs,
     runCheck,
     getActorInfo,

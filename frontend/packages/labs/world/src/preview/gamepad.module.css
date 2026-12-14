@@ -20,6 +20,15 @@
   flex-direction: row-reverse;
 }
 
+/* Fullscreen: as wide as the game's picture above it, and under it. */
+.fitted {
+  box-sizing: border-box;
+  width: 100%;
+  align-self: center;
+  border-inline: 1px solid #a8a6a0;
+  border-radius: 0 0 12px 12px;
+}
+
 .spacer {
   width: 96px;
 }

@@ -44,6 +44,8 @@ export interface PreviewManagerOptions {
   onEngineError?: (message: string, stack?: string) => void;
   /** Whether pressing the action key would do something, as that changes. */
   onOffering?: (offering: boolean) => void;
+  /** The game picture's width over its height, as that changes. */
+  onViewShape?: (aspect: number) => void;
   /** What has run in the game, as that changes. */
   onRuns?: (runs: RunCount[]) => void;
 }
@@ -119,6 +121,9 @@ export class WorldPreviewManager {
         break;
       case FromPreviewMessage.OFFERING:
         this.opts.onOffering?.(data.offering);
+        break;
+      case FromPreviewMessage.VIEW_SHAPE:
+        this.opts.onViewShape?.(data.aspect);
         break;
       case FromPreviewMessage.RUNS:
         this.opts.onRuns?.(data.runs);

@@ -315,6 +315,9 @@ export class PhaserBinding {
     // Told what has run, as it changes and at most four times a second, for
     // the quests (specs/QUESTS_PLAN.md).
     onRuns: (runs: RunCount[]) => void = () => {},
+    // Told the picture's width over its height, at the start and as it
+    // changes, so the page can fit the gamepad under it.
+    onViewShape: (aspect: number) => void = () => {},
   ) {
     // LEND THE WORLD THE MEASURING TAPE, once, before anything runs. The
     // engine has no font and no canvas; a caret has to sit after the last
@@ -1016,6 +1019,7 @@ export class PhaserBinding {
     };
 
     let shown = {x: VIEW_WIDTH, y: VIEW_HEIGHT};
+    onViewShape(VIEW_WIDTH / VIEW_HEIGHT);
     const syncViewSize = (scene: Phaser.Scene) => {
       const view = world.screenSize();
       if (view.x === shown.x && view.y === shown.y) {
@@ -1040,6 +1044,7 @@ export class PhaserBinding {
       // afterwards re-measures the box: the property set above changed the
       // layout, and `getParentBounds` is what reads it back.
       parent.style.setProperty('--aspect', String(view.x / view.y));
+      onViewShape(view.x / view.y);
       this.game.scale.displaySize.setAspectRatio(view.x / view.y);
       // The BUFFER, which is the view at the render scale. The aspect ratio
       // above is the view's own, and is unaffected: a square world is a square

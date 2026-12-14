@@ -66,6 +66,16 @@ choice is the viewer's, kept in this browser (`localStorage`), and the
 pad works without it. The button shows only for a game the pad has
 something for.
 
+## Fullscreen
+
+BUILT, December 2026. In fullscreen the pad is as wide as the game's
+picture and sits centered under it; it spanned the screen, with the arrows
+and the buttons at its two edges. The picture's width is the lesser of the
+frame's width and the frame's height times the picture's shape. The game
+says its shape, width over height, when it begins and as it changes (the
+`view_shape` message), since only the running game knows it. Out of
+fullscreen the pad fills its pane as before.
+
 ## Accessibility
 
 Noted in specs/ACCESSIBILITY.md.
