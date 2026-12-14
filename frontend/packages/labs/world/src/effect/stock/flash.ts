@@ -23,6 +23,7 @@ export const flashEffect: EffectDocument = {
     'Flashes something a color for a moment, as when it gets hit, then fades back.',
   // The flash keeps the sprite's outline, which only a shape with see-through edges shows.
   testTexture: 'sprite',
+  oneShot: {seconds: {parameter: 'seconds'}},
   parameters: [
     {
       id: 'color',

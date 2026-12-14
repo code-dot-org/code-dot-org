@@ -913,6 +913,11 @@ export class WorldBuilder {
     return this.getWorld().removeActor(actor);
   }
 
+  /** Play a one-shot effect on placed actors. See {@link World.playEffectOn}. */
+  playEffectOn(...args: Parameters<World['playEffectOn']>): void {
+    this.getWorld().playEffectOn(...args);
+  }
+
   /**
    * Place the actors a Scene describes. See {@link World.loadScene}.
    *

@@ -56,6 +56,13 @@ import {hueShiftEffect} from './hueShift';
 import {invertEffect} from './invert';
 import {irisWipeEffect} from './irisWipe';
 import {kaleidoscopeEffect} from './kaleidoscope';
+import {
+  appearEffect,
+  joltEffect,
+  popEffect,
+  sparkleEffect,
+  vanishEffect,
+} from './oneShots';
 import {outlineEffect} from './outline';
 import {pictureFillEffect} from './pictureFill';
 import {pixelateEffect} from './pixelate';
@@ -78,6 +85,13 @@ import {underwaterEffect} from './underwater';
 import {vignetteEffect} from './vignette';
 import {waveEffect} from './wave';
 
+export {
+  appearEffect,
+  joltEffect,
+  popEffect,
+  sparkleEffect,
+  vanishEffect,
+} from './oneShots';
 export {
   blurEffect,
   brightnessContrastEffect,
@@ -134,6 +148,13 @@ export interface StockEffect {
    */
   id: string;
   document: EffectDocument;
+  /**
+   * What the simple lab offers it for (specs/SIMPLE_EFFECTS_PLAN.md): a kind
+   * of actor, a scene, or neither when absent.
+   */
+  fits?: ReadonlyArray<'actor' | 'scene'>;
+  /** It moves while it plays; not drawn for a viewer who asks for less motion. */
+  moves?: true;
 }
 
 /** A shelf of the library: effects that do the same kind of thing. */
@@ -169,7 +190,7 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
     name: 'Over time',
     effects: [
       {id: 'pulse', document: pulseEffect},
-      {id: 'flash', document: flashEffect},
+      {id: 'flash', document: flashEffect, fits: ['actor']},
       {id: 'rainbow', document: rainbowEffect},
       {id: 'shine', document: shineEffect},
       {id: 'filmGrain', document: filmGrainEffect},
@@ -220,6 +241,18 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'dropShadow', document: dropShadowEffect},
       {id: 'chromaticAberration', document: chromaticAberrationEffect},
       {id: 'frozen', document: frozenEffect},
+    ],
+  },
+  {
+    // Each plays once and is over (`oneShots.ts`). Flash, the first of the
+    // kind, is on the shelf of what it teaches.
+    name: 'Once',
+    effects: [
+      {id: 'pop', document: popEffect, fits: ['actor']},
+      {id: 'sparkle', document: sparkleEffect, fits: ['actor']},
+      {id: 'jolt', document: joltEffect, fits: ['actor'], moves: true},
+      {id: 'vanish', document: vanishEffect, fits: ['actor']},
+      {id: 'appear', document: appearEffect, fits: ['actor']},
     ],
   },
 ];

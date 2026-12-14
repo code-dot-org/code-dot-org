@@ -241,6 +241,8 @@ describe('the library as a whole', () => {
           'frozen',
         ],
       ],
+      // Each a loop above with its clock changed to count once through.
+      ['Once', ['pop', 'sparkle', 'jolt', 'vanish', 'appear']],
     ]);
   });
 

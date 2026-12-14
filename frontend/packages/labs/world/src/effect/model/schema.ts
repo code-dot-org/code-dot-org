@@ -88,6 +88,14 @@ export const effectDocumentSchema = z.object({
   testTexture: z.string().optional(),
   stillTime: z.number().nonnegative().optional(),
   padding: z.number().min(0).optional(),
+  oneShot: z
+    .object({
+      seconds: z.union([
+        z.number().positive(),
+        z.object({parameter: z.string()}),
+      ]),
+    })
+    .optional(),
 });
 
 /** Thrown when a `.effect` file cannot be read as a document. */

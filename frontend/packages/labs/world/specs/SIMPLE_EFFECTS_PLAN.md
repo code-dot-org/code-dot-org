@@ -1,7 +1,17 @@
 # Effects in the simple lab
 
-PROPOSED, 2026-12-13, from the conversation of that day. Nothing is
-built.
+BUILT in part, 2026-12-13, from the conversation of that day. Built:
+steps 1 to 3 of the order below (the `oneShot` field, the six one-shots,
+the `play` block). NOT BUILT: a kind's and a scene's effect, reduced
+motion, effects as rewards, and a control in the effect editor that marks
+an effect a one-shot.
+
+As built: the user's calls on the three OPEN items were the card, per
+kind; `play` waits; stock only. `play ⟨…⟩ on ⟨actor⟩` owns the blocks
+below it and runs them when the effect is over (`World.playEffectOn`);
+inside an `if` or a `repeat` that is the rest of the inner stack only.
+The stock document is written into the module, so a project needs no
+`.effect` file. Pop brightens; it does not swell.
 
 The full lab's effects are `.effect` files: a node graph compiled to a
 shader, with knobs, added to an actor or a place by blocks

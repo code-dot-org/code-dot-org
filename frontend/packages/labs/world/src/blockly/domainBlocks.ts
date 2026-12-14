@@ -25,6 +25,7 @@ import {
   IMPORT_BACKGROUND_VALUE,
   IMPORT_SPRITE_VALUE,
 } from '../appearance/appearanceImport';
+import {STOCK_EFFECTS, stockEffect} from '../effect/stock';
 import {
   DEFAULT_BACKDROP_COLOR,
   TEXT_ANCHORS,
@@ -804,6 +805,100 @@ const worldAddEffect = defineBlock({
           ? `${actor}.addEffect(${str(path)}, ${importVar(path)}, ${values})`
           : `${actor}.addEffect(${str(path)}, ${importVar(path)})`,
       );
+    },
+  },
+});
+
+/** The stock one-shots `play … on …` may offer; all of them when unset. */
+let playableEffects: ReadonlySet<string> | undefined;
+
+/** Withhold the stock one-shots not named, as a level with quests does. */
+export const setPlayableEffects = (
+  ids: ReadonlySet<string> | undefined,
+): void => {
+  playableEffects = ids;
+};
+
+/** The stock effects that play once on an actor, as the block lists them. */
+export const playEffectOptions = (): Array<[string, string]> => {
+  const held = STOCK_EFFECTS.filter(
+    stock =>
+      stock.document.oneShot &&
+      stock.fits?.includes('actor') &&
+      (!playableEffects || playableEffects.has(stock.id)),
+  );
+  return held.length
+    ? held.map(stock => [stock.document.name, stock.id])
+    : [['(none yet)', '']];
+};
+
+/**
+ * Blocks that generate the chain below them themselves, wherever they sit:
+ * what follows `play … on …` runs when the effect is over. The generator is
+ * told to stop appending it (`ownTheirChain`).
+ */
+const CHAIN_OWNERS: ReadonlySet<string> = new Set(['world_play_effect']);
+
+/** Make `generator` leave the chain below a chain owner to that block. */
+export const ownTheirChain = (generator: JavascriptGenerator): void => {
+  const held = generator as unknown as {
+    scrub_: (block: Block, code: string, thisOnly?: boolean) => string;
+    __ownTheirChain?: true;
+  };
+  if (held.__ownTheirChain) {
+    return;
+  }
+  const scrub = held.scrub_;
+  held.scrub_ = function (block, code, thisOnly) {
+    return scrub.call(
+      this,
+      block,
+      code,
+      thisOnly || CHAIN_OWNERS.has(block.type),
+    );
+  };
+  held.__ownTheirChain = true;
+};
+
+/**
+ * Play a stock one-shot on an actor and wait for it: the blocks below run
+ * when it is over (specs/SIMPLE_EFFECTS_PLAN.md). The effect is written into
+ * the module, so the project needs no `.effect` file for it.
+ */
+const worldPlayEffect = defineBlock({
+  type: 'world_play_effect',
+  message0: 'play %1 on %2',
+  args0: [
+    {type: 'field_dropdown', name: 'EFFECT', options: playEffectOptions},
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  style: 'default',
+  tooltip:
+    'Play an effect on an actor once. The blocks below wait until it is over.',
+  generator: {
+    javascript(block, generator) {
+      const stock = stockEffect(block.getFieldValue('EFFECT'));
+      const rest = nextChainCode(block, generator);
+      if (!stock?.document.oneShot) {
+        return rest;
+      }
+      const name = `stockEffect_${stock.id.replace(/\W/g, '_')}`;
+      addImport(
+        generator,
+        `stockEffect:${stock.id}`,
+        `const ${name} = ${JSON.stringify(stock.document)};`,
+      );
+      const target = actorTarget(block, generator, Order.NONE);
+      const then = rest ? `, undefined, () => {\n${rest}}` : '';
+      return `${asMine(
+        generator,
+        `world.playEffectOn(WorldLab.all(${target.code}), ${str(
+          `stock/effects/${stock.id}`,
+        )}, ${name}${then})`,
+      )};\n`;
     },
   },
 });
@@ -10463,6 +10558,7 @@ export const DOMAIN_BLOCKS = [
   worldRemoveCameraTrait,
   worldAddEffect,
   worldRemoveEffect,
+  worldPlayEffect,
   worldSetEffectKnob,
   worldEffectKnob,
   worldAddPlaceEffect,

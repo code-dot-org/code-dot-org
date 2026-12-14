@@ -54,6 +54,8 @@ export type EffectErrorReporter = (message: string) => void;
 interface LiveEffect {
   applied: AppliedEffect;
   identity: string;
+  /** `AppliedEffectSpec.plays` as last seen. */
+  plays: number;
 }
 
 /**
@@ -244,6 +246,10 @@ export class EffectRegistry {
             ?.set(existing.applied, effect.values);
           existing.identity = identity;
         }
+        if ((effect.plays ?? 0) !== existing.plays) {
+          existing.applied.restart();
+          existing.plays = effect.plays ?? 0;
+        }
         continue;
       }
       try {
@@ -251,7 +257,11 @@ export class EffectRegistry {
         // `buildUniformValues` fills in each parameter's own default for
         // anything absent, so a partial map is fine.
         const applied = attach(registered, effect.values);
-        live.set(effect.path, {applied, identity: effectSnapshotId(effect)});
+        live.set(effect.path, {
+          applied,
+          identity: effectSnapshotId(effect),
+          plays: effect.plays ?? 0,
+        });
         // Remembered so a later shader swap can refresh this filter's uniforms.
         const forPath =
           this.controllers.get(effect.path) ??

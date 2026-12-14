@@ -496,6 +496,26 @@ export class Actor {
   }
 
   /**
+   * Add an effect and start it from its beginning, or start one it already
+   * has over (`World.playEffect`).
+   */
+  playEffect(
+    path: string,
+    document: AppliedEffectSpec['document'],
+    values?: AppliedEffectSpec['values'],
+  ): this {
+    const index = this.appliedEffects.findIndex(effect => effect.path === path);
+    const plays = (this.appliedEffects[index]?.plays ?? 0) + 1;
+    const spec = {path, document, ...(values ? {values} : {}), plays};
+    if (index >= 0) {
+      this.appliedEffects[index] = spec;
+    } else {
+      this.appliedEffects.push(spec);
+    }
+    return this;
+  }
+
+  /**
    * Give every effect with this path a new graph, in place.
    *
    * Called by the hot-reload reconciler when a `.effect` file was edited; see

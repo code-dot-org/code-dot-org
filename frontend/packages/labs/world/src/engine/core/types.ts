@@ -38,6 +38,8 @@ export interface AppliedEffectSpec {
   readonly values?: Readonly<
     Record<string, number | number[] | boolean | string>
   >;
+  /** How many times it has been played from its start; the driver restarts it when this moves. */
+  readonly plays?: number;
 }
 
 /**

@@ -207,6 +207,11 @@ export interface EffectDocument extends EffectGraphScope {
    * picture's own bounds.
    */
   padding?: number;
+  /**
+   * Present on an effect that plays once and is over: how long, in seconds
+   * or as the id of a float parameter that says (`oneShot.ts`).
+   */
+  oneShot?: {seconds: number | {parameter: string}};
 }
 
 /**

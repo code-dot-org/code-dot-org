@@ -881,6 +881,26 @@ export interface Ran {
 
 export const ADDED_ACTOR: Ran = {ownerId: 'world', id: 'add actor'};
 export const REMOVED_ACTOR: Ran = {ownerId: 'world', id: 'remove actor'};
+export const PLAYED_EFFECT: Ran = {ownerId: 'world', id: 'play effect'};
+
+/**
+ * How long a one-shot effect plays, or nothing for one that loops. The
+ * engine's own reading of `effect/model/oneShot`, which it must not import:
+ * the effect model is type-only here.
+ */
+function oneShotSeconds(
+  document: AppliedEffectSpec['document'],
+  values: AppliedEffectSpec['values'] = {},
+): number | undefined {
+  const seconds = document.oneShot?.seconds;
+  if (seconds === undefined || typeof seconds === 'number') {
+    return seconds;
+  }
+  const said =
+    values[seconds.parameter] ??
+    document.parameters.find(one => one.id === seconds.parameter)?.defaultValue;
+  return typeof said === 'number' ? said : undefined;
+}
 
 export class World {
   readonly id: string;
@@ -1292,6 +1312,71 @@ export class World {
     action.apply(this, ...args);
   }
 
+  /**
+   * Play a one-shot effect on an actor from its start, take it off when it
+   * is over, and then run `then` (specs/SIMPLE_EFFECTS_PLAN.md). An effect
+   * that says no length is added and stays, and `then` runs at once.
+   */
+  playEffect(
+    actor: Actor,
+    path: string,
+    document: AppliedEffectSpec['document'],
+    values?: AppliedEffectSpec['values'],
+    then?: () => void,
+  ): void {
+    this.playEffectOn([actor], path, document, values, then);
+  }
+
+  /**
+   * The same on several actors at once, followed once: `then` waits for the
+   * first of them, and runs at once where there is none.
+   */
+  playEffectOn(
+    actors: readonly Actor[],
+    path: string,
+    document: AppliedEffectSpec['document'],
+    values?: AppliedEffectSpec['values'],
+    then?: () => void,
+  ): void {
+    const own = takeMine();
+    const seconds = oneShotSeconds(document, values);
+    for (const actor of actors) {
+      if (own) {
+        this.countRun('block', PLAYED_EFFECT, actor, []);
+      }
+      actor.playEffect(path, document, values);
+      if (seconds !== undefined) {
+        this.oneShots.push({
+          actor,
+          path,
+          left: seconds,
+          then: actor === actors[0] ? then : undefined,
+        });
+      }
+    }
+    if (seconds === undefined || actors.length === 0) {
+      then?.();
+    }
+  }
+
+  private advanceOneShots(delta: number): void {
+    if (this.oneShots.length === 0) {
+      return;
+    }
+    const over = this.oneShots.filter(one => (one.left -= delta) <= 0);
+    this.oneShots = this.oneShots.filter(one => one.left > 0);
+    for (const one of over) {
+      // Played again since: the later play takes it off.
+      const again = this.oneShots.some(
+        other => other.actor === one.actor && other.path === one.path,
+      );
+      if (!again) {
+        one.actor.removeEffect(one.path);
+      }
+      one.then?.();
+    }
+  }
+
   /** Answer a rule's world-scoped query (e.g. Collision's `TouchingQuery`). */
   query<T>(query: WorldQuery<T>, ...args: unknown[]): T {
     return query.evaluate(this, ...args);
@@ -1302,6 +1387,13 @@ export class World {
    * See {@link removeActor}.
    */
   private readonly leaving = new Set<Actor>();
+  /** One-shot effects still playing, and what each is followed by. */
+  private oneShots: Array<{
+    actor: Actor;
+    path: string;
+    left: number;
+    then?: () => void;
+  }> = [];
   /** Whether a tick is running, which is what makes removal deferred. */
   private inTick = false;
   /** Whether the game is paused — see {@link pause}. */
@@ -2696,6 +2788,8 @@ export class World {
       typeof scene === 'string' ? this.sceneKeyFor(scene) : undefined;
     const world = this.worldSpace;
     this.unloadSpace(world);
+    // What followed a one-shot belonged to the scene that is going.
+    this.oneShots = [];
     const held =
       path !== undefined ? this.scenes.get(path) : (scene as WorldScene);
     world.shown = path;
@@ -4815,6 +4909,9 @@ export class World {
       // reads it (`settleCreations`).
       this.settleCreations();
       this.scheduler.run(this, delta, this.paused ? whilePaused : undefined);
+      if (!this.paused) {
+        this.advanceOneShots(delta);
+      }
       // After the steps, and after last frame's handlers: what either changed.
       this.raiseChanges();
       // Handlers run here, and a handler is where "remove that coin" comes

@@ -24,6 +24,7 @@ export const irisWipeEffect: EffectDocument = {
   testTexture: 'checker',
   // Partly closed: its first frame is the picture untouched.
   stillTime: 0.6,
+  oneShot: {seconds: {parameter: 'seconds'}},
   parameters: [
     {
       id: 'seconds',

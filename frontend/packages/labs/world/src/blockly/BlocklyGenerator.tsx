@@ -40,6 +40,7 @@ import {
   worldModulePrologue,
   refCode,
   SCREEN_LOADS,
+  ownTheirChain,
 } from './domainBlocks';
 import {fileKindOf, moduleShape} from './fileKind';
 import {setCurrentPlacements} from './moduleOptions';
@@ -869,6 +870,7 @@ export const BlocklyGenerator = forwardRef<
         if (!workspaceRef.current || !generator) {
           throw new Error('Blockly generator is not ready');
         }
+        ownTheirChain(generator);
         // Ours, not whoever's the open editor last registered (`driverRef`).
         driverRef.current?.setBlocks(blocks);
         const workspace = (headlessRef.current ??= new Blockly.Workspace());
