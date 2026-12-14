@@ -1195,3 +1195,10 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   Zoomed in did, and a learner who cannot see the game has no account of it.
 - **Gap: Distance comes and goes** with the scene's size and the camera's
   zoom, with nothing said when it does.
+
+## Icons on the starter's drawers (2026-12-14)
+
+- **The icons are decoration.** Each is a glyph in an empty element before
+  the drawer's name, which is still what a screen reader says.
+- **Gap: not checked** that no screen reader speaks the glyph's private-use
+  character.

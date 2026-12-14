@@ -117,6 +117,7 @@ export interface PlacementScriptEditorProps {
   /** The drawers to offer in place of the lab's, for a starter level. */
   drawers?: ReadonlyArray<{
     name: string;
+    icon?: string;
     blocks: ReadonlyArray<string | {type: string}>;
   }>;
   /**

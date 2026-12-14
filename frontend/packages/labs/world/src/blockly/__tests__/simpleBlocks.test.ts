@@ -54,7 +54,12 @@ describe('a rule’s simple members', () => {
       'world_do_Gravity_InvertGravityAction',
       'world_do_Jumping_MakeJumpAction',
     ]);
-    expect(simple.change.map(typeOf).sort()).toEqual([
+    expect(
+      simple.change
+        .map(typeOf)
+        .filter(type => type.startsWith('world_set_'))
+        .sort(),
+    ).toEqual([
       'world_set_Collisions_SpringinessProperty',
       'world_set_Collisions_StompBounceProperty',
       'world_set_Gravity_AmountOfGravityProperty',
@@ -67,13 +72,13 @@ describe('a rule’s simple members', () => {
       'world_query_Gravity_IsOnTheGroundQuery',
       'world_query_Jumping_CanJumpQuery',
     ]);
-    expect(simple.know.map(typeOf)).toEqual(
-      expect.arrayContaining(['world_get_Gravity_GravityScaleProperty']),
-    );
+    // A value is read where it is set: its getter follows its setter.
+    const changes = simple.change.map(typeOf);
+    expect(
+      changes[changes.indexOf('world_set_Gravity_GravityScaleProperty') + 1],
+    ).toBe('world_get_Gravity_GravityScaleProperty');
     // Machinery stays out, and `falling` is asked rather than got.
-    expect(simple.know.map(typeOf)).not.toContain(
-      'world_get_Gravity_FallingProperty',
-    );
+    expect(changes).not.toContain('world_get_Gravity_FallingProperty');
   });
 
   it('start their actor sockets on the subject, and a setting on its words', () => {

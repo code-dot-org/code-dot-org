@@ -26,7 +26,7 @@
 //       .blocklyToolboxCategoryContainer role=treeitem
 //         .blocklyToolboxCategory        the row that is clicked
 //           .blocklyTreeRowContentContainer
-//             .blocklyToolboxCategoryIcon    16x16, empty in this lab
+//             .blocklyToolboxCategoryIcon    16x16; a starter drawer's icon
 //             .blocklyToolboxCategoryLabel   the words
 //
 // THREE RULES CARRY `!important`, and each one beats a style Blockly writes as
@@ -157,11 +157,25 @@ const TOOLBOX_CSS = `
   outline-offset: -2px;
 }
 
-/* This lab gives its categories no icons, so the 16px box Blockly leaves for
- * one is 16px of nothing in front of every name. A category that grows an
- * icon should take the space back. */
-.blocklyToolbox .blocklyToolboxCategoryIcon:empty {
+/* A category with no icon of its own: the 16px box Blockly leaves for one
+ * is 16px of nothing in front of the name. */
+.blocklyToolbox .blocklyToolboxCategoryIcon:empty:not([class*='fa-']) {
   display: none !important;
+}
+
+/* A starter drawer's icon (\`onlyBlocks\`): a Font Awesome glyph, which is the
+ * element's ::before, so the element itself is empty. Blockly gives the box a
+ * sprite sheet for a background, meant for its own arrows. */
+.blocklyToolbox .blocklyToolboxCategoryIcon[class*='fa-'] {
+  background: none;
+  width: 18px;
+  height: auto;
+  margin-inline-end: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  visibility: visible;
+  color: inherit;
 }
 
 /* The heading over the rules. Quieter than a category and not clickable:

@@ -125,10 +125,15 @@ export function withoutEmptyHeadings(toolbox: Toolbox): Toolbox {
  * them; one given whole is as given. Either is left out where `toolbox` does
  * not offer its type, and a drawer left empty with it.
  */
+/** Blockly's own class for a category's icon, kept so its rules still apply. */
+const DRAWER_ICON = 'blocklyToolboxCategoryIcon';
+
 export function onlyBlocks(
   toolbox: Toolbox,
   drawers: ReadonlyArray<{
     name: string;
+    /** A Font Awesome icon's name, drawn before the drawer's. */
+    icon?: string;
     blocks: ReadonlyArray<string | {type: string}>;
   }>,
 ): Toolbox {
@@ -149,6 +154,9 @@ export function onlyBlocks(
   return drawers
     .map(drawer => ({
       name: drawer.name,
+      ...(drawer.icon
+        ? {cssconfig: {icon: `${DRAWER_ICON} fa-solid fa-${drawer.icon}`}}
+        : {}),
       blocks: drawer.blocks
         .filter(item => offered.has(typeOf(item) ?? ''))
         .map(item => (typeof item === 'string' ? offered.get(item) : item)),

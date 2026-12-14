@@ -10881,8 +10881,8 @@ const SUBJECT = {shadow: {type: 'world_subject_actor'}};
 
 /**
  * What the rules mark simple, by the starter drawer each belongs in: events
- * under When, actions under Do, setters under Change, questions under Ask and
- * getters under Know. A socket that takes an actor starts on `subject actor`;
+ * under When, actions under Do, each setter and then its getter under Change,
+ * and questions under Ask. A socket that takes an actor starts on `subject actor`;
  * a setter's value starts on its words, where it has them.
  */
 export function simpleBlocksOf(rules: readonly RuleMeta[]): {
@@ -10890,13 +10890,11 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
   do: DrawerItem[];
   change: DrawerItem[];
   ask: DrawerItem[];
-  know: DrawerItem[];
 } {
   const when: DrawerItem[] = [];
   const doing: DrawerItem[] = [];
   const change: DrawerItem[] = [];
   const ask: DrawerItem[] = [];
-  const know: DrawerItem[] = [];
   const subjectOf = (scope: MemberScope): Record<string, object> =>
     scope === 'world' ? {} : {ACTOR: SUBJECT};
   const item = (type: string, inputs: Record<string, object>): DrawerItem =>
@@ -10945,7 +10943,7 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
         );
       }
       if (isGettable(property)) {
-        know.push(
+        change.push(
           item(
             getPropertyBlockType(memberKey(property.ref)),
             subjectOf(property.scope),
@@ -10961,7 +10959,7 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
       }
     }
   }
-  return {when, do: doing, change, ask, know};
+  return {when, do: doing, change, ask};
 }
 
 // A rule's category: its hand-authored blocks, the generated set/get property

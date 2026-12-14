@@ -851,8 +851,13 @@ allowed` (once, twice, three times); Steering's `chase speed` (slow
      Jump and Jumps.
    - BUILT, 2026-12-11: the drawers by what a block is, at the user's
      word. When (events), Do (actions only), Change (setters), Look (size,
-     turn, face), Ask (questions), Know (getters), Control (`if`, `repeat`,
-     compare, and/or/not, a number). Look, Change, Ask and Know begin with
+     turn, face), Ask (questions), Control (`if`, `repeat`,
+     compare, and/or/not, a number). Since 2026-12-14 there is no Know: a
+     getter follows its setter in Change, and a value with no setter is
+     there alone. Each drawer has a Font Awesome icon before its name
+     (`STARTER_BLOCKS`): bell-ring, bolt-lightning, sliders, paintbrush,
+     cloud-question, brain-circuit. OPEN: Change was asked an owl, which
+     Font Awesome 6.7 does not have. Look, Change and Ask begin with
      `any ⟨kind⟩`, so a stack can act on a kind and not only on one actor or
      all of them. A drawer with nothing offered is not shown, and nor is one
      holding only that.
