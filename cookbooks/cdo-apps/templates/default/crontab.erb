@@ -129,6 +129,10 @@
 
       # Backfills geolocation data for anonymous project storages in batches of 100k every 5 minutes from 02:00 to 11:55 UTC.
       cronjob at: '*/5 2-11 * * *', do: "#{deploy_dir('bin', 'cron', 'perform_job')} ProjectStorage::AnonymousGeoBackfillingJob '{\"limit\": 100000}'", monitor: 'project_storage_anonymous_geo_backfilling_job'
+
+      # Bounds delayed_job worker memory growth between deploys.
+      # 03:00 PST, but 04:00 PDT: Ubuntu's cron ignores CRON_TZ.
+      cronjob at:'0 11 * * 1-5', do:deploy_dir('bin', 'restart-active-job-workers')
     end
 
     # 'daemons' in all environments.

@@ -125,8 +125,6 @@ pages:
         # versions that are translated
         courseFilters:
           language: uk-UA
-      # Hide the right panel with "New Features", "Announcements", etc.
-      TeacherPromotions: false
   # Teacher dashboard
   - path: /teacher_dashboard
     components:
@@ -136,7 +134,6 @@ pages:
   # Home dashboards
   - path: /home
     components:
-      MarketingAnnouncementBanner: false
       TeacherResources: false
       IncubatorBanner: false
   # Account Settings

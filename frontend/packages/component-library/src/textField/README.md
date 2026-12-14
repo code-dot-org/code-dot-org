@@ -1,14 +1,29 @@
 # `componentLibrary/textField`
 
-## Consuming This Component
+[MuiTextField](MuiTextField.tsx) is the MUI version of the deprecated DSCO
+[TextField](TextField.tsx). It takes the same props, so moving a call site
+over changes only its import.
 
-This package exports one styled React component: [TextField](TextField.tsx). You can import it like this:
+```javascript
+import {MuiTextField} from '@code-dot-org/component-library/textField';
+```
+
+It renders the legacy DOM: one `<label>`, which takes `className`, wrapping
+the label text, the `<input>` and the helper or error text. Other props,
+`ref` included, land on the `<input>`. The look comes from four shared field
+overrides in CdoTheme, one per MUI part (`MuiFormControl`, `MuiFormLabel`,
+`MuiFormHelperText`, `MuiInputBase` in
+[styleOverrides](../themes/code.org/styleOverrides)); `size` s, m, l and
+`color` black, gray, white map onto MUI's `small`, `medium`, `large` and
+`primary`, `secondary`, `white`.
+
+The legacy component still resolves until it is deleted:
 
 ```javascript
 import TextField from '@code-dot-org/component-library/textField';
 ```
 
-For guidelines on how to use these components and the features they
-offer, [visit Storybook](https://code-dot-org.github.io/dsco_)
-(link to be updated once code-dot-org storybook will be public.).
-Or run storybook locally and go to [Design System / TextField](http://localhost:9001/?path=/story/designsystem-textfield--default-text-field).
+See [TEXTFIELD_MIGRATION_TO_MUI.md](TEXTFIELD_MIGRATION_TO_MUI.md) for the
+migration and the legacy behaviors kept for now. To move a legacy call site,
+use the [codemod](../../codemods/README.md#textfield-to-muits). For props and
+examples, see DesignSystem / TextField in Storybook.

@@ -110,10 +110,19 @@ const level = (id: number, mode?: ailab.Mode): AilabLevelProperties => ({
   validations: mode?.requireAccuracy ? ACCURACY_VALIDATIONS : undefined,
 });
 
+const SAVED_BIRDS = {
+  id: 'birds',
+  name: 'Birds',
+  path: '/ailab_datasets/birds/csv?v=1',
+  metadataPath: '/ailab_datasets/birds/metadata?v=1',
+  rowCount: 2,
+};
+
 const LEVELS = {
   '1': level(1, {requireAccuracy: 70}),
   '2': level(2, {requireAccuracy: 70}),
   '3': level(3),
+  '4': {...level(4, {datasets: ['birds']}), storedDatasets: [SAVED_BIRDS]},
 };
 
 const save = jest.fn();
@@ -180,6 +189,14 @@ describe('AilabWorkspace', () => {
     renderLevel('1');
     expect(mockEngineContexts.project).toBeDefined();
     expect(mockEngineContexts.trainingData).toBeDefined();
+  });
+
+  it('loads the level with the saved datasets that come with it', () => {
+    renderLevel('4');
+    expect(mockedAilab.loadLevel).toHaveBeenLastCalledWith(
+      {datasets: ['birds']},
+      [SAVED_BIRDS]
+    );
   });
 
   it("passes the engine's loading reports on to its host", () => {
