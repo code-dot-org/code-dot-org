@@ -12,7 +12,7 @@ import styles from './quests.module.css';
 import {useQuests} from './questsContext';
 import {QuestSteps} from './QuestSteps';
 import type {QuestState} from './record';
-import {rewardWords} from './rewardWords';
+import {rewardPictures, rewardWords} from './rewardWords';
 
 const when = (at: number | undefined): string =>
   at === undefined
@@ -24,10 +24,38 @@ const when = (at: number | undefined): string =>
 
 const Reward = ({state}: {state: QuestState}) => {
   const words = rewardWords(state.quest.reward);
+  // Decoration: the words beside them name each one.
+  const pictures = rewardPictures(state.quest.reward);
   return words ? (
-    <p className={styles.reward}>
-      <FontAwesomeV6Icon iconName="gift" iconStyle="solid" /> Reward: {words}
-    </p>
+    <div className={styles.reward}>
+      <p className={styles.says}>
+        <FontAwesomeV6Icon iconName="gift" iconStyle="solid" /> Reward: {words}
+      </p>
+      {pictures.length > 0 && (
+        <div className={styles.rewardPictures} aria-hidden="true">
+          {pictures.map(picture => (
+            <span
+              key={picture.name}
+              className={styles.rewardPicture}
+              title={picture.name}
+            >
+              {picture.cell ? (
+                <span
+                  style={{
+                    width: picture.cell.width,
+                    height: picture.cell.height,
+                    backgroundImage: `url(${picture.url})`,
+                    backgroundPosition: `-${picture.cell.inset}px -${picture.cell.inset}px`,
+                  }}
+                />
+              ) : (
+                <img src={picture.url} alt="" />
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
   ) : null;
 };
 

@@ -9,6 +9,7 @@ import {memberValue} from '../../blockly/ruleRegistry';
 import {stockEffect} from '../../effect/stock';
 import {STOCK_RULES} from '../../rules/stock';
 import {questPaying, QUESTS, questPayingEffect} from '../catalogue';
+import {rewardPictures} from '../rewardWords';
 import type {GameCondition, KindCondition, Quest} from '../types';
 
 const RULES = projectRuleMetas(
@@ -151,4 +152,17 @@ it('has the stock rules to look names up in', () => {
 
 it('gives every quest its own id', () => {
   expect(new Set(QUESTS.map(quest => quest.id)).size).toBe(QUESTS.length);
+});
+
+describe('reward pictures', () => {
+  it.each(QUESTS.map(quest => [quest.id, quest] as const))(
+    'has one for each reward of %s',
+    (_id, quest) => {
+      const pictures = rewardPictures(quest.reward);
+      expect(pictures).toHaveLength(quest.reward.length);
+      for (const picture of pictures) {
+        expect(picture.url).toMatch(/^data:image\//);
+      }
+    },
+  );
 });

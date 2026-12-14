@@ -88,6 +88,41 @@
   margin: 0;
 }
 
+.reward {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rewardPictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.rewardPicture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--borders-neutral-primary);
+  border-radius: 6px;
+  background: var(--background-neutral-secondary);
+  overflow: hidden;
+}
+
+.rewardPicture img {
+  max-width: 36px;
+  max-height: 36px;
+  image-rendering: pixelated;
+}
+
+.rewardPicture span {
+  flex: none;
+  image-rendering: pixelated;
+}
+
 .steps {
   display: flex;
   flex-direction: column;

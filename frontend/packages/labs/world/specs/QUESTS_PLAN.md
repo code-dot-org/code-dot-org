@@ -158,6 +158,9 @@ Instructions tab. To be backported to the stack branches that own them.
 1. Completed, reward waiting: "Accept reward".
 2. Unlocked, newest first, the unopened marked "New": title,
    description, steps, the reward, and "Accept" (or "Active").
+   The reward is named in words with a picture of each under them: a
+   stock actor's sprite, a stock effect's still. The pictures are
+   decoration, hidden from a screen reader, since the words name each.
 3. Locked and not hidden: title, and what it needs.
 4. Completed: collapsed to title and the date and time, each opening as
    an accordion to its description, steps and reward.
