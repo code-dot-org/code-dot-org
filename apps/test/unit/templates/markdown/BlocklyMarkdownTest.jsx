@@ -43,8 +43,9 @@ describe('BlocklyMarkdown', () => {
     it('renders --- as a separator', () => {
       renderInstructions('above\n\n---\n\nbelow');
 
-      // The legacy `divider` module class and MUI's `MuiDivider-root` both match.
-      expect(screen.getByRole('separator').className).toMatch(/divider/i);
+      expect(screen.getByRole('separator').className).toMatch(
+        /MuiDivider-root/
+      );
     });
 
     it('renders a link as a design-system link', () => {

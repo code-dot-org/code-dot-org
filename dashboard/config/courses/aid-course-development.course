@@ -1,0 +1,26 @@
+{
+  "name": "aid-course-development",
+  "script_names": [
+    "6-12-aid-thinking-critically-about-ai-2026",
+    "6-12-aid-data-makes-ai-2026",
+    "6-12-aid-ai-in-your-program-2026"
+  ],
+  "original_script_names": [
+    "6-12-aid-ai-in-your-program-2026"
+  ],
+  "published_state": "in_development",
+  "instruction_type": "teacher_led",
+  "participant_audience": "student",
+  "instructor_audience": "teacher",
+  "properties": {
+    "family_name": "aid-course-development",
+    "numbered_units": "auto",
+    "version_year": "unversioned"
+  },
+  "resources": [
+
+  ],
+  "student_resources": [
+
+  ]
+}

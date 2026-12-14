@@ -25,6 +25,7 @@ import i18n from '@cdo/locale';
 import CurriculumQuickAssignTopRow from './CurriculumQuickAssignTopRow';
 import QuickAssignTable from './QuickAssignTable';
 import QuickAssignTableHocPl from './QuickAssignTableHocPl';
+import RecommendedCoursesBanner from './RecommendedCoursesBanner';
 import VersionUnitDropdowns from './VersionUnitDropdowns';
 
 import moduleStyles from './sections-refresh.module.scss';
@@ -82,7 +83,9 @@ export default function CurriculumQuickAssign({
 
   const showPlOfferings = participantType !== ParticipantAudience.student;
 
-  const showAiAssignRecommendations =
+  // only show recommended courses banner during new section creation
+  const showCourseRecommendations =
+    isNewSection &&
     DCDO.get('curriculum-quick-assign-recs-enabled', false) &&
     experiments.isEnabled('show-curriculum-recs');
 
@@ -101,11 +104,11 @@ export default function CurriculumQuickAssign({
   }, [participantType]);
 
   useEffect(() => {
-    if (!showAiAssignRecommendations) return;
+    if (!showCourseRecommendations) return;
     fetch('/course_offerings/recommended_course_offerings')
       .then(response => response.json())
       .then(data => setRecommendedCourses(data));
-  }, [showAiAssignRecommendations]);
+  }, [showCourseRecommendations]);
 
   useEffect(() => {
     // Filter the offerings based on the filters provided
@@ -381,13 +384,11 @@ export default function CurriculumQuickAssign({
             <Typography variant="h3" gutterBottom>
               {i18n.assignCurriculum()}
             </Typography>
-            {showAiAssignRecommendations && (
-              <div>
-                Recommended Courses:
-                {recommendedCourses?.map(course => (
-                  <div key={course.key}>{course.display_name}</div>
-                ))}
-              </div>
+            {showCourseRecommendations && recommendedCourses?.length > 0 && (
+              <RecommendedCoursesBanner
+                recommendedCourses={recommendedCourses}
+                isEnglish={locale.startsWith('en')}
+              />
             )}
             <Typography variant="body2" gutterBottom>
               {i18n.useDropdownMessage()}

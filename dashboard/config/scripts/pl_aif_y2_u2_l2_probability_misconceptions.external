@@ -5,6 +5,8 @@ description 'description here'
 markdown <<MARKDOWN
 # Handling Uncertainty
 
+Machine learning models make predictions, and predictions can be wrong. Lesson 2 gives students a way to measure how likely different outcomes are, which they'll need before they can judge how far to trust a model.
+
 Lesson 2 opens by ranking three events by likelihood: 
 - guessing a 4-digit passcode on the first try
 - your favorite song playing first from a shuffled 100-song playlist
