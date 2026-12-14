@@ -5,12 +5,13 @@
     "login_required": false,
     "properties": {
       "has_verified_resources": true,
+      "hideable_lessons": true,
       "include_student_lesson_plans": true,
       "is_migrated": true
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-11-22 16:47:37 UTC",
+    "serialized_at": "2026-12-09 21:51:28 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -9682,6 +9683,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -9696,6 +9698,7 @@
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -9704,12 +9707,13 @@
     },
     {
       "name": "AI Lab Day",
-      "url": "https://docs.google.com/presentation/d/1Uq3M1xk8vbSAK_dbuYGsZNkCsukRgWz9suP9u3vqx-I/edit?usp=drive_link",
+      "url": "https://docs.google.com/presentation/d/1Uq3M1xk8vbSAK_dbuYGsZNkCsukRgWz9suP9u3vqx-I/",
       "key": "ai_lab_day",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -9738,6 +9742,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -9752,10 +9757,33 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
         "resource.key": "algorithms_solve_problems"
+      }
+    },
+    {
+      "name": "All Resources",
+      "url": "/courses/csp-pilot-2026/units/1/resources",
+      "key": "all_resources",
+      "properties": {
+        "is_rollup": true
+      },
+      "seeding_key": {
+        "resource.key": "all_resources"
+      }
+    },
+    {
+      "name": "All Vocabulary",
+      "url": "/courses/csp-pilot-2026/units/1/vocab",
+      "key": "all_vocabulary",
+      "properties": {
+        "is_rollup": true
+      },
+      "seeding_key": {
+        "resource.key": "all_vocabulary"
       }
     },
     {
@@ -9796,6 +9824,7 @@
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -9825,6 +9854,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -9833,7 +9863,7 @@
     },
     {
       "name": "Comparing Algorithms",
-      "url": "https://docs.google.com/document/d/12kCNBcAq9N-aSCJ1WWcMXkHCd-lt9crh0ovgSGtikn8/edit?usp=sharing",
+      "url": "https://docs.google.com/document/d/12kCNBcAq9N-aSCJ1WWcMXkHCd-lt9crh0ovgSGtikn8/",
       "key": "comparing_algorithms_1",
       "properties": {
         "audience": "Student",
@@ -9877,7 +9907,7 @@
     },
     {
       "name": "Design Your Program",
-      "url": "https://docs.google.com/document/d/1gdIeo_lIssuMYClrEy_aE32fkYWzdz5R1BKnZkQUrAc",
+      "url": "https://docs.google.com/document/d/14sAnT_rSLM_rlZSD3oBReyMtxJumHjA4uHFaFTNr8XM/",
       "key": "design_your_program",
       "properties": {
         "audience": "Verified Teacher",
@@ -9891,12 +9921,13 @@
     },
     {
       "name": "Design Your Program",
-      "url": "https://docs.google.com/document/d/1oIrUKZVgmdSh0oKdDCl2AWiPNXkg2ceQ-elBm-A4xXc/",
+      "url": "https://docs.google.com/document/d/157KowkbIgHf9pz9N9owHbLtQPwb96fcW8h1f49iMm-M/",
       "key": "design_your_program_1",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -9935,12 +9966,13 @@
     },
     {
       "name": "Generative AI and LLMs",
-      "url": "https://docs.google.com/presentation/d/1PtppWP5rHGQGkxGExRuSh3nyUdWCLTspQ9AdguoNwHU/edit?usp=drive_link",
+      "url": "https://docs.google.com/presentation/d/1PtppWP5rHGQGkxGExRuSh3nyUdWCLTspQ9AdguoNwHU/",
       "key": "generative_ai_and_llms",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -9949,11 +9981,13 @@
     },
     {
       "name": "Guide to Programming Levels",
-      "url": "https://docs.google.com/document/d/1KLhuozNfnRhe66VGafvp4GyREoRZozWs8enH4ni2gBc/edit?tab=t.0",
+      "url": "https://docs.google.com/document/d/1KLhuozNfnRhe66VGafvp4GyREoRZozWs8enH4ni2gBc",
       "key": "guide_to_programming_levels",
       "properties": {
-        "audience": "Teacher",
+        "audience": "Verified Teacher",
+        "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Resource"
       },
       "seeding_key": {
@@ -9979,9 +10013,10 @@
       "url": "https://docs.google.com/document/d/17iz2dieD49V1tlu6MuG3nLbRR8Fl2tc0qdoY2sU2oQo/",
       "key": "human_autocomplete_sentence_starter_cards",
       "properties": {
-        "audience": "Teacher",
+        "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Handout"
       },
       "seeding_key": {
@@ -9996,6 +10031,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -10010,6 +10046,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -10024,6 +10061,7 @@
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10038,6 +10076,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -10052,6 +10091,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10066,6 +10106,7 @@
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10095,6 +10136,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10109,6 +10151,7 @@
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10132,7 +10175,7 @@
     },
     {
       "name": "Random Values Day 1",
-      "url": "https://docs.google.com/presentation/d/1zGRzBNqA6HgvT4CuFQho1ZdWs2s7pEUwApKYX8na0hk/edit?usp=sharing",
+      "url": "https://docs.google.com/presentation/d/1zGRzBNqA6HgvT4CuFQho1ZdWs2s7pEUwApKYX8na0hk",
       "key": "random_values_day_1",
       "properties": {
         "audience": "Verified Teacher",
@@ -10239,9 +10282,10 @@
       "url": "https://docs.google.com/presentation/d/1jrRI_wck4Xu3h-wGC6lJlsQnVMwmWMziD16_pp25Hf0/",
       "key": "the_need_for_programming_languages",
       "properties": {
-        "audience": "Teacher",
+        "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -10286,6 +10330,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -10294,12 +10339,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc",
       "key": "unit_1_unit_guide",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10308,12 +10354,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/edit?tab=t.0#heading=h.r54qsm37nw2",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA",
       "key": "unit_1_unit_guide_1",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10322,12 +10369,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/edit?tab=t.0#heading=h.tnqh8jvl7bma",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/",
       "key": "unit_1_unit_guide_10",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10336,12 +10384,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/edit?tab=t.0#heading=h.tnqh8jvl7bma",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/",
       "key": "unit_1_unit_guide_11",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10350,12 +10399,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/edit?tab=t.0#heading=h.jvde3pj81gtf",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/",
       "key": "unit_1_unit_guide_12",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10364,12 +10414,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "http://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/edit?tab=t.0#heading=h.jvde3pj81gtf",
+      "url": "http://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/",
       "key": "unit_1_unit_guide_13",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Handout"
       },
       "seeding_key": {
@@ -10378,12 +10429,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/edit?tab=t.0#heading=h.90aca47f63v7",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc",
       "key": "unit_1_unit_guide_14",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10392,12 +10444,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/edit?tab=t.0#heading=h.90aca47f63v7",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA",
       "key": "unit_1_unit_guide_15",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Handout"
       },
       "seeding_key": {
@@ -10406,12 +10459,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/edit?tab=t.0#heading=h.c46e3155swou",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc",
       "key": "unit_1_unit_guide_16",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10420,12 +10474,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/edit?tab=t.0#heading=h.c46e3155swou",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/",
       "key": "unit_1_unit_guide_17",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Handout"
       },
       "seeding_key": {
@@ -10434,12 +10489,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/edit?tab=t.0#heading=h.a00em993xsaw",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/",
       "key": "unit_1_unit_guide_18",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Handout"
       },
       "seeding_key": {
@@ -10448,12 +10504,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/edit?tab=t.0#heading=h.a00em993xsaw",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc/",
       "key": "unit_1_unit_guide_19",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10462,12 +10519,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/edit?tab=t.0#heading=h.65duwoybt6d0",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA",
       "key": "unit_1_unit_guide_2",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10482,6 +10540,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10496,6 +10555,7 @@
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10510,6 +10570,7 @@
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10518,12 +10579,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1MrYVN_AMm03qyom0zXiVmj5WHSh0VAQ2BU6iC7CJVjA",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc",
       "key": "unit_1_unit_guide_6",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10532,12 +10594,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1KolECcmMEw2UwA0T1k-rLadXCKw4frc1x2VNIuXIcqg/",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA/",
       "key": "unit_1_unit_guide_7",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10546,12 +10609,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1MrYVN_AMm03qyom0zXiVmj5WHSh0VAQ2BU6iC7CJVjA/edit?tab=t.0#heading=h.x6ksc4d0ged8",
+      "url": "https://docs.google.com/document/d/1rg35PNAM5YM2S-ZJbCQMwTrqUptL1HADPIX8zMj_7Uc",
       "key": "unit_1_unit_guide_8",
       "properties": {
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Answer Key"
       },
       "seeding_key": {
@@ -10560,12 +10624,13 @@
     },
     {
       "name": "Unit 1 Unit Guide",
-      "url": "https://docs.google.com/document/d/1KolECcmMEw2UwA0T1k-rLadXCKw4frc1x2VNIuXIcqg/edit?tab=t.0#heading=h.x6ksc4d0ged8",
+      "url": "https://docs.google.com/document/d/15vsReF-Jw6_bUDT_NbduGLFyfIMaahxC0irimIoMUCA",
       "key": "unit_1_unit_guide_9",
       "properties": {
         "audience": "Student",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Activity Guide"
       },
       "seeding_key": {
@@ -10604,7 +10669,7 @@
     },
     {
       "name": "Variables Day 3",
-      "url": "https://docs.google.com/presentation/d/1IxVLRnILYp6XQ0CeDevc4zDWetb_uVXjARdRh54bfHU/",
+      "url": "https://docs.google.com/presentation/d/1IxVLRnILYp6XQ0CeDevc4zDWetb_uVXjARdRh54bfHU",
       "key": "variables_day_3",
       "properties": {
         "audience": "Verified Teacher",
@@ -10640,6 +10705,7 @@
         "audience": "Verified Teacher",
         "curriculum_category": "curriculum",
         "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
         "type": "Slides"
       },
       "seeding_key": {
@@ -11190,10 +11256,32 @@
     }
   ],
   "scripts_resources": [
-
+    {
+      "seeding_key": {
+        "resource.key": "all_resources",
+        "script.name": "csp-pilot-2026-unit-1"
+      }
+    },
+    {
+      "seeding_key": {
+        "resource.key": "all_vocabulary",
+        "script.name": "csp-pilot-2026-unit-1"
+      }
+    },
+    {
+      "seeding_key": {
+        "resource.key": "unit_1_unit_guide",
+        "script.name": "csp-pilot-2026-unit-1"
+      }
+    }
   ],
   "scripts_student_resources": [
-
+    {
+      "seeding_key": {
+        "resource.key": "unit_1_unit_guide_4",
+        "script.name": "csp-pilot-2026-unit-1"
+      }
+    }
   ],
   "vocabularies": [
     {
@@ -11824,6 +11912,16 @@
       }
     },
     {
+      "key": "34ae254a-d885-4fa7-b8c1-bf477876c405",
+      "properties": {
+        "description": "Explain that randint(a, b) includes both endpoints."
+      },
+      "seeding_key": {
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "objective.key": "34ae254a-d885-4fa7-b8c1-bf477876c405"
+      }
+    },
+    {
       "key": "3cb687df-e1e2-4690-99ca-675fe29b0769",
       "properties": {
         "description": "Modify an existing calculations by adding a new input and updating the expression"
@@ -11964,6 +12062,16 @@
       }
     },
     {
+      "key": "65ed9ec1-63bd-4b99-9041-0deb59b678a3",
+      "properties": {
+        "description": "Use randint( ) to generate random values within a range."
+      },
+      "seeding_key": {
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "objective.key": "65ed9ec1-63bd-4b99-9041-0deb59b678a3"
+      }
+    },
+    {
       "key": "663b62e2-df4a-4f94-801f-6a318850549b",
       "properties": {
         "description": "Identify when a program is storing a value"
@@ -12044,6 +12152,16 @@
       }
     },
     {
+      "key": "9c6a691f-a03d-4c88-ad8b-106037b41a61",
+      "properties": {
+        "description": "Explain how the same code can produce different results each time it runs."
+      },
+      "seeding_key": {
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "objective.key": "9c6a691f-a03d-4c88-ad8b-106037b41a61"
+      }
+    },
+    {
       "key": "9f74369a-af75-44e0-99bd-40125c73272a",
       "properties": {
         "description": "Write and modify code to complete a specific task."
@@ -12071,6 +12189,16 @@
       "seeding_key": {
         "lesson.key": "Lesson 22: Variables - Day 2",
         "objective.key": "a941e046-629f-4008-bcaf-597fef0fb5df"
+      }
+    },
+    {
+      "key": "aadd098d-810e-4e64-a291-8889550096c3",
+      "properties": {
+        "description": "Explain how random values create variety in programs."
+      },
+      "seeding_key": {
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "objective.key": "aadd098d-810e-4e64-a291-8889550096c3"
       }
     },
     {
@@ -12843,6 +12971,246 @@
         "script.name": "csp-pilot-2026-unit-1",
         "activity_section.key": "2911b672-ddc1-4ab2-b6ae-042da3d9010f",
         "objective.key": "d850a16c-be6f-4f55-9cb2-8f1eadf5eea8"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_choicelevel4_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "34ae254a-d885-4fa7-b8c1-bf477876c405"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_choicelevel4_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "65ed9ec1-63bd-4b99-9041-0deb59b678a3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_choicelevel4_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "9c6a691f-a03d-4c88-ad8b-106037b41a61"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_choicelevel4_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "aadd098d-810e-4e64-a291-8889550096c3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level1_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3cfaa1cf-aa77-4ab0-8c3f-82f33c4e3887",
+        "objective.key": "34ae254a-d885-4fa7-b8c1-bf477876c405"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level1_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3cfaa1cf-aa77-4ab0-8c3f-82f33c4e3887",
+        "objective.key": "65ed9ec1-63bd-4b99-9041-0deb59b678a3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level1_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3cfaa1cf-aa77-4ab0-8c3f-82f33c4e3887",
+        "objective.key": "9c6a691f-a03d-4c88-ad8b-106037b41a61"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level1_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3cfaa1cf-aa77-4ab0-8c3f-82f33c4e3887",
+        "objective.key": "aadd098d-810e-4e64-a291-8889550096c3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level2_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3c1cb802-a889-43e6-a3cc-3dabc54a2fdf",
+        "objective.key": "34ae254a-d885-4fa7-b8c1-bf477876c405"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level2_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3c1cb802-a889-43e6-a3cc-3dabc54a2fdf",
+        "objective.key": "65ed9ec1-63bd-4b99-9041-0deb59b678a3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level2_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3c1cb802-a889-43e6-a3cc-3dabc54a2fdf",
+        "objective.key": "9c6a691f-a03d-4c88-ad8b-106037b41a61"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level2_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "3c1cb802-a889-43e6-a3cc-3dabc54a2fdf",
+        "objective.key": "aadd098d-810e-4e64-a291-8889550096c3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level3_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "a1bcfd17-6138-482b-95c9-7b089776a4b0",
+        "objective.key": "34ae254a-d885-4fa7-b8c1-bf477876c405"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level3_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "a1bcfd17-6138-482b-95c9-7b089776a4b0",
+        "objective.key": "65ed9ec1-63bd-4b99-9041-0deb59b678a3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level3_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "a1bcfd17-6138-482b-95c9-7b089776a4b0",
+        "objective.key": "9c6a691f-a03d-4c88-ad8b-106037b41a61"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level3_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "a1bcfd17-6138-482b-95c9-7b089776a4b0",
+        "objective.key": "aadd098d-810e-4e64-a291-8889550096c3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level5_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "34ae254a-d885-4fa7-b8c1-bf477876c405"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level5_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "65ed9ec1-63bd-4b99-9041-0deb59b678a3"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level5_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "9c6a691f-a03d-4c88-ad8b-106037b41a61"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "csp_unit1_lesson28_level5_dev_27_28_pilot"
+        ],
+        "lesson.key": "Lesson 28: Random Values - Day 1",
+        "lesson_group.key": "",
+        "script.name": "csp-pilot-2026-unit-1",
+        "activity_section.key": "b1dd3b4d-dfcd-47b8-80c9-ea37f05990e4",
+        "objective.key": "aadd098d-810e-4e64-a291-8889550096c3"
       }
     },
     {

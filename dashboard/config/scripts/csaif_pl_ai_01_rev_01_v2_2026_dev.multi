@@ -1,10 +1,10 @@
 name 'csaif_pl_ai_01-rev-01_v2_2026-dev'
 title 'Revising Prompts'
 description ''
-question 'A student prompts an AI: Explain how volcanoes work. The response is too brief, and the student wants a more detailed explanation. Which updated prompt would you suggest they try next?'
+question 'A student prompts an AI: Make a homepage for a food delivery website. The page that comes back has a company name, colors, and menu the student did not choose, and none of them fit their idea. Which updated prompt would you suggest they try next?'
 
-wrong 'Explain volcanoes using more words'
-right  'Explain in detail how volcanoes form and erupt, including magma, pressure, and types of eruptions'
-wrong 'Write a paper about volcanoes'
-wrong 'Give me lots of details about how volcanoes work'
+wrong 'Make a better, more professional homepage for a food delivery website, with an improved design that looks good to most visitors'
+right  'Make a homepage for a retro food delivery website called Retro Bites, with a red and yellow color scheme and a menu of burgers and milkshakes'
+wrong 'Make a homepage for a food delivery website with as many details as possible, including every feature, color, and section a food website could have'
+wrong 'Make a different homepage for a food delivery website, and keep generating new versions until one of them matches what the student pictured'
 allow_multiple_attempts true

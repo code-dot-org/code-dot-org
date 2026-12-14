@@ -1,0 +1,47 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-08T19:22:45.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "\"\"\"\nWHAT this program does:\nHelps someone narrow down a list of after-school clubs to the ones that\nactually fit their schedule and budget, based on a short quiz.\n\nWHY this program exists:\nMy friend Maya wants to join a club this year but keeps putting it off\nbecause she doesn't want to scroll through the whole club list and compare\neverything by hand. She just wants to answer a couple quick questions and\nget back the clubs that actually work for her -- and know WHY each one\nmade the list, not just see a name.\n\"\"\"\n\nclubs = [\n    [\"Chess Club\", \"Monday\", 0],\n    [\"Robotics Club\", \"Wednesday\", 15],\n    [\"Art Club\", \"Friday\", 5],\n    [\"Debate Team\", \"Monday\", 10],\n    [\"Yearbook\", \"Wednesday\", 0],\n]\n\n\ndef ask_preferences():\n    \"\"\"Asks the user two quick questions and returns their answers.\"\"\"\n    day_wanted = input(\"What day do you want your club to meet? \")\n    max_fee = int(input(\"What's the most you can pay in fees? \"))\n    return day_wanted, max_fee\n\n\ndef find_matches(options, day_wanted, max_fee):\n    \"\"\"Traverses the club list and returns every club that fits both the\n    day and the fee the user asked for.\"\"\"\n    matches = []\n    for club in options:\n        name = club[0]\n        day = club[1]\n        fee = club[2]\n        if day.lower() == day_wanted.lower() and fee <= max_fee:\n            matches.append(club)\n    return matches\n\n\ndef explain_matches(matches, day_wanted, max_fee):\n    \"\"\"Takes the matches find_matches() found and explains, in plain\n    language, why each one was chosen.\"\"\"\n    if len(matches) == 0:\n        print(\"No clubs fit that day and fee. Try a different day or a higher fee limit.\")\n        return\n\n    for club in matches:\n        name = club[0]\n        day = club[1]\n        fee = club[2]\n        reason = name + \" was chosen because it meets on \" + day_wanted\n        if fee == 0:\n            reason = reason + \" and has no fee at all\"\n        else:\n            reason = reason + \" and costs $\" + str(fee) + \", which is within your $\" + str(max_fee) + \" limit\"\n        print(reason)\n\n\n# --- run the program ---\nday_wanted, max_fee = ask_preferences()\nresults = find_matches(clubs, day_wanted, max_fee)\nexplain_matches(results, day_wanted, max_fee)",
+          "folderId": "0",
+          "active": true
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "long_instructions": "**Which club?**"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-08 19:22:47 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 19:30:58 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 19:31:06 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 17:09:42 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

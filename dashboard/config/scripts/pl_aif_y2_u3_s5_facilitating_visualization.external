@@ -1,0 +1,125 @@
+name 'pl-aif-y2-u3-s5-facilitating-visualization'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Visualizing Data (Part 1)
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> groups get raw results from the American Time Use Survey and look for interesting things for 3 to 4 minutes, then see a visualization of the same data and discuss what it makes easier to see</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Visualizing numerical data:</strong> in Level 1, students predict then run a scatter plot program, and you define library and walk through the code line by line. In Level 2, they add more data</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Visualizing categorical data:</strong> in Levels 3 and 4, students do the same predict, run, and modify flow with a bar chart</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Choosing a visualization:</strong> in Level 5, students pick one of two datasets and decide whether to use <code style="font-size: 14px;">plt.scatter</code> or <code style="font-size: 14px;">plt.bar</code>, writing most of the program themselves. In Level 6, they complete a Check Your Understanding about libraries</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">5</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Wrap up:</strong> students share what else they'd add to their visualizations, which previews customizing plots in the next lesson, then answer the Question of the Day</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Lists That Don't Match
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Adds to One List Only</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Adds a new artist's followers but not their listeners, so the lists have different lengths and the plot errors out.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Adds a Matching Pair</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Adds one value to each list, in the same position, so every follower count lines up with its listener count.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "How many items are in each list?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which follower number goes with which listener number?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> If a student isn't sure where to add new data, point them to the lists of current data and remind them how to add to a list. For students who finish early, ask what happens to the plot when they add a point far away from the rest.</div>
+</div>
+
+## Watch for: Choosing the Wrong Plot
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Picks by Habit</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Uses <code style="font-size: 14px;">plt.scatter</code> on a list of categories, or <code style="font-size: 14px;">plt.bar</code> on two lists of numbers, and gets a plot that doesn't make sense.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Names the Data First</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Says what kind of data each list holds, then picks the plot that fits.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Is each of your lists numbers or categories?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What would each dot or bar stand for?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> Guide students to notice that the plot isn't the best fit for their data, rather than telling them to switch. The change is one word, <code style="font-size: 14px;">scatter</code> or <code style="font-size: 14px;">bar</code>, so a wrong first choice is cheap to fix.</div>
+</div>
+
+## Watch for: Not Sure Where to Start
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Faces a Mostly Empty Editor</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Doesn't know how to begin Level 5, or finishes the code and no plot ever appears.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Starts From the Example</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Uses the code in their Unit Guide as a model, swaps in their own data, and ends with <code style="font-size: 14px;">plt.show()</code>.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Look at the code in your Unit Guide. What would you change for your data?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What's the last line of every plot program?"</div>
+</div>
+
+## Moments Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; The raw-data struggle in the warm-up:</strong> the goal isn't for groups to find insights quickly. It's for them to feel how hard raw numbers are to read, so the chart lands. Resist the urge to help during those 3 to 4 minutes.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "What does this visualization make easier to see? How so?":</strong> strong responses connect a specific feature of the chart, like the stacked, colored bars, to a specific insight, like how much time people spend on one activity compared to another. If students struggle, point at a feature and ask what it helps them see.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 3 is Level 1 with one word changed:</strong> point out that <code style="font-size: 14px;">plt.bar</code> replaces <code style="font-size: 14px;">plt.scatter</code>. That small change is the power of a library: simple functions that quickly do what you want.</div>
+</div>
+
+## Assessment: Why Programs Use Libraries
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 6 Check Your Understanding:</strong> use it to assess whether students can explain why programs use libraries. Strong explanations say that a library is code someone else wrote that you reuse, and that it gives you simple functions, like <code style="font-size: 14px;">plt.bar</code>, so you don't build everything yourself.</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_7_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 7 lesson plan: Visualizing Data (Part 1)</a></p>
+  </div>
+</div>
+MARKDOWN

@@ -8,7 +8,7 @@
   "properties": {
     "encrypted": "false",
     "display_name": "Web Lab",
-    "long_instructions": "# Finalize your Website\r\n\r\n1. Attach the image that you created into AI Tutor and prompt it to put it at the top of the website.\r\n2. Ask AI Tutor to assist with styling your website to match the look and feel of the image that you selected.\r\n3. Add any finishing touches that you want.\r\n",
+    "long_instructions": "# Finalize your Home Page\r\n\r\n1. Attach the image that you created into AI Tutor and prompt it to put it at the top of the home page.\r\n2. Ask AI Tutor to assist with styling your home page to match the look and feel of the image that you selected.\r\n3. Add any finishing touches that you want.\r\n",
     "bubble_choice_description": "  To add: description",
     "thumbnail_url": "https://images.code.org/eb213aa74c07f62893b9bfdbe907af04-web-lab-icon.png",
     "offer_browser_tts": "false",
@@ -47,8 +47,12 @@
       "answerTypeCustomizations": {
       }
     },
-    "project_template_level_name": "problem-solving-with-ai-lesson1-weblab-template"
+    "project_template_level_name": "problem-solving-with-ai-lesson1-weblab-template",
+    "widget_view_hide_resource_panel": "false",
+    "showcase_view": "false",
+    "hide_ai_tutor": "false",
+    "level_system_prompt": "Students are building one home page with you in Web Lab. They chose one of three themes: a retro food delivery company from 30 years ago, a Stone Age village social media site, or a ride sharing service 50 years in the future. In this level, they add the image they made to the top of the page, style the page to match that image, and add finishing touches.\r\n\r\n- Build and edit a single home page only, in one HTML file and its CSS. Do not create extra pages, extra HTML files, or links to pages that don't exist.\r\n- If a student asks for another page, say that this project is one home page. Offer to add that content as a new section on the home page instead.\r\n- Stay on task. If a student goes off topic, gently bring them back to finishing their home page.\r\n- Keep the page school-appropriate. Do not add real people, real companies, logos or brand names.\r\n- For the Stone Age theme, show people as smart and skilled, and do not add dinosaurs.\r\n- Keep explanations short and use words a typical 8th grader knows."
   },
-  "audit_log": "[{\"changed_at\":\"2026-08-06 20:36:13 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-12 13:08:17 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-12 13:58:36 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-12 14:33:03 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-08-06 20:36:13 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-12 13:08:17 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-12 13:58:36 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-12 14:33:03 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 22:34:54 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 22:42:53 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]"
 }]]></config>
 </Weblab2>

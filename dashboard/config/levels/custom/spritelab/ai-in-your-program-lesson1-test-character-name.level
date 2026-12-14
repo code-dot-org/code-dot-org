@@ -1,0 +1,272 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-09T16:29:40.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "## PROTOTYPE: SC2 Lesson 1 · Make It Talk\r\n\r\nGoal: Make your character talk.\r\n\r\nWhy: Before you run code, read it and predict what it will do. Then you can add blocks to make it yours.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "category",
+          "name": "Sprites ",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_spriteSay",
+              "id": "(OdsHFzUmq5lAgo^*G^y",
+              "fields": {
+                "SPEECH": ""
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makeSpriteAtPosition",
+              "id": "(bypRf?uQ[Tl?F2(P5Bl",
+              "fields": {
+                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                "POSITION": "<field name=\"POSITION\">left</field>"
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Sprites"
+        },
+        {
+          "kind": "category",
+          "name": "Events",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_spriteClicked",
+              "id": "1r%dCCN/)#4hF?1gxkS]",
+              "fields": {
+                "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Events"
+        },
+        {
+          "kind": "category",
+          "name": "World",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_setBackgroundImageAs",
+              "id": "$uR5/LI7FFOTC)PLCoxk",
+              "fields": {
+                "IMG": "<field name=\"IMG\">null</field>"
+              },
+              "enabled": true
+            }
+          ],
+          "id": "World"
+        }
+      ],
+      "kind": "categoryToolbox"
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+
+        ],
+        "propsByKey": {
+        }
+      },
+      "source": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "id": "Q7%_2`$N^:sYx9$+/,z|",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false,
+              "next": {
+                "block": {
+                  "type": "spritelab2_makeSpriteAtPosition",
+                  "id": "Rl(y!NHX5:~@/eZdbRYS",
+                  "fields": {
+                    "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"robot\"</field>",
+                    "POSITION": "<field name=\"POSITION\">left</field>"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSay",
+                      "id": "iR2knSv1Z~(6$hHoQ`2~",
+                      "fields": {
+                        "SPEECH": "Hello!"
+                      },
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "Fw.;B6P18bU)j`s*B=v^",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"robot\"</field>"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Make It Talk",
+          "source": {
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "Q7%_2`$N^:sYx9$+/,z|",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "id": "Rl(y!NHX5:~@/eZdbRYS",
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                        "POSITION": "<field name=\"POSITION\">left</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_spriteSay",
+                          "id": "iR2knSv1Z~(6$hHoQ`2~",
+                          "fields": {
+                            "SPEECH": "Hello!"
+                          },
+                          "inputs": {
+                            "SPRITE": {
+                              "block": {
+                                "type": "gamelab_allSpritesWithAnimation",
+                                "id": "Fw.;B6P18bU)j`s*B=v^",
+                                "fields": {
+                                  "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "level_mode": {
+      "kind": "code"
+    },
+    "objectives": {
+      "title": "**Make It Talk**",
+      "collapsedText": "Make It Talk",
+      "items": [
+        {
+          "id": "run",
+          "text": "Read the code. Type your prediction in the prediction box. Then select **Run**.",
+          "check": {
+            "kind": "play"
+          }
+        },
+        {
+          "id": "add",
+          "text": "Drag a **make new sprite** block under the robot's code. Choose your character and set it to **right**.",
+          "check": {
+            "kind": "block",
+            "type": "spritelab2_makeSpriteAtPosition",
+            "fields": {
+              "POSITION": "right"
+            }
+          }
+        },
+        {
+          "id": "say",
+          "text": "Drag a **say** block under it. Choose your character and type **Hi there**. Select **Run**.",
+          "check": {
+            "kind": "block",
+            "type": "gamelab_spriteSay",
+            "fields": {
+              "SPEECH": "Hi there"
+            }
+          }
+        }
+      ]
+    },
+    "callouts": [
+      {
+        "target": "continue-button",
+        "direction": "down",
+        "when": {
+          "done": [
+            0,
+            1,
+            2
+          ]
+        }
+      }
+    ],
+    "pinned_scene": {
+      "id": "scene-1",
+      "name": "Make It Talk"
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-09T16:29:40.812+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson1-character\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson1-character\"},{\"changed_at\":\"2026-12-09 16:29:47 +0000\",\"changed\":[\"project_template_level_name\",\"level_mode\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 17:13:03 +0000\",\"changed\":[\"long_instructions\",\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 17:13:55 +0000\",\"changed\":[\"callouts\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 17:14:18 +0000\",\"changed\":[\"long_instructions\",\"start_sources\",\"level_mode\",\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:47:30 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]"
+}]]></config>
+  <blocks/>
+</GamelabJr>

@@ -11,7 +11,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-11-18 23:33:28 UTC",
+    "serialized_at": "2026-12-08 17:28:06 UTC",
     "hide_within_course": false,
     "published_state": null,
     "instruction_type": null,
@@ -414,6 +414,21 @@
       },
       "seeding_key": {
         "lesson.key": "lesson-25",
+        "lesson_group.key": "",
+        "script.name": "katies-playground"
+      }
+    },
+    {
+      "key": "lesson-26",
+      "name": "Sprite Lab 2 Experimentation",
+      "absolute_position": 26,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 26,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "katies-playground"
       }
@@ -826,6 +841,18 @@
       "seeding_key": {
         "lesson_activity.key": "62bc41e0-9043-4498-82fa-432f83287199",
         "lesson.key": "lesson-25",
+        "lesson_group.key": "",
+        "script.name": "katies-playground"
+      }
+    },
+    {
+      "key": "8a40f9b9-ea86-48e3-8934-bb16f70a2197",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "8a40f9b9-ea86-48e3-8934-bb16f70a2197",
+        "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "katies-playground"
       }
@@ -1766,6 +1793,16 @@
       "seeding_key": {
         "activity_section.key": "a0fb6160-fa38-47c4-984f-9d1ecb5e3b8e",
         "lesson_activity.key": "62bc41e0-9043-4498-82fa-432f83287199"
+      }
+    },
+    {
+      "key": "98fd8498-f242-42a4-b647-55d0715f5479",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "98fd8498-f242-42a4-b647-55d0715f5479",
+        "lesson_activity.key": "8a40f9b9-ea86-48e3-8934-bb16f70a2197"
       }
     }
   ],
@@ -10178,6 +10215,48 @@
       "level_keys": [
         "adaptive-hoai-2026-video-intro"
       ]
+    },
+    {
+      "chapter": 376,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "testing Sprite Lab2 a"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "katies-playground",
+        "activity_section.key": "98fd8498-f242-42a4-b647-55d0715f5479"
+      },
+      "level_keys": [
+        "testing Sprite Lab2 a"
+      ]
+    },
+    {
+      "chapter": 377,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "testing Sprite Lab2 project"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "katies-playground",
+        "activity_section.key": "98fd8498-f242-42a4-b647-55d0715f5479"
+      },
+      "level_keys": [
+        "testing Sprite Lab2 project"
+      ]
     }
   ],
   "levels_script_levels": [
@@ -14679,6 +14758,30 @@
         "lesson_group.key": "",
         "script.name": "katies-playground",
         "activity_section.key": "a0fb6160-fa38-47c4-984f-9d1ecb5e3b8e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "testing Sprite Lab2 a",
+        "script_level.level_keys": [
+          "testing Sprite Lab2 a"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "katies-playground",
+        "activity_section.key": "98fd8498-f242-42a4-b647-55d0715f5479"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "testing Sprite Lab2 project",
+        "script_level.level_keys": [
+          "testing Sprite Lab2 project"
+        ],
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "katies-playground",
+        "activity_section.key": "98fd8498-f242-42a4-b647-55d0715f5479"
       }
     }
   ],

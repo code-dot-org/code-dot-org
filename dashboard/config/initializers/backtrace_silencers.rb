@@ -10,7 +10,6 @@
 silenced = [
   'Calling warn on ActiveSupport::Deprecation is deprecated and will be removed from Rails',
   'Starting in Rails 7.2, alias_attribute with non-attribute targets will raise.',
-  'TestFixtures.fixture_path is deprecated and will be removed in Rails 7.2',
 
   # from restarting activejob workers:
   'Calling `ActiveRecord::Base.clear_all_connections! is deprecated. Please call the method directly on the connection handler',

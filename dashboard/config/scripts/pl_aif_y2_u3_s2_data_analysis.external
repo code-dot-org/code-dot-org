@@ -1,0 +1,62 @@
+name 'pl-aif-y2-u3-s2-data-analysis'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>The Data Analysis Process</h1>
+
+<p>Data analysis is the use of data to answer questions. Your students will do all three parts of it by hand in Candidate before they ever touch code, so it helps to have the same three-step process in your head as you watch them play.</p>
+
+<h2>Ask, collect, interpret</h2>
+
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0;">
+
+<div style="flex: 1; min-width: 220px; background-color: #F7F7FB; border-radius: 8px; padding: 16px;">
+<div style="font-size: 16px;">
+<p><strong>1. Ask a question</strong></p>
+<p>Students write one yes-or-no question for the personas in their group. With only two rounds and five policies, they can't ask about everything, so the wording matters.</p>
+</div>
+</div>
+
+<div style="flex: 1; min-width: 220px; background-color: #F7F7FB; border-radius: 8px; padding: 16px;">
+<div style="font-size: 16px;">
+<p><strong>2. Collect data</strong></p>
+<p>Personas answer, and students tally the results. This is the whole data set: a handful of yes, no, and unsure answers.</p>
+</div>
+</div>
+
+<div style="flex: 1; min-width: 220px; background-color: #F7F7FB; border-radius: 8px; padding: 16px;">
+<div style="font-size: 16px;">
+<p><strong>3. Interpret the data</strong></p>
+<p>Students decide which policy the answers point to, then commit to running on it, even though they are still unsure.</p>
+</div>
+</div>
+
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>data analysis:</strong> the use of data to answer questions.</p>
+</div>
+</div>
+
+<h2>What makes a question worth asking</h2>
+
+<p>Students quickly learn that a question about one policy uses up a round on one policy. The stronger move is a question that touches a theme several policies share. Asking "Do you have a lot to do after school?" tells students something about more than one policy at once.</p>
+
+<h2>Why the data is never complete</h2>
+
+<p>Your students can't ask every persona, so they decide with incomplete information. Many will say the fix is simple: collect more data. That helps, but each extra answer tells them a little less than the one before. Their own sense of the school and the people in it still counts, and data combined with that context usually beats data alone.</p>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> Students choose the policy they think will be most popular, not the one they personally want. Say this out loud before Round 2, or some students will pick their favorite and ignore the data.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_1_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 1 lesson plan: What is Data Analysis?</a></p>
+</div>
+</div>
+MARKDOWN

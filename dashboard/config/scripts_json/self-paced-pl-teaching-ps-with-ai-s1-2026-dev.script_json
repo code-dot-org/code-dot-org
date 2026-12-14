@@ -13,7 +13,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-07-29 14:53:55 UTC",
+    "serialized_at": "2026-12-04 18:47:13 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -92,8 +92,19 @@
       }
     },
     {
-      "key": "d099dbbb-8339-4e80-81da-e19b5d8b6b71",
+      "key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b",
       "position": 3,
+      "properties": {
+        "progression_name": "The AI's Brain"
+      },
+      "seeding_key": {
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b",
+        "lesson_activity.key": "2eab3897-2aaf-4e38-a2fa-5be1826a5c6d"
+      }
+    },
+    {
+      "key": "d099dbbb-8339-4e80-81da-e19b5d8b6b71",
+      "position": 4,
       "properties": {
         "progression_name": "Prompting in AI Chat"
       },
@@ -104,7 +115,7 @@
     },
     {
       "key": "02f3bbce-37d4-4444-996f-d4612e7f640c",
-      "position": 4,
+      "position": 5,
       "properties": {
         "progression_name": "Using AI"
       },
@@ -115,7 +126,7 @@
     },
     {
       "key": "249e601a-002b-4d1e-aeb0-f2998d16d084",
-      "position": 5,
+      "position": 6,
       "properties": {
         "progression_name": "Preparing for the Project"
       },
@@ -126,7 +137,7 @@
     },
     {
       "key": "e9320ca7-ccc8-44dc-945b-9c20263c39ff",
-      "position": 6,
+      "position": 7,
       "properties": {
         "progression_name": "Wrap-Up"
       },
@@ -236,7 +247,7 @@
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "csaif_pl_ai_01_02_-rev_v2_2026-dev"
+          "problem-solving-with-ai-lesson1-weblab1-1-PL"
         ],
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
@@ -244,7 +255,7 @@
         "activity_section.key": "fc93af2f-995b-4744-be79-1d390538aa1b"
       },
       "level_keys": [
-        "csaif_pl_ai_01_02_-rev_v2_2026-dev"
+        "problem-solving-with-ai-lesson1-weblab1-1-PL"
       ]
     },
     {
@@ -258,7 +269,7 @@
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "csaif_pl_ai_01_04_-rev_v2_2026-dev"
+          "problem-solving-with-ai-project-lesson1-imagegen-PL"
         ],
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
@@ -266,7 +277,7 @@
         "activity_section.key": "fc93af2f-995b-4744-be79-1d390538aa1b"
       },
       "level_keys": [
-        "csaif_pl_ai_01_04_-rev_v2_2026-dev"
+        "problem-solving-with-ai-project-lesson1-imagegen-PL"
       ]
     },
     {
@@ -280,7 +291,7 @@
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "csaif_pl_ai_01_05_-rev_v2_2026-dev"
+          "problem-solving-with-ai-lesson1-weblab2-PL"
         ],
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
@@ -288,7 +299,7 @@
         "activity_section.key": "fc93af2f-995b-4744-be79-1d390538aa1b"
       },
       "level_keys": [
-        "csaif_pl_ai_01_05_-rev_v2_2026-dev"
+        "problem-solving-with-ai-lesson1-weblab2-PL"
       ]
     },
     {
@@ -341,6 +352,116 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
+        "progression": "The AI's Brain"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-FishVTrash_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      },
+      "level_keys": [
+        "problem-solving-with-ai-lesson2-ml-FishVTrash_2026-PL"
+      ]
+    },
+    {
+      "chapter": 11,
+      "position": 11,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "The AI's Brain"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-CreaturesVTrashDemo_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      },
+      "level_keys": [
+        "problem-solving-with-ai-lesson2-ml-CreaturesVTrashDemo_2026-PL"
+      ]
+    },
+    {
+      "chapter": 12,
+      "position": 12,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "The AI's Brain"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-CreaturesVTrash_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      },
+      "level_keys": [
+        "problem-solving-with-ai-lesson2-ml-CreaturesVTrash_2026-PL"
+      ]
+    },
+    {
+      "chapter": 13,
+      "position": 13,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "The AI's Brain"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-Short_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      },
+      "level_keys": [
+        "problem-solving-with-ai-lesson2-ml-Short_2026-PL"
+      ]
+    },
+    {
+      "chapter": 14,
+      "position": 14,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "The AI's Brain"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-Long_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      },
+      "level_keys": [
+        "problem-solving-with-ai-lesson2-ml-Long_2026-PL"
+      ]
+    },
+    {
+      "chapter": 15,
+      "position": 15,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
         "progression": "Prompting in AI Chat"
       },
       "bonus": false,
@@ -358,8 +479,8 @@
       ]
     },
     {
-      "chapter": 11,
-      "position": 11,
+      "chapter": 16,
+      "position": 16,
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
@@ -380,8 +501,8 @@
       ]
     },
     {
-      "chapter": 12,
-      "position": 12,
+      "chapter": 17,
+      "position": 17,
       "activity_section_position": 3,
       "assessment": false,
       "properties": {
@@ -402,8 +523,8 @@
       ]
     },
     {
-      "chapter": 13,
-      "position": 13,
+      "chapter": 18,
+      "position": 18,
       "activity_section_position": 4,
       "assessment": false,
       "properties": {
@@ -424,8 +545,8 @@
       ]
     },
     {
-      "chapter": 14,
-      "position": 14,
+      "chapter": 19,
+      "position": 19,
       "activity_section_position": 5,
       "assessment": false,
       "properties": {
@@ -446,8 +567,8 @@
       ]
     },
     {
-      "chapter": 15,
-      "position": 15,
+      "chapter": 20,
+      "position": 20,
       "activity_section_position": 6,
       "assessment": false,
       "properties": {
@@ -468,8 +589,8 @@
       ]
     },
     {
-      "chapter": 16,
-      "position": 16,
+      "chapter": 21,
+      "position": 21,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -490,8 +611,8 @@
       ]
     },
     {
-      "chapter": 17,
-      "position": 17,
+      "chapter": 22,
+      "position": 22,
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
@@ -512,8 +633,8 @@
       ]
     },
     {
-      "chapter": 18,
-      "position": 18,
+      "chapter": 23,
+      "position": 23,
       "activity_section_position": 3,
       "assessment": false,
       "properties": {
@@ -534,8 +655,8 @@
       ]
     },
     {
-      "chapter": 19,
-      "position": 19,
+      "chapter": 24,
+      "position": 24,
       "activity_section_position": 4,
       "assessment": false,
       "properties": {
@@ -556,8 +677,8 @@
       ]
     },
     {
-      "chapter": 20,
-      "position": 20,
+      "chapter": 25,
+      "position": 25,
       "activity_section_position": 5,
       "assessment": false,
       "properties": {
@@ -578,8 +699,8 @@
       ]
     },
     {
-      "chapter": 21,
-      "position": 21,
+      "chapter": 26,
+      "position": 26,
       "activity_section_position": 6,
       "assessment": false,
       "properties": {
@@ -600,8 +721,8 @@
       ]
     },
     {
-      "chapter": 22,
-      "position": 22,
+      "chapter": 27,
+      "position": 27,
       "activity_section_position": 7,
       "assessment": false,
       "properties": {
@@ -622,8 +743,8 @@
       ]
     },
     {
-      "chapter": 23,
-      "position": 23,
+      "chapter": 28,
+      "position": 28,
       "activity_section_position": 8,
       "assessment": false,
       "properties": {
@@ -644,8 +765,8 @@
       ]
     },
     {
-      "chapter": 24,
-      "position": 24,
+      "chapter": 29,
+      "position": 29,
       "activity_section_position": 9,
       "assessment": false,
       "properties": {
@@ -666,8 +787,8 @@
       ]
     },
     {
-      "chapter": 25,
-      "position": 25,
+      "chapter": 30,
+      "position": 30,
       "activity_section_position": 10,
       "assessment": false,
       "properties": {
@@ -688,8 +809,8 @@
       ]
     },
     {
-      "chapter": 26,
-      "position": 26,
+      "chapter": 31,
+      "position": 31,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -710,8 +831,8 @@
       ]
     },
     {
-      "chapter": 27,
-      "position": 27,
+      "chapter": 32,
+      "position": 32,
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
@@ -732,8 +853,8 @@
       ]
     },
     {
-      "chapter": 28,
-      "position": 28,
+      "chapter": 33,
+      "position": 33,
       "activity_section_position": 3,
       "assessment": false,
       "properties": {
@@ -754,8 +875,8 @@
       ]
     },
     {
-      "chapter": 29,
-      "position": 29,
+      "chapter": 34,
+      "position": 34,
       "activity_section_position": 4,
       "assessment": false,
       "properties": {
@@ -776,8 +897,8 @@
       ]
     },
     {
-      "chapter": 30,
-      "position": 30,
+      "chapter": 35,
+      "position": 35,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -798,8 +919,8 @@
       ]
     },
     {
-      "chapter": 31,
-      "position": 31,
+      "chapter": 36,
+      "position": 36,
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
@@ -871,9 +992,9 @@
     },
     {
       "seeding_key": {
-        "level.key": "csaif_pl_ai_01_02_-rev_v2_2026-dev",
+        "level.key": "problem-solving-with-ai-lesson1-weblab1-1-PL",
         "script_level.level_keys": [
-          "csaif_pl_ai_01_02_-rev_v2_2026-dev"
+          "problem-solving-with-ai-lesson1-weblab1-1-PL"
         ],
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
@@ -883,9 +1004,9 @@
     },
     {
       "seeding_key": {
-        "level.key": "csaif_pl_ai_01_04_-rev_v2_2026-dev",
+        "level.key": "problem-solving-with-ai-project-lesson1-imagegen-PL",
         "script_level.level_keys": [
-          "csaif_pl_ai_01_04_-rev_v2_2026-dev"
+          "problem-solving-with-ai-project-lesson1-imagegen-PL"
         ],
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
@@ -895,9 +1016,9 @@
     },
     {
       "seeding_key": {
-        "level.key": "csaif_pl_ai_01_05_-rev_v2_2026-dev",
+        "level.key": "problem-solving-with-ai-lesson1-weblab2-PL",
         "script_level.level_keys": [
-          "csaif_pl_ai_01_05_-rev_v2_2026-dev"
+          "problem-solving-with-ai-lesson1-weblab2-PL"
         ],
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
@@ -927,6 +1048,66 @@
         "lesson_group.key": "",
         "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
         "activity_section.key": "fc93af2f-995b-4744-be79-1d390538aa1b"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "problem-solving-with-ai-lesson2-ml-FishVTrash_2026-PL",
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-FishVTrash_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "problem-solving-with-ai-lesson2-ml-CreaturesVTrashDemo_2026-PL",
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-CreaturesVTrashDemo_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "problem-solving-with-ai-lesson2-ml-CreaturesVTrash_2026-PL",
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-CreaturesVTrash_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "problem-solving-with-ai-lesson2-ml-Short_2026-PL",
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-Short_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "problem-solving-with-ai-lesson2-ml-Long_2026-PL",
+        "script_level.level_keys": [
+          "problem-solving-with-ai-lesson2-ml-Long_2026-PL"
+        ],
+        "lesson.key": "Teaching Problem Solving with AI",
+        "lesson_group.key": "",
+        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
+        "activity_section.key": "f6e34c63-0a37-41e4-bd5e-2ed8eb3b718b"
       }
     },
     {
@@ -1216,6 +1397,9 @@
 
   ],
   "objectives": [
+
+  ],
+  "objectives_script_levels": [
 
   ],
   "lessons_standards": [
