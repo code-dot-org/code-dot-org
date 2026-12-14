@@ -309,6 +309,7 @@ export interface LevelProperties {
   levelData?: LevelData;
   appName: AppName;
   longInstructions?: string;
+  longInstructionsUntranslated?: boolean;
   freePlay?: boolean;
   edit_blocks?: string;
   isK1?: boolean;
@@ -340,6 +341,7 @@ export interface LevelProperties {
   finishUrl?: string;
   finishDialog?: ShareDialogId;
   offerBrowserTts?: boolean;
+  ttsLongInstructionsOverride?: string;
   useSecondaryFinishButton?: boolean;
   // Python Lab/Codebridge specific properties
   validationFile?: ProjectFile;

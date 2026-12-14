@@ -1,6 +1,7 @@
 import markdownToTxt from 'markdown-to-txt';
 
 import DCDO from '@cdo/apps/dcdo';
+import {DefaultLocale} from '@cdo/generated-scripts/sharedConstants';
 
 import currentLocale from './currentLocale';
 
@@ -34,6 +35,15 @@ function isTtsAvailable() {
   return ttsAvailable;
 }
 
+const LOCALIZE_SOURCE_LANGUAGE = 'source';
+
+/** Untranslated text is read with an English voice, not the page language's. */
+function speechLocaleFor(displayedLocale: string, untranslated = false) {
+  return untranslated || displayedLocale === LOCALIZE_SOURCE_LANGUAGE
+    ? DefaultLocale
+    : displayedLocale;
+}
+
 function isBrowserTtsEnabledForLocale(locale: string) {
   // true enables every locale.
   const enabledLocales = DCDO.get('browser-tts-button-enabled-locales', []) as
@@ -45,14 +55,14 @@ function isBrowserTtsEnabledForLocale(locale: string) {
   );
 }
 
-function speak(text: string) {
+function speak(text: string, locale = currentLocale()) {
   if (!ttsAvailable) {
     console.log('TextToSpeech: not ready or no voices available to play.');
     return;
   }
   const plainText = markdownToTxt(text);
   const utterance = new SpeechSynthesisUtterance(plainText);
-  utterance.lang = currentLocale();
+  utterance.lang = locale;
   speechSynthesis.cancel();
   speechSynthesis.speak(utterance);
   return utterance;
@@ -66,6 +76,7 @@ export {
   onTtsAvailable,
   isTtsAvailable,
   isBrowserTtsEnabledForLocale,
+  speechLocaleFor,
   speak,
   cancel,
   pause,

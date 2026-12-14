@@ -2,11 +2,23 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React, {act} from 'react';
 
+import DCDO from '@cdo/apps/dcdo';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
 import CurriculumQuickAssign from '@cdo/apps/templates/sectionsRefresh/CurriculumQuickAssign';
+import experiments from '@cdo/apps/util/experiments';
 import i18n from '@cdo/locale';
 
 window.fetch = jest.fn().mockResolvedValue({json: jest.fn()});
+
+// The banner renders Redux-connected catalog cards; RecommendedCoursesBannerTest
+// covers it, so here it only needs to be findable with its props.
+jest.mock(
+  '@cdo/apps/templates/sectionsRefresh/RecommendedCoursesBanner',
+  () => {
+    const RecommendedCoursesBanner = () => null;
+    return RecommendedCoursesBanner;
+  }
+);
 
 // Track mounted trees so each test tears its component down. The component
 // fetches on mount; leaving instances mounted lets their pending promises
@@ -82,9 +94,85 @@ describe('CurriculumQuickAssign', () => {
       isNewSection: true,
     });
 
-    expect(wrapper.text()).not.toContain(
-      'We recommend assigning curriculum focused on AI.'
-    );
+    expect(wrapper.find('RecommendedCoursesBanner')).toHaveLength(0);
+  });
+
+  describe('recommended courses', () => {
+    const RECOMMENDED_URL = '/course_offerings/recommended_course_offerings';
+
+    const RECOMMENDED_COURSES = [
+      {key: 'ai-discoveries', display_name: 'AI Discoveries'},
+    ];
+
+    let originalFetch, fetchSpy, experimentsSpy;
+    beforeEach(() => {
+      experimentsSpy = jest.spyOn(experiments, 'isEnabled');
+      originalFetch = window.fetch;
+      fetchSpy = window.fetch = jest.fn(url =>
+        Promise.resolve({
+          json: () =>
+            Promise.resolve(
+              url === RECOMMENDED_URL ? RECOMMENDED_COURSES : undefined
+            ),
+        })
+      );
+    });
+
+    afterEach(() => {
+      window.fetch = originalFetch;
+      experimentsSpy.mockRestore();
+      DCDO.reset();
+    });
+
+    const fetchedRecommendations = () =>
+      fetchSpy.mock.calls.some(([url]) => url === RECOMMENDED_URL);
+
+    it('fetches and shows them when the DCDO and experiment flags are on', async () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(true);
+
+      const wrapper = render({
+        updateSection: () => {},
+        sectionCourse: {},
+        isNewSection: true,
+      });
+      const banner = () => wrapper.find('RecommendedCoursesBanner');
+      await settle(wrapper, () => banner().length > 0);
+
+      expect(fetchedRecommendations()).toBe(true);
+      expect(banner().prop('recommendedCourses')).toEqual(RECOMMENDED_COURSES);
+    });
+
+    it('does not fetch them when editing an existing section', () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(true);
+
+      render({
+        updateSection: () => {},
+        sectionCourse: {},
+        initialParticipantType: 'student',
+        isNewSection: false,
+      });
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
+
+    it('does not fetch them when only the DCDO flag is on', () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(false);
+
+      render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
+
+    it('does not fetch them when only the experiment flag is on', () => {
+      experimentsSpy.mockReturnValue(true);
+
+      render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
   });
 
   it('updates caret direction when clicked', () => {
