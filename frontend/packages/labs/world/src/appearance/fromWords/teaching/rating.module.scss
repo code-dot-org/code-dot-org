@@ -52,6 +52,7 @@
 // The question: the design-system dialog, its content a line with the
 // thumb and the reasons as rows.
 .ratingDialog {
+  font-family: var(--font-family-main, sans-serif);
   width: 520px;
   min-width: 0;
 }

@@ -1,6 +1,7 @@
 @use '../checkerboard';
 
 .dialog {
+  font-family: var(--font-family-main, sans-serif);
   width: 640px;
   max-width: 100%;
 }

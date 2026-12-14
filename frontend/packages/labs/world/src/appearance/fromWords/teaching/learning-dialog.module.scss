@@ -3,6 +3,7 @@
 
 // The design-system dialog, wider than its default for the three pictures.
 .dialog {
+  font-family: var(--font-family-main, sans-serif);
   width: 600px;
   max-width: 100%;
 }

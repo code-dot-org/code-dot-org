@@ -18,6 +18,7 @@ $frame-border: 2px;
 // --- What to make
 
 .kindStep {
+  font-family: var(--font-family-main, sans-serif);
   display: flex;
   width: 100%;
   flex-direction: column;
@@ -75,6 +76,7 @@ $frame-border: 2px;
 
 // As wide as the dialog lets it be, so the pane beside the frame has room.
 .scene {
+  font-family: var(--font-family-main, sans-serif);
   display: flex;
   width: 43rem;
   max-width: 100%;
