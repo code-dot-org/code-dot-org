@@ -518,6 +518,40 @@ class LevelsHelperTest < ActionView::TestCase
     assert_nil app_options[:level]['pairingChannelId']
   end
 
+  test 'uncached non-channel-backed levels include pairing_driver and pairing_attempt when viewed by navigator' do
+    @public_caching = false
+    @level = create(:maze)
+    @driver = create(:student)
+    @navigator = create(:student)
+    create_level_source_progress_for_pair @level, @driver, @navigator
+
+    sign_in @navigator
+    assert_equal true, app_options[:level]['isNavigator']
+    assert_equal @driver.name, app_options[:level]['pairingDriver']
+    refute_nil app_options[:level]['pairingAttempt']
+  end
+
+  test 'cached non-channel-backed levels omit pairing properties when viewed by navigator' do
+    @public_caching = true
+    @level = create(:maze)
+    @driver = create(:student)
+    @navigator = create(:student)
+    create_level_source_progress_for_pair @level, @driver, @navigator
+
+    sign_in @navigator
+    assert_nil app_options[:level]['isNavigator']
+    assert_nil app_options[:level]['pairingDriver']
+  end
+
+  def create_level_source_progress_for_pair(level, driver, navigator)
+    level_source = create(:level_source, level: level)
+    driver_user_level = create(:user_level, user: driver, level: level, level_source: level_source)
+    navigator_user_level = create(:user_level, user: navigator, level: level, level_source: level_source)
+    create(:paired_user_level,
+      driver_user_level: driver_user_level, navigator_user_level: navigator_user_level
+    )
+  end
+
   def create_applab_progress_for_pair(level, driver, navigator)
     driver_user_level = create(:user_level, user: driver, level: level)
     navigator_user_level = create(:user_level, user: navigator, level: level)
