@@ -73,6 +73,11 @@ data says as `background`. Everything else here stands for a scene's layers.
   given `offset × (1 − f)`, which under a camera scrolled by `offset` nets
   the `−offset × f` the world's gets — so a slot inside it is placed by
   `stretchedPlacement` and `tiledPlacement` unchanged.
+- BUILT, December 2026: a background that is not tiled keeps its picture's
+  shape. It is scaled the same both ways until it covers the box
+  `stretchedPlacement` gives, centered, and what runs past is not drawn in
+  the editor (`coverSize`). It was stretched to the box, squashing a square
+  picture over a wide scene. The full lab keeps Repeat for a tiled one.
 - **Blocks keep the run-time half.** `this layer moves …` and the slot
   blocks stay, for what changes while the game runs, acting on the layer
   the code runs in. (`define layer` and `within layer` went later: a layer

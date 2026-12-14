@@ -118,6 +118,19 @@ const panRange = (sceneSize: Shift, view: Shift): Shift => ({
  * the view's middle. The author's offset moves it bodily, gap and all, which
  * is what an offset on a stretched slot means.
  */
+/**
+ * The size at which a picture covers a box with its shape kept: scaled the
+ * same both ways until neither side falls short, so the longer one runs
+ * past the box and is cut off there.
+ */
+export const coverSize = (box: Shift, picture: Shift): Shift => {
+  if (!(picture.x > 0 && picture.y > 0)) {
+    return {x: box.x, y: box.y};
+  }
+  const scale = Math.max(box.x / picture.x, box.y / picture.y);
+  return {x: picture.x * scale, y: picture.y * scale};
+};
+
 export const stretchedPlacement = (
   layer: LayerMotion | undefined,
   offset: Shift,

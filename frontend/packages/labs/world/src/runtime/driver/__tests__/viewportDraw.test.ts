@@ -113,6 +113,8 @@ vi.mock('phaser', () => {
       this.record.key = key;
       return this;
     }
+    // No picture of its own: a slot covers its box exactly (`coverSize`).
+    frame = {realWidth: 0, realHeight: 0};
     setDisplaySize(width: number, height: number) {
       this.record.size = [width, height];
       return this;

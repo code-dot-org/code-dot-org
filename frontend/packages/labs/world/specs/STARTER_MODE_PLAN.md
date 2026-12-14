@@ -681,8 +681,9 @@ To be recorded in ACCESSIBILITY.md as each part is built. Known now:
      project held them all. A stock one is put in the project the first
      time it is chosen. Above the grid, Upload… and Build from words… make a
      background of the learner's own. With Color, a swatch beside the
-     button opens the picker, with no hex to type; with a picture, Fit
-     (Stretch, Tile) takes its place. It writes what the scene's inspector
+     button opens the picker, with no hex to type; with a picture there is
+     nothing more to set (December 2026: Fit, Stretch or Tile, is gone; the
+     stock backgrounds are square and none tiles). It writes what the scene's inspector
      would: the back
      layer's background, or a screen's own, and the scene's background
      color. The offset is not offered.

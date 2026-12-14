@@ -61,21 +61,15 @@ describe('StarterSceneChoices', () => {
     expect(onBackground).toHaveBeenCalledWith({sprite: ''});
   });
 
-  it('asks stretched or tiled only of a picture', () => {
-    setup();
-    expect(screen.queryByRole('group', {name: 'Fit'})).toBeNull();
-  });
-
-  it('tiles a picture, and offers no color under it', () => {
-    const {onBackground} = setup({
+  it('offers no color under a picture, and no way to fit it', () => {
+    setup({
       slot: {sprite: 'darkForest.png'},
       color: '#336699',
     });
     expect(
       screen.queryByRole('button', {name: /Pick Background color/}),
     ).toBeNull();
-    fireEvent.click(screen.getByRole('button', {name: 'Tile'}));
-    expect(onBackground).toHaveBeenCalledWith({repeat: true});
+    expect(screen.queryByRole('group', {name: 'Fit'})).toBeNull();
   });
 
   it('brings a stock one in the first time it is chosen, then shows it', async () => {

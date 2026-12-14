@@ -70,22 +70,6 @@ export const StarterSceneChoices = ({
           />
         )}
       </div>
-      {picture && (
-        <div className={styles.starterChoice} role="group" aria-label="Fit">
-          <Typography variant="body4" component="span" aria-hidden>
-            Fit
-          </Typography>
-          <SegmentedButtons
-            size="xs"
-            selectedButtonValue={slot?.repeat ? 'tile' : 'stretch'}
-            onChange={value => onBackground({repeat: value === 'tile'})}
-            buttons={[
-              {value: 'stretch', label: 'Stretch'},
-              {value: 'tile', label: 'Tile'},
-            ]}
-          />
-        </div>
-      )}
       {effect && effect.choices.length > 0 && (
         <StarterEffectButton
           className={styles.starterChoice}

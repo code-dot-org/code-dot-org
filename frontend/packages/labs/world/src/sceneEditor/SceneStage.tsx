@@ -63,6 +63,7 @@ import {VIEWPORT} from '../engine/rules/viewport';
 import fields from '../formFields.module.css';
 import type {Affordance} from '../progression/types';
 import {useQuestHoldsEffect} from '../quests/questsContext';
+import {coverSize} from '../runtime/driver/backdropPlacement';
 import type {ActorSchema, PropertySchema} from '../runtime/messages';
 import {thumbnailArea} from '../runtime/thumbnailFit';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../runtime/viewport';
@@ -3748,7 +3749,7 @@ export const SceneStage = ({
     // it in the document's order. A placement naming a
     // layer the scene no longer has is on the default, as the engine puts it.
     const known = new Set(layers.map(layer => layer.id));
-    /** One slot's image over the scene: stretched to it, or tiled across it. */
+    /** One slot's image over the scene: covering it, or tiled across it. */
     const drawSlot = (slot: SceneSlotDoc | undefined) => {
       const image = slot?.sprite ? backgroundImages?.[slot.sprite] : undefined;
       if (!slot || !image) {
@@ -3768,7 +3769,17 @@ export const SceneStage = ({
           ctx.fillRect(-ox, -oy, extent.w, extent.h);
         }
       } else {
-        ctx.drawImage(image, ox, oy, extent.w, extent.h);
+        const cover = coverSize(
+          {x: extent.w, y: extent.h},
+          {x: image.naturalWidth, y: image.naturalHeight},
+        );
+        ctx.drawImage(
+          image,
+          ox + (extent.w - cover.x) / 2,
+          oy + (extent.h - cover.y) / 2,
+          cover.x,
+          cover.y,
+        );
       }
       ctx.restore();
     };

@@ -10,6 +10,7 @@ import {describe, expect, it} from 'vitest';
 import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../../viewport';
 import {
   layerTransform,
+  coverSize,
   stretchedPlacement,
   tiledPlacement,
   type LayerMotion,
@@ -184,5 +185,32 @@ describe('a stretched slot', () => {
   it('still lets the author slide it off the edge', () => {
     const {position} = stretchedPlacement(at(1), {x: 30, y: 10}, SCENE, VIEW);
     expect(position).toEqual({x: SCENE.x / 2 + 30, y: SCENE.y / 2 + 10});
+  });
+});
+
+describe('a picture covering a box', () => {
+  it('fills a wide box across, and runs past it above and below', () => {
+    expect(coverSize({x: 800, y: 400}, {x: 128, y: 128})).toEqual({
+      x: 800,
+      y: 800,
+    });
+  });
+
+  it('fills a tall box up and down, and runs past it at the sides', () => {
+    expect(coverSize({x: 300, y: 600}, {x: 200, y: 100})).toEqual({
+      x: 1200,
+      y: 600,
+    });
+  });
+
+  it('is the box for a picture of the box’s shape, or of no size', () => {
+    expect(coverSize({x: 640, y: 480}, {x: 320, y: 240})).toEqual({
+      x: 640,
+      y: 480,
+    });
+    expect(coverSize({x: 640, y: 480}, {x: 0, y: 0})).toEqual({
+      x: 640,
+      y: 480,
+    });
   });
 });

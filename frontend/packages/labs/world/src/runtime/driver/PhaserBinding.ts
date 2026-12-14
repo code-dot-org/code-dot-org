@@ -53,6 +53,7 @@ import {VIEWPORT_HEIGHT, VIEWPORT_WIDTH} from '../viewport';
 import {actionPromptTimer, INPUT_SETTINGS} from './actionPrompts';
 import {
   layerTransform,
+  coverSize,
   stretchedPlacement,
   tiledPlacement,
   type LayerMotion,
@@ -898,7 +899,13 @@ export class PhaserBinding {
             sceneSize,
             viewSize,
           );
-          image.setDisplaySize(size.x, size.y);
+          // The picture keeps its shape: it covers the box, and what runs
+          // past is the picture's own edge, not a squashed one.
+          const cover = coverSize(size, {
+            x: image.frame.realWidth,
+            y: image.frame.realHeight,
+          });
+          image.setDisplaySize(cover.x, cover.y);
           image.setPosition(position.x, position.y);
         }
         // A slot's effects filter its own pixels — unlike a world effect,
