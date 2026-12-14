@@ -32,6 +32,41 @@ class ImageLibTest < ActiveSupport::TestCase
     end
   end
 
+  def test_overlay_image_centers_an_odd_width_on_an_even_width
+    framed_image = ImageLib.overlay_image(
+      {
+        background_blob: solid_image_blob('4x4', 'black'),
+        foreground_blob: solid_image_blob('1x1', 'white')
+      }
+    )
+
+    white = [255, 255, 255]
+    white_positions = []
+    framed_image.get_pixels.each_with_index do |row, y|
+      row.each_with_index {|pixel, x| white_positions << [x, y] if pixel == white}
+    end
+    assert_equal [[2, 2]], white_positions
+  end
+
+  def test_overlay_image_centers_an_even_width_on_a_smaller_odd_width
+    foreground_blob = MiniMagick::Tool::Convert.new do |c|
+      c.size('2x2')
+      c << 'xc:black'
+      c.fill('white')
+      c.draw('point 1,1')
+      c << 'png:-'
+    end.b
+
+    framed_image = ImageLib.overlay_image(
+      {
+        background_blob: solid_image_blob('1x1', 'black'),
+        foreground_blob: foreground_blob
+      }
+    )
+
+    assert_equal [[[255, 255, 255]]], framed_image.get_pixels
+  end
+
   # Make sure the images_match helper function is working correctly.
   def test_images_match
     assert(
@@ -110,6 +145,14 @@ class ImageLibTest < ActiveSupport::TestCase
 
   private def test_image_path(name)
     Rails.root.join("test/fixtures/#{name}")
+  end
+
+  private def solid_image_blob(size, color)
+    MiniMagick::Tool::Convert.new do |c|
+      c.size(size)
+      c << "xc:#{color}"
+      c << 'png:-'
+    end.b
   end
 
   private def test_image(name)
