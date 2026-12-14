@@ -3,6 +3,7 @@ import * as BlocklyCore from 'blockly/core';
 import classNames from 'classnames';
 import {cloneDeep, isEqual} from 'lodash';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {shallowEqual} from 'react-redux';
 import {AnyAction, Reducer} from 'redux';
 
@@ -77,6 +78,7 @@ import {
   refreshSceneDropdowns,
   setSceneMenuActiveId,
   withSceneMenuActive,
+  withSceneNames,
 } from '../blockly/blockDefinitions/goToScene';
 import {PLAY_MUSIC_BLOCK_TYPE} from '../blockly/blockDefinitions/playMusic';
 import {endKeyboardNavigation} from '../blockly/endKeyboardNavigation';
@@ -187,6 +189,7 @@ import {
 } from './playBar';
 import Playspace, {PlayspaceMode} from './Playspace';
 import ScenesDialog from './ScenesDialog';
+import ShowCode from './ShowCode';
 import useBlocklyWorkspace, {BLOCKLY_DIV_ID} from './useBlocklyWorkspace';
 import useCleanUpRemovedImages from './useCleanUpRemovedImages';
 import useDocumentHidden from './useDocumentHidden';
@@ -1538,9 +1541,32 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
 
   const scheduleRun = usePreviewRefresh(runProgram, activeTab === 'Play');
 
-  // Run one scene: the open scene compiles from the live workspace, others
-  // headless from saved sources. Cover/fade comes from the engine's jump
-  // callbacks, not here — editor/tab switches don't fade.
+  // The JavaScript a scene's blocks produce: the open scene's from the
+  // workspace, another scene's from its saved blocks.
+  const sceneCode = useCallback(
+    (scene: Scene) =>
+      (scene.id === activeSceneId ? getCode() : null) ??
+      withSceneMenuActive(scene.id, () =>
+        codeFromSavedScene(scene.source ?? DEFAULT_SCENE_SOURCE)
+      ),
+    [activeSceneId, getCode]
+  );
+
+  const codeForShowCode = useCallback(
+    (sceneId: string) => {
+      const scene = scenes.find(s => s.id === sceneId);
+      try {
+        return scene ? withSceneNames(sceneCode(scene), scenes) : null;
+      } catch (e) {
+        console.error('Failed to compile scene', sceneId, e);
+        return null;
+      }
+    },
+    [scenes, sceneCode]
+  );
+
+  // The cover and the fade between scenes come from the engine's jump
+  // callbacks.
   const runLocalScene = useCallback(
     (scene: Scene) => {
       const engine = engineRef.current;
@@ -1552,12 +1578,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
         const prelude = compileWorldPrelude(worldFor(scene));
         let code = '';
         try {
-          const live = scene.id === activeSceneId ? getCode() : null;
-          code =
-            live ??
-            withSceneMenuActive(scene.id, () =>
-              codeFromSavedScene(scene.source ?? DEFAULT_SCENE_SOURCE)
-            );
+          code = sceneCode(scene);
         } catch (e) {
           // A scene that fails to compile shouldn't kill the jump
           // entirely; run it as an empty scene.
@@ -1569,14 +1590,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
       requestThumbnail(scene.id);
       engine.runProgram(program, referencedImages);
     },
-    [
-      dispatch,
-      activeSceneId,
-      getCode,
-      worldFor,
-      requestThumbnail,
-      setCurrentPlaying,
-    ]
+    [dispatch, sceneCode, worldFor, requestThumbnail, setCurrentPlaying]
   );
 
   const runScene = useCallback(
@@ -2372,6 +2386,10 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     onNewScene: () => setScenesDialog({creating: true}),
     onManageScenes: () => setScenesDialog({creating: false}),
   };
+  const showCodeOffered = scenesOffered && activeTab === 'Code';
+  // The empty element at the right end of the Code tab's bar, which the
+  // Show code button is drawn into.
+  const [showCodeSlot, setShowCodeSlot] = useState<HTMLElement | null>(null);
   const catalogOffered = catalog.length > 0 && isEditable;
   const openBlockCatalog = () => {
     setShowBlockCatalog(true);
@@ -2591,8 +2609,18 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                     ? drawingHistory ?? undefined
                     : undefined
                 }
+                endSlotRef={showCodeOffered ? setShowCodeSlot : undefined}
                 style={activeTab === 'Images' ? clearOfPane : clearOfPreview}
               />
+            )}
+          {showCodeSlot &&
+            createPortal(
+              <ShowCode
+                scenes={sceneControls.scenes}
+                activeSceneId={activeSceneId}
+                codeForScene={codeForShowCode}
+              />,
+              showCodeSlot
             )}
           {/* Kept mounted (clipped) so the workspace survives tab switches;
           gated on labReady (see the seed effect). */}

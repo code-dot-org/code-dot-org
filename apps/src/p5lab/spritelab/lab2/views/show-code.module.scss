@@ -1,0 +1,84 @@
+.trigger {
+  display: flex;
+  align-items: center;
+}
+
+.dialog {
+  width: 800px;
+  max-width: 100%;
+}
+
+// The code's colors are primitive shades picked for each theme. The design
+// system's primary text colors for success, warning and brand are all white
+// on a dark page, and its fixed warning color is too pale on a light one.
+:global([data-theme='Light']) .dialog {
+  --show-code-keyword: var(--brand-purple-60);
+  --show-code-string: var(--sentiment-success-80);
+  --show-code-number: var(--sentiment-warning-90);
+
+  color-scheme: light;
+}
+
+:global([data-theme='Dark']) .dialog {
+  --show-code-keyword: var(--brand-purple-20);
+  --show-code-string: var(--sentiment-success-30);
+  --show-code-number: var(--sentiment-warning-30);
+
+  // The code scrolls when it is long, and the browser draws that scrollbar
+  // for a light page unless color-scheme says the dialog is dark.
+  color-scheme: dark;
+}
+
+.body {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.intro {
+  margin: 0;
+}
+
+.frame {
+  // Room for the open scene menu when the scene has little or no code.
+  min-height: 200px;
+  max-height: 40vh;
+  margin: 0;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--background-neutral-secondary);
+}
+
+.noCode {
+  color: var(--text-neutral-secondary);
+}
+
+.code {
+  color: var(--text-neutral-primary);
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.code :global(.tok-keyword) {
+  color: var(--show-code-keyword);
+}
+
+.code :global(.tok-string) {
+  color: var(--show-code-string);
+}
+
+.code :global(.tok-number),
+.code :global(.tok-bool),
+.code :global(.tok-atom) {
+  color: var(--show-code-number);
+}
+
+.code :global(.tok-comment) {
+  color: var(--text-neutral-quaternary);
+  font-style: italic;
+}

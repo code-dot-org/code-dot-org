@@ -212,4 +212,19 @@ const definition: BlockJson = {
 const generator: GeneratorFunction = block =>
   `goToScene(${JSON.stringify(block.getFieldValue('SCENE'))});\n`;
 
+/**
+ * Returns `code` with the scene id in each goToScene call replaced by the
+ * scene's name. The result is for display: a scene is looked up by its id
+ * when the code runs.
+ */
+export function withSceneNames(
+  code: string,
+  scenes: {id: string; name: string}[]
+): string {
+  return code.replace(/goToScene\(("(?:[^"\\]|\\.)*")\)/g, (call, quoted) => {
+    const scene = scenes.find(({id}) => JSON.stringify(id) === quoted);
+    return scene ? `goToScene(${JSON.stringify(scene.name)})` : call;
+  });
+}
+
 export default {definition, generator};

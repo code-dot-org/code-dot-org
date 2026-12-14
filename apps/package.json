@@ -263,6 +263,7 @@
     "@emotion/styled": "^11.14.0",
     "@eslint/js": "^9.31.0",
     "@lezer/highlight": "^1.2.0",
+    "@lezer/javascript": "^1.0.0",
     "@magenta/music": "^1.23.1",
     "@mapbox/search-js-react": "^1.0.0",
     "@microbit/microbit-fs": "^0.9.2",
