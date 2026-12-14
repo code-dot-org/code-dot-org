@@ -4,6 +4,7 @@
 import {APP_WIDTH} from '@cdo/apps/p5lab/constants';
 
 import {noteImageReference} from './imageReferences';
+import {PLAYER_GROUP} from './playerGroups';
 
 // Cells per side of the playfield, for a world being created now. The stored
 // grid is the playfield: its side is the playfield's.
@@ -14,15 +15,47 @@ export const DEFAULT_SCENE_GRID_SIZE = 10;
 const LEGACY_WORLD_MULTIPLE = 3;
 
 export interface WorldCell {
-  // Animation name to draw and spawn.
+  // Animation name to draw and spawn; '' on a clear cell.
   image: string;
   // Blocks join the 'walls' group (solid environment); sprites are plain.
-  kind: 'block' | 'sprite';
+  // A clear cell removes the blocks already on its square when the world
+  // is placed.
+  kind: 'block' | 'sprite' | 'clear';
+}
+
+export const CLEAR_CELL: WorldCell = {image: '', kind: 'clear'};
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** A point on an edge shared by two squares is on the right or lower
+    one. */
+export function onSquare(point: Point, center: Point, side: number): boolean {
+  const within = (at: number, middle: number) =>
+    at >= middle - side / 2 && at < middle + side / 2;
+  return within(point.x, center.x) && within(point.y, center.y);
 }
 
 export interface World {
   // Row-major [row][col]; null = empty cell.
   grid: (WorldCell | null)[][];
+  // The image whose sprites start as the player (?world-block).
+  player?: string;
+}
+
+/** The sprite images on a world's squares, each once, in reading order. */
+export function worldSpriteImages(world?: World): string[] {
+  const images = new Set<string>();
+  for (const cells of world?.grid ?? []) {
+    for (const cell of cells) {
+      if (cell?.kind === 'sprite') {
+        images.add(cell.image);
+      }
+    }
+  }
+  return [...images];
 }
 
 /**
@@ -102,6 +135,7 @@ export function resizeWorld(
     return world;
   }
   return {
+    ...world,
     grid: Array.from({length: side}, (_, row) =>
       Array.from(
         {length: side},
@@ -170,19 +204,23 @@ export function paintWorldCell(
     grid[row] = grid[row].slice();
     grid[row][col] = cell;
   }
-  return {grid};
+  return {...world, grid};
 }
 
 // Interpreted-JS prelude that spawns the world's starter sprites, prepended
 // to the scene's compiled program. Blocks spawn before sprites so sprites
 // draw on top. Placed items are cell-sized: the prelude pins the default
-// sprite size to one cell, which platformer levels already use.
+// sprite size to one cell, which platformer levels already use. Sprites of
+// the world's player image join the player group with the arrow keys wired,
+// as the "set … as player" block does.
 export function compileWorldPrelude(world?: World): string {
   const rows = world?.grid ?? [];
   const sceneSize = sceneGridSize(world);
   const cell = cellSize(sceneSize);
+  const clears: string[] = [];
   const blocks: string[] = [];
   const sprites: string[] = [];
+  const players: string[] = [];
   for (let row = 0; row < sceneSize; row++) {
     for (let col = 0; col < sceneSize; col++) {
       const placement = rows[row]?.[col];
@@ -192,21 +230,36 @@ export function compileWorldPrelude(world?: World): string {
       const location = `{x: ${cell / 2 + cell * col}, y: ${
         cell / 2 + cell * row
       }}`;
+      if (placement.kind === 'clear') {
+        clears.push(`clearBlocksAt(${location}, ${cell});`);
+        continue;
+      }
       // The prelude references this image the way a block would; register
       // it for the scene preload's reference set.
       noteImageReference(placement.image);
       const image = JSON.stringify(placement.image);
       if (placement.kind === 'block') {
         blocks.push(`makeNewGroupSprite(${image}, 'walls', ${location});`);
+      } else if (placement.image === world?.player) {
+        players.push(
+          `makeNewGroupSprite(${image}, ${JSON.stringify(
+            PLAYER_GROUP
+          )}, ${location});`
+        );
       } else {
         sprites.push(`makeNewSpriteAnon(${image}, ${location});`);
       }
     }
   }
-  if (!blocks.length && !sprites.length) {
+  const spawns = [...blocks, ...sprites, ...players];
+  if (!clears.length && !spawns.length) {
     return '';
   }
-  return [`setDefaultSpriteSize(${cell});`, ...blocks, ...sprites, ''].join(
-    '\n'
-  );
+  return [
+    ...clears,
+    ...(spawns.length ? [`setDefaultSpriteSize(${cell});`] : []),
+    ...spawns,
+    ...(players.length ? ['wirePlatformControls();'] : []),
+    '',
+  ].join('\n');
 }
