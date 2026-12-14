@@ -32,6 +32,7 @@ import {purposeOf, type PaletteTab} from '../actors/actorPurpose';
 import {requestActorCreate} from '../actors/create/actorCreate';
 import {lookOf} from '../actors/create/actorLook';
 import {requestActorEnhance} from '../actors/enhance/actorEnhance';
+import {actorAt} from '../actors/enhance/actorPatch';
 import {stockActorsWearing, withExpected} from '../actors/enhance/giveExpected';
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
@@ -75,6 +76,7 @@ import {isGameKind, type GameKind} from '../gameKind';
 import {useOpenShortcuts} from '../layout/ShortcutsContext';
 import {useScriptStep} from '../layout/TrailContext';
 import {worldOpensOn, type WorldLevelProperties} from '../levelData';
+import {refreshFor} from '../library/refreshRegistries';
 import {gameModuleOf, MAIN_SCREEN_PATH} from '../mainWorld';
 import {fingerprintOf} from '../pictures/fingerprint';
 import {setDrawnPicture} from '../pictures/pictureRegistry';
@@ -134,6 +136,7 @@ import {
   type WorkspaceState,
   withPlacementPicked,
   withProperty,
+  withSceneEffects,
 } from './sceneModel';
 import {SceneStage, type ScenePage} from './SceneStage';
 import {SceneStrip} from './SceneStrip';
@@ -143,6 +146,13 @@ import {
   writeScreenWorldLayers,
 } from './screenProperties';
 import {StarterCard} from './StarterCard';
+import {
+  holdStockEffect,
+  starterEffectChoices,
+  starterEffectList,
+  starterEffectOf,
+  withKindEffect,
+} from './starterEffects';
 import {
   OPENING_HERO,
   OPENING_QUESTIONS,
@@ -219,6 +229,8 @@ function withAnswers<T>(
   );
   return changed.length ? {...prev, ...Object.fromEntries(changed)} : prev;
 }
+
+const KIND_EFFECTS = starterEffectChoices('actor');
 
 export const SceneEditor = ({
   fileId,
@@ -789,7 +801,13 @@ export const SceneEditor = ({
   const [history, setHistory] = useState<History>(EMPTY_HISTORY);
   const historyRef = useRef(history);
   historyRef.current = history;
-  const writeFile = (written: string, group?: string) => {
+  const writeFile = (
+    written: string,
+    group?: string,
+    // How the write reaches the project; a write that adds a file as well
+    // saves both at once.
+    save: (written: string) => void = onChange,
+  ) => {
     const next = record(
       historyRef.current,
       contentsRef.current,
@@ -801,7 +819,7 @@ export const SceneEditor = ({
     setHistory(next);
     contentsRef.current = written;
     setFileText(written);
-    onChange(written);
+    save(written);
   };
   // What the last undo or redo changed, said beside its buttons: the scene
   // changing under focus says nothing by itself.
@@ -884,6 +902,28 @@ export const SceneEditor = ({
     const fitted = fitLayout(next);
     setScene(fitted);
     writeFile(document.write(contentsRef.current, fitted), group);
+  };
+  /** The scene's one effect, its stock file copied in by the same write. */
+  const chooseSceneEffect = (id: string) => {
+    const now = latestSources.current;
+    const held = holdStockEffect(now.source, id);
+    const next = fitLayout(withSceneEffects(scene, starterEffectList(id)));
+    if (held === now.source) {
+      commit(next);
+      return;
+    }
+    setScene(next);
+    writeFile(document.write(contentsRef.current, next), undefined, written => {
+      const source = {
+        ...held,
+        files: {
+          ...held.files,
+          [fileId]: {...held.files[fileId], contents: written},
+        },
+      };
+      updateSources({...now, source});
+      refreshFor(source);
+    });
   };
   // What the world's window offers besides the world's own properties
   // (`worldRuleProperties`, specs/WORLD_RULE_FIELDS_PLAN.md).
@@ -1350,6 +1390,17 @@ export const SceneEditor = ({
             }
           : undefined
       }
+      effect={{
+        current: starterEffectOf(
+          actorAt(currentSources.source, cardTarget)?.effects,
+        ),
+        choices: KIND_EFFECTS,
+        onChoose: id => {
+          const source = withKindEffect(currentSources.source, cardTarget, id);
+          updateSources({...currentSources, source});
+          refreshFor(source);
+        },
+      }}
       picture={cardPath ? pictureOf(cardPath) : undefined}
       verbs={
         showsVerbs(starterTier)
@@ -2091,6 +2142,7 @@ export const SceneEditor = ({
                   }
             }
             starter={starter}
+            onStarterSceneEffect={starter ? chooseSceneEffect : undefined}
             withheld={withheld}
             appBuilder={appBuilder}
             eventsFor={eventsFor}

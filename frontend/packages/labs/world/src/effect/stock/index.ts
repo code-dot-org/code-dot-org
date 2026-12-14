@@ -179,8 +179,8 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'brightnessContrast', document: brightnessContrastEffect},
       {id: 'fade', document: fadeEffect},
       {id: 'silhouette', document: silhouetteEffect},
-      {id: 'grayscale', document: grayscaleEffect},
-      {id: 'sepia', document: sepiaEffect},
+      {id: 'grayscale', document: grayscaleEffect, fits: ['scene']},
+      {id: 'sepia', document: sepiaEffect, fits: ['scene']},
       {id: 'gradientMap', document: gradientMapEffect},
       {id: 'hueShift', document: hueShiftEffect},
       {id: 'posterize', document: posterizeEffect},
@@ -189,11 +189,16 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
   {
     name: 'Over time',
     effects: [
-      {id: 'pulse', document: pulseEffect},
+      {id: 'pulse', document: pulseEffect, fits: ['actor']},
       {id: 'flash', document: flashEffect, fits: ['actor']},
-      {id: 'rainbow', document: rainbowEffect},
-      {id: 'shine', document: shineEffect},
-      {id: 'filmGrain', document: filmGrainEffect},
+      {id: 'rainbow', document: rainbowEffect, fits: ['actor']},
+      {id: 'shine', document: shineEffect, fits: ['actor']},
+      {
+        id: 'filmGrain',
+        document: filmGrainEffect,
+        fits: ['scene'],
+        moves: true,
+      },
     ],
   },
   {
@@ -212,8 +217,8 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
   {
     name: 'Patterns',
     effects: [
-      {id: 'scanlines', document: scanlinesEffect},
-      {id: 'vignette', document: vignetteEffect},
+      {id: 'scanlines', document: scanlinesEffect, fits: ['scene']},
+      {id: 'vignette', document: vignetteEffect, fits: ['scene']},
       {id: 'spotlight', document: spotlightEffect},
       {id: 'irisWipe', document: irisWipeEffect},
       {id: 'halftone', document: halftoneEffect},
@@ -226,21 +231,26 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
   {
     name: 'Weather and water',
     effects: [
-      {id: 'heatHaze', document: heatHazeEffect},
-      {id: 'underwater', document: underwaterEffect},
-      {id: 'rain', document: rainEffect},
-      {id: 'snow', document: snowEffect},
+      {id: 'heatHaze', document: heatHazeEffect, fits: ['scene'], moves: true},
+      {
+        id: 'underwater',
+        document: underwaterEffect,
+        fits: ['scene'],
+        moves: true,
+      },
+      {id: 'rain', document: rainEffect, fits: ['scene'], moves: true},
+      {id: 'snow', document: snowEffect, fits: ['scene'], moves: true},
     ],
   },
   {
     name: 'Edges and blur',
     effects: [
       {id: 'blur', document: blurEffect},
-      {id: 'outline', document: outlineEffect},
-      {id: 'glow', document: glowEffect},
-      {id: 'dropShadow', document: dropShadowEffect},
+      {id: 'outline', document: outlineEffect, fits: ['actor']},
+      {id: 'glow', document: glowEffect, fits: ['actor']},
+      {id: 'dropShadow', document: dropShadowEffect, fits: ['actor']},
       {id: 'chromaticAberration', document: chromaticAberrationEffect},
-      {id: 'frozen', document: frozenEffect},
+      {id: 'frozen', document: frozenEffect, fits: ['actor']},
     ],
   },
   {

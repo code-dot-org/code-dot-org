@@ -2,7 +2,8 @@
 
 BUILT in part, 2026-12-13, from the conversation of that day. Built:
 steps 1 to 3 of the order below (the `oneShot` field, the six one-shots,
-the `play` block). NOT BUILT: a kind's and a scene's effect, reduced
+the `play` block), and step 4 (a kind's effect on its card, a scene's
+beside Background; `sceneEditor/starterEffects.ts`). NOT BUILT: reduced
 motion, effects as rewards, and a control in the effect editor that marks
 an effect a one-shot.
 

@@ -211,6 +211,7 @@ import {
   withStarterSize,
 } from './starterChoices';
 import {StarterChoices} from './StarterChoices';
+import {starterEffectChoices, starterEffectOf} from './starterEffects';
 import {StarterSceneChoices} from './StarterSceneChoices';
 import {useAfterImport} from './useAfterImport';
 import {VectorInput} from './VectorInput';
@@ -505,6 +506,8 @@ export interface SceneStageProps {
    * placements can be clicked.
    */
   starter?: boolean;
+  /** Choose the scene's one effect in the simple lab; absent leaves it out. */
+  onStarterSceneEffect?: (id: string) => void;
   /**
    * The kinds that have a file of their own, by type, with the name each
    * declares: what `Enhance ⟨Hero⟩…` and `Open ⟨Hero⟩` say and act on.
@@ -698,6 +701,8 @@ interface CameraEditor {
   setRotation: (rotation: number) => void;
 }
 
+const starterSceneEffects = starterEffectChoices('scene');
+
 export const SceneStage = ({
   doc,
   onDocChange,
@@ -724,6 +729,7 @@ export const SceneStage = ({
   withheld,
   appBuilder = false,
   starter = false,
+  onStarterSceneEffect,
   kinds,
   onEnhanceKind,
   onOpenKind,
@@ -5168,6 +5174,15 @@ export const SceneStage = ({
           onBackground={backgroundProps.onBackground}
           color={scene.backgroundColor}
           onColor={setBackgroundColor}
+          effect={
+            onStarterSceneEffect && !canDock
+              ? {
+                  current: starterEffectOf(scene.effects),
+                  choices: starterSceneEffects,
+                  onChoose: onStarterSceneEffect,
+                }
+              : undefined
+          }
           sceneSize={starterSceneSizeOf(scene.size)}
           // A screen's size is its anchors' business, not three choices.
           onSceneSize={
