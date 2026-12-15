@@ -1,6 +1,11 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import React from 'react';
 
+import {
+  CANCEL_LOCATION_SELECTION,
+  SELECT_LOCATION,
+  UPDATE_LOCATION,
+} from '@cdo/apps/p5lab/actions';
 import {LocationPickerMode} from '@cdo/apps/p5lab/spritelab/constants';
 import Playspace, {
   playLayout,
@@ -135,60 +140,68 @@ describe('playLayoutClearOf', () => {
   });
 });
 
-describe('click-to-play and the location picker', () => {
-  beforeAll(() => {
-    // jsdom has no PointerEvent: without it fireEvent's pointer events carry
-    // no button or coordinates.
-    (
-      window as unknown as {PointerEvent: unknown}
-    ).PointerEvent = class extends MouseEvent {
-      pointerId: number;
-      constructor(type: string, init: PointerEventInit = {}) {
-        super(type, init);
-        this.pointerId = init.pointerId ?? 0;
-      }
-    };
-  });
+beforeAll(() => {
+  // jsdom has no PointerEvent: without it fireEvent's pointer events carry
+  // no button or coordinates.
+  (window as unknown as {PointerEvent: unknown}).PointerEvent = class extends (
+    MouseEvent
+  ) {
+    pointerId: number;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 0;
+    }
+  };
+});
 
+function renderPreview() {
+  const onPreviewClick = jest.fn();
+  const {container, rerender} = render(
+    <Playspace mode="preview" onPreviewClick={onPreviewClick} />
+  );
+  // While the picker is active the box carries no role, so neither it nor
+  // the canvas it holds can be reached by an accessible query.
+  const find = (selector: string) => {
+    // eslint-disable-next-line no-restricted-properties
+    return container.querySelector(selector) as HTMLElement;
+  };
+  const boxEl = find('.playspaceBox');
+  const canvas = find('#divGameLab');
+  // jsdom lays nothing out: the canvas is given its intrinsic 400px square.
+  jest.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+    left: 0,
+    top: 0,
+    width: CANVAS,
+    height: CANVAS,
+    right: CANVAS,
+    bottom: CANVAS,
+    x: 0,
+    y: 0,
+    toJSON: () => ({}),
+  });
+  Object.defineProperty(canvas, 'offsetWidth', {value: CANVAS});
+  Object.defineProperty(canvas, 'offsetHeight', {value: CANVAS});
+  // jsdom has no pointer capture.
+  const capture = {
+    setPointerCapture: jest.fn(),
+    releasePointerCapture: jest.fn(),
+    hasPointerCapture: jest.fn().mockReturnValue(true),
+  };
+  Object.assign(boxEl, capture);
+  return {
+    boxEl,
+    capture,
+    onPreviewClick,
+    redraw: () =>
+      rerender(<Playspace mode="preview" onPreviewClick={onPreviewClick} />),
+  };
+}
+
+describe('click-to-play and the location picker', () => {
   beforeEach(() => {
     mockPicking = false;
     mockDispatch.mockClear();
   });
-
-  function renderPreview() {
-    const onPreviewClick = jest.fn();
-    const {container, rerender} = render(
-      <Playspace mode="preview" onPreviewClick={onPreviewClick} />
-    );
-    // While the picker is active the box carries no role, so neither it nor
-    // the canvas it holds can be reached by an accessible query.
-    const find = (selector: string) => {
-      // eslint-disable-next-line no-restricted-properties
-      return container.querySelector(selector) as HTMLElement;
-    };
-    const boxEl = find('.playspaceBox');
-    const canvas = find('#divGameLab');
-    // jsdom lays nothing out: the canvas is given its intrinsic 400px square.
-    jest.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
-      left: 0,
-      top: 0,
-      width: CANVAS,
-      height: CANVAS,
-      right: CANVAS,
-      bottom: CANVAS,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
-    Object.defineProperty(canvas, 'offsetWidth', {value: CANVAS});
-    Object.defineProperty(canvas, 'offsetHeight', {value: CANVAS});
-    return {
-      boxEl,
-      onPreviewClick,
-      redraw: () =>
-        rerender(<Playspace mode="preview" onPreviewClick={onPreviewClick} />),
-    };
-  }
 
   it('runs the scene when the preview is clicked', () => {
     const {boxEl, onPreviewClick} = renderPreview();
@@ -233,5 +246,78 @@ describe('click-to-play and the location picker', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+describe('picking a location by drag', () => {
+  beforeEach(() => {
+    mockPicking = true;
+    mockDispatch.mockClear();
+  });
+  afterEach(() => {
+    mockPicking = false;
+  });
+
+  it('holds the pointer for the drag and gives it back on release', () => {
+    const {boxEl, capture} = renderPreview();
+    fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    expect(capture.setPointerCapture).toHaveBeenCalledWith(7);
+    fireEvent.pointerUp(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    expect(capture.releasePointerCapture).toHaveBeenCalledWith(7);
+  });
+
+  // Each dispatch writes the block's field, which serializes the workspace,
+  // saves the scene and re-runs the preview.
+  it('dispatches nothing while the pointer moves', () => {
+    const {boxEl} = renderPreview();
+    fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    for (let step = 0; step < 20; step++) {
+      fireEvent.pointerMove(boxEl, {pointerId: 7, clientX: step, clientY: 10});
+    }
+    expect(mockDispatch).not.toHaveBeenCalled();
+  });
+
+  it('writes the location once, on release', () => {
+    const {boxEl} = renderPreview();
+    fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    fireEvent.pointerMove(boxEl, {pointerId: 7, clientX: 120, clientY: 300});
+    fireEvent.pointerUp(boxEl, {pointerId: 7, clientX: 120, clientY: 300});
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: UPDATE_LOCATION,
+      value: {x: 120, y: 300},
+    });
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: SELECT_LOCATION,
+      value: {x: 120, y: 300},
+    });
+  });
+
+  // A release past the box's edge still has to name a point on it.
+  it('clamps a release dragged off the box', () => {
+    const {boxEl} = renderPreview();
+    fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    fireEvent.pointerUp(boxEl, {pointerId: 7, clientX: -80, clientY: 900});
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: SELECT_LOCATION,
+      value: {x: 0, y: CANVAS},
+    });
+  });
+
+  it('cancels the pick on Escape', () => {
+    renderPreview();
+    fireEvent.keyDown(window, {key: 'Escape'});
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: CANCEL_LOCATION_SELECTION,
+    });
+  });
+
+  it('cancels the pick when the system takes the pointer away', () => {
+    const {boxEl, capture} = renderPreview();
+    fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    fireEvent.pointerCancel(boxEl, {pointerId: 7});
+    expect(capture.releasePointerCapture).toHaveBeenCalledWith(7);
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: CANCEL_LOCATION_SELECTION,
+    });
   });
 });

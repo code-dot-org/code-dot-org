@@ -11,6 +11,7 @@ import React, {
 import {AnyAction} from 'redux';
 
 import {
+  cancelLocationSelection,
   isPickingLocation,
   selectLocation,
   updateLocation,
@@ -365,18 +366,32 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   });
 
   // Maps screen points to the intrinsic 400x400 space; correct despite the
-  // CSS transform scaling (getBoundingClientRect vs offsetWidth).
+  // CSS transform scaling (getBoundingClientRect vs offsetWidth). A drag
+  // that is released off the box still has to name a point on it, so the
+  // result is clamped.
   const coordsFromEvent = useCallback((e: React.PointerEvent) => {
     if (!canvasRef.current) {
       return null;
     }
-    return calculateOffsetCoordinates(
+    const {x, y} = calculateOffsetCoordinates(
       canvasRef.current,
       Math.floor(e.clientX),
       Math.floor(e.clientY)
     );
+    return {
+      x: Math.max(0, Math.min(CANVAS, x)),
+      y: Math.max(0, Math.min(CANVAS, y)),
+    };
   }, []);
 
+  // Set between pointerdown and pointerup while picking, when the box holds
+  // the pointer capture that keeps a drag alive outside its 400px square.
+  const draggingPickRef = useRef(false);
+
+  // The hovered point only moves the ghost. It is deliberately not dispatched
+  // on the way: the block's field is written from the store, and each write
+  // serializes the workspace, saves the scene and re-runs the preview, which
+  // no pointer move can afford. The field is written once, on release.
   const handlePointerMove = useCallback(
     (e: React.PointerEvent) => {
       if (!picking) {
@@ -384,15 +399,18 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       }
       const coords = coordsFromEvent(e);
       if (coords) {
-        dispatch(updateLocation(coords) as unknown as AnyAction);
         setHoverCoords(coords);
       }
     },
-    [picking, coordsFromEvent, dispatch]
+    [picking, coordsFromEvent]
   );
 
   const handlePointerLeave = useCallback(() => {
-    setHoverCoords(null);
+    // A captured drag reports leaving on its way past the box's edge; the
+    // ghost belongs to the pointer until the drag ends.
+    if (!draggingPickRef.current) {
+      setHoverCoords(null);
+    }
   }, []);
 
   // When the last pick finished. selectLocation leaves picking mode before
@@ -401,42 +419,91 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   // clear: a flag left armed would eat the next real click-to-play.
   const pickedAtRef = useRef(0);
 
+  const releasePick = useCallback((e: React.PointerEvent) => {
+    draggingPickRef.current = false;
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  }, []);
+
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
       if (!picking) {
         return;
       }
+      releasePick(e);
       // Don't let the pick's click reach Blockly as a deselect.
       e.stopPropagation();
       e.preventDefault();
       pickedAtRef.current = Date.now();
       const coords = coordsFromEvent(e);
       if (coords) {
-        // Update first so the block's live value matches the click point, then
-        // finalize the selection.
+        // Update first: the block's field is written from UPDATE_LOCATION,
+        // and only then is the selection finalized.
         dispatch(updateLocation(coords) as unknown as AnyAction);
         dispatch(selectLocation(coords) as unknown as AnyAction);
       }
     },
-    [picking, coordsFromEvent, dispatch]
+    [picking, coordsFromEvent, dispatch, releasePick]
   );
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
+      if (!picking) {
+        return;
+      }
+      // Hold the pointer for the whole drag. Without this the moves stop and
+      // the release is lost the moment the pointer passes the box's edge,
+      // which on a preview this small is most drags: picking would stay on
+      // with nothing left listening.
+      draggingPickRef.current = true;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
       // A pick's press carries focus and selection side effects that belong
       // to neither the game nor Blockly.
-      if (picking) {
-        e.stopPropagation();
-        e.preventDefault();
-      }
+      e.stopPropagation();
+      e.preventDefault();
     },
     [picking]
   );
 
-  // Click-to-play lives on the box itself, not on a layer above the canvas:
-  // picking mode ends mid-gesture, and a layer mounted on `!picking` would
-  // reappear in time to catch the pick's own trailing click.
-  const clickToPlay = mode === 'preview' && !!onPreviewClick;
+  // A pointer the system takes away (a gesture turning into a scroll, say)
+  // ends the pick rather than leaving it live with nothing to drive it.
+  const handlePointerCancel = useCallback(
+    (e: React.PointerEvent) => {
+      if (!picking) {
+        return;
+      }
+      releasePick(e);
+      setHoverCoords(null);
+      dispatch(cancelLocationSelection() as unknown as AnyAction);
+    },
+    [picking, dispatch, releasePick]
+  );
+
+  // Escape leaves the picker, restoring the block's value: the only other way
+  // out is a release on the box, and a student who changes their mind would
+  // otherwise be stuck picking.
+  useEffect(() => {
+    if (!picking) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        dispatch(cancelLocationSelection() as unknown as AnyAction);
+      }
+    };
+    // Capture: Blockly's own Escape handling would otherwise see it first.
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [picking, dispatch]);
+
+  // Click-to-play is off entirely while the picker is on, and lives on the
+  // box itself rather than a layer above the canvas: picking ends mid-gesture,
+  // and a layer mounted on `!picking` would reappear in time to catch the
+  // pick's own trailing click.
+  const clickToPlay = mode === 'preview' && !!onPreviewClick && !picking;
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
       if (picking || Date.now() - pickedAtRef.current < CLICK_AFTER_PICK_MS) {
@@ -638,21 +705,17 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
         // keystrokes through to the game. In preview the same box is the
         // click-to-play button, except while it is picking a location.
         role={
-          mode === 'play'
-            ? 'application'
-            : clickToPlay && !picking
-            ? 'button'
-            : undefined
+          mode === 'play' ? 'application' : clickToPlay ? 'button' : undefined
         }
         aria-label={
           mode === 'play'
             ? 'Game playspace'
-            : clickToPlay && !picking
+            : clickToPlay
             ? 'Run this scene'
             : undefined
         }
-        title={clickToPlay && !picking ? 'Run this scene' : undefined}
-        tabIndex={mode === 'play' || (clickToPlay && !picking) ? 0 : undefined}
+        title={clickToPlay ? 'Run this scene' : undefined}
+        tabIndex={mode === 'play' || clickToPlay ? 0 : undefined}
         onFocus={
           mode === 'play'
             ? () => {
@@ -676,11 +739,7 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
             ) {
               addToLog(FULL_HELP);
             }
-          } else if (
-            clickToPlay &&
-            !picking &&
-            (e.key === 'Enter' || e.key === ' ')
-          ) {
+          } else if (clickToPlay && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
             onPreviewClick?.();
           }
@@ -703,11 +762,15 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
           pointerEvents:
             mode === 'play' || picking || clickToPlay ? 'auto' : 'none',
           cursor: picking ? 'crosshair' : clickToPlay ? 'pointer' : undefined,
+          // A touch drag over the box is the pick, not a scroll of the page
+          // under it.
+          touchAction: picking ? 'none' : undefined,
         }}
         onPointerDown={handlePointerDown}
         onMouseDown={mode === 'play' ? keepFocusOffAfterMousePress : undefined}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         onPointerLeave={handlePointerLeave}
         onClick={handleClick}
       >
@@ -720,9 +783,7 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
         {/* What click-to-play looks like under the pointer: the veil and its
             glyph only draw, so mounting or unmounting it cannot take a click
             from the box beneath. */}
-        {clickToPlay && !picking && (
-          <div className={moduleStyles.previewVeil} />
-        )}
+        {clickToPlay && <div className={moduleStyles.previewVeil} />}
         {/* Location-picker hover ghost: preview the sprite being placed at
             the hovered spot (box coordinates are canvas coordinates). */}
         {picking &&
