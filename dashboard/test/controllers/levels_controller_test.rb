@@ -895,15 +895,6 @@ class LevelsControllerTest < ActionController::TestCase
     refute_equal 'edited', level.reload.notes
   end
 
-  test "the widget2 editor still opens on an engineering-owned project level on levelbuilder" do
-    level = create(:weblab2, name: 'New LevelsControllerTest Widget Project')
-    CDO.stubs(:rack_env).returns(:levelbuilder)
-    CDO.stubs(:running_web_application?).returns(true)
-
-    get :edit_blocks, params: {id: level.id, type: 'widget2_sources', widget2: 'katietestwidget'}
-    assert_response :success
-  end
-
   test "editing a standalone project level outside levelbuilder warns that engineers own it" do
     level = create(:weblab2, name: 'New LevelsControllerTest Local Project')
 

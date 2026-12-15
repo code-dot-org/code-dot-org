@@ -1,0 +1,13 @@
+name 'ai-in-your-program-lesson4-multiple-choice'
+title 'Check for Understanding'
+description 'Examine the flowchart below and choose the correct output for the Practice Reminder app'
+question 'There is practice today, and it is not raining. Which message does the app send?'
+wrong 'No practice today!'
+wrong 'Practice is in the gym.'
+right 'Practice is on the field.'
+wrong 'The app does not send a message.'
+allow_multiple_attempts false
+
+markdown <<MARKDOWN
+![](https://images.code.org/26e54a9d654b4b08f2d6dcf2e64fc412-image-1797281932414.jpg)
+MARKDOWN

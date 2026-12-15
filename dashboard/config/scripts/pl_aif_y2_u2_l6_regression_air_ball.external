@@ -30,7 +30,7 @@ markdown <<MARKDOWN
 
 <div style="display: flex; gap: 16px; align-items: center; background-color: #F7F7FB; border-radius: 10px; padding: 16px 20px; margin: 16px 0; flex-wrap: wrap;">
   <img src="https://images.code.org/94e525a6c1512c3224bb75e712faffe9-image-1795120246162.png" alt="graduation cap and gown icon" style="width: 120px; border-radius: 8px; flex-shrink: 0;">
-  <div style="flex: 1; min-width: 200px; font-size: 16px; line-height: 1.5;">An AI safety engineer works to evaluate ML technologies to make sure they're safe, fair, and minimize harm in the context they're being used in. Fairness and safety aren't abstract values in this lesson, they're literally someone's job.</div>
+  <div style="flex: 1; min-width: 200px; font-size: 16px; line-height: 1.5;">This lesson introduces a career. An AI safety engineer works to evaluate ML technologies to make sure they're safe, fair, and minimize harm in the context they're being used in. Fairness and safety aren't abstract values in this lesson, they're literally someone's job.</div>
 </div>
 
 ## Wrap Up: Beyond Fairness and Safety
