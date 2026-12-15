@@ -1,0 +1,42 @@
+<Panels>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 73,
+  "created_at": "2026-12-09T03:52:28.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "encrypted": "false",
+    "offer_browser_tts": "false",
+    "panels": [
+      {
+        "text": "A model has two things.\n\nWhat it learned (**training data**) and what your program sends it (**context**).",
+        "imageUrl": "https://images.code.org/b3d00953386eb2dca65050a1877aa84b-105585-01-model-cloud.png",
+        "key": "ai-in-your-program-lesson3-what-a-model-has-6be92a26-3c5d-4784-93c9-bbc2d2f7f41e"
+      },
+      {
+        "text": "When there's a gap \n\nIf a model is missing something may say so, or guess and sound sure. \n\nA confident guess is a **hallucination**.",
+        "imageUrl": "https://images.code.org/17ac8fc3268d9b5940b1d05f2c3d1abb-105585-02-a-gap.png",
+        "key": "ai-in-your-program-lesson3-what-a-model-has-26d20f54-0df7-4050-9378-68a55a3843d1"
+      },
+      {
+        "text": "Three things it can be missing.\n\n- A fact it never learned: **add context**\n- Something about your situation, like today's date: **add context**\n- What you said before: **turn on memory**",
+        "imageUrl": "https://images.code.org/8cd5bdedbbf17d61310a5737d33e0450-105585-03-three-doors.png",
+        "key": "ai-in-your-program-lesson3-what-a-model-has-8f738405-95c2-46b2-a4d7-ef59e5525bc5"
+      },
+      {
+        "text": "AI is great at a lot.\n\nInventing, explaining, rewriting, voices, summarizing, brainstorming.\n\nBut it's not a good fit for every job.",
+        "imageUrl": "https://images.code.org/a7be1fe603ed48e0430881cfc1634716-105585-04-juggler.png",
+        "key": "ai-in-your-program-lesson3-what-a-model-has-ba5fc4b8-34d8-4945-8573-d771b8dd46b6"
+      },
+      {
+        "text": "Your turn.\n\nFind what is missing and fix it. ",
+        "imageUrl": "https://images.code.org/801d14cf91cf3a02239e088feba22ecc-105585-05-your-turn.png",
+        "key": "ai-in-your-program-lesson3-what-a-model-has-beb9d115-b2eb-4ada-937c-71669b9b4235"
+      }
+    ],
+    "use_links": "false"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-09 04:03:02 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:57:45 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:21:12 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 07:40:34 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 07:42:15 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 19:29:34 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+}]]></config>
+</Panels>

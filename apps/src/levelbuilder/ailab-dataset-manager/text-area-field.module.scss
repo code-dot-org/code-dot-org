@@ -1,0 +1,26 @@
+@use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
+@use '@code-dot-org/component-library-styles/typography.module.scss' as
+  typography;
+
+.field {
+  width: 100%;
+}
+
+// Matches the small DSCO TextField, which has no multiline form.
+.textArea {
+  @include typography.body-three;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid var(--borders-neutral-solid);
+  border-radius: 0.25rem;
+  background: var(--background-neutral-primary);
+  color: var(--text-neutral-primary);
+  caret-color: var(--text-brand-secondary);
+  resize: vertical;
+
+  &:focus-visible {
+    @include mixins.focus-styles;
+  }
+}

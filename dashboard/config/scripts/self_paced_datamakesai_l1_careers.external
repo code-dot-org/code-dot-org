@@ -1,0 +1,59 @@
+name 'self-paced-DataMakesAI-L1-Careers'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Students as Data Scientists
+
+Beginning in the first lesson, students take on the role of **data scientists**. A data scientist is someone who uses data to answer questions. A big part of the job is deciding which details in the data matter. 
+
+This framing is returned to again and again in the unit. Read the following snippet of Lesson 1 to see how this is introduced:
+
+  <div style="position: relative; max-width: 820px; margin: 24px auto; font-size: 16px; background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 4px; box-shadow: 0 8px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.06); padding: 28px 32px;">
+    <div aria-hidden="true" style="position: absolute; top: -1px; right: -1px; width: 36px; height: 36px; background: linear-gradient(225deg, #FFFFFF 50%, #E3E5E8 50%); border-bottom-left-radius: 4px; box-shadow: -2px 2px 3px rgba(0,0,0,0.06);"></div>
+    <p style="margin: 0; font-size: 14px; color: #4C42CF; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;">Lesson Plan · Lesson 1: Sorting by Rules</p>
+    <hr aria-hidden="true" style="border: none; border-top: 1px solid #D3D6DA; height: 0; margin: 12px 0px 20px 0px;">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+      <img src="https://images.code.org/aa2f18fb77b3b96dee33b752b71f6726-image-1796258597626.43.11 PM.png" alt="Lesson 1 slide titled Meet a Data Scientist. It reads: A data scientist chooses which features matter when sorting data. In this unit, you become data scientists." style="flex: 0 1 300px; width: 300px; max-width: 100%; border: 1px solid #D3D6DA; border-radius: 6px;">
+      <div style="flex: 1 1 320px; min-width: 0; font-size: 14px; line-height: 22px;">
+        <p style="margin: 0 0 10px 0; font-size: 16px;"><strong>Career Spotlight: Data Scientist (5 minutes)</strong></p>
+        <p style="margin: 0 0 10px 0; font-size: 14px;"><strong>Say:</strong> People who build sorting systems like these as their job are called data scientists. A big part of their job is what you just did at your tables: figuring out which features matter for sorting something into the right category. For instance, a data scientist at a music streaming company asks the same question about songs: which features help predict whether a listener will skip a song? Is it the tempo? The genre? The length? Not every feature turns out to matter.</p>
+        <p style="margin: 0 0 10px 0; font-size: 14px;">In this unit, you become the data scientists.</p>
+        <p style="margin: 0 0 10px 0; font-size: 14px;"><span aria-hidden="true">💬</span> <strong>Discuss:</strong> What do you think is the hardest part of that job? Why?</p>
+      </div>
+    </div>
+  </div>
+
+From there, the role carries through the unit. In most lessons, students meet a new team with a problem to solve, and the team asks for their help as data scientists. Each team has its own question, and students use data to answer it. Some teams are based on real careers, which students meet through short videos, so they can see how the work they do in class connects to jobs in the real world.
+
+## Why Data Scientists?
+
+Taking on the data scientist role does two things:
+
+1. It gives students a reason to care about the data, because someone is counting on their answers.
+2. It puts students on the other side of the screen. Instead of just using a model, they decide what it learns from, so they're responsible for how it turns out.
+
+## What Data Scientists Do in This Unit
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0px 24px 0px; font-size: 16px;">
+  <div style="flex: 1 1 200px; border: 1px solid #D3D6DA; border-radius: 10px; padding: 12px 14px;">
+    <p style="margin: 0;"><strong>Choose the Data</strong></p>
+    <p style="margin: 4px 0 0 0;">Decide which details matter and which examples a model learns from.</p>
+  </div>
+  <div style="flex: 1 1 200px; border: 1px solid #D3D6DA; border-radius: 10px; padding: 12px 14px;">
+    <p style="margin: 0;"><strong>Build and Test</strong></p>
+    <p style="margin: 4px 0 0 0;">Make a model, check its answers, and find out where it goes wrong.</p>
+  </div>
+  <div style="flex: 1 1 200px; border: 1px solid #D3D6DA; border-radius: 10px; padding: 12px 14px;">
+    <p style="margin: 0;"><strong>Think About People</strong></p>
+    <p style="margin: 4px 0 0 0;">Ask who a model's answers affect, and who it might leave out.</p>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 24px 0px; font-size: 16px;">
+  <p style="margin: 0;"><strong>Your Role</strong></p>
+  <p style="margin: 8px 0 0 0;">You don't need to be a data scientist to teach this unit. Your job is to help students stay in the role. When a model gets something wrong, ask the question a data scientist would: "What in the data led to this?"</p>
+</div>
+
+You'll meet the real teams behind the unit's career videos in a later section.
+MARKDOWN

@@ -1,5 +1,6 @@
 require 'active_support/core_ext/numeric/time'
 require 'cdo/aws/s3'
+require 'cdo/project_json'
 require 'cdo/web_purify'
 require 'cdo/rack/request'
 require 'sinatra/base'
@@ -489,11 +490,8 @@ class FilesApi < Sinatra::Base
 
     # Don't allow project to be saved if it contains non-UTF-8 characters (causing error / project to not load when opened).
     if endpoint == 'sources'
-      # A stack of Blockly blocks saved as JSON nests two levels per block,
-      # so a stack of about 50 blocks is deeper than JSON.parse's default
-      # limit of 100.
       begin
-        body_json = JSON.parse(body, max_nesting: DCDO.get('share_filtering_blockly_json_max_depth', ShareFiltering::JSON_MAX_DEPTH))
+        body_json = ProjectJson.parse(body)
       rescue JSON::NestingError
         return file_too_large(endpoint)
       end

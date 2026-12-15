@@ -3,7 +3,6 @@ import {renderHook} from '@testing-library/react-hooks';
 import {LevelProperties} from '@cdo/apps/lab2/types';
 import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
-import {dispatchGameKey} from '@cdo/apps/p5lab/spritelab/lab2/views/playBar';
 import useLevelAnalytics from '@cdo/apps/p5lab/spritelab/lab2/views/useLevelAnalytics';
 
 const logLevelActivity = jest.fn();
@@ -14,6 +13,11 @@ jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
   __esModule: true,
   default: {sendEvent: jest.fn(), setProjectProperty: jest.fn()},
 }));
+const rememberProjectCookie = jest.fn();
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure',
+  () => ({rememberProjectCookie: () => rememberProjectCookie()})
+);
 jest.mock('@cdo/apps/util/reduxHooks', () => ({
   useAppSelector: () => 'quest-builder-2026',
 }));
@@ -91,12 +95,21 @@ describe('useLevelAnalytics', () => {
     );
   });
 
+  it('counts an on-screen key only while the game plays', () => {
+    const view = visit({playing: false});
+    view.result.current.reportButtonPress();
+    view.rerender({playing: true, enabled: true, level});
+    view.result.current.reportButtonPress();
+    view.unmount();
+    expect(sessionEnds()[0][1]).toMatchObject({buttonPressesWhilePlaying: 1});
+  });
+
   it('ends the visit with how long it took and how the game was played', () => {
     const view = visit({playing: true});
     keyboard('ArrowLeft');
     keyboard('ArrowLeft', {repeat: true});
     keyboard(' ');
-    dispatchGameKey('keydown', 'up');
+    view.result.current.reportButtonPress();
     view.result.current.reportCompleted({finish: false});
     jest.advanceTimersByTime(90_000);
     view.unmount();
@@ -175,6 +188,18 @@ describe('useLevelAnalytics', () => {
       'labContext',
       undefined
     );
+  });
+
+  it('remembers the project cookie for each level', () => {
+    rememberProjectCookie.mockClear();
+    const view = visit();
+    expect(rememberProjectCookie).toHaveBeenCalledTimes(1);
+    view.rerender({
+      playing: false,
+      enabled: true,
+      level: {...level, id: 8} as LevelProperties,
+    });
+    expect(rememberProjectCookie).toHaveBeenCalledTimes(2);
   });
 
   it('sends a reported event with the level and the value', () => {

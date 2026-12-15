@@ -3,7 +3,8 @@ class ProjectCommitsController < ApplicationController
 
   # POST /project_commits
   def create
-    _, project_id = get_storage_id_and_project_id(params[:storage_id])
+    user_storage_id, project_id = get_storage_id_and_project_id(params[:storage_id])
+    return head :forbidden unless user_id_for_storage_id(user_storage_id) == current_user.id
     # Use find_or_initialize_by to detect if this is a duplicate submission.
     project_commit = ProjectCommit.find_or_initialize_by(
       project_id: project_id,

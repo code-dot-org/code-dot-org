@@ -5,9 +5,16 @@ import {LabProps} from '@cdo/apps/lab2/types';
 import {QuizLevelProperties, QuizViewContent} from '../types';
 import {toBool} from '../utils';
 
+import {
+  QUIZ_LOAD_FAILED_REASON,
+  QUIZ_LOADING_REASON,
+  QUIZ_SAVING_REASON,
+} from './constants';
+import QuestionBankPanel from './QuestionBankPanel';
 import QuizBuilderWorkspace from './QuizBuilderWorkspace';
 import QuizConfigurationPanel from './QuizConfigurationPanel';
 import {QuizConfigurationData} from './types';
+import useQuizBuilderQuestions from './useQuizBuilderQuestions';
 
 export default function useQuizBuilderView({
   levelProperties,
@@ -25,6 +32,20 @@ export default function useQuizBuilderView({
   // The configuration as edited in the panel and the intro screen card,
   // saved with Save quiz.
   const [configDraft, setConfigDraft] = useState(savedConfig);
+  const questionsState = useQuizBuilderQuestions(levelId);
+  const quizQuestionIds = new Set(
+    questionsState.questions.map(question => question.id)
+  );
+
+  // A load replaces the layout, and a save may delete a question re-added
+  // during it, so adding waits for both.
+  const addDisabledReason = questionsState.isLoading
+    ? QUIZ_LOADING_REASON
+    : !questionsState.hasLoaded
+    ? QUIZ_LOAD_FAILED_REASON
+    : questionsState.isSavingQuiz
+    ? QUIZ_SAVING_REASON
+    : undefined;
 
   const updateConfig = (fields: Partial<QuizConfigurationData>) =>
     setConfigDraft(prev => ({...prev, ...fields}));
@@ -32,6 +53,21 @@ export default function useQuizBuilderView({
   return {
     resourcePanelProps: {
       extraTabs: [
+        {
+          id: 'questionBank',
+          title: 'Question Bank',
+          icon: 'clipboard-question',
+          content: (
+            <QuestionBankPanel
+              levelId={levelId}
+              quizQuestionIds={quizQuestionIds}
+              pageCount={questionsState.pages.length}
+              addDisabledReason={addDisabledReason}
+              refreshKey={questionsState.bankRefreshKey}
+              onAdd={questionsState.addBankQuestion}
+            />
+          ),
+        },
         {
           id: 'configuration',
           title: 'Configuration',
@@ -47,7 +83,7 @@ export default function useQuizBuilderView({
     },
     workspaceContent: (
       <QuizBuilderWorkspace
-        levelId={levelId}
+        questionsState={questionsState}
         quizTitle={configDraft.displayName || levelProperties.name}
         config={configDraft}
         savedConfig={savedConfig}

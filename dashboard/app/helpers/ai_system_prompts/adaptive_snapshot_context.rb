@@ -100,6 +100,8 @@ module AiSystemPrompts::AdaptiveSnapshotContext
     text = case question['type']
            when 'freeResponse'
              student_text(latest['text'].to_s.truncate(TEXT_LIMIT))
+           when 'scale'
+             "#{latest['value']} on a scale from #{question['min']} (#{question['lowLabel']}) to #{question['max']} (#{question['highLabel']})"
            else
              (latest['text'] || hashes(question['choices']).find {|choice| choice['id'] == latest['answerId']}&.dig('text')).to_s.truncate(TEXT_LIMIT)
            end

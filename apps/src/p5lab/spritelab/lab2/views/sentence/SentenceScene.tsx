@@ -40,6 +40,7 @@ import {
 import {createUuid} from '@cdo/apps/utils';
 
 import AnimatedSheetPreview from '../AnimatedSheetPreview';
+import reportUploadFailure from '../images/reportUploadFailure';
 import BehindTheScenes from '../images/teaching/BehindTheScenes';
 import {pickTip} from '../images/teaching/generationTips';
 import {LearningStory, storyFor} from '../images/teaching/useLearningStory';
@@ -132,7 +133,7 @@ export interface SentenceSceneParts {
   busy: boolean;
   /** Every word the sentence needs is chosen, or a prompt is typed. */
   complete: boolean;
-  panelRef: React.RefObject<HTMLElement>;
+  panelRef: React.RefCallback<HTMLElement>;
   /** The frame's contents: the generated picture, the bouncing dots while
       generating, or null before the first generation. */
   frame: React.ReactNode;
@@ -157,6 +158,8 @@ export interface SentenceSceneParts {
   /** The rating: offered while a fresh picture (or, when the level rates
       every one, any picture) is in the frame. */
   rating: {
+    /** For the "How did AI do?" group, which takes focus. */
+    ref: React.RefCallback<HTMLElement>;
     offered: boolean;
     /** The level checks for a rating: the host offers no way to dismiss. */
     required: boolean;
@@ -218,6 +221,8 @@ interface SentenceSceneProps {
   wordLayout?: WordLayout;
   /** Behind the scenes as an icon alone, for a host's header. */
   compactBehindTheScenes?: boolean;
+  /** Focus the panel when the scene first shows. */
+  focusOnOpen?: boolean;
   /** Tells the "How AI made your image" story of the picture showing,
       from Behind the scenes. */
   onTellStory?: (story: LearningStory) => void;
@@ -249,6 +254,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
   layout,
   wordLayout,
   compactBehindTheScenes,
+  focusOnOpen,
   onTellStory,
   advanced,
   imageSource = 'cached',
@@ -317,15 +323,11 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
       } catch (e) {
         console.error('Saving the image failed:', e);
         setError("Couldn't save the picture. Try again.");
-        analyticsReporter.sendEvent(
-          EVENTS.HOAI2026_IMAGE_UPLOAD_FAILED,
-          {
-            picture: 'generated',
-            reason: 'saveFailed',
-            detail: e instanceof Error ? e.message : String(e),
-          },
-          true
-        );
+        void reportUploadFailure({
+          picture: 'generated',
+          reason: 'saveFailed',
+          error: e,
+        });
         return false;
       } finally {
         setSaving(false);
@@ -602,16 +604,18 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
     : '';
 
   // The control that changed the mode unmounts with it, so focus moves to
-  // the panel; not on the first render, which is the level opening.
-  const panelRef = useRef<HTMLElement>(null);
-  const firstModeRef = useRef(true);
+  // the rating question, or else the panel. Not on the first render,
+  // unless focusOnOpen.
+  const [panelNode, panelRef] = useFollowedFocus();
+  const [ratingNode, ratingRef] = useFollowedFocus();
+  const firstModeRef = useRef(!focusOnOpen);
   useEffect(() => {
     if (firstModeRef.current) {
       firstModeRef.current = false;
       return;
     }
-    panelRef.current?.focus();
-  }, [mode]);
+    (ratingNode.current ?? panelNode.current)?.focus();
+  }, [mode, panelNode, ratingNode]);
   const status = generating
     ? 'Making your picture…'
     : showingResult
@@ -757,6 +761,7 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
         error: errorLine,
         tip: generating ? tip : null,
         rating: {
+          ref: ratingRef,
           offered: ratingOffered,
           required: ratingRequired,
           verdict,
@@ -771,5 +776,21 @@ const SentenceScene: React.FunctionComponent<SentenceSceneProps> = ({
     </>
   );
 };
+
+// The host may remount an element, as when the paint tools close; focus in
+// the old one moves to the new one.
+function useFollowedFocus() {
+  const node = useRef<HTMLElement | null>(null);
+  const hadFocus = useRef(false);
+  const ref = useCallback((next: HTMLElement | null) => {
+    if (!next) {
+      hadFocus.current = !!node.current?.contains(document.activeElement);
+    } else if (hadFocus.current) {
+      next.focus();
+    }
+    node.current = next;
+  }, []);
+  return [node, ref] as const;
+}
 
 export default SentenceScene;

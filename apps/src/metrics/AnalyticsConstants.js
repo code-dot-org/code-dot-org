@@ -824,6 +824,7 @@ const EVENTS = {
   ADAPTIVE_MULTIPLE_CHOICE_QUESTION_ANSWERED:
     'Adaptive Multiple Choice Question Answered',
   ADAPTIVE_FREE_RESPONSE_ANSWERED: 'Adaptive Free Response Answered',
+  ADAPTIVE_SCALE_QUESTION_ANSWERED: 'Adaptive Scale Question Answered',
   ADAPTIVE_FINAL_PROJECT_BUTTON_CLICKED:
     'Adaptive Final Project Button Clicked',
   ADAPTIVE_CONGRATS_LINK_CLICKED: 'Adaptive Congrats Link Clicked',

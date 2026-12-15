@@ -164,12 +164,13 @@
   }
 }
 
-// The roving tab stops need a ring that reads inside the tight grid.
+// Outside the item, past a gap of page color, so it shows over any picture.
 .worldCell:focus-visible,
 .worldPaletteItem:focus-visible {
   z-index: 1;
   outline: 2px solid var(--border-focused-primary);
-  outline-offset: -2px;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--background-neutral-primary);
 }
 
 // Visually hidden, read by screen readers (keyboard help and the action
