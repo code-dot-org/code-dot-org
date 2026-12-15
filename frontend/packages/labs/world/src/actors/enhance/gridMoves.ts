@@ -143,6 +143,18 @@ export const letsThroughEnhancement = huntRow({
   property: 'world_set_Grid_LetsThroughProperty',
 });
 
+export const goalSquareEnhancement = huntRow({
+  id: 'goal-square',
+  name: 'Is a goal for somebody',
+  description:
+    'Makes this actor a goal square: a mark that wants one kind of actor resting on it, a crate on its spot. It says “is covered” and “is uncovered” as that changes, and the game hears “all goals are covered” when the last one is. It fills nothing; things step onto it.',
+  brings: ['Is a Goal', 'a line saying who'],
+  label: 'A goal for',
+  rules: ['Grid'],
+  traits: ['Grid#IsAGoalTrait'],
+  property: 'world_set_Grid_GoalForProperty',
+});
+
 const STRIKES = 'Turn Moves#StrikesWhatItBumpsTrait';
 
 export const gridStrikesEnhancement: Enhancement = {

@@ -1,6 +1,6 @@
 // A grid step on a played game: the picture glides, the box jumps on arrival.
 
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
 import {PositionProperty, type Actor, type World} from '../../engine';
@@ -322,5 +322,69 @@ describe('a square that lets one kind through', () => {
     expect(wallsNow().length).toBe(count);
     run(world, 20);
     expect(wallsNow().length).toBe(count - 1);
+  });
+});
+
+/** A yes or no an actor holds, by the name its rule gave it. */
+const flagOf = (who: Actor, name: string): boolean =>
+  numberOf(who, name) as unknown as boolean;
+
+describe('a goal square', () => {
+  const given: readonly Given[] = [
+    [HERO, 'grid-controls'],
+    [GEM, 'can-be-pushed'],
+    [WALL, 'goal-square', 'actors/gem'],
+  ];
+
+  it('is covered by any of its kind, on arrival, and says when all are', async () => {
+    const said: string[] = [];
+    const spoke = vi
+      .spyOn(console, 'log')
+      .mockImplementation(line => said.push(String(line)));
+    const {world, hero, gems, walls} = await started(given, () => [
+      {
+        type: 'world_on_Grid_AllGoalsAreCoveredEvent',
+        next: {
+          block: {
+            type: 'world_print',
+            inputs: {
+              VALUE: {shadow: {type: 'text', fields: {TEXT: 'Solved!'}}},
+            },
+          },
+        },
+      },
+    ]);
+    const [first, second, ...rest] = gems();
+    for (const other of [first, ...rest]) {
+      put(other, -900, 900);
+    }
+    const [near, far, ...others] = walls;
+    for (const other of others) {
+      world.removeActor(other);
+    }
+    put(hero, 320, 320);
+    put(second, 320 + TILE, 320);
+    put(near, 320 + 2 * TILE, 320);
+    put(far, 320, 320 + 4 * TILE);
+    run(world, 2);
+    expect(flagOf(near, 'covered')).toBe(false);
+
+    frame(world, ['right arrow']);
+    run(world, 4);
+    expect(flagOf(near, 'covered')).toBe(false);
+    run(world, 20);
+    expect(hero.get(PositionProperty).x).toBe(320 + TILE);
+    expect(flagOf(near, 'covered')).toBe(true);
+    expect(said).not.toContain('Solved!');
+
+    put(first, 320, 320 + 4 * TILE);
+    run(world, 2);
+    expect(flagOf(far, 'covered')).toBe(true);
+    expect(said).toContain('Solved!');
+
+    put(first, -900, 900);
+    run(world, 2);
+    expect(flagOf(far, 'covered')).toBe(false);
+    spoke.mockRestore();
   });
 });

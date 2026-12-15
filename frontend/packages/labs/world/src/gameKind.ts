@@ -92,6 +92,7 @@ export const ABILITY_TAGS: Readonly<Record<string, AbilityTag>> = {
   'can-be-pushed': {group: 'things', suits: G},
   'grid-slides': {group: 'moving', suits: G},
   'lets-through': {group: 'things', suits: G},
+  'goal-square': {group: 'things', suits: G},
   'grid-strikes': {group: 'health', suits: G},
   'climbs-with-arrows': {group: 'moving', suits: S},
   'is-a-ladder': {group: 'things', suits: S},

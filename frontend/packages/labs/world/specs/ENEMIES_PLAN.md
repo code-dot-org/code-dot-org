@@ -139,8 +139,15 @@ BUILT.
   so every actor of the kind goes in after the named one is gone.
 - **Marks a Tile** (BUILT), Grid's. `is entered by ⟨what⟩` is raised on
   a marker for each square a step lands on, a slide's included. Lets
-  Through requires it. No starter ability gives it alone yet; a goal
-  square would.
+  Through and Is a Goal require it.
+- **Is a Goal** (BUILT), Grid's, `goal-square`. A square that wants one
+  kind resting on it, named as Lets Through names one and compared by
+  kind. `covered` is read-only; `is covered` and `is uncovered` are
+  raised on the change, and the rule raises `all goals are covered`
+  when the last one is. `all goals are covered?` is false with no
+  goals. An actor counts once it has arrived, not while its picture
+  crosses. It fills nothing. Its reach is half the scene editor's tile,
+  a constant: a goal is not a mover and has no tile size.
 - **`something fills ⟨across⟩ ⟨down⟩ squares over?`**, Grid's, is the
   square test as one block, asked of the mover. It leaves what it found
   in the mover's read-only `in the way`.

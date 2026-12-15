@@ -1,6 +1,7 @@
 import {StaysAcross, StaysDown} from './bounds.mjs';
 import {
   Appearance,
+  Positional,
   position,
   setDrawnOffset,
   setPosition,
@@ -42,6 +43,7 @@ import {
   vectorPlus,
   vectorTimes,
   when,
+  withTraitNear,
   yes,
 } from './dsl.mjs';
 
@@ -242,6 +244,118 @@ sieve.step('remember the kind', 'sense', [
           kindOf(firstActor(letsThrough.of(thisActor()))),
         ),
       ],
+    ],
+  ]),
+]);
+
+/**
+ * A square that wants one kind of actor resting on it.
+ *
+ * It says when it is covered and when it is not, and the rule says when
+ * every goal is: the end of a Sokoban, which a project used to count itself.
+ */
+const goal = rule
+  .trait('Is a Goal')
+  .describe('A square that wants one kind of actor resting on it.');
+goal.uses(MarksATile);
+const IsAGoal = rule.traitRef('Is a Goal');
+
+/** One of the kind it wants. Empty until something says. */
+const goalFor = goal.actor('goal for');
+/** That kind, as a name: any of the kind covers it, the named one gone or not. */
+const kindWanted = goal.string('kind wanted', '', {readonly: true});
+/** Whether one of them rests on it now. */
+const covered = goal.boolean('covered', false, {readonly: true});
+
+/** `when ⟨Mark⟩ is covered` and its other half, each said on the change. */
+const isCovered = goal.event(['is covered'], {simple: true});
+const isUncovered = goal.event(['is uncovered'], {simple: true});
+/** `when all goals are covered` — said when the last one is. */
+const allCovered = rule.event(['all goals are covered'], {simple: true});
+
+const unmet = rule.local('unmet', 'Actor');
+
+/** `all goals are covered?` — false with no goals, so nothing is won at birth. */
+rule.block({
+  returns: 'boolean',
+  description:
+    'Whether every goal square has one of the kind it wants resting on it. False when there are no goals.',
+  say: ['all goals are covered?'],
+  body: () => [
+    give(
+      both(
+        anyOf(allWithTrait(IsAGoal)),
+        not(
+          anyOf(
+            filter(unmet, {
+              from: allWithTrait(IsAGoal),
+              where: not(covered.of(unmet.get())),
+            }),
+          ),
+        ),
+      ),
+    ),
+  ],
+});
+
+goal.step('remember the kind wanted', 'sense', [
+  when([
+    [
+      anyOf(goalFor.of(thisActor())),
+      [
+        kindWanted.set(
+          thisActor(),
+          kindOf(firstActor(goalFor.of(thisActor()))),
+        ),
+      ],
+    ],
+  ]),
+]);
+
+const resting = rule.local('resting', 'Actor');
+/** Half the scene editor's tile: a goal is not a mover and has no tile size. */
+const GOAL_REACH = 16;
+
+goal.step('see what rests on it', 'react', [
+  doc(
+    'An actor crossing to a square is still on the one it left, so only what has arrived counts.',
+  ),
+  resting.let(
+    firstActor(
+      filter(resting, {
+        from: withTraitNear(
+          Positional,
+          n(GOAL_REACH),
+          vector(position.x(thisActor()), position.y(thisActor())),
+        ),
+        where: equals(kindOf(resting.get()), kindWanted.of(thisActor())),
+      }),
+    ),
+  ),
+  when([
+    [
+      both(anyOf(resting.get()), not(covered.of(thisActor()))),
+      [
+        covered.set(thisActor(), yes()),
+        isCovered({}, thisActor()),
+        when([
+          [
+            not(
+              anyOf(
+                filter(unmet, {
+                  from: allWithTrait(IsAGoal),
+                  where: not(covered.of(unmet.get())),
+                }),
+              ),
+            ),
+            [allCovered({})],
+          ],
+        ]),
+      ],
+    ],
+    [
+      both(not(anyOf(resting.get())), covered.of(thisActor())),
+      [covered.set(thisActor(), no()), isUncovered({}, thisActor())],
     ],
   ]),
 ]);

@@ -97,6 +97,7 @@ import {gameGravityEnhancement} from './gameGravity';
 import {
   canBePushedEnhancement,
   fillsATileEnhancement,
+  goalSquareEnhancement,
   gridBeatEnhancement,
   gridControlsEnhancement,
   gridSlidesEnhancement,
@@ -328,6 +329,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       fillsATileEnhancement,
       canBePushedEnhancement,
       letsThroughEnhancement,
+      goalSquareEnhancement,
       gridSlidesEnhancement,
       climbArrowsEnhancement,
       // …and what it climbs (`ladder`).

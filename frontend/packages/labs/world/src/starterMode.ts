@@ -303,6 +303,14 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'grid',
   },
   {
+    id: 'goal-square',
+    sentence: 'Is a goal for',
+    told: whom => `Is a goal for ${whom}`,
+    question: 'A goal for whom?',
+    about: 'It says when one of them rests on it, and when all goals have one.',
+    demo: 'grid',
+  },
+  {
     id: 'grid-slides',
     sentence: 'Slides until something stops it',
     about: 'Each step carries on in a straight line, like on ice.',
