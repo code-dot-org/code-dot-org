@@ -10,7 +10,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-13 19:57:13 UTC",
+    "serialized_at": "2026-12-15 15:56:31 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -171,7 +171,7 @@
       "has_lesson_plan": true,
       "relative_position": 8,
       "properties": {
-        "overview": "### \n\n**How can one line of logic capture a decision with several requirements?**\n\nStudents write their own compound Boolean expressions from scratch for the first time, moving from short console scenarios into a shared Password Checker project that combines `and`, `or`, `not`, and `len()`. Along the way, a classic bug — writing an exclusion rule with `or` instead of `and` — surfaces naturally in both the console work and the Password Checker, giving students a concrete misconception to test against rather than an abstract warning.",
+        "overview": "### \n\n**How can one line of logic capture a decision with several requirements?**\n\nStudents write their own compound Boolean expressions for the first time today, combining and, or, not, and len(). They start by brainstorming everyday decisions that need more than one condition, then move from short console scenarios into building a full Password Checker, get quick peer feedback on their logic, and finish with two Check for Understanding levels.",
         "student_overview": "**How can one line of logic capture a decision with several requirements?**\n\nYou write your own Python code using `and`, `or`, and `not` to build a Password Checker and a few other true-or-false decisions, testing your rules to make sure they actually work the way you intend. Along the way, you watch for a sneaky bug that can make a password rule accept things it shouldn’t."
       },
       "seeding_key": {
@@ -528,6 +528,9 @@
       "has_lesson_plan": true,
       "relative_position": 28,
       "properties": {
+        "overview": "**How does a program decide what to recommend, and when can a rule change that decision?**\n\nOver three days, students design, build, and test a Recommender, a Python program that asks a user three questions and shows one recommendation on a Theater card. On Day 1, students choose a low-stakes topic, write their questions and a nested decision tree, add an override rule that gets the last word, and sketch the logic as a flowchart. On Day 2, they turn the plan into code with a loop that re-asks until each answer is valid, then use AI Tutor to build a card and decide what to keep, change, or reject. On Day 3, they test every path, trade seats to try to break a partner's program, fix what they find, and reflect on their work. The plan, the logic, and the decisions about AI Tutor's help stay the student's.",
+        "preparation": "**Day 1**\n\n- Print one Recommender Project Rubric for each student.\n- Read the rubric so you can point out its six rows when students look at it.\n- Run the demo Recommender once so you know what students are aiming for.\n\n**Day 2**\n\n- Try one AI Tutor request for the card yourself, so you know what a Theater card looks like and what students might ask for.\n\n**Day 3**\n\n- Decide the partner pairs before class, since each student tests a partner's program.\n- Have a few extra rubrics ready for students who need a new copy.\n- Check the **\"Teacher's Lounge\"** forum for verified teachers to find additional strategies or resources shared by fellow teachers",
+        "student_overview": "**How does a program decide what to recommend, and when can a rule change that decision?**\n\nEvery app that suggests a song, a show, or a snack is making a decision about you. In this project, you build your own: a Recommender that asks someone three questions, picks one recommendation just for them, and shows it on a card you design with AI Tutor. You plan it on Day 1, build it on Day 2, and test it, try to break it, and fix it on Day 3."
       },
       "seeding_key": {
         "lesson.key": "lesson-26",
@@ -1679,9 +1682,39 @@
       "key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b",
       "position": 1,
       "properties": {
+        "duration": 45,
+        "name": "Day 1"
       },
       "seeding_key": {
         "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b",
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28"
+      }
+    },
+    {
+      "key": "a432a85b-d925-4d63-8b56-6c254ee87838",
+      "position": 2,
+      "properties": {
+        "duration": 45,
+        "name": "Day 2"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838",
+        "lesson.key": "lesson-26",
+        "lesson_group.key": "",
+        "script.name": "csp-unit2-dev-27-28"
+      }
+    },
+    {
+      "key": "47733444-fd00-4eee-8cd2-d9a68414a493",
+      "position": 3,
+      "properties": {
+        "duration": 45,
+        "name": "Day 3"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493",
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28"
@@ -3766,11 +3799,11 @@
       "key": "667e7271-618f-48a9-89ff-52a563d23da4",
       "position": 3,
       "properties": {
-        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- *What did you notice about the code in these programs?*\n- *What do you wonder about the code in these programs?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students notice that True and True isn’t “more true” than a single True, that False or False is the one case where or doesn’t rescue the result, and that not simply flips one value. From the Neighborhood level, surface that can_move() and has_paint() can each change value between the first check and the ready calculation — push students to identify which one flipped and why. Students may also wonder why on_something came out True from is_on_paint() alone, with is_on_bucket() sitting right there as False.",
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- *What did you notice about the code in these programs?*\n- *What do you wonder about the code in these programs?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students notice that `True` or `True` isn't \"more true\" than a single `True`, that `False` or `False` is the only way an or expression evaluates to `False`, and that `not` simply flips one value. From the Neighborhood level, surface that `can_move()` and `has_paint()` can each change value between the first check and the ready calculation; push students to identify which one flipped and why. Students may also wonder why `on_something` came out `True` from `is_on_paint()` alone, with `is_on_bucket()` sitting right there as `False`.",
         "tips": [
           {
             "type": "teachingTip",
-            "markdown": "These open-ended prompts work because almost any observation is a valid answer — there’s no wrong “notice.” If the room is quiet, start with something low-stakes like “What’s something that got printed to the console in either program?” — any answer a student gives is already a Boolean value or tied to one, which makes it easy to follow up with “was that the result you expected?”"
+            "markdown": "These open-ended prompts work because almost any observation is a valid answer, so there's no wrong \"notice.\" If the room is quiet, start with something low-stakes like \"What's something that got printed to the console in either program?\" Any answer a student gives is already a Boolean value or tied to one, which makes it easy to follow up with \"was that the result you expected?\""
           }
         ]
       },
@@ -5746,11 +5779,11 @@
       "key": "1c5ed791-db4e-4d3f-914e-fc430e70b1b6",
       "position": 24,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Give students a moment to answer silently on their own — thumbs up/down/sideways for A–D, or write their choice in their Unit Guide. Then have them turn and discuss with a neighbor (or open to the whole class) before clicking the animated slide to reveal the correct answer.",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Give students a moment to answer silently on their own: hold up 1–4 fingers for A–D, or write their choice in their Unit Guide. Then have them turn and discuss with a neighbor (or open to the whole class) before clicking the animated slide to reveal the correct answer.",
         "tips": [
           {
             "type": "assessmentOpportunity",
-            "markdown": "This checks whether students can identify which of the three parts of a loop is responsible for a specific failure — here, an infinite loop caused by a missing update. If students pick A or B, they likely know the three-part vocabulary but haven’t connected each part to what it actually does in the code — revisit the Three Parts slide and have them point to where each part would appear in this specific loop (there’s no line updating **count**, which is what distinguishes this from the Initialization or Condition Check being at fault). If students pick D, they’re missing that a loop with no update runs forever rather than running a fixed number of times — walk back to the infinite-loop activity from earlier in the lesson and re-run that program to show the robot never stops."
+            "markdown": "This checks whether students can identify which of the three parts of a loop is responsible for a specific failure: here, an infinite loop caused by a missing update. If students pick A or B, they likely know the three-part vocabulary but haven't connected each part to what it actually does in the code. Revisit the Three Parts slide and have them point to where each part would appear in this specific loop (there's no line updating count, which is what distinguishes this from the Initialization or Condition Check being at fault). If students pick D, they're missing that a loop with no update runs forever rather than running a fixed number of times. Walk back to the infinite-loop activity from earlier in the lesson and re-run that program to show the robot never stops.\n"
           },
           {
             "type": "teachingTip",
@@ -5767,11 +5800,11 @@
       "key": "6f1b3223-ef8d-4385-8b2b-502df152d48a",
       "position": 25,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Give students another moment to answer silently on their own — thumbs up/down/sideways for A–D, or in their Unit Guide. Have them discuss with a neighbor before revealing the answer.",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Give students another moment to answer silently on their own: hold up 1–4 fingers for A–D, or write in their Unit Guide. Have them discuss with a neighbor before revealing the answer.",
         "tips": [
           {
             "type": "assessmentOpportunity",
-            "markdown": "This checks whether students can accurately trace a loop’s counting variable through to its final value. If students pick A (2), they’re likely stopping the trace one round early — probably not counting the final round where **steps** becomes 3 and the condition then evaluates to false. If students pick C (4), they’re likely assuming the update runs one extra time after the loop exits, rather than understanding the loop stops as soon as the condition check fails — the update inside the loop body never executes on that final check. If students pick D (0), they likely think **steps** resets at the end rather than persisting at its final value — walk back to Round 5 from the earlier trace and point out that **steps** holds its value once the loop exits; nothing resets it."
+            "markdown": "This checks whether students can accurately trace a loop's counting variable through to its final value. If students pick A (2), they're likely stopping the trace one round early, probably not counting the final round where **steps** becomes 3 and the condition then evaluates to false. If students pick C (4), they're likely assuming the update runs one extra time after the loop exits, rather than understanding the loop stops as soon as the condition check fails: the update inside the loop body never executes on that final check. If students pick D (0), they likely think **steps** resets at the end rather than persisting at its final value. Walk back to Round 5 from the earlier trace and point out that steps holds its value once the loop exits; nothing resets it."
           }
         ]
       },
@@ -5784,11 +5817,11 @@
       "key": "78246da6-f60b-4d5a-b99a-46074cab2547",
       "position": 26,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Give students one more moment to answer silently on their own — thumbs up/down/sideways for A–D, or in their Unit Guide. Have them discuss with a neighbor before revealing the answer.",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Give students one more moment to answer silently on their own: hold up 1–4 fingers for A–D, or write in their Unit Guide. Have them discuss with a neighbor before revealing the answer.",
         "tips": [
           {
             "type": "assessmentOpportunity",
-            "markdown": "This checks whether students can accurately convert a while loop into its for-loop equivalent — the core skill from the While→For fold. If most students pick A, they’re likely miscounting how many times the loop body runs for a given condition (reading **count < 6** as “6 passes” incorrectly, or similar off-by-one confusion) — revisit the Round 1–5 trace and count the actual passes together. If students pick C or D, they’re treating the three-argument **range()** form as a pattern to match rather than values to verify — have them re-trace the original while loop’s initialization and update lines and confirm those values against the **range()** arguments before choosing."
+            "markdown": "This checks whether students can accurately convert a while loop into its for-loop equivalent: the core skill from the While→For fold. If most students pick A, they're likely miscounting how many times the loop body runs for a given condition (reading **count < 6** as \"6 passes\" incorrectly, or similar off-by-one confusion). Revisit the Round 1–5 trace and count the actual passes together. If students pick C or D, they're treating the three-argument **range()** form as a pattern to match rather than values to verify. Have them re-trace the original while loop's initialization and update lines and confirm those values against the **range()** arguments before choosing."
           }
         ]
       },
@@ -5845,7 +5878,7 @@
       "key": "c33405e7-111a-468b-a3e7-517be291b56b",
       "position": 1,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Have students recall the three parts of the while loop they traced by hand in Lesson 16, and start predicting what that same loop looks like written as real code, before diving into today's levels.\n\n<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- *Think back to the loop you traced on your game board last class. What were its three parts?*\n- *How do you think that same loop looks written as real code today?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should recall the three parts from yesterday's trace — a starting value, a condition, and an update — using **steps =** 0, **steps <** 4, and **steps = steps +** 1 as the concrete example if needed. For the second question, listen for any guess at what the syntax might look like; there's no need to confirm or correct guesses here, since today's levels and direct instruction show the real syntax directly."
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Have students recall the three parts of the while loop they traced by hand in Lesson 16, and start predicting what that same loop looks like written as real code, before diving into today's levels.\n\n<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- *Think back to the loop you traced on your game board last class. What were its three parts?*\n- *Why did this loop stop after exactly 4 steps?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should recall the three parts from yesterday's trace: a starting value, a condition, and an update, using **steps = 0**, **steps < 4**, and **steps = steps + 1** as shown on the slide. For the second question, listen for students connecting the stop to the condition becoming False (steps reaching 4), which previews today's focus on how while loops decide when to stop."
       },
       "seeding_key": {
         "activity_section.key": "c33405e7-111a-468b-a3e7-517be291b56b",
@@ -7910,10 +7943,186 @@
       }
     },
     {
-      "key": "a6ea5cd0-b5b9-424c-afea-81183301ea74",
+      "key": "f28ead96-2081-4f0f-a3b9-acb9f02e8913",
       "position": 1,
       "properties": {
-        "progression_name": "Plan"
+        "duration": "5",
+        "name": "Warm Up"
+      },
+      "seeding_key": {
+        "activity_section.key": "f28ead96-2081-4f0f-a3b9-acb9f02e8913",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "8a5e42ee-2f0e-4c2d-bd3f-95d8f41e8693",
+      "position": 2,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- *What is an app that recommended something to you?*\n- *What did it need to know about you to choose it?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students name a specific piece of information an app could use (what they watched, how long they listened, where they are), not just \"it knows me.\" That information is what a Recommender's questions have to collect."
+      },
+      "seeding_key": {
+        "activity_section.key": "8a5e42ee-2f0e-4c2d-bd3f-95d8f41e8693",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "ba77334a-3d77-45ec-88cd-f427ba6b4ac5",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the lesson objectives."
+      },
+      "seeding_key": {
+        "activity_section.key": "ba77334a-3d77-45ec-88cd-f427ba6b4ac5",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "3bb839b2-6624-472e-b91e-d6e4410859ae",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the Question of the Day."
+      },
+      "seeding_key": {
+        "activity_section.key": "3bb839b2-6624-472e-b91e-d6e4410859ae",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "36a6a37e-c46b-4512-ad4c-e939b7cd8afd",
+      "position": 5,
+      "properties": {
+        "duration": "35",
+        "name": "Activity"
+      },
+      "seeding_key": {
+        "activity_section.key": "36a6a37e-c46b-4512-ad4c-e939b7cd8afd",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "437d2828-be3d-457f-a489-cc219f1fb10f",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Students learn what the Recommender project asks of them and how it will be assessed before they plan, so they can plan toward the rubric.\n\n<i class=\"fa fa-file-text-o\" aria-hidden=\"true\"></i> **Distribute:** Give each student a copy of the Recommender Project Rubric.",
+        "duration": "10",
+        "name": "Project Rubric"
+      },
+      "seeding_key": {
+        "activity_section.key": "437d2828-be3d-457f-a489-cc219f1fb10f",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "3418fae6-54ce-44f6-b8f9-12a1cab6bb24",
+      "position": 7,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the project goals."
+      },
+      "seeding_key": {
+        "activity_section.key": "3418fae6-54ce-44f6-b8f9-12a1cab6bb24",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "b021c0c3-898e-4332-8f37-2885c77cbfad",
+      "position": 8,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Direct students to read the project rubric."
+      },
+      "seeding_key": {
+        "activity_section.key": "b021c0c3-898e-4332-8f37-2885c77cbfad",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "1e098dfa-cfb2-44be-90f6-4d281e0d5d43",
+      "position": 9,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- *What do you notice about the rubric?*\n- *What does success look like for this project?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students name specific requirements they see on the rubric, such as the three required questions, the override rule, checking every answer, and the card, not just \"it's a lot.\" They should leave seeing the rubric as a checklist they can plan against. If students name only one or two, ask, \"Which of these would you build first, and why?\""
+      },
+      "seeding_key": {
+        "activity_section.key": "1e098dfa-cfb2-44be-90f6-4d281e0d5d43",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "a1c9d701-1d20-4860-abdb-0e72476b04fb",
+      "position": 10,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the milestone structure of the project. Explain that the Recommender Project is divided into three milestones. Preview the journey students will take: planning on Day 1, building their program and Theater cards with AI Tutor on Day 2, then testing, fixing, and reflecting on Day 3.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Remind students that milestones help them manage time and track progress, just like in real design and development projects. Encourage them to think of each milestone as a \"checkpoint\" to reflect on what's working, what needs improvement, and how their design fits their user and purpose."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "a1c9d701-1d20-4860-abdb-0e72476b04fb",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "f12e14a7-096e-49a6-bc86-fb718f112a05",
+      "position": 11,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Students read a finished nested decision tree with an override rule and predict what it recommends before they plan their own.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Explain that this is part of a Recommender that picks a weekend activity. It decides with a tree, and then an override rule gets the last word. Have students write down a prediction for both people: calm, 5 friends, not raining; and active, 5 friends, raining. Give them about two minutes.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for students tracing the tree first (energy, then friends) and only then reading the override. The second person catches students who stop at the tree.",
+        "duration": "5",
+        "name": "Predict and Run"
+      },
+      "seeding_key": {
+        "activity_section.key": "f12e14a7-096e-49a6-bc86-fb718f112a05",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "aeda03a7-265e-419d-a230-7ac61deda9eb",
+      "position": 12,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Show the screenshots of the program's output for each person. Have students compare the output with their predictions.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "For calm, 5 friends, not raining, the output is \"Board game!\" For active, 5 friends, raining, the tree picks \"Soccer!\" and the override changes it to \"Dance party!\" If a student predicted \"Soccer!\", ask which part of the code they stopped reading."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "aeda03a7-265e-419d-a230-7ac61deda9eb",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "4179db9a-0f03-4254-b6ca-3235f2fd3644",
+      "position": 13,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Show the program again with the override highlighted. Have students review the line of code that changed one of the recommendations.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Ask students to say aloud why the override runs after the tree."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "4179db9a-0f03-4254-b6ca-3235f2fd3644",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "a6ea5cd0-b5b9-424c-afea-81183301ea74",
+      "position": 14,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Students plan a Recommender for a user they choose, then sketch its decision tree as a flowchart that includes an override rule.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 28, Levels 1 and 2.\n- **Level 1:** Plan the questions, decision tree, and override rule.\n- **Level 2:** Sketch the Recommender as a flowchart.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for whether students:\n- write a word question, a number question, and a limit question with valid answers\n- plan a tree where every path ends in one recommendation\n- write an override rule that can actually change the tree's result\n- Ask: \"What does your override rule change, and why does it come after the tree?\"",
+        "duration": "20",
+        "name": "Plan Your Recommender",
+        "progression_name": "Plan Your Recommender",
+        "tips": [
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Use these levels with the rubric to check all three objectives. Students should be able to show you a question with valid answers, a tree that ends every path in one recommendation, and an override rule on their flowchart."
+          }
+        ]
       },
       "seeding_key": {
         "activity_section.key": "a6ea5cd0-b5b9-424c-afea-81183301ea74",
@@ -7921,36 +8130,354 @@
       }
     },
     {
-      "key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04",
+      "key": "7c2bb014-c6ef-4341-bdc9-8fb82413bd1b",
+      "position": 15,
+      "properties": {
+        "duration": "5",
+        "name": "Wrap Up"
+      },
+      "seeding_key": {
+        "activity_section.key": "7c2bb014-c6ef-4341-bdc9-8fb82413bd1b",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "97e7d9d0-73bd-4589-92b0-7cb5bbf885aa",
+      "position": 16,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives."
+      },
+      "seeding_key": {
+        "activity_section.key": "97e7d9d0-73bd-4589-92b0-7cb5bbf885aa",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "493124d7-24ad-429b-afee-5d444da529e7",
+      "position": 17,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to just think about what they learned today."
+      },
+      "seeding_key": {
+        "activity_section.key": "493124d7-24ad-429b-afee-5d444da529e7",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "d76e204f-b56a-4a1e-aa68-f6620072210e",
+      "position": 18,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- *What does your override rule change?*\n- *Why does the override come after the decision tree?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students name a specific condition from their own plan, not just \"if something is bad,\" and explain that the override runs last so it can replace whatever the tree picked, like the rain override in the weekend demo."
+      },
+      "seeding_key": {
+        "activity_section.key": "d76e204f-b56a-4a1e-aa68-f6620072210e",
+        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+      }
+    },
+    {
+      "key": "576f4889-f54d-44de-a742-98905ff25367",
+      "position": 1,
+      "properties": {
+        "duration": "5",
+        "name": "Warm Up"
+      },
+      "seeding_key": {
+        "activity_section.key": "576f4889-f54d-44de-a742-98905ff25367",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "8cc5e357-7296-4a1b-96c5-089ded73fd1f",
       "position": 2,
       "properties": {
-        "progression_name": "Make"
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the console block first. Give students a moment to read it. Then click the animated slide to display the discussion prompts.\n- *What is wrong with the last answer?*\n- *What should the program do next?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students notice that 50 is outside 1 to 8 and say the program should ask again instead of using the answer. That re-asking is the loop they build today."
       },
       "seeding_key": {
-        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04",
-        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+        "activity_section.key": "8cc5e357-7296-4a1b-96c5-089ded73fd1f",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
       }
     },
     {
-      "key": "4f1b384c-1e78-4f82-a557-4ce17a3916d6",
+      "key": "96d10173-a893-462a-a3a4-2860e7b7e00b",
       "position": 3,
       "properties": {
-        "progression_name": "Test"
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the lesson objectives."
       },
       "seeding_key": {
-        "activity_section.key": "4f1b384c-1e78-4f82-a557-4ce17a3916d6",
-        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+        "activity_section.key": "96d10173-a893-462a-a3a4-2860e7b7e00b",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
       }
     },
     {
-      "key": "60a07423-afd3-4209-b83e-05f9dd72d1eb",
+      "key": "1094e600-ad3a-47df-95f1-0799e0721413",
       "position": 4,
       "properties": {
-        "progression_name": "Reflect"
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the Question of the Day."
       },
       "seeding_key": {
-        "activity_section.key": "60a07423-afd3-4209-b83e-05f9dd72d1eb",
-        "lesson_activity.key": "6629658e-70c0-4d93-b9db-d6bb8c16ad2b"
+        "activity_section.key": "1094e600-ad3a-47df-95f1-0799e0721413",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "943d3452-e5b5-46ae-bedb-9b1eef7068f2",
+      "position": 5,
+      "properties": {
+        "duration": "35",
+        "name": "Activity"
+      },
+      "seeding_key": {
+        "activity_section.key": "943d3452-e5b5-46ae-bedb-9b1eef7068f2",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "2605ea96-46e1-42e0-8ca4-2acee0875357",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Students turn their plan into a working program with a loop on every question, a nested decision tree, and an override rule.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 28, Level 3. Students build from their recommender_plan.txt.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for whether students:\n- run their program after each section instead of writing everything first (a program with only the word question and its loop is a good first checkpoint)\n- write a loop that asks again until each answer is valid\n- build a nested tree that matches MY TREE IN WORDS\n- write an override with and that changes the recommendation",
+        "duration": "20",
+        "name": "Build Your Recommender",
+        "progression_name": "Build Your Recommender",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "If a student's word loop never ends, have them plug in one valid word and read each half of the loop condition aloud. A condition like \"not calm or not active\" is True for every word, because no word can be both."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "2605ea96-46e1-42e0-8ca4-2acee0875357",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "992b3c19-0001-4a7b-b70f-c65231a0cf91",
+      "position": 7,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the card first and give students a moment to look. Then click the animated slide to display the discussion prompts.\n- What is wrong with this card?\n- What would you tell AI Tutor to change?\n- What would you check before you accept new code?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students say exactly what they see (\"the stripes cover the words\") instead of \"it looks bad,\" and name checks like running the code and making sure their own words are still there. That is the routine they use in Level 4."
+      },
+      "seeding_key": {
+        "activity_section.key": "992b3c19-0001-4a7b-b70f-c65231a0cf91",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "fa512b34-4523-40cc-a133-af3315713d8c",
+      "position": 8,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Students use AI Tutor to build a Theater card that looks different for at least two of their recommendations, and they decide what to keep, change, or reject.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 28, Level 4. Students work in the same program they built in Level 3.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for whether students:\n- ask AI Tutor for one look in each request\n- run AI Tutor's code before they accept it\n- check that their own title and footer words are still there\n- fill out What I kept, changed, or rejected in MY AI PLAN",
+        "duration": "15",
+        "name": "Add Your Card",
+        "progression_name": "Add Your Card",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "If a student's card code gets cut off, ask how many looks they asked for in that request. Have them ask for one look at a time."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "fa512b34-4523-40cc-a133-af3315713d8c",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "28e57751-0956-44ff-a089-08f04ed78fd1",
+      "position": 9,
+      "properties": {
+        "duration": "5",
+        "name": "Wrap Up"
+      },
+      "seeding_key": {
+        "activity_section.key": "28e57751-0956-44ff-a089-08f04ed78fd1",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "ad92a5e6-773a-4cbc-8f45-3a79cf0081bc",
+      "position": 10,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives."
+      },
+      "seeding_key": {
+        "activity_section.key": "ad92a5e6-773a-4cbc-8f45-3a79cf0081bc",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "a7f9d27c-d541-493d-8cc6-29dca28be03e",
+      "position": 11,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to just think about what they learned today."
+      },
+      "seeding_key": {
+        "activity_section.key": "a7f9d27c-d541-493d-8cc6-29dca28be03e",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "1245973c-122e-4d3a-9d9e-e701b518dc93",
+      "position": 12,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n- What did your program do when you typed an answer that is not valid?\n- What did you keep, change, or reject from AI Tutor, and why?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students describe something specific from their own work, like the invalid answer they tried and how their loop responded, or the card look they rejected and what they saw wrong with it."
+      },
+      "seeding_key": {
+        "activity_section.key": "1245973c-122e-4d3a-9d9e-e701b518dc93",
+        "lesson_activity.key": "a432a85b-d925-4d63-8b56-6c254ee87838"
+      }
+    },
+    {
+      "key": "0860704b-dc81-495e-b504-ae2c6bd4ddbf",
+      "position": 1,
+      "properties": {
+        "duration": "5",
+        "name": "Warm Up"
+      },
+      "seeding_key": {
+        "activity_section.key": "0860704b-dc81-495e-b504-ae2c6bd4ddbf",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "c8557f05-e8c2-4767-9b5d-89030eed93e9",
+      "position": 2,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the code and give students a moment to read it. Then click the animated slide to display the second prompt.\n- *Which recommendation can this program never give?*\n- *How would a test show you?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students notice that any number over 2 already matches the second condition, so \"Movie night!\" can never run, and that a test with 7 friends would show it. This is the testing they do today: every recommendation the tree can give, not only the ones they expect."
+      },
+      "seeding_key": {
+        "activity_section.key": "c8557f05-e8c2-4767-9b5d-89030eed93e9",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "a9fd8dcc-b39b-4315-a974-ea3779e4e685",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the lesson objectives."
+      },
+      "seeding_key": {
+        "activity_section.key": "a9fd8dcc-b39b-4315-a974-ea3779e4e685",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "a537ac90-c8a5-478b-934e-67a75cc37118",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the Question of the Day."
+      },
+      "seeding_key": {
+        "activity_section.key": "a537ac90-c8a5-478b-934e-67a75cc37118",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "43dd54cf-7643-40f3-90dd-d0bd9d52c002",
+      "position": 5,
+      "properties": {
+        "duration": "35",
+        "name": "Activity"
+      },
+      "seeding_key": {
+        "activity_section.key": "43dd54cf-7643-40f3-90dd-d0bd9d52c002",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "055e6097-35cd-48c9-a886-31b0b96deaf3",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Students test every path in their own program, fix what they find, and then try to break a partner's program with sneaky inputs.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 28, Level 5. Students record their tests in recommender_review.txt.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for whether students:\n- predict the result before they run each test\n- test every recommendation their tree can give, not only the ones they expect\n- test the override both ways, once where it should change the recommendation and once where it should not\n- test the lowest and highest valid numbers and one just outside each\n- try sneaky inputs on a partner's program, like a word that is almost valid\n- check their finished program against the Project Rubric",
+        "duration": "25",
+        "name": "Test and Revise Your Recommender",
+        "progression_name": "Test and Revise Your Recommender",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "If a partner finds a crash by typing a letter where a number belongs, remind them that Level 5 skips that test for now. Ask them to try a number just outside the range instead."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "055e6097-35cd-48c9-a886-31b0b96deaf3",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "a2ba3cf0-8a7a-4f5a-a8f6-03a5aed53510",
+      "position": 7,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the two answers and give students a moment to read them. Then click the animated slide to display the discussion prompt.\n- *Which answer shows what a test taught the student?*\n- *What makes it specific?*\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students notice that Answer B names a specific test, what it showed, and what changed, which is what Level 6 asks for. They use that to check their own answers."
+      },
+      "seeding_key": {
+        "activity_section.key": "a2ba3cf0-8a7a-4f5a-a8f6-03a5aed53510",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "c7314b26-8722-4bdd-a3ba-2940d18358b0",
+      "position": 8,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** Students look back at their own plan, tests, and AI Tutor use to explain what shaped their Recommender.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 28, Level 6. Students answer three free response questions.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for whether students:\n- name their own override rule and say why it comes after the tree\n- name a specific test and what they changed because of it\n- name something they kept, changed, or rejected from AI Tutor, and what they will check next time",
+        "duration": "10",
+        "name": "Reflect on Your Recommender",
+        "progression_name": "Reflect on Your Recommender",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "If a student writes \"it worked\" or \"it was fine,\" ask them to open MY TESTING and point to one test that showed them something."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "c7314b26-8722-4bdd-a3ba-2940d18358b0",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "60b459fd-9534-43a7-9897-f5b2962cd213",
+      "position": 9,
+      "properties": {
+        "duration": "5",
+        "name": "Wrap Up"
+      },
+      "seeding_key": {
+        "activity_section.key": "60b459fd-9534-43a7-9897-f5b2962cd213",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "79f2a756-85e9-490e-846c-b105e936eecb",
+      "position": 10,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives."
+      },
+      "seeding_key": {
+        "activity_section.key": "79f2a756-85e9-490e-846c-b105e936eecb",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "489b54ca-e1f3-4772-b9a0-1f73aa2c3302",
+      "position": 11,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to just think about what they learned today."
+      },
+      "seeding_key": {
+        "activity_section.key": "489b54ca-e1f3-4772-b9a0-1f73aa2c3302",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
+      }
+    },
+    {
+      "key": "9cf6271c-58b4-4aee-9f0b-aa4e54cbb467",
+      "position": 12,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the second prompt.\n- What did a test show you that you did not expect?\n- What did your partner's test show you about your program?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students name a specific test, like an override answer that did not change the recommendation or a number just outside their range, and what they changed because of it."
+      },
+      "seeding_key": {
+        "activity_section.key": "9cf6271c-58b4-4aee-9f0b-aa4e54cbb467",
+        "lesson_activity.key": "47733444-fd00-4eee-8cd2-d9a68414a493"
       }
     },
     {
@@ -9841,7 +10368,7 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "progression": "Plan"
+        "progression": "Plan Your Recommender"
       },
       "bonus": false,
       "seeding_key": {
@@ -9863,7 +10390,7 @@
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
-        "progression": "Plan"
+        "progression": "Plan Your Recommender"
       },
       "bonus": false,
       "seeding_key": {
@@ -9885,7 +10412,7 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "progression": "Make"
+        "progression": "Build Your Recommender"
       },
       "bonus": false,
       "seeding_key": {
@@ -9895,7 +10422,7 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
+        "activity_section.key": "2605ea96-46e1-42e0-8ca4-2acee0875357"
       },
       "level_keys": [
         "csp-unit2-lesson28-make-recommender_27_28"
@@ -9904,10 +10431,10 @@
     {
       "chapter": 89,
       "position": 4,
-      "activity_section_position": 2,
+      "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "progression": "Make"
+        "progression": "Add Your Card"
       },
       "bonus": false,
       "seeding_key": {
@@ -9917,7 +10444,7 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
+        "activity_section.key": "fa512b34-4523-40cc-a133-af3315713d8c"
       },
       "level_keys": [
         "csp-unit2-lesson28-make-recommender-card_27_28"
@@ -9929,7 +10456,7 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "progression": "Test"
+        "progression": "Test and Revise Your Recommender"
       },
       "bonus": false,
       "seeding_key": {
@@ -9939,7 +10466,7 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "4f1b384c-1e78-4f82-a557-4ce17a3916d6"
+        "activity_section.key": "055e6097-35cd-48c9-a886-31b0b96deaf3"
       },
       "level_keys": [
         "csp-unit2-lesson28-test-recommender_27_28"
@@ -9951,7 +10478,7 @@
       "activity_section_position": 1,
       "assessment": true,
       "properties": {
-        "progression": "Reflect"
+        "progression": "Reflect on Your Recommender"
       },
       "bonus": false,
       "seeding_key": {
@@ -9961,7 +10488,7 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "60a07423-afd3-4209-b83e-05f9dd72d1eb"
+        "activity_section.key": "c7314b26-8722-4bdd-a3ba-2940d18358b0"
       },
       "level_keys": [
         "csp-unit2-lesson28-reflect-recommender-v2_27_28"
@@ -11022,7 +11549,7 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
+        "activity_section.key": "2605ea96-46e1-42e0-8ca4-2acee0875357"
       }
     },
     {
@@ -11034,7 +11561,7 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "ae1a21b4-71b7-4fc1-a918-89d98d2b4f04"
+        "activity_section.key": "fa512b34-4523-40cc-a133-af3315713d8c"
       }
     },
     {
@@ -11046,7 +11573,7 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "4f1b384c-1e78-4f82-a557-4ce17a3916d6"
+        "activity_section.key": "055e6097-35cd-48c9-a886-31b0b96deaf3"
       }
     },
     {
@@ -11058,11 +11585,24 @@
         "lesson.key": "lesson-26",
         "lesson_group.key": "",
         "script.name": "csp-unit2-dev-27-28",
-        "activity_section.key": "60a07423-afd3-4209-b83e-05f9dd72d1eb"
+        "activity_section.key": "c7314b26-8722-4bdd-a3ba-2940d18358b0"
       }
     }
   ],
   "resources": [
+    {
+      "name": "[KEY] Unit 2 Unit Guide",
+      "url": "https://docs.google.com/document/d/16fn7H2kGPACArpadf7x4qVxXRNDAMkgZbMvJcvcN4Rk/edit?usp=drive_link",
+      "key": "_key_unit_2_unit_guide",
+      "properties": {
+        "audience": "Verified Teacher",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Answer Key"
+      },
+      "seeding_key": {
+        "resource.key": "_key_unit_2_unit_guide"
+      }
+    },
     {
       "name": "AI Lab Day 1",
       "url": "https://docs.google.com/presentation/d/148JZNw_oSYUJmVa1zSiGvtBFV9hdPosCRI7tv7zjGJo/edit?usp=sharing",
@@ -11408,6 +11948,20 @@
       }
     },
     {
+      "name": "Iteration Game Board and Pieces",
+      "url": "https://docs.google.com/document/d/1k4n6cWpLYUoMDoaY7LZbiP1YS5_aNxtr7XQt6Zsky5Q/edit?usp=sharing",
+      "key": "iteration_game_board",
+      "properties": {
+        "audience": "Student",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
+        "type": "Handout"
+      },
+      "seeding_key": {
+        "resource.key": "iteration_game_board"
+      }
+    },
+    {
       "name": "Logical Operators Day 1",
       "url": "https://docs.google.com/presentation/d/1wCk6LmSt0PaNfQLK_X_tWU4H8HN9mGbB1PH-6p8yMIk/",
       "key": "logical_operators_day_1",
@@ -11420,6 +11974,19 @@
       },
       "seeding_key": {
         "resource.key": "logical_operators_day_1"
+      }
+    },
+    {
+      "name": "Logical Operators Day 2",
+      "url": "https://docs.google.com/presentation/d/1op-xsRX_Z0axpCY7LYjGlxSCPNMwdzRFAwZBO2GUI1o/edit?usp=drive_link",
+      "key": "logical_operators_day_2",
+      "properties": {
+        "audience": "Verified Teacher",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Slides"
+      },
+      "seeding_key": {
+        "resource.key": "logical_operators_day_2"
       }
     },
     {
@@ -11630,6 +12197,34 @@
       },
       "seeding_key": {
         "resource.key": "test_cases_2"
+      }
+    },
+    {
+      "name": "The Recommender App",
+      "url": "https://docs.google.com/presentation/d/1FSk3Jbr6DXlf4zS3yMnuBgRSpw6jTmy4DWnVOmfjlcI/edit?slide=id.h364434d0718e03c4_0_0#slide=id.h364434d0718e03c4_0_0",
+      "key": "the_recommender_app",
+      "properties": {
+        "audience": "Verified Teacher",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Slides"
+      },
+      "seeding_key": {
+        "resource.key": "the_recommender_app"
+      }
+    },
+    {
+      "name": "The Recommender App Project Rubricc",
+      "url": "https://docs.google.com/document/d/1zO8lFBMpzeIGvLduyIuiSrz3XaJmDv9EMqCu5R0vz48/edit?tab=t.0#heading=h.a5gpja80d3r4",
+      "key": "the_recommender_app_project_rubricc",
+      "properties": {
+        "audience": "Student",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
+        "type": "Handout"
+      },
+      "seeding_key": {
+        "resource.key": "the_recommender_app_project_rubricc"
       }
     },
     {
@@ -11929,6 +12524,20 @@
       }
     },
     {
+      "name": "Unit 2 Unit Guide",
+      "url": "https://docs.google.com/document/d/1RjyypJDLvKE5PxQXdCFIp55GfOqBcUqgODGUKu7dkkc/edit?usp=sharing",
+      "key": "unit_2_unit_guide_27",
+      "properties": {
+        "audience": "Student",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "include_in_pdf": true,
+        "type": "Activity Guide"
+      },
+      "seeding_key": {
+        "resource.key": "unit_2_unit_guide_27"
+      }
+    },
+    {
       "name": "[KEY] Unit 2 Unit Guide",
       "url": "https://docs.google.com/document/d/16fn7H2kGPACArpadf7x4qVxXRNDAMkgZbMvJcvcN4Rk/edit?tab=t.0#heading=h.u17r6r15mb3f",
       "key": "unit_2_unit_guide_3",
@@ -12188,6 +12797,12 @@
     {
       "seeding_key": {
         "lesson.key": "lesson-14",
+        "resource.key": "iteration_game_board"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-14",
         "resource.key": "unit_2_unit_guide_17"
       }
     },
@@ -12379,6 +12994,18 @@
     },
     {
       "seeding_key": {
+        "lesson.key": "lesson-26",
+        "resource.key": "the_recommender_app"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-26",
+        "resource.key": "the_recommender_app_project_rubricc"
+      }
+    },
+    {
+      "seeding_key": {
         "lesson.key": "lesson-27",
         "resource.key": "ai_lab_day_1"
       }
@@ -12483,6 +13110,24 @@
       "seeding_key": {
         "lesson.key": "lesson-6",
         "resource.key": "unit_2_unit_guide_7"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-7",
+        "resource.key": "_key_unit_2_unit_guide"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-7",
+        "resource.key": "logical_operators_day_2"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-7",
+        "resource.key": "unit_2_unit_guide_27"
       }
     },
     {
@@ -13259,6 +13904,16 @@
       }
     },
     {
+      "key": "36997fa2-a0e2-4747-b566-fe43f4495a89",
+      "properties": {
+        "description": "Plan a Recommender by writing word, number, and limit questions with valid answers, and a nested decision tree with an override rule."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-26",
+        "objective.key": "36997fa2-a0e2-4747-b566-fe43f4495a89"
+      }
+    },
+    {
       "key": "385e53f1-8b39-408b-8cf2-fbb67c12f5de",
       "properties": {
         "description": "Identify the parts of an if statement: keyword, condition, colon, and indented block."
@@ -13386,6 +14041,16 @@
       "seeding_key": {
         "lesson.key": "lesson-2",
         "objective.key": "5bea8f62-d80b-497c-bc57-595a44c7aa70"
+      }
+    },
+    {
+      "key": "5c966f2a-9c10-444e-afb5-5e8edc9f6543",
+      "properties": {
+        "description": "Test every path a program can take — including the override — and fix problems the tests find."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-26",
+        "objective.key": "5c966f2a-9c10-444e-afb5-5e8edc9f6543"
       }
     },
     {
@@ -13559,6 +14224,16 @@
       }
     },
     {
+      "key": "9bbc84ef-0a5d-42c9-b88d-e02c28d86dea",
+      "properties": {
+        "description": "Explain how your tests, your override rule, and your use of AI Tutor shaped your finished Recommender."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-26",
+        "objective.key": "9bbc84ef-0a5d-42c9-b88d-e02c28d86dea"
+      }
+    },
+    {
       "key": "9bca7af6-b06a-4e8e-b048-0e871165187b",
       "properties": {
         "description": "Fix loops that never run or never stop"
@@ -13609,6 +14284,16 @@
       }
     },
     {
+      "key": "a067c03d-b788-4a06-a15c-c61bfca0b1eb",
+      "properties": {
+        "description": "Use AI Tutor to build a Theater card for each recommendation, deciding what to keep, change, or reject."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-26",
+        "objective.key": "a067c03d-b788-4a06-a15c-c61bfca0b1eb"
+      }
+    },
+    {
       "key": "a5aecf21-8d9d-4d50-9d2a-f2acd0906b8f",
       "properties": {
         "description": "Select between nesting and elif for each decision and justify the choice."
@@ -13636,6 +14321,16 @@
       "seeding_key": {
         "lesson.key": "lesson-19",
         "objective.key": "ae05ce61-49ba-4d17-88e8-037550edd680"
+      }
+    },
+    {
+      "key": "af27fe4b-1384-423d-a6f1-575ff6283286",
+      "properties": {
+        "description": "Create a Turn a decision tree and override rule into a working program that keeps asking until each answer is valid.for a program that includes an override rule."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-26",
+        "objective.key": "af27fe4b-1384-423d-a6f1-575ff6283286"
       }
     },
     {
