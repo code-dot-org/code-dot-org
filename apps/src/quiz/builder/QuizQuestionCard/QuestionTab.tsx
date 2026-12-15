@@ -119,7 +119,7 @@ const QuestionTab: React.FunctionComponent<QuestionTabProps> = ({
         />
         <FieldHelp
           id={standardsHelpId}
-          text="The standards this question assesses. Used to filter and find questions in the question bank."
+          text="The standards this question assesses. Used to report results by standard and to find questions in the question bank."
         />
       </div>
     </div>
