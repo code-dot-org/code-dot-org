@@ -303,10 +303,10 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'grid',
   },
   {
-    id: 'fills-a-tile',
-    sentence: 'Fills its square',
-    about: 'Nothing can step into its square: a wall, on a grid.',
-    demo: 'grid',
+    id: 'is-solid',
+    sentence: 'Is solid',
+    about: 'Nothing passes through it: a wall, a door, a rock.',
+    demo: 'solid',
   },
   {
     id: 'can-be-pushed',

@@ -96,7 +96,6 @@ import {fallsEnhancement} from './falls';
 import {gameGravityEnhancement} from './gameGravity';
 import {
   canBePushedEnhancement,
-  fillsATileEnhancement,
   goalSquareEnhancement,
   gridBeatEnhancement,
   gridControlsEnhancement,
@@ -116,6 +115,7 @@ import {
 } from './hud';
 import {flapsEnhancement, fleesEnhancement, prowlsEnhancement} from './hunts';
 import {canBeCarriedEnhancement, carriesThingsEnhancement} from './inventory';
+import {isSolidEnhancement} from './isSolid';
 import {jetpackEnhancement} from './jetpack';
 import {isALadderEnhancement} from './ladder';
 import {patrolsEnhancement} from './patrols';
@@ -326,7 +326,8 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       // …and a fourth, for a game that takes turns: a square at a time, with
       // its walls and its crates (`gridMoves`).
       gridControlsEnhancement,
-      fillsATileEnhancement,
+      // A wall in every kind of game, so on a grid too (`isSolid`).
+      isSolidEnhancement,
       canBePushedEnhancement,
       letsThroughEnhancement,
       goalSquareEnhancement,

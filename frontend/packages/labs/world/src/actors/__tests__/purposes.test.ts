@@ -87,7 +87,7 @@ describe('what the shelves hold is for', () => {
       wanders: 'game',
       'goes-home': 'game',
       'grid-controls': 'game',
-      'fills-a-tile': 'game',
+      'is-solid': 'game',
       'can-be-pushed': 'game',
       'grid-slides': 'game',
       'lets-through': 'game',

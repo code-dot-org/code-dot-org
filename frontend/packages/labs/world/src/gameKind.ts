@@ -88,7 +88,7 @@ export interface AbilityTag {
 export const ABILITY_TAGS: Readonly<Record<string, AbilityTag>> = {
   'top-down-controls': {group: 'moving', suits: T},
   'grid-controls': {group: 'moving', suits: G},
-  'fills-a-tile': {group: 'moving', suits: G},
+  'is-solid': {group: 'things', suits: GAME_KINDS},
   'can-be-pushed': {group: 'things', suits: G},
   'grid-slides': {group: 'moving', suits: G},
   'lets-through': {group: 'things', suits: G},
@@ -100,7 +100,7 @@ export const ABILITY_TAGS: Readonly<Record<string, AbilityTag>> = {
   'stays-across': {group: 'moving', suits: S},
   'platformer-controls': {group: 'moving', suits: S},
   falls: {group: 'moving', suits: S},
-  'holds-things-up': {group: 'moving', suits: TS},
+  'holds-things-up': {group: 'moving', suits: S},
   collects: {group: 'things', suits: GAME_KINDS},
   'can-be-collected': {group: 'things', suits: GAME_KINDS},
   'goes-in-the-bag': {group: 'things', suits: GAME_KINDS},

@@ -158,6 +158,7 @@ From the enhancement shelf (`actors/enhance/enhancements.ts`), by group.
 | Walks and jumps           | `platformerControlsEnhancement` |
 | Falls                     | `fallsEnhancement`              |
 | Is a wall or a floor      | `holdsThingsUpEnhancement`      |
+| Is solid                  | `isSolidEnhancement`            |
 | Collects things           | `collectsEnhancement`           |
 | Walks back and forth      | `patrolsEnhancement`            |
 | Chases ⟨somebody⟩         | `chasesEnhancement`             |
@@ -386,7 +387,8 @@ answered by the game's card, below, and 5 by a verb. The rest are OPEN.
    to the wall, stood on it and could not jump: a jump is from ground, and
    the Wall elected Solid alone. BUILT: the Wall holds the card's verb,
    which elects both, and the verb reads "Is a wall or a floor" for a room
-   seen from above or from the side. Solid and not ground is meant, in
+   seen from the side. From above, and on a grid, the Wall is "Is solid"
+   alone, offered in every kind of game. Solid and not ground is meant, in
    the full lab: a surface nothing may jump from. So is ground and not
    solid: a platform jumped through from below.
 

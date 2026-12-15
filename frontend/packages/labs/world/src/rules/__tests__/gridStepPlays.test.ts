@@ -152,7 +152,7 @@ describe('a slide', () => {
     const {world, hero, gems, walls} = await started([
       [HERO, 'grid-controls'],
       [HERO, 'grid-slides'],
-      [WALL, 'fills-a-tile'],
+      [WALL, 'is-solid'],
     ]);
     for (const gem of gems()) {
       put(gem, -900, 900);
@@ -173,7 +173,7 @@ describe('a strike', () => {
     const {world, hero, gems} = await started([
       [HERO, 'grid-controls'],
       [HERO, 'grid-strikes'],
-      [GEM, 'fills-a-tile'],
+      [GEM, 'is-solid'],
       [GEM, 'health'],
     ]);
     const [gem, ...rest] = gems();

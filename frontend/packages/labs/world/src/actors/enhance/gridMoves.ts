@@ -20,7 +20,7 @@ import {
 
 const STEPS = 'Grid#StepsOnTheGridTrait';
 /** Takes up its square, so it is bumped into rather than stepped through. */
-const FILLS = 'Solid#SolidTrait';
+const SOLID = 'Solid#SolidTrait';
 const KEYBOARD = 'Input#TakesKeyboardInputTrait';
 const PRESSES = 'world_on_Input_PressesEvent';
 const FINISHES = 'world_on_Grid_FinishesAStepEvent';
@@ -81,7 +81,7 @@ export const gridControlsEnhancement: Enhancement = {
   apply(source: MultiFileSource, target: EnhanceTarget) {
     const current = importRules(source, ['Grid', 'Input', 'Turns']);
     return editActor(current, target, data => {
-      let next = electTraits(data, [STEPS, FILLS, KEYBOARD]);
+      let next = electTraits(data, [STEPS, SOLID, KEYBOARD]);
       for (const [key, action] of ARROWS) {
         if (!hasRoot(next, stepsOn(key, action))) {
           next = addRoot(next, stepOn(key, action));
@@ -93,7 +93,7 @@ export const gridControlsEnhancement: Enhancement = {
   // Its own way, since Solid is also a row of its own, and taking
   // this one away by what the others do not write would leave the square.
   remove(source: MultiFileSource, target: EnhanceTarget) {
-    const ours = new Set([STEPS, FILLS, KEYBOARD]);
+    const ours = new Set([STEPS, SOLID, KEYBOARD]);
     return editActor(source, target, data =>
       withRoots(
         {...data, traits: (data.traits ?? []).filter(one => !ours.has(one))},
@@ -234,15 +234,6 @@ const gridRow = (spec: {
     const current = importRules(source, ['Grid']);
     return editActor(current, target, data => electTraits(data, spec.traits));
   },
-});
-
-export const fillsATileEnhancement = gridRow({
-  id: 'fills-a-tile',
-  name: 'Fills its square',
-  description:
-    'Makes this actor take up a whole square of the grid, so nothing can step into it: a wall, in a game that moves a square at a time. Something stepping at it bumps into it.',
-  traits: [FILLS],
-  brings: ['Solid'],
 });
 
 export const gridSlidesEnhancement = gridRow({

@@ -76,7 +76,7 @@ const OPENINGS: Readonly<Record<GameKind, Opening>> = {
   'top-down': {
     walls: border,
     hero: (width, height) => [Math.floor(width / 2), Math.floor(height / 2)],
-    gives: {hero: ['top-down-controls'], wall: ['holds-things-up'], game: []},
+    gives: {hero: ['top-down-controls'], wall: ['is-solid'], game: []},
   },
   side: {
     walls: platforms,
@@ -90,7 +90,7 @@ const OPENINGS: Readonly<Record<GameKind, Opening>> = {
   'turn-based': {
     walls: border,
     hero: (width, height) => [Math.floor(width / 2), Math.floor(height / 2)],
-    gives: {hero: ['grid-controls'], wall: ['fills-a-tile'], game: []},
+    gives: {hero: ['grid-controls'], wall: ['is-solid'], game: []},
   },
 };
 
