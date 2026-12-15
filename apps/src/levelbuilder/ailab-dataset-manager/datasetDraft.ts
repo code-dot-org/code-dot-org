@@ -152,14 +152,15 @@ export function renameDraftColumn(
   from: string,
   to: string
 ): DatasetDraft {
-  const renamed = (column?: string) => (column === from ? to : column);
+  const renamed = (column?: string) =>
+    column === from ? to : column === to ? undefined : column;
   return {
     ...draft,
     defaultLabelColumn: renamed(draft.defaultLabelColumn),
     defaultIdColumn: renamed(draft.defaultIdColumn),
-    columns: draft.columns.map(column =>
-      column.id === from ? {...column, id: to} : column
-    ),
+    columns: draft.columns
+      .filter(column => column.id !== to)
+      .map(column => (column.id === from ? {...column, id: to} : column)),
   };
 }
 

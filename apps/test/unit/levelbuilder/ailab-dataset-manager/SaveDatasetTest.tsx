@@ -22,7 +22,9 @@ const saveButton = () => screen.getByRole('button', {name: 'Save dataset'});
 describe('SaveDataset', () => {
   it('saves the CSV and the draft, then says the dataset is saved', async () => {
     jest.mocked(saveDataset).mockResolvedValue([]);
-    render(<SaveDataset csv={CSV} draft={DRAFT} onSaved={jest.fn()} />);
+    render(
+      <SaveDataset csv={CSV} draft={DRAFT} isCsvValid onSaved={jest.fn()} />
+    );
 
     fireEvent.click(saveButton());
 
@@ -36,7 +38,9 @@ describe('SaveDataset', () => {
     const onSaved = jest.fn();
     jest.mocked(saveDataset).mockResolvedValueOnce(['CSV: must be a file']);
     jest.mocked(saveDataset).mockResolvedValueOnce([]);
-    render(<SaveDataset csv={CSV} draft={DRAFT} onSaved={onSaved} />);
+    render(
+      <SaveDataset csv={CSV} draft={DRAFT} isCsvValid onSaved={onSaved} />
+    );
 
     fireEvent.click(saveButton());
     await screen.findByText(/The dataset is not saved/);
@@ -51,7 +55,9 @@ describe('SaveDataset', () => {
     jest
       .mocked(saveDataset)
       .mockResolvedValue(['Name: must not be blank', 'CSV: must be a file']);
-    render(<SaveDataset csv={CSV} draft={DRAFT} onSaved={jest.fn()} />);
+    render(
+      <SaveDataset csv={CSV} draft={DRAFT} isCsvValid onSaved={jest.fn()} />
+    );
 
     fireEvent.click(saveButton());
 
@@ -68,13 +74,19 @@ describe('SaveDataset', () => {
   ])('drops the result once the %s changes', async (_, change) => {
     jest.mocked(saveDataset).mockResolvedValue([]);
     const {rerender} = render(
-      <SaveDataset csv={CSV} draft={DRAFT} onSaved={jest.fn()} />
+      <SaveDataset csv={CSV} draft={DRAFT} isCsvValid onSaved={jest.fn()} />
     );
     fireEvent.click(saveButton());
     await screen.findByText(SAVED);
 
     rerender(
-      <SaveDataset csv={CSV} draft={DRAFT} onSaved={jest.fn()} {...change} />
+      <SaveDataset
+        csv={CSV}
+        draft={DRAFT}
+        isCsvValid
+        onSaved={jest.fn()}
+        {...change}
+      />
     );
 
     expect(screen.queryByText(SAVED)).not.toBeInTheDocument();
@@ -85,6 +97,20 @@ describe('SaveDataset', () => {
       <SaveDataset
         csv={CSV}
         draft={{...DRAFT, id: 'fitness app'}}
+        isCsvValid
+        onSaved={jest.fn()}
+      />
+    );
+
+    expect(saveButton()).toBeDisabled();
+  });
+
+  it('cannot save a CSV that is not valid', () => {
+    render(
+      <SaveDataset
+        csv={CSV}
+        draft={DRAFT}
+        isCsvValid={false}
         onSaved={jest.fn()}
       />
     );

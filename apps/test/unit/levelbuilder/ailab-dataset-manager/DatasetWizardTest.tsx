@@ -329,6 +329,25 @@ describe('DatasetWizard', () => {
       });
     });
 
+    it('brings back the settings an edit cleared once the edit is undone', async () => {
+      renderWizard()(PETS_CSV, 'pets.csv');
+      await openEditor();
+
+      editField('Legs, row 1', 'four');
+      editField('Pet, row 2', 'Rex');
+
+      expect(shownMetadata().defaultIdColumn).toBeUndefined();
+      expect(shownMetadata().fields[1]).toMatchObject({type: 'categorical'});
+
+      editField('Legs, row 1', '4');
+      editField('Pet, row 2', 'Tweety');
+
+      expect(shownMetadata()).toMatchObject({
+        defaultIdColumn: 'Pet',
+        fields: [{id: 'Pet'}, {id: 'Legs', type: 'numerical'}],
+      });
+    });
+
     it('disables Save until an invalid CSV is fixed, keeping a rename made meanwhile', async () => {
       renderWizard()(PETS_CSV, 'pets.csv');
       await openEditor();

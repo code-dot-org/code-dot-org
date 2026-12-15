@@ -1,6 +1,6 @@
 import Alert from '@code-dot-org/component-library/alert';
 import {Button, Typography} from '@mui/material';
-import React, {useEffect, useId, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 
 import {
   type CsvResult,
@@ -46,6 +46,9 @@ interface Upload {
   rows: DataRow[];
   removedRowsCount: number;
   draft: DatasetDraft;
+  // The draft as the form last set it. CSV edits adjust a copy to the rows, so
+  // undoing an edit brings back the column settings it cleared.
+  chosenDraft: DatasetDraft;
   editError?: DatasetError;
 }
 
@@ -86,18 +89,22 @@ async function readSavedDataset(dataset: SavedDataset): Promise<Upload> {
   if (!csv.ok) {
     throw new Error(csv.reason);
   }
+  const draft = draftFromSaved(dataset, metadata, csv.rows);
   return {
     file,
     table: csv.table,
     rows: csv.rows,
     removedRowsCount: csv.removedRowsCount,
-    draft: draftFromSaved(dataset, metadata, csv.rows),
+    draft,
+    chosenDraft: draft,
   };
 }
 
 const renameKey = (row: DataRow, from: string, to: string): DataRow =>
   Object.fromEntries(
-    Object.entries(row).map(([key, value]) => [key === from ? to : key, value])
+    Object.entries(row)
+      .filter(([key]) => key !== to)
+      .map(([key, value]) => [key === from ? to : key, value])
   );
 
 // An invalid edit keeps the old rows, so they take the new name too.
@@ -105,6 +112,7 @@ const withRenamedColumn = (upload: Upload, {from, to}: RenamedColumn) => ({
   ...upload,
   rows: upload.rows.map(row => renameKey(row, from, to)),
   draft: renameDraftColumn(upload.draft, from, to),
+  chosenDraft: renameDraftColumn(upload.chosenDraft, from, to),
 });
 
 function editedUpload(upload: Upload, table: CsvTable): Upload {
@@ -119,7 +127,8 @@ function editedUpload(upload: Upload, table: CsvTable): Upload {
     table,
     rows: csv.rows,
     removedRowsCount: csv.removedRowsCount,
-    draft: withRows(upload.draft, csv.rows),
+    draft: withRows(upload.chosenDraft, csv.rows),
+    chosenDraft: upload.chosenDraft,
   };
 }
 
@@ -194,26 +203,34 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
       return;
     }
     setUploadError(undefined);
-    setUpload(current => ({
-      file,
-      table: csv.table,
-      rows: csv.rows,
-      removedRowsCount: csv.removedRowsCount,
-      draft: savedDataset
+    setUpload(current => {
+      const draft = savedDataset
         ? withRows(current!.draft, csv.rows)
-        : draftFromCsv(file.name, csv.rows),
-    }));
+        : draftFromCsv(file.name, csv.rows);
+      return {
+        file,
+        table: csv.table,
+        rows: csv.rows,
+        removedRowsCount: csv.removedRowsCount,
+        draft,
+        chosenDraft: draft,
+      };
+    });
   };
 
-  const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});
+  const setDraft = (draft: DatasetDraft) =>
+    setUpload({...upload!, draft, chosenDraft: draft});
 
-  const editTable = (table: CsvTable, renamedColumn?: RenamedColumn) =>
-    setUpload(
-      editedUpload(
-        renamedColumn ? withRenamedColumn(upload!, renamedColumn) : upload!,
-        table
-      )
-    );
+  const editTable = useCallback(
+    (table: CsvTable, renamedColumn?: RenamedColumn) =>
+      setUpload(current =>
+        editedUpload(
+          renamedColumn ? withRenamedColumn(current!, renamedColumn) : current!,
+          table
+        )
+      ),
+    []
+  );
 
   const addSavedDataset = ({id, name}: DatasetDraft) => {
     setDatasets(known => [

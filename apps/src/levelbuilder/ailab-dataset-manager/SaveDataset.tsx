@@ -10,7 +10,7 @@ import styles from './save-dataset.module.scss';
 interface SaveDatasetProps {
   csv: File;
   draft: DatasetDraft;
-  isCsvValid?: boolean;
+  isCsvValid: boolean;
   onSaved: (draft: DatasetDraft) => void;
 }
 
@@ -23,7 +23,7 @@ interface SaveResult {
 const SaveDataset: React.FunctionComponent<SaveDatasetProps> = ({
   csv,
   draft,
-  isCsvValid = true,
+  isCsvValid,
   onSaved,
 }) => {
   const [isSaving, setIsSaving] = useState(false);

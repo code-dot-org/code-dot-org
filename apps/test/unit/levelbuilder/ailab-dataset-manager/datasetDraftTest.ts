@@ -7,6 +7,7 @@ import {
   isReadyToSave,
   isValidId,
   labelChoices,
+  renameDraftColumn,
   setColumnType,
   withRows,
 } from '@cdo/apps/levelbuilder/ailab-dataset-manager/datasetDraft';
@@ -233,6 +234,30 @@ describe('withRows', () => {
     }));
 
     expect(withRows(draft, rows).defaultLabelColumn).toBeUndefined();
+  });
+});
+
+describe('renameDraftColumn', () => {
+  it('moves the settings and the role of a column to its new name', () => {
+    const draft = renameDraftColumn(savedDraft(), 'Activity', 'Exercise');
+
+    expect(draft.defaultLabelColumn).toBe('Exercise');
+    expect(draft.columns[2]).toEqual({
+      id: 'Exercise',
+      type: 'categorical',
+      description: 'What they did.',
+    });
+  });
+
+  it('drops the settings and the role of a column that had the new name', () => {
+    const draft = renameDraftColumn(savedDraft(), 'Steps', 'ID');
+
+    expect(draft.defaultIdColumn).toBeUndefined();
+    expect(draft.columns).toEqual([
+      {id: 'ID', type: 'numerical', description: 'Steps counted.'},
+      {id: 'Activity', type: 'categorical', description: 'What they did.'},
+      {id: 'Day Type', type: 'categorical', description: ''},
+    ]);
   });
 });
 
