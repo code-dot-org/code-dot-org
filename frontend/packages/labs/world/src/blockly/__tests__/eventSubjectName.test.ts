@@ -46,6 +46,6 @@ describe('an event’s subject name', () => {
     expect(
       collection.events.find(event => event.name === 'is collected by')
         ?.subjectName,
-    ).toBeUndefined();
+    ).toBe('collected');
   });
 });

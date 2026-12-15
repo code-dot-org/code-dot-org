@@ -176,7 +176,7 @@ BUILT.
   striker without Takes a Turn then ends the turn; one with it is
   already spending its turn. Turn Moves now needs Health. The trait
   expects Has Health ("What can be struck?").
-- **`bumps into ⟨what⟩`**, Grid's, raised beside `is blocked` when what
+- **`⟨what bumped it⟩ bumps into ⟨bumped⟩`**, Grid's, raised beside `is blocked` when what
   was in the way is an actor. It carries what was bumped and does no more:
   hurting it is a handler's, as with a stomp. This is what "hurts what it
   steps into" became.

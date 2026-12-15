@@ -140,7 +140,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   isSolid: {
     name: 'Solid',
-    version: '8166eb6f',
+    version: 'acbc7350',
     requires: [],
   },
   solid: {
@@ -160,7 +160,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   collect: {
     name: 'Collection',
-    version: '66838db8',
+    version: '221202f7',
     requires: ['collisions'],
   },
   health: {
@@ -240,7 +240,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   grid: {
     name: 'Grid',
-    version: 'f127577e',
+    version: '0fd6f84d',
     requires: ['bounds', 'isSolid'],
   },
   carry: {

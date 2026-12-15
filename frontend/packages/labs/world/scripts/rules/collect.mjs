@@ -109,10 +109,10 @@ export const collectsItem = collects.event(
 );
 
 /** `when ⟨Coin⟩ is collected by ⟨Player⟩` — the item's side. */
-export const isCollected = collectible.event([
-  'is collected by',
-  param('collector', 'actor', {wears: Collects}),
-]);
+export const isCollected = collectible.event(
+  ['is collected by', param('collector', 'actor', {wears: Collects})],
+  {subject: 'collected'},
+);
 
 const item = rule.local('item', 'Actor');
 

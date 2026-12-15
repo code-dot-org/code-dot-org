@@ -111,10 +111,14 @@ describe('Solid Bodies', () => {
     const demo = RULE_DEMOS.solid;
     const {world, cast} = demo.build(modules);
     const mover = cast.mover as {set(p: unknown, v: unknown): void};
-    const wall = cast.wall as {on(event: unknown, then: () => void): void};
+    const wall = cast.wall as {
+      on(event: unknown, then: (...args: unknown[]) => void): void;
+    };
     let heard = 0;
-    wall.on(of('rules/isSolid', 'IsBumpedByEvent'), () => {
+    const bumpers: unknown[] = [];
+    wall.on(of('rules/isSolid', 'IsBumpedByEvent'), (_world, _actor, by) => {
       heard++;
+      bumpers.push(by);
     });
     for (let tick = 0; tick < 4 * 60; tick++) {
       // Held against it, as an arrow key would: pushed out every frame.
@@ -122,6 +126,8 @@ describe('Solid Bodies', () => {
       world.tick(1 / 60);
     }
     expect(heard).toBe(1);
+    // What bumped it, under its new name: the mover itself.
+    expect(bumpers).toEqual([cast.mover]);
   });
 });
 

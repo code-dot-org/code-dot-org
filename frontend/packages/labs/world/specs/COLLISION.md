@@ -35,7 +35,7 @@ ordered after `resolve`.
   a solid body does about one.
 - **`Solid`** (BUILT, `rules/isSolid.rule`) — the mark both responses read: the
   `Solid` trait, its surface numbers (`bounciness`, `friction`, `drag`) and the
-  event `⟨solid⟩ is bumped by ⟨what⟩`. No steps and no dependencies, so a
+  event `⟨bumped⟩ is bumped by ⟨what bumped it⟩`. No steps and no dependencies, so a
   turn-based game has walls without Collisions or Physics. Grid refuses a step
   onto a solid square and raises it; Solid Bodies raises it as a push begins,
   remembering on the solid which bodies it pushed last frame (`pressed by`,

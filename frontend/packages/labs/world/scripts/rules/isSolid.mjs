@@ -26,12 +26,12 @@ export const friction = solidTrait.number('friction', 0);
 export const drag = solidTrait.number('drag', 0);
 
 /**
- * `when ⟨Door⟩ is bumped by ⟨what⟩` — raised by whichever rule stopped what,
+ * `when ⟨bumped⟩ is bumped by ⟨what bumped it⟩` — raised by whichever rule stopped it,
  * once as it arrives, not again while it stays pressed against this.
  */
 export const bumpedBy = solidTrait.event(
-  ['is bumped by', param('what', 'actor')],
-  {simple: true},
+  ['is bumped by', param('what bumped it', 'actor')],
+  {simple: true, subject: 'bumped'},
 );
 
 /**

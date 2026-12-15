@@ -393,13 +393,14 @@ const arrives = mover.event(['finishes a step']);
  */
 const blocked = mover.event(['is blocked']);
 /**
- * `when ⟨Enemy⟩ bumps into ⟨what⟩` — raised beside `is blocked`, when what
+ * `when ⟨what bumped it⟩ bumps into ⟨bumped⟩` — raised beside `is blocked`, when what
  * was in the way is an actor rather than nothing to step onto. It carries
  * what was bumped, and does no more: hurting it, or anything else a bump
  * means, is a handler's.
  */
-const bumps = mover.event(['bumps into', param('what', 'actor')], {
+const bumps = mover.event(['bumps into', param('bumped', 'actor')], {
   simple: true,
+  subject: 'what bumped it',
 });
 
 // ── Reading the board ────────────────────────────────────────────────────────
@@ -625,8 +626,8 @@ export const stepBy = mover.block({
                       yes(),
                       [
                         blocked({}, thisActor()),
-                        bumps({what: into.get()}, thisActor()),
-                        bumpedBy({what: thisActor()}, into.get()),
+                        bumps({bumped: into.get()}, thisActor()),
+                        bumpedBy({'what bumped it': thisActor()}, into.get()),
                       ],
                     ],
                   ]),

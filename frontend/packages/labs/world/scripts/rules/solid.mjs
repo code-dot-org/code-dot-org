@@ -208,7 +208,7 @@ const sayBumped = (body, solid) => [
   when([
     [
       not(isIn(body.get(), pressedBefore.of(solid.get()))),
-      [bumpedBy({what: body.get()}, solid.get())],
+      [bumpedBy({'what bumped it': body.get()}, solid.get())],
     ],
   ]),
   held.let(pressedBy.of(solid.get())),
