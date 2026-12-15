@@ -91,16 +91,15 @@ const cleanData = (data: Record<string, string>[]): DataRow[] => {
 };
 
 const getCleanedRow = (row: Record<string, string>): DataRow | null => {
+  delete row.__parsed_extra;
   for (const column in row) {
-    if (column !== '__parsed_extra') {
-      const cellValue = row[column];
+    const cellValue = row[column];
 
-      if (!isCellValid(cellValue)) {
-        return null;
-      }
-
-      row[column] = cellValue.trim();
+    if (!isCellValid(cellValue)) {
+      return null;
     }
+
+    row[column] = cellValue.trim();
   }
 
   return row;

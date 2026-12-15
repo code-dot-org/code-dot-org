@@ -107,6 +107,8 @@ export default class ProjectManager {
   // if it exists.
   private currentTimeoutId: number | undefined;
   private destroyed = false;
+  // save() can be called many times after destroy(), so warn only once.
+  private warnedOfSaveWhenDestroyed = false;
   private reduceChannelUpdates: boolean;
   private initialSaveComplete: boolean;
   private forceReloading: boolean;
@@ -304,6 +306,12 @@ export default class ProjectManager {
     if (this.destroyed) {
       // If we have already been destroyed, don't attempt to save.
       this.resetSaveState();
+      if (!this.warnedOfSaveWhenDestroyed) {
+        this.warnedOfSaveWhenDestroyed = true;
+        this.metricsReporter.logWarning(
+          'Tried to save, but the Project Manager was destroyed.'
+        );
+      }
       return this.getNoopResponseAndSendSaveNoopEvent();
     }
     this.sourcesToSave = sources;

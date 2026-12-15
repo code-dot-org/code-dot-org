@@ -14,7 +14,7 @@ import {
 } from '@cdo/apps/pixelEditor/displayGrid';
 
 import PaintPlaceholder from './PaintPlaceholder';
-import {ProjectImage} from './projectImages';
+import {ProjectImage, imageSpokenName} from './projectImages';
 
 import styles from './images-tab.module.scss';
 
@@ -215,7 +215,7 @@ const ImageFrame: React.FunctionComponent<ImageFrameProps> = ({
                   : live
                   ? 'Your picture'
                   : image
-                  ? image.name
+                  ? imageSpokenName(image.props)
                   : 'No picture yet'
               }
             >

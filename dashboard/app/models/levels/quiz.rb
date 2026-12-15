@@ -51,6 +51,7 @@ class Quiz < Level
   validate :reveal_answer_explanation_requires_questions_shown
   validate :max_attempts_requires_allow_multiple_attempts
   validate :show_intro_screen_required_when_time_limit
+  validate :exam_hides_all_feedback
 
   # The dependent: :destroy clause ensures associated join models are deleted but note that bank questions are shared and stay.
   has_many :placements, -> {order(:page, :position)}, class_name: 'QuizQuestionPlacement', foreign_key: :level_id, inverse_of: :level, dependent: :destroy
@@ -171,6 +172,22 @@ class Quiz < Level
     problems + parent_levels.map {|parent| "it is a sublevel of \"#{parent.name}\""}
   end
 
+  # True when a lockable lesson holding this Quiz is locked or read-only for user; see ScriptLevel#locked?.
+  def lesson_lock_closed_attempts_for?(user, unit_id)
+    lockable_script_levels(unit_id).any? {|script_level| script_level.locked?(user)} || lesson_lock_readonly_for?(user, unit_id)
+  end
+
+  # True when the teacher has released a lockable lesson holding this Quiz to user read-only ("Show answers").
+  def lesson_lock_readonly_for?(user, unit_id)
+    lockable_script_levels(unit_id).any? do |script_level|
+      # The read-only flag is never cleared, so it is still set after the lesson
+      # automatically relocks. When the lesson is locked, locked takes precedence.
+      next false if script_level.locked?(user)
+      lock_level = script_level.lesson.script_levels.last
+      UserLevel.find_by(user: user, script_id: unit_id, level: lock_level.oldest_active_level)&.readonly_answers?
+    end
+  end
+
   # Placements are quiz-owned join rows; questions stay shared bank content.
   def clone_with_name(new_name, editor_experiment: nil)
     ActiveRecord::Base.transaction do
@@ -199,7 +216,12 @@ class Quiz < Level
         page: placement.page,
       }
     end
+    properties_camelized[:readOnly] = !!(script && current_user && lesson_lock_readonly_for?(current_user, script.id))
     properties_camelized
+  end
+
+  private def lockable_script_levels(unit_id)
+    script_levels.where(script_id: unit_id).includes(lesson: :script_levels).select {|script_level| script_level.lesson&.lockable?}
   end
 
   # delete_all/insert_all! skip the per-placement after_commit that rewrites the .level file.
@@ -221,6 +243,15 @@ class Quiz < Level
   private def reveal_answer_explanation_requires_questions_shown
     return unless reveal_answer_explanation? && !show_questions_after_submit?
     errors.add(:reveal_answer_explanation, 'cannot be true unless show_questions_after_submit is also true')
+  end
+
+  # Enforces that feedback settings are off for exams,
+  # which is also enforced in the builder UI.
+  private def exam_hides_all_feedback
+    return unless purpose == 'exam'
+    errors.add(:show_correctness, 'cannot be true for an exam') if show_correctness?
+    errors.add(:show_questions_after_submit, 'cannot be true for an exam') if show_questions_after_submit?
+    errors.add(:reveal_answer_explanation, 'cannot be true for an exam') if reveal_answer_explanation?
   end
 
   # The intro screen is where a student learns there is a time limit.
