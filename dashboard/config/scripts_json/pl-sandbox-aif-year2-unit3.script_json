@@ -8,7 +8,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-09-30 15:58:42 UTC",
+    "serialized_at": "2026-12-11 16:15:07 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -19,22 +19,2921 @@
     }
   },
   "lesson_groups": [
-
+    {
+      "key": "",
+      "user_facing": false,
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    }
   ],
   "lessons": [
-
+    {
+      "key": "lesson-1",
+      "name": "Getting Started",
+      "absolute_position": 1,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "lesson-2",
+      "name": "Asking Questions and Structuring Data ",
+      "absolute_position": 2,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 2,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "lesson-3",
+      "name": "Analyzing Data with Python",
+      "absolute_position": 3,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 3,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "lesson-4",
+      "name": "Analyze a Dataset Project",
+      "absolute_position": 4,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 4,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "lesson-5",
+      "name": "Vizualizing and Communicating Data",
+      "absolute_position": 5,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 5,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "lesson-6",
+      "name": "Collecting and Preparing Data",
+      "absolute_position": 6,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 6,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "lesson-7",
+      "name": "Bringing it Together: data Research Project",
+      "absolute_position": 7,
+      "lockable": false,
+      "has_lesson_plan": false,
+      "relative_position": 7,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    }
   ],
   "lesson_activities": [
-
+    {
+      "key": "3e34ea9b-d66f-4c0f-84b5-71fc140ee0df",
+      "position": 1,
+      "properties": {
+        "duration": 10
+      },
+      "seeding_key": {
+        "lesson_activity.key": "3e34ea9b-d66f-4c0f-84b5-71fc140ee0df",
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "6be5a840-bd50-46f3-afef-8cbd3dd50670",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "6be5a840-bd50-46f3-afef-8cbd3dd50670",
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "5b74eef8-d71b-481d-8592-77f09dbdfffb",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "5b74eef8-d71b-481d-8592-77f09dbdfffb",
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "e41f3773-3ba4-4c2f-9c0f-2e9240b2bc55",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "e41f3773-3ba4-4c2f-9c0f-2e9240b2bc55",
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "cee6ec16-c474-4d13-9f76-be5de0f0a9df",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "cee6ec16-c474-4d13-9f76-be5de0f0a9df",
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "c96c9ea9-cb87-47f1-bbe6-6b23d876afb9",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "c96c9ea9-cb87-47f1-bbe6-6b23d876afb9",
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    },
+    {
+      "key": "a7768f43-7b92-47e9-bf33-db42a714a971",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "a7768f43-7b92-47e9-bf33-db42a714a971",
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3"
+      }
+    }
   ],
   "activity_sections": [
-
+    {
+      "key": "1e97388e-d4e0-4a71-8549-fa494fed9b56",
+      "position": 1,
+      "properties": {
+        "progression_name": "Getting Started"
+      },
+      "seeding_key": {
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56",
+        "lesson_activity.key": "3e34ea9b-d66f-4c0f-84b5-71fc140ee0df"
+      }
+    },
+    {
+      "key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d",
+      "position": 1,
+      "properties": {
+        "progression_name": "What is Data Analysis?"
+      },
+      "seeding_key": {
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d",
+        "lesson_activity.key": "6be5a840-bd50-46f3-afef-8cbd3dd50670"
+      }
+    },
+    {
+      "key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca",
+      "position": 2,
+      "properties": {
+        "progression_name": "Exploring Structured Data"
+      },
+      "seeding_key": {
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca",
+        "lesson_activity.key": "6be5a840-bd50-46f3-afef-8cbd3dd50670"
+      }
+    },
+    {
+      "key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6",
+      "position": 1,
+      "properties": {
+        "progression_name": "Working with Data Files"
+      },
+      "seeding_key": {
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6",
+        "lesson_activity.key": "5b74eef8-d71b-481d-8592-77f09dbdfffb"
+      }
+    },
+    {
+      "key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c",
+      "position": 2,
+      "properties": {
+        "progression_name": "Analyzing Categorical Data"
+      },
+      "seeding_key": {
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c",
+        "lesson_activity.key": "5b74eef8-d71b-481d-8592-77f09dbdfffb"
+      }
+    },
+    {
+      "key": "9cba41b4-7504-4b6e-a99d-4e6968140294",
+      "position": 3,
+      "properties": {
+        "progression_name": "Analyzing Numerical Data"
+      },
+      "seeding_key": {
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294",
+        "lesson_activity.key": "5b74eef8-d71b-481d-8592-77f09dbdfffb"
+      }
+    },
+    {
+      "key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e",
+      "position": 1,
+      "properties": {
+        "progression_name": "Analyze a Data Set Project"
+      },
+      "seeding_key": {
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e",
+        "lesson_activity.key": "e41f3773-3ba4-4c2f-9c0f-2e9240b2bc55"
+      }
+    },
+    {
+      "key": "f77498f5-c5c3-4817-9194-434d8d4a1b50",
+      "position": 1,
+      "properties": {
+        "progression_name": "Visualizing Data (Part 1)"
+      },
+      "seeding_key": {
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50",
+        "lesson_activity.key": "cee6ec16-c474-4d13-9f76-be5de0f0a9df"
+      }
+    },
+    {
+      "key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec",
+      "position": 2,
+      "properties": {
+        "progression_name": "Visualizing Data (Part 2) "
+      },
+      "seeding_key": {
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec",
+        "lesson_activity.key": "cee6ec16-c474-4d13-9f76-be5de0f0a9df"
+      }
+    },
+    {
+      "key": "2f44111a-1997-4208-96b6-6983dbb88763",
+      "position": 3,
+      "properties": {
+        "progression_name": "Telling Stories with Data "
+      },
+      "seeding_key": {
+        "activity_section.key": "2f44111a-1997-4208-96b6-6983dbb88763",
+        "lesson_activity.key": "cee6ec16-c474-4d13-9f76-be5de0f0a9df"
+      }
+    },
+    {
+      "key": "8db0613b-a109-4f76-a191-340bd3e57a69",
+      "position": 1,
+      "properties": {
+        "progression_name": "Collecting Data"
+      },
+      "seeding_key": {
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69",
+        "lesson_activity.key": "c96c9ea9-cb87-47f1-bbe6-6b23d876afb9"
+      }
+    },
+    {
+      "key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d",
+      "position": 2,
+      "properties": {
+        "progression_name": "Preparing Data"
+      },
+      "seeding_key": {
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d",
+        "lesson_activity.key": "c96c9ea9-cb87-47f1-bbe6-6b23d876afb9"
+      }
+    },
+    {
+      "key": "cc211b02-f326-4ab3-b456-4021545d8f34",
+      "position": 1,
+      "properties": {
+        "progression_name": "Data Research Project"
+      },
+      "seeding_key": {
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34",
+        "lesson_activity.key": "a7768f43-7b92-47e9-bf33-db42a714a971"
+      }
+    },
+    {
+      "key": "59e4c010-29b5-4384-b5ad-cb39bf3eaa5d",
+      "position": 2,
+      "properties": {
+        "progression_name": "Wrapping-Up"
+      },
+      "seeding_key": {
+        "activity_section.key": "59e4c010-29b5-4384-b5ad-cb39bf3eaa5d",
+        "lesson_activity.key": "a7768f43-7b92-47e9-bf33-db42a714a971"
+      }
+    }
   ],
   "script_levels": [
-
+    {
+      "chapter": 1,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Getting Started"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-welcome"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l1-welcome"
+      ]
+    },
+    {
+      "chapter": 2,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Getting Started"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-pl-overview"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l1-pl-overview"
+      ]
+    },
+    {
+      "chapter": 3,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Getting Started"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-3-l1-course-overview"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-3-l1-course-overview"
+      ]
+    },
+    {
+      "chapter": 4,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Getting Started"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-why-data-now"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l1-why-data-now"
+      ]
+    },
+    {
+      "chapter": 5,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Getting Started"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-close-reflect"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l1-close-reflect"
+      ]
+    },
+    {
+      "chapter": 6,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "What is Data Analysis?"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-intro"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-intro"
+      ]
+    },
+    {
+      "chapter": 7,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "What is Data Analysis?"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-candidate-walkthrough"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-candidate-walkthrough"
+      ]
+    },
+    {
+      "chapter": 8,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "What is Data Analysis?"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-which-question"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-which-question"
+      ]
+    },
+    {
+      "chapter": 9,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "What is Data Analysis?"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-data-analysis"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-data-analysis"
+      ]
+    },
+    {
+      "chapter": 10,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "What is Data Analysis?"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-facilitation-l1"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-facilitation-l1"
+      ]
+    },
+    {
+      "chapter": 11,
+      "position": 6,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Exploring Structured Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-tabular-data"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-tabular-data"
+      ]
+    },
+    {
+      "chapter": 12,
+      "position": 7,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Exploring Structured Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-edit-cvs-table"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-edit-cvs-table"
+      ]
+    },
+    {
+      "chapter": 13,
+      "position": 8,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Exploring Structured Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-python-cvs"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-python-cvs"
+      ]
+    },
+    {
+      "chapter": 14,
+      "position": 9,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Exploring Structured Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-faciltate-lesson-2"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-faciltate-lesson-2"
+      ]
+    },
+    {
+      "chapter": 15,
+      "position": 10,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Exploring Structured Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-reflect-section-2"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s2-reflect-section-2"
+      ]
+    },
+    {
+      "chapter": 16,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Working with Data Files"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-intro"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-intro"
+      ]
+    },
+    {
+      "chapter": 17,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Working with Data Files"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-reading-csv"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-reading-csv"
+      ]
+    },
+    {
+      "chapter": 18,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Working with Data Files"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-row-to-dictionary"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-row-to-dictionary"
+      ]
+    },
+    {
+      "chapter": 19,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Working with Data Files"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-pythonl-lab-debug"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-pythonl-lab-debug"
+      ]
+    },
+    {
+      "chapter": 20,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Working with Data Files"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-faciltate-data-files"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-faciltate-data-files"
+      ]
+    },
+    {
+      "chapter": 21,
+      "position": 6,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Categorical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-flip-simulation"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-flip-simulation"
+      ]
+    },
+    {
+      "chapter": 22,
+      "position": 7,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Categorical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-freq-dist-anomaly"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-freq-dist-anomaly"
+      ]
+    },
+    {
+      "chapter": 23,
+      "position": 8,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Categorical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-python-row"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-python-row"
+      ]
+    },
+    {
+      "chapter": 24,
+      "position": 9,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Categorical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-s3-data-fraud-web-lab"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      },
+      "level_keys": [
+        "pl-aif-y2-s3-data-fraud-web-lab"
+      ]
+    },
+    {
+      "chapter": 25,
+      "position": 10,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Categorical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-facilitating-4"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-facilitating-4"
+      ]
+    },
+    {
+      "chapter": 26,
+      "position": 11,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Numerical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-mean-range-stdv"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-mean-range-stdv"
+      ]
+    },
+    {
+      "chapter": 27,
+      "position": 12,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Numerical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-mean-simulation"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-mean-simulation"
+      ]
+    },
+    {
+      "chapter": 28,
+      "position": 13,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Numerical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-python-strings-to-float"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-python-strings-to-float"
+      ]
+    },
+    {
+      "chapter": 29,
+      "position": 14,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Numerical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-working-with-data-lesson5-level2-choice3-2026"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-working-with-data-lesson5-level2-choice3-2026"
+      ]
+    },
+    {
+      "chapter": 30,
+      "position": 15,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Numerical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-facilitating-lesson-5"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-facilitating-lesson-5"
+      ]
+    },
+    {
+      "chapter": 31,
+      "position": 16,
+      "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyzing Numerical Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-reflect-close"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s3-reflect-close"
+      ]
+    },
+    {
+      "chapter": 32,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-intro"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-intro"
+      ]
+    },
+    {
+      "chapter": 33,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-project-at-a-glance"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-project-at-a-glance"
+      ]
+    },
+    {
+      "chapter": 34,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-project-steps"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-project-steps"
+      ]
+    },
+    {
+      "chapter": 35,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-read-the-rubric"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-read-the-rubric"
+      ]
+    },
+    {
+      "chapter": 36,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-sharpen-the-question"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-sharpen-the-question"
+      ]
+    },
+    {
+      "chapter": 37,
+      "position": 6,
+      "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-from-question-to-code"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-from-question-to-code"
+      ]
+    },
+    {
+      "chapter": 38,
+      "position": 7,
+      "activity_section_position": 7,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-project-lab"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-project-lab"
+      ]
+    },
+    {
+      "chapter": 39,
+      "position": 8,
+      "activity_section_position": 8,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-facilitating-the-project"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-facilitating-the-project"
+      ]
+    },
+    {
+      "chapter": 40,
+      "position": 9,
+      "activity_section_position": 9,
+      "assessment": false,
+      "properties": {
+        "progression": "Analyze a Data Set Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-reflection-padlet"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s4-reflection-padlet"
+      ]
+    },
+    {
+      "chapter": 41,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 1)"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-intro"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-intro"
+      ]
+    },
+    {
+      "chapter": 42,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 1)"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-intro-visualize-data"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-intro-visualize-data"
+      ]
+    },
+    {
+      "chapter": 43,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 1)"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-plotting-data"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-plotting-data"
+      ]
+    },
+    {
+      "chapter": 44,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 1)"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-read-th-plot-code"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-read-th-plot-code"
+      ]
+    },
+    {
+      "chapter": 45,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 1)"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-visualize-data-python-lab"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-visualize-data-python-lab"
+      ]
+    },
+    {
+      "chapter": 46,
+      "position": 6,
+      "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 1)"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-facilitating-visualization"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-facilitating-visualization"
+      ]
+    },
+    {
+      "chapter": 47,
+      "position": 7,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 2) "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-good-plot"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-good-plot"
+      ]
+    },
+    {
+      "chapter": 48,
+      "position": 8,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 2) "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-customize-plots"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-customize-plots"
+      ]
+    },
+    {
+      "chapter": 49,
+      "position": 9,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 2) "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-reading-documentation"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-reading-documentation"
+      ]
+    },
+    {
+      "chapter": 50,
+      "position": 10,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 2) "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-better-plot"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-better-plot"
+      ]
+    },
+    {
+      "chapter": 51,
+      "position": 11,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 2) "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-matplotlib-python-lab"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-matplotlib-python-lab"
+      ]
+    },
+    {
+      "chapter": 52,
+      "position": 12,
+      "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Visualizing Data (Part 2) "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-facilitating-vis-data-part2"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-facilitating-vis-data-part2"
+      ]
+    },
+    {
+      "chapter": 53,
+      "position": 13,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Telling Stories with Data "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-data-stories"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "2f44111a-1997-4208-96b6-6983dbb88763"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-data-stories"
+      ]
+    },
+    {
+      "chapter": 54,
+      "position": 14,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Telling Stories with Data "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-facilitating-telling-stories"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "2f44111a-1997-4208-96b6-6983dbb88763"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-facilitating-telling-stories"
+      ]
+    },
+    {
+      "chapter": 55,
+      "position": 15,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Telling Stories with Data "
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-reflect-close"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "2f44111a-1997-4208-96b6-6983dbb88763"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s5-reflect-close"
+      ]
+    },
+    {
+      "chapter": 56,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Collecting Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-intro"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-intro"
+      ]
+    },
+    {
+      "chapter": 57,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Collecting Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-sampling"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-sampling"
+      ]
+    },
+    {
+      "chapter": 58,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Collecting Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-data-sample-simulation"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-data-sample-simulation"
+      ]
+    },
+    {
+      "chapter": 59,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Collecting Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-data-questions"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-data-questions"
+      ]
+    },
+    {
+      "chapter": 60,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Collecting Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-u2-u3-l6-data-chat-lab"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      },
+      "level_keys": [
+        "pl-aif-u2-u3-l6-data-chat-lab"
+      ]
+    },
+    {
+      "chapter": 61,
+      "position": 6,
+      "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Collecting Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-facilitating-collecting-data"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-facilitating-collecting-data"
+      ]
+    },
+    {
+      "chapter": 62,
+      "position": 7,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-lost-expedition"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-lost-expedition"
+      ]
+    },
+    {
+      "chapter": 63,
+      "position": 8,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-restore-archive-simulation"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-restore-archive-simulation"
+      ]
+    },
+    {
+      "chapter": 64,
+      "position": 9,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-python-lesson"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-python-lesson"
+      ]
+    },
+    {
+      "chapter": 65,
+      "position": 10,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-preparing-data-lab"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-preparing-data-lab"
+      ]
+    },
+    {
+      "chapter": 66,
+      "position": 11,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-facilitation"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-facilitation"
+      ]
+    },
+    {
+      "chapter": 67,
+      "position": 12,
+      "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Preparing Data"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-reflection-close"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-s6-reflection-close"
+      ]
+    },
+    {
+      "chapter": 68,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Data Research Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-intro"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-intro"
+      ]
+    },
+    {
+      "chapter": 69,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Data Research Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-project-pipeline"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-project-pipeline"
+      ]
+    },
+    {
+      "chapter": 70,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Data Research Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-rubric-walkthrough"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-rubric-walkthrough"
+      ]
+    },
+    {
+      "chapter": 71,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Data Research Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-conversational-ai-sim"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-conversational-ai-sim"
+      ]
+    },
+    {
+      "chapter": 72,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Data Research Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-pacing-notes"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-pacing-notes"
+      ]
+    },
+    {
+      "chapter": 73,
+      "position": 6,
+      "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Data Research Project"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-facilitation"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-facilitation"
+      ]
+    },
+    {
+      "chapter": 74,
+      "position": 7,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Wrapping-Up"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-reflection"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "59e4c010-29b5-4384-b5ad-cb39bf3eaa5d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-reflection"
+      ]
+    },
+    {
+      "chapter": 75,
+      "position": 8,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Wrapping-Up"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-final"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "59e4c010-29b5-4384-b5ad-cb39bf3eaa5d"
+      },
+      "level_keys": [
+        "pl-aif-y2-u3-l7-final"
+      ]
+    }
   ],
   "levels_script_levels": [
-
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l1-welcome",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-welcome"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l1-pl-overview",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-pl-overview"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-3-l1-course-overview",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-3-l1-course-overview"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l1-why-data-now",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-why-data-now"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l1-close-reflect",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l1-close-reflect"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "1e97388e-d4e0-4a71-8549-fa494fed9b56"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-intro",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-intro"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-candidate-walkthrough",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-candidate-walkthrough"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-which-question",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-which-question"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-data-analysis",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-data-analysis"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-facilitation-l1",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-facilitation-l1"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "e316e10f-04f9-4686-ac43-b01cdd7e2d2d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-tabular-data",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-tabular-data"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-edit-cvs-table",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-edit-cvs-table"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-python-cvs",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-python-cvs"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-faciltate-lesson-2",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-faciltate-lesson-2"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s2-reflect-section-2",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s2-reflect-section-2"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "4bf872fd-34b5-42b3-b2c6-2aa734768aca"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-intro",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-intro"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-reading-csv",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-reading-csv"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-row-to-dictionary",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-row-to-dictionary"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-pythonl-lab-debug",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-pythonl-lab-debug"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-faciltate-data-files",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-faciltate-data-files"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cbdac069-6adc-4d68-bf50-a2176bfddcc6"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-flip-simulation",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-flip-simulation"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-freq-dist-anomaly",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-freq-dist-anomaly"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-python-row",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-python-row"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-s3-data-fraud-web-lab",
+        "script_level.level_keys": [
+          "pl-aif-y2-s3-data-fraud-web-lab"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-facilitating-4",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-facilitating-4"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "17f3e8e0-78a7-4882-abb8-b7ec302d5d8c"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-mean-range-stdv",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-mean-range-stdv"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-mean-simulation",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-mean-simulation"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-python-strings-to-float",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-python-strings-to-float"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-working-with-data-lesson5-level2-choice3-2026",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-working-with-data-lesson5-level2-choice3-2026"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-facilitating-lesson-5",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-facilitating-lesson-5"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s3-reflect-close",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s3-reflect-close"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "9cba41b4-7504-4b6e-a99d-4e6968140294"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-intro",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-intro"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-project-at-a-glance",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-project-at-a-glance"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-project-steps",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-project-steps"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-read-the-rubric",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-read-the-rubric"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-sharpen-the-question",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-sharpen-the-question"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-from-question-to-code",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-from-question-to-code"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-project-lab",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-project-lab"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-facilitating-the-project",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-facilitating-the-project"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s4-reflection-padlet",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s4-reflection-padlet"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d9496ce4-d9fe-4b00-9e3a-ca105725d15e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-intro",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-intro"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-intro-visualize-data",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-intro-visualize-data"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-plotting-data",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-plotting-data"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-read-th-plot-code",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-read-th-plot-code"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-visualize-data-python-lab",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-visualize-data-python-lab"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-facilitating-visualization",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-facilitating-visualization"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f77498f5-c5c3-4817-9194-434d8d4a1b50"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-good-plot",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-good-plot"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-customize-plots",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-customize-plots"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-reading-documentation",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-reading-documentation"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-better-plot",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-better-plot"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-matplotlib-python-lab",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-matplotlib-python-lab"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-facilitating-vis-data-part2",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-facilitating-vis-data-part2"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "f4c2b1c9-9569-4ad1-a3ac-1bb72cebe0ec"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-data-stories",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-data-stories"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "2f44111a-1997-4208-96b6-6983dbb88763"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-facilitating-telling-stories",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-facilitating-telling-stories"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "2f44111a-1997-4208-96b6-6983dbb88763"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s5-reflect-close",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s5-reflect-close"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "2f44111a-1997-4208-96b6-6983dbb88763"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-intro",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-intro"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-sampling",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-sampling"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-data-sample-simulation",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-data-sample-simulation"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-data-questions",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-data-questions"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-u2-u3-l6-data-chat-lab",
+        "script_level.level_keys": [
+          "pl-aif-u2-u3-l6-data-chat-lab"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-facilitating-collecting-data",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-facilitating-collecting-data"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "8db0613b-a109-4f76-a191-340bd3e57a69"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-lost-expedition",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-lost-expedition"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-restore-archive-simulation",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-restore-archive-simulation"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-python-lesson",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-python-lesson"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-preparing-data-lab",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-preparing-data-lab"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-facilitation",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-facilitation"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-s6-reflection-close",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-s6-reflection-close"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "d2776a41-802c-4ba9-b25b-6d833aa5d42d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-intro",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-intro"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-project-pipeline",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-project-pipeline"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-rubric-walkthrough",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-rubric-walkthrough"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-conversational-ai-sim",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-conversational-ai-sim"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-pacing-notes",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-pacing-notes"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-facilitation",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-facilitation"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "cc211b02-f326-4ab3-b456-4021545d8f34"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-reflection",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-reflection"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "59e4c010-29b5-4384-b5ad-cb39bf3eaa5d"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u3-l7-final",
+        "script_level.level_keys": [
+          "pl-aif-y2-u3-l7-final"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit3",
+        "activity_section.key": "59e4c010-29b5-4384-b5ad-cb39bf3eaa5d"
+      }
+    }
   ],
   "resources": [
 
@@ -58,6 +2957,9 @@
 
   ],
   "objectives": [
+
+  ],
+  "objectives_script_levels": [
 
   ],
   "lessons_standards": [

@@ -5,7 +5,7 @@ description 'description here'
 markdown <<MARKDOWN
 ## Modify: Pattern Gallery
 
-Next you will choose a pattern from the gallery. Each one was written by a different author, and your job is to make it your own.
+In the next level, you will choose a pattern from the gallery. Each one was written by a different author, and your job is to make it your own.
 
 1. Run it as-is first.
 2. Change one thing at a time: the count, the spacing, the color, the shape, the size.

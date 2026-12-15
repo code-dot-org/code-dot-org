@@ -1,0 +1,15 @@
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.themePanel {
+  flex: 1 1 20rem;
+  padding: 1.25rem;
+  background: var(--background-neutral-primary);
+}
+
+.narrow {
+  max-width: 18rem;
+}

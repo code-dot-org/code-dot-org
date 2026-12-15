@@ -66,6 +66,12 @@ export const INITIAL_VERSION_ID = 'initial-version';
 
 export const ABUSE_SCORE_BLOCK_THRESHOLD = 15;
 
+// How long each request of a project save waits for a response. A request
+// that never gets one would otherwise block every later save of the project.
+// It is longer than the CDN waits for the server (30 seconds, 60 on
+// levelbuilder), plus a margin for sending the request.
+export const SAVE_REQUEST_TIMEOUT_MS = 90 * 1000;
+
 export const IMAGE_MIME_TO_EXTENSIONS = {
   'image/gif': ['gif'],
   'image/jpeg': ['jpeg', 'jpg'],

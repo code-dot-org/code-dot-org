@@ -1,6 +1,5 @@
 <GamelabJr>
   <config><![CDATA[{
-  "published": true,
   "game_id": 64,
   "created_at": "2026-11-24T04:23:28.000Z",
   "level_num": "custom",
@@ -2459,14 +2458,12 @@
       ]
     },
     "long_instructions": "##**PROTOTYPE – SC2 AI in Your Program · Who Am AI? project**\r\n**This version: Finished sample – teacher exemplar and calibration Sample A (Riley, strong)**\r\n\r\nA completed project at the target level, for teachers and for scoring practice.\r\n\r\n- `my_prompt` has a character, chosen facts (a `facts` variable), and a rule that keeps the secret: \"Never say the word [secret]. If asked your job, give a clue instead.\"\r\n- **Off-topic check (Job 3):** AI that picks from choices checks each question. Try \"What is 2 plus 2?\"\r\n- **Hint:** AI writes a hint about how the worker solves problems.\r\n- **Guess check:** the player types a guess and AI picks Yes / No / Not sure. A wrong guess gets AI feedback on how close it was. Try \"a farmer\", then \"animal keeper\".\r\n- An empty AI answer gets \"I didn't catch that.\"\r\n- Lab2 levels don't save exemplar code, so this sample is its own level.\r\n\r\n**All versions**\r\n- Starter, no image generation: [104027](https://levelbuilder-studio.code.org/levels/104027)\r\n- Starter with image generation: [105336](https://levelbuilder-studio.code.org/levels/105336)\r\n- Finished sample (this level): [105337](https://levelbuilder-studio.code.org/levels/105337)\r\n- Calibration sample, middle: [105339](https://levelbuilder-studio.code.org/levels/105339)\r\n- Calibration sample, weak: [105340](https://levelbuilder-studio.code.org/levels/105340)\r\n- Prompt Helper (AI Chat level): [105338](https://levelbuilder-studio.code.org/levels/105338)\r\n\r\n**Open questions**\r\n- Two AI calls per question (question check + answer) take about 9 seconds. Is that too slow for players?\r\n- Should students see this sample before they build, or only at the end?\r\n- The \"AI sends nothing back\" branch can't catch a failed AI call (the game just waits). Request a \"when AI fails\" event?",
-    "preload_asset_list": null,
-    "encrypted_examples": [
-
-    ],
     "level_mode": {
       "kind": "code"
-    }
+    },
+    "preload_asset_list": null
   },
+  "published": true,
   "audit_log": "[{\"changed_at\":\"2026-11-24T04:23:28.485+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-who-am-ai-imagegen\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-who-am-ai-imagegen\"},{\"changed_at\":\"2026-11-24 04:23:57 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:40:16 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:59:12 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:59:50 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:00:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:10:25 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 17:45:43 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 17:49:00 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 17:51:37 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 18:07:00 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 18:07:26 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:46:55 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 05:34:03 +0000\",\"changed\":[\"hide_share_and_remix\",\"long_instructions\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
