@@ -330,6 +330,8 @@ class Blockly < Level
         set_unless_nil(level_options, 'sharedFunctions', localized_shared_functions(level_options['sharedFunctions']))
 
         set_unless_nil(level_options, 'longInstructions', localized_long_instructions)
+        mark_untranslated(level_options, 'shortInstructions', 'short_instructions')
+        mark_untranslated(level_options, 'longInstructions', 'long_instructions')
         set_unless_nil(level_options, 'failureMessageOverride', localized_failure_message_override)
         set_unless_nil(level_options, 'startLibraries', localized_start_libraries(level_options['startLibraries']))
 
@@ -535,15 +537,16 @@ class Blockly < Level
         # Skip empty hints, or hints with videos (these aren't translated).
         next if hint['hint_markdown'].nil? || hint['hint_id'].nil? || hint['hint_video'].present?
 
-        translated_text = hint['hint_id'].empty? ? nil :
+        translation = hint['hint_id'].empty? ? nil :
           I18n.t(hint['hint_id'], scope: scope, default: nil, smart: true)
-        translated_text = localized_blockly_in_text(translated_text)
+        translated_text = localized_blockly_in_text(translation)
         original_text = hint['hint_markdown']
 
         if !translated_text.nil? && translated_text != original_text
           hint['hint_markdown'] = translated_text
           hint["tts_url"] = tts_url(TextToSpeech.sanitize(translated_text))
         end
+        hint['untranslated'] = true if translation.nil? || translation == original_text
 
         hint
       end
@@ -1034,11 +1037,7 @@ class Blockly < Level
     )
   end
 
-  # Unescapes the backticks used to format codeblocks in the given text.
-  # @param text [String] the text to unescape.
-  # @return [String] the text with unescaped backticks. If the text is nil or empty, it will be returned as is.
-  private def unescape_codeblocks(text)
-    return text if text.blank?
-    text.gsub('\\`', '`')
+  private def mark_untranslated(level_options, key, property)
+    level_options["#{key}Untranslated"] = true if untranslated?(property)
   end
 end

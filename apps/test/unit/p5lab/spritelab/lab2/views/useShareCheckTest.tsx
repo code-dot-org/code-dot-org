@@ -3,15 +3,8 @@ import React from 'react';
 import {Provider} from 'react-redux';
 import {Store} from 'redux';
 
-import {
-  setIsTeacherOfProjectOwner,
-  setShareCheckPending,
-  setShareFailure,
-} from '@cdo/apps/lab2/lab2Redux';
-import {
-  fetchIsTeacherOfProjectOwner,
-  fetchShareFailure,
-} from '@cdo/apps/lab2/projects/channelsApi';
+import {setShareCheckPending, setShareFailure} from '@cdo/apps/lab2/lab2Redux';
+import {fetchShareFailure} from '@cdo/apps/lab2/projects/channelsApi';
 import {ShareFailure} from '@cdo/apps/lab2/types';
 import useShareCheck, {
   checksOnLoad,
@@ -27,11 +20,9 @@ import {
 jest.mock('@cdo/apps/lab2/projects/channelsApi', () => ({
   ...jest.requireActual('@cdo/apps/lab2/projects/channelsApi'),
   fetchShareFailure: jest.fn(),
-  fetchIsTeacherOfProjectOwner: jest.fn(),
 }));
 
 const mockFetchShareFailure = fetchShareFailure as jest.Mock;
-const mockFetchIsTeacher = fetchIsTeacherOfProjectOwner as jest.Mock;
 const FAILURE = {type: 'phone', content: '555-0100'} as ShareFailure;
 
 describe('useShareCheck', () => {
@@ -54,7 +45,6 @@ describe('useShareCheck', () => {
     store = getStore();
     dispatchSpy = jest.spyOn(store, 'dispatch');
     mockFetchShareFailure.mockReset().mockResolvedValue(FAILURE);
-    mockFetchIsTeacher.mockReset().mockResolvedValue(false);
   });
 
   afterEach(() => restoreRedux());
@@ -167,35 +157,20 @@ describe('useShareCheck', () => {
     expect(dispatchSpy).not.toHaveBeenCalled();
   });
 
-  it("finds out whether the viewer is the owner's teacher before storing a failure", async () => {
-    mockFetchIsTeacher.mockResolvedValue(true);
-    renderCheck('abc', true);
-    await flush();
-
-    expect(mockFetchIsTeacher).toHaveBeenCalledWith('abc');
-    expect(dispatchSpy.mock.calls.map(([action]) => action)).toEqual([
-      setIsTeacherOfProjectOwner(true),
-      setShareFailure(FAILURE),
-    ]);
-  });
-
-  it('stores the failure when the teacher lookup cannot be made', async () => {
-    mockFetchIsTeacher.mockRejectedValue(new Error('offline'));
+  it('stores the failure as the only answer it dispatches', async () => {
     renderCheck('abc', true);
     await flush();
 
     expect(dispatchSpy.mock.calls.map(([action]) => action)).toEqual([
-      setIsTeacherOfProjectOwner(false),
       setShareFailure(FAILURE),
     ]);
   });
 
-  it('does not ask about the teacher for a project with nothing flagged', async () => {
+  it('stores the answer for a project with nothing flagged', async () => {
     mockFetchShareFailure.mockResolvedValue(null);
     renderCheck('abc', true);
     await flush();
 
-    expect(mockFetchIsTeacher).not.toHaveBeenCalled();
     expect(stored()).toEqual([null]);
   });
 
