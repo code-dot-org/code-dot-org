@@ -1,0 +1,47 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "game_id": 72,
+  "created_at": "2026-12-09T16:36:31.000Z",
+  "level_num": "custom",
+  "user_id": 22366,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "**Can I Eat This?** \r\n\r\nSomeone who is vegetarian or avoids certain ingredients wants to know if a dish works for them. This program builds a list of the ingredients they avoid, checks it against the dish's ingredient list, and prints any ingredients that appear on both.",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Can I Eat This?\n# Checks a dish's ingredients against a list of ingredients the user avoids.\n\ndish = \"loaded nachos\"\n\n# The ingredients in the dish.\ningredients = [\n    \"tortilla chips\",\n    \"cheese\",\n    \"ground beef\",\n    \"sour cream\",\n    \"black beans\",\n    \"jalapenos\"\n]\n\n# Ingredients a vegetarian avoids.\nmeats = [\"ground beef\", \"chicken\", \"bacon\", \"pork\", \"fish\"]\n\n# Prints the title and explains the program.\ndef show_options():\n    print(\"=== CAN I EAT THIS? ===\")\n    print(\"Today's dish: \" + dish)\n    print(\"Tell me what you avoid. I'll check the ingredients.\")\n    print(\"\")\n\n# Looks for the target in the list. Stops and returns True at the first match.\ndef is_on_list(items, target):\n    for item in items:\n        if item == target:\n            return True\n    return False\n\n# Checks every ingredient and returns a list of the ones the user avoids.\ndef find_problems(ingredients, avoid):\n    problems = []\n    for ingredient in ingredients:\n        is_problem = is_on_list(avoid, ingredient)\n        if is_problem:\n            problems.append(ingredient)\n    return problems\n\n# Main program\nshow_options()\n\n# Build the list of ingredients the user avoids.\navoid = []\n\nvegetarian = input(\"Are you vegetarian? (yes or no) \")\nif vegetarian == \"yes\":\n    for meat in meats:\n        avoid.append(meat)\n\nfood = input(\"Type an ingredient you avoid, or type done: \")\nwhile food != \"done\":\n    avoid.append(food)\n    food = input(\"Type another ingredient, or type done: \")\n\n# Check the dish and print the results.\nproblems = find_problems(ingredients, avoid)\n\nprint(\"\")\ncount = 0\nfor problem in problems:\n    count = count + 1\n    print(str(count) + \". \" + problem)\n\nif count == 0:\n    print(\"Nothing on your list is in the \" + dish + \".\")\nelse:\n    print(\"Found \" + str(count) + \" ingredient(s) from your list in the \" + dish + \".\")\nprint(\"Always check with the restaurant before you order.\")",
+          "folderId": "0",
+          "active": true
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    }
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-09 16:57:47 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-09 16:57:59 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"}]"
+}]]></config>
+</Pythonlab>
