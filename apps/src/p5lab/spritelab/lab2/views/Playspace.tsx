@@ -40,9 +40,8 @@ const SHORT_HELP = 'Arrow keys move. Press H for help.';
 const LOG_LENGTH = 5;
 // Focus arriving this soon after play starts is Run handing it to the game.
 const PLAY_FOCUS_MS = 1000;
-// A click this soon after a pick is the pick's own trailing click, not
-// click-to-play; the slack is for touch, whose synthesized click lags.
-const CLICK_AFTER_PICK_MS = 350;
+// Delay before a click will run the scene after a pick (ex. from the location picker).
+const CLICK_AFTER_PICK_BUFFER_MS = 350;
 
 // The engine's p5 canvas is a fixed 400x400 (p5lab APP_WIDTH/HEIGHT); we scale
 // it with a CSS transform to fit either the corner preview or the centered
@@ -384,8 +383,6 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
 
   const draggingPickRef = useRef(false);
 
-  // Not dispatched: a store write reaches the block's field, and each field
-  // write serializes the workspace and re-runs the preview.
   const handlePointerMove = useCallback(
     (e: React.PointerEvent) => {
       if (!picking) {
@@ -428,7 +425,6 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       pickedAtRef.current = Date.now();
       const coords = coordsFromEvent(e);
       if (coords) {
-        // The block's field is written from UPDATE_LOCATION, not SELECT.
         dispatch(updateLocation(coords) as unknown as AnyAction);
         dispatch(selectLocation(coords) as unknown as AnyAction);
       }
@@ -446,16 +442,12 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       // driving it.
       draggingPickRef.current = true;
       e.currentTarget.setPointerCapture?.(e.pointerId);
-      // The press's focus and selection side effects belong to neither the
-      // game nor Blockly.
       e.stopPropagation();
       e.preventDefault();
     },
     [picking]
   );
 
-  // The system can take the pointer away, e.g. when a gesture becomes a
-  // scroll.
   const handlePointerCancel = useCallback(
     (e: React.PointerEvent) => {
       if (!picking) {
@@ -468,7 +460,6 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     [picking, dispatch, releasePick]
   );
 
-  // Otherwise a release on the box is the only way out of the picker.
   useEffect(() => {
     if (!picking) {
       return;
@@ -485,12 +476,13 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [picking, dispatch]);
 
-  // Not a layer over the canvas: picking ends mid-gesture, so a layer mounted
-  // on `!picking` would reappear in time to catch the pick's trailing click.
   const clickToPlay = mode === 'preview' && !!onPreviewClick && !picking;
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
-      if (picking || Date.now() - pickedAtRef.current < CLICK_AFTER_PICK_MS) {
+      if (
+        picking ||
+        Date.now() - pickedAtRef.current < CLICK_AFTER_PICK_BUFFER_MS
+      ) {
         e.stopPropagation();
         e.preventDefault();
         return;
