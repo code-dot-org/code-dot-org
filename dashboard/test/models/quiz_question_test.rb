@@ -291,9 +291,6 @@ class QuizQuestionTest < ActiveSupport::TestCase
   end
 
   describe '.setup' do
-    # Not named setup, which would replace Minitest's per-test setup hook.
-    subject(:seed) {QuizQuestion.setup(dir)}
-
     let(:dir) {Dir.mktmpdir}
     let(:question) {create(:multiple_choice_question)}
 
@@ -304,7 +301,7 @@ class QuizQuestionTest < ActiveSupport::TestCase
         standard = create(:standard)
         key = write_standards_seed_file(dir, [standard_entry(standard)])
 
-        seed
+        QuizQuestion.setup(dir)
 
         _(QuizQuestion.find_by!(key: key).standards.to_a).must_equal [standard]
       end
@@ -319,7 +316,7 @@ class QuizQuestionTest < ActiveSupport::TestCase
         added = create(:standard)
         write_standards_seed_file(dir, [kept, added].map {|s| standard_entry(s)}, key: question.key)
 
-        seed
+        QuizQuestion.setup(dir)
 
         _(question.reload.standards.map(&:id).sort).must_equal [added, kept].map(&:id).sort
       end
@@ -327,7 +324,7 @@ class QuizQuestionTest < ActiveSupport::TestCase
       it 'removes them all when the file lists none' do
         write_standards_seed_file(dir, [], key: question.key)
 
-        seed
+        QuizQuestion.setup(dir)
 
         _(question.reload.standards).must_be_empty
       end
@@ -335,7 +332,7 @@ class QuizQuestionTest < ActiveSupport::TestCase
       it 'removes them all when the file has no standards key' do
         write_standards_seed_file(dir, nil, key: question.key)
 
-        seed
+        QuizQuestion.setup(dir)
 
         _(question.reload.standards).must_be_empty
       end
@@ -346,7 +343,7 @@ class QuizQuestionTest < ActiveSupport::TestCase
         framework = create(:framework)
         key = write_standards_seed_file(dir, [{'framework' => framework.shortcode, 'shortcode' => 'no-such-standard'}])
 
-        error = _ {seed}.must_raise RuntimeError
+        error = _ {QuizQuestion.setup(dir)}.must_raise RuntimeError
 
         _(error.message).must_include key
         _(error.message).must_include "#{framework.shortcode}/no-such-standard"
@@ -362,7 +359,7 @@ class QuizQuestionTest < ActiveSupport::TestCase
         File.write("#{dir}/config/quiz_questions/#{question.key}.json", question.formatted_for_file)
         question.standards = []
 
-        seed
+        QuizQuestion.setup(dir)
 
         _(question.reload.standards.to_a).must_equal [standard]
       end
@@ -373,7 +370,6 @@ class QuizQuestionTest < ActiveSupport::TestCase
     {'framework' => standard.framework.shortcode, 'shortcode' => standard.shortcode}
   end
 
-  # Omits the "standards" key when standards is nil.
   private def write_standards_seed_file(dir, standards, key: SecureRandom.uuid)
     FileUtils.mkdir_p("#{dir}/config/quiz_questions")
     source = {
