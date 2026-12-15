@@ -135,6 +135,27 @@ const WizardSection: React.FunctionComponent<{
   </section>
 );
 
+const SteadyWidthLabel: React.FunctionComponent<{
+  label: string;
+  alternateLabel: string;
+  isAlternate: boolean;
+}> = ({label, alternateLabel, isAlternate}) => (
+  <span className={styles.steadyWidthLabel}>
+    <span
+      className={isAlternate ? styles.hiddenLabel : undefined}
+      aria-hidden={isAlternate}
+    >
+      {label}
+    </span>
+    <span
+      className={isAlternate ? undefined : styles.hiddenLabel}
+      aria-hidden={!isAlternate}
+    >
+      {alternateLabel}
+    </span>
+  </span>
+);
+
 const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   existingDatasets,
   maxCsvBytes,
@@ -250,17 +271,25 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
               color="secondary"
               onClick={() => fileInputRef.current!.click()}
             >
-              {upload ? 'Upload a different CSV' : 'Upload a CSV'}
+              <SteadyWidthLabel
+                label="Upload a CSV"
+                alternateLabel="Upload a different CSV"
+                isAlternate={!!upload}
+              />
             </Button>
             {upload && (
               <Button
-                variant="text"
+                variant="outlined"
                 color="secondary"
                 aria-expanded={isEditorOpen}
                 aria-controls={editorId}
                 onClick={() => setIsEditorOpen(!isEditorOpen)}
               >
-                {isEditorOpen ? 'Close CSV editor' : 'Edit CSV'}
+                <SteadyWidthLabel
+                  label="Edit CSV"
+                  alternateLabel="Close CSV editor"
+                  isAlternate={isEditorOpen}
+                />
               </Button>
             )}
             {upload && (

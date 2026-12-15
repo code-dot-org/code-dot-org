@@ -29,3 +29,17 @@
 .alert {
   align-self: flex-start;
 }
+
+.steadyWidthLabel {
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+}
+
+.steadyWidthLabel > * {
+  grid-area: 1 / 1;
+}
+
+.hiddenLabel {
+  visibility: hidden;
+}
