@@ -1,33 +1,17 @@
 const FONT_AWESOME_STYLESHEETS = [
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/fontawesome.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/brands.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/solid.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/regular.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/v4-font-face.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/v4-shims.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/duotone.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/custom-icons.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/fontawesome.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/brands.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/solid.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/regular.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/v4-font-face.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/v4-shims.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/duotone.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/custom-icons.min.css',
 ];
-
-// The v7 kit draws these four Quest Builder icons 15-30% smaller than the v6
-// kit does; take them from the v6 kit's font until design re-uploads them.
-const V6_KIT_ICONS: Record<string, string> = {
-  axolotl: 'e040',
-  blob: 'e041',
-  dumpling: 'e03e',
-  penguin: 'e03f',
-};
-const V6_KIT_FONT_OVERRIDES = [
-  '@font-face { font-family: "Font Awesome Kit v6"; font-style: normal; font-display: block; src: url("https://dsco.code.org/assets/font-awesome-pro/1796169597/webfonts/custom-icons.woff2") format("woff2"); }',
-  ...Object.entries(V6_KIT_ICONS).map(
-    ([name, codepoint]) =>
-      `.fak.fa-${name}, .fa-kit.fa-${name} { --fa-family: "Font Awesome Kit v6"; --fa: "\\${codepoint}"; }`,
-  ),
-].join('\n');
 
 // FA 7 fixes every icon at 1.25em wide; size icons to their glyph instead,
 // unless they opt in with fa-fw.
-const FONT_AWESOME_OVERRIDES = `:root { --fa-width: auto; }\n${V6_KIT_FONT_OVERRIDES}`;
+const FONT_AWESOME_OVERRIDES = ':root { --fa-width: auto; }';
 
 /**
  * Injects FontAwesome's stylesheets. Returns a promise that resolves once they
