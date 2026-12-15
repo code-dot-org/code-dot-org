@@ -269,6 +269,21 @@ describe('a square that lets one kind through', () => {
     expect(gem.get(PositionProperty).x).toBe(320 + 2 * TILE);
   });
 
+  it('takes any of the kind, the named one gone or not', async () => {
+    const {world, hero, gems, walls} = await started(given);
+    const [first, second, ...rest] = gems();
+    for (const other of [first, ...rest]) {
+      put(other, -900, 900);
+    }
+    put(hero, 320, 320);
+    put(second, 320 + TILE, 320);
+    put(walls[0], 320 + 2 * TILE, 320);
+    frame(world, ['right arrow']);
+    run(world, 20);
+    expect(second.get(PositionProperty).x).toBe(320 + 2 * TILE);
+    expect(hero.get(PositionProperty).x).toBe(320 + TILE);
+  });
+
   it('refuses a step straight onto it', async () => {
     const {world, hero, gems, walls} = await started(given);
     for (const gem of gems()) {

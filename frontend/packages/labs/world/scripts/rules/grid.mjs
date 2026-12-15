@@ -13,6 +13,7 @@ import {
   axisOf,
   both,
   either,
+  equals,
   defineRule,
   doc,
   filter,
@@ -20,7 +21,7 @@ import {
   forEach,
   give,
   hasTrait,
-  isIn,
+  kindOf,
   lessThan,
   minus,
   moreThan,
@@ -220,8 +221,30 @@ sieve.uses(FillsATile);
 sieve.uses(MarksATile);
 const LetsThrough = rule.traitRef('Lets Through');
 
-/** Who may step onto it. Empty until something says. */
+/** One of the kind that may step onto it. Empty until something says. */
 const letsThrough = sieve.actor('lets through');
+
+/**
+ * The kind that is, as a name.
+ *
+ * Kept apart from the actor because the step asks about a KIND: every crate
+ * goes in, and still does once the one that was named has gone.
+ */
+const kindLetThrough = sieve.string('kind let through', '', {readonly: true});
+
+sieve.step('remember the kind', 'sense', [
+  when([
+    [
+      anyOf(letsThrough.of(thisActor())),
+      [
+        kindLetThrough.set(
+          thisActor(),
+          kindOf(firstActor(letsThrough.of(thisActor()))),
+        ),
+      ],
+    ],
+  ]),
+]);
 
 /** `when ⟨Player⟩ finishes a step` — raised on arrival, where it comes to rest. */
 const arrives = mover.event(['finishes a step']);
@@ -313,7 +336,7 @@ const fills = mover.block({
       not(
         both(
           hasTrait(found.get(), LetsThrough),
-          isIn(thisActor(), letsThrough.of(found.get())),
+          equals(kindOf(thisActor()), kindLetThrough.of(found.get())),
         ),
       );
     const blocking = extra =>

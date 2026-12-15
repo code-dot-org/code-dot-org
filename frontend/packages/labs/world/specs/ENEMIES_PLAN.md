@@ -133,7 +133,10 @@ BUILT.
   moving, so a crate pushed at it goes in though its pusher could not.
   What cannot be pushed is found first: a crate resting on such a square
   is not a way onto it, and cannot be pushed off from a side its pusher
-  may not stand on. It names one kind from the card.
+  may not stand on. It names one kind from the card: `lets through`
+  holds one actor of it, a step of the trait keeps that actor's kind in
+  the read-only `kind let through`, and the square test compares kinds,
+  so every actor of the kind goes in after the named one is gone.
 - **Marks a Tile** (BUILT), Grid's. `is entered by ⟨what⟩` is raised on
   a marker for each square a step lands on, a slide's included. Lets
   Through requires it. No starter ability gives it alone yet; a goal
