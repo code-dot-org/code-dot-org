@@ -1,7 +1,13 @@
 import {describe, expect, it} from 'vitest';
 
 import type {Raster} from '../../../imageEditor/tools';
-import {cropRaster, flattenRaster, pictureName, stripOf} from '../buildPicture';
+import {
+  cropRaster,
+  flattenRaster,
+  pictureName,
+  squareRaster,
+  stripOf,
+} from '../buildPicture';
 import {findOpaqueBounds, keyOutBackground, keyOutColor} from '../keyOut';
 import {characterPrompt, picturePrompt, posePrompt} from '../prompts';
 
@@ -66,6 +72,17 @@ describe('what is left', () => {
     );
     const out = cropRaster(r);
     expect([out.width, out.height]).toEqual([2, 1]);
+  });
+
+  it('is stretched to a square of its longer side when it is a block', () => {
+    const RED: RGBA = [255, 0, 0, 255];
+    const wide = raster(4, 2, (_x, y) => (y === 0 ? BLUE : RED));
+    const out = squareRaster(wide);
+    expect([out.width, out.height]).toEqual([4, 4]);
+    const rowColor = (y: number) => [...out.data.slice(y * 16, y * 16 + 4)];
+    expect([0, 1, 2, 3].map(rowColor)).toEqual([BLUE, BLUE, RED, RED]);
+    const square = raster(3, 3, () => BLUE);
+    expect(squareRaster(square)).toBe(square);
   });
 
   it('is laid on the ground when it is a place', () => {

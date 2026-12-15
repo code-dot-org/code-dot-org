@@ -52,7 +52,8 @@ Each copied file says what it came from.
    - `keyOut.ts`: the backdrop keyed out, from the corner for one picture
      and by its named colour for a character's frames (`keyColor.ts`).
    - `buildPicture.ts`: the picture at its art size. An object or a block is
-     keyed and cropped. A place is laid on black. A character is five frames
+     keyed and cropped. A block is then stretched to a square of its longer
+     side, pixel for pixel, so it fills a tile. A place is laid on black. A character is five frames
      with one crop round all of them, in square cells, standing on the
      cell's floor.
    - `prompts.ts`: the words the model was sent, copied word for word.

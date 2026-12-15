@@ -92,6 +92,33 @@ export function cropRaster(raster: Raster, alpha?: number): Raster {
   return out;
 }
 
+/** A raster stretched to a square of its longer side, pixel for pixel. */
+export function squareRaster(raster: Raster): Raster {
+  const side = Math.max(raster.width, raster.height);
+  if (raster.width === side && raster.height === side) {
+    return raster;
+  }
+  const out = blank(side, side);
+  for (let y = 0; y < side; y++) {
+    const fromY = Math.min(
+      raster.height - 1,
+      Math.floor(((y + 0.5) * raster.height) / side),
+    );
+    for (let x = 0; x < side; x++) {
+      const fromX = Math.min(
+        raster.width - 1,
+        Math.floor(((x + 0.5) * raster.width) / side),
+      );
+      const src = (fromY * raster.width + fromX) * 4;
+      const dst = (y * side + x) * 4;
+      for (let c = 0; c < 4; c++) {
+        out.data[dst + c] = raster.data[src + c];
+      }
+    }
+  }
+  return out;
+}
+
 /** A raster with every see-through pixel laid on `ground`. */
 export function flattenRaster(
   raster: Raster,
@@ -214,14 +241,16 @@ async function characterFrom(cached: CachedImage, prompt: string) {
   );
 }
 
-/** One picture, keyed (unless a place), at its art size, cropped. */
+/** One picture, keyed (unless a place), at its art size, cropped; a block squared. */
 async function singleFrom(cached: CachedImage, kind: BuildKind) {
   const raster = await decode(await cached.raw('single'));
   if (kind === 'place') {
     return flattenRaster(toArtPixels(raster, PIXEL_BLOCK.place), PLACE_GROUND);
   }
   keyOutBackground(raster.data, raster.width, raster.height);
-  return cropRaster(toArtPixels(raster, PIXEL_BLOCK[kind]));
+  const cropped = cropRaster(toArtPixels(raster, PIXEL_BLOCK[kind]));
+  // A block fills a tile, and its drawing rarely reaches all four edges.
+  return kind === 'block' ? squareRaster(cropped) : cropped;
 }
 
 /** Which of a filled sentence's variants were drawn, in order. */
