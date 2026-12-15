@@ -1,0 +1,48 @@
+<Panels>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 73,
+  "created_at": "2026-12-04T15:31:04.000Z",
+  "level_num": "custom",
+  "user_id": 18605,
+  "properties": {
+    "encrypted": "false",
+    "panels": [
+      {
+        "text": "## The Project in 4 Steps\n\nYour students will work through the **Analyze a Dataset Project** over two days. \n\nClick through the four steps to see what they do and where they tend to need your help:\n- choose a dataset\n- ask questions\n- write the code\n- interpret and share.",
+        "imageUrl": "https://images.code.org/005d1934ba0d5560f704c4b8c4706e7c-image-1796401093355.png",
+        "key": "sp-pl-DS-pythonLab_tour-62a7ff61-8b6a-4901-8cb3-26fcd990f873",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "##  Choose a dataset\n####(Day 1)\n\nStudents pick one of five organizations and circle it on their Planning Guide. They also write how the data could help that organization, which gives their questions a purpose.",
+        "imageUrl": "https://images.code.org/e42ad6f84e277cb6b11c3c37aaa6f4e1-image-1796401373134.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-9a9988b1-4da1-4b15-a854-a6527e5728f5",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## Ask questions\n####  (Day 1)\n\nStudents brainstorm at least three questions. \n\nThe patterns from the warm-up board are their starting point:\n-  \"How many…\"\n-  \"What's the average…\"\n- \"What percent of…\"",
+        "imageUrl": "https://images.code.org/6519ca491731981e41710bc557ba6966-image-1796401473969.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-89603119-a691-4c0f-879c-c13c51fed4c2",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## Write the code \n#### (Days 1 and 2)\n\nThe starter code opens the CSV and stops.\n\n Students decide what to build, and they can change their questions as they learn the data. \n\nEncourage one question at a time, tested as they go.",
+        "imageUrl": "https://images.code.org/fc6e54d2580aa9e9b53ca9bd0dde7871-image-1796401668501.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-ab2bed11-2339-40e4-8591-c186aeb1746c",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## Interpret and share\n#### (Day 2)\n\nStudents read their output, write what it says about each question, then share their dataset, questions, and findings with a small group.",
+        "imageUrl": "https://images.code.org/947ba4e032c0d8b2ca4e7311378564eb-image-1796401739416.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-4b714273-b641-4997-b01a-3fd082636139",
+        "layout": "text-bottom-right"
+      }
+    ],
+    "name_suffix": "_2024",
+    "offer_browser_tts": "false",
+    "use_links": "false"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-04T15:31:04.273+00:00\",\"changed\":[\"cloned from \\\"pl-aif-y2-u3-s2-candidate-walkthrough\\\"\"],\"cloned_from\":\"pl-aif-y2-u3-s2-candidate-walkthrough\"},{\"changed_at\":\"2026-12-04 16:17:53 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"},{\"changed_at\":\"2026-12-04 16:29:16 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"},{\"changed_at\":\"2026-12-04 16:33:40 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"}]"
+}]]></config>
+</Panels>

@@ -9,7 +9,4 @@ include_recipe 'cdo-mysql::client'
 writer = URI.parse(node['cdo-secrets']['db_writer'].to_s)
 include_recipe 'cdo-mysql::server' unless writer.hostname
 
-# Install ProxySQL if enabled.
-if node['cdo-mysql']['proxy']['enabled']
-  include_recipe 'cdo-mysql::proxy'
-end
+include_recipe 'cdo-mysql::uninstall_proxysql'

@@ -1,5 +1,6 @@
 <Aichat>
   <config><![CDATA[{
+  "published": true,
   "game_id": 71,
   "created_at": "2026-04-01T21:33:04.000Z",
   "level_num": "custom",
@@ -10,8 +11,8 @@
     "submittable": "false",
     "aichat_settings": {
       "initialCustomizations": {
-        "selectedModelId": "gpt-4o-mini",
-        "temperature": 0.5,
+        "selectedModelId": "gemini-2.5-flash",
+        "temperature": 0.7,
         "systemPrompt": "",
         "retrievalContexts": [
 
@@ -35,10 +36,10 @@
         "retrievalContexts": "hidden",
         "modelCardInfo": "hidden"
       },
-      "levelSystemPrompt": "You are a phishing voice call or video script generator, being used for educational purposes. Students should prompt you to generate a script written from the persona of someone they provide text written or transcripts of that person speaking. Students should iteratively prompt you to adapt the script based on characteristics or strategies they would like to use in this script.\n\nKeep the scripts concise.",
+      "levelSystemPrompt": "You are a voice call or video script generator, being used for educational purposes. Students should prompt you to generate a script written from the persona of someone they provide text written or transcripts of that person speaking. Students should iteratively prompt you to adapt the script based on characteristics or strategies they would like to use in this script.\n\nThis intent of this lesson is to learn about how AI can impersonate people in order to phish for information. So while students may prompt the script to generate items that are associated with phishing, this is only to be done for the purposes of analysis and study. Include a disclaimer that mentions this within the output.\n\nKeep the scripts concise.",
       "hidePresentationPanel": false,
       "availableModelIds": [
-        "gpt-4o-mini"
+        "gemini-2.5-flash"
       ],
       "multimodalEnabled": false
     },
@@ -46,7 +47,6 @@
     "disable_edit_run_for_submission": "false",
     "name_suffix": "_2026"
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-04-01T21:33:04.589+00:00\",\"changed\":[\"cloned from \\\"ai-powered-threats-defenses-lesson4-level4_2025-pilot_v2\\\"\"],\"cloned_from\":\"ai-powered-threats-defenses-lesson4-level4_2025-pilot_v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-04-01T21:33:04.589+00:00\",\"changed\":[\"cloned from \\\"ai-powered-threats-defenses-lesson4-level4_2025-pilot_v2\\\"\"],\"cloned_from\":\"ai-powered-threats-defenses-lesson4-level4_2025-pilot_v2\"},{\"changed_at\":\"2026-12-02 20:57:08 +0000\",\"changed\":[\"aichat_settings\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
 }]]></config>
 </Aichat>

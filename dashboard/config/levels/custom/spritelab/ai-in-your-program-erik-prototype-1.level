@@ -1,0 +1,403 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-03T21:28:30.000Z",
+  "level_num": "custom",
+  "user_id": 18603,
+  "properties": {
+    "encrypted": "false",
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "embed": "false",
+    "instructions_important": "false",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "77467d36-e633-41f6-a62c-d93dc3026372",
+          "13ac30a3-df69-4931-8632-017635668d78"
+        ],
+        "propsByKey": {
+          "77467d36-e633-41f6-a62c-d93dc3026372": {
+            "name": "Sprite 2",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-erik-prototype-1/uuid/9762b5df-2d07-4bc3-9cb8-1ceb9676f886.png",
+            "frameSize": {
+              "x": 64,
+              "y": 64
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "pixelGridSize": 1,
+            "trimmed": false,
+            "generation": {
+              "prompt": "A green insect",
+              "imageType": "sprite",
+              "subject": "character",
+              "style": "pixel",
+              "variant": 4,
+              "pixelGrid": 32,
+              "sentenceId": "character",
+              "choices": {
+                "creature": "insect",
+                "adjective": "green"
+              }
+            },
+            "edited": false,
+            "fromGeneration": true
+          },
+          "13ac30a3-df69-4931-8632-017635668d78": {
+            "name": "Sprite 1",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-erik-prototype-1/uuid/9b1d496c-8f06-4019-a9b9-90edb33a3eda.png",
+            "frameSize": {
+              "x": 100,
+              "y": 100
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "pixelGridSize": 1,
+            "recentColors": [
+              [
+                0,
+                155,
+                233,
+                255
+              ]
+            ],
+            "trimmed": false,
+            "edited": true,
+            "fromGeneration": true
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "z.1hiuyK:tn~/:w-z2Fz",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_makeNewSpriteAnon",
+                      "id": "4mfS;!2]QB()K82MuFh,",
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>"
+                      },
+                      "inputs": {
+                        "LOCATION": {
+                          "block": {
+                            "type": "gamelab_location_picker",
+                            "id": "(hSsd:;Z2mqfYI_nKl$^",
+                            "fields": {
+                              "LOCATION": "{\"x\":336,\"y\":360}"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "+h8/g3L?RZjzE|,pxT:C",
+                  "x": 38,
+                  "y": 259,
+                  "extraState": {
+                    "procedureId": "nCmzj[)Rc~D(=7YC.nP/",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true,
+                    "userCreated": true
+                  },
+                  "fields": {
+                    "NAME": "move-1"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "gamelab_spriteSayTime",
+                        "id": "uI]C0{~7s`gxS.4L2F1Q",
+                        "inputs": {
+                          "SPRITE": {
+                            "block": {
+                              "type": "gamelab_allSpritesWithAnimation",
+                              "id": "C$(cFDqueSkTZR:-6(.2",
+                              "fields": {
+                                "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                              }
+                            }
+                          },
+                          "TEXT1": {
+                            "block": {
+                              "type": "text",
+                              "id": "P6JaR(*Uj{-ZlJR4s3Z*",
+                              "fields": {
+                                "TEXT": "move 1"
+                              }
+                            }
+                          },
+                          "NUM": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "NVmU^~DbsDLy#IbqBza$",
+                              "fields": {
+                                "NUM": 2
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "procedures_defnoreturn",
+                  "id": "F,eP0XKn!PwvSg+SQVk*",
+                  "x": 38,
+                  "y": 429,
+                  "extraState": {
+                    "procedureId": "qjp~t2V}N^vJ{{=nz=hw",
+                    "initialDeleteConfig": true,
+                    "initialEditConfig": true,
+                    "initialMoveConfig": true,
+                    "userCreated": true
+                  },
+                  "fields": {
+                    "NAME": "move-2"
+                  },
+                  "inputs": {
+                    "STACK": {
+                      "block": {
+                        "type": "gamelab_destroy",
+                        "id": "xGGGWS1Uia$c),K?s9R^",
+                        "inputs": {
+                          "THIS": {
+                            "block": {
+                              "type": "gamelab_allSpritesWithAnimation",
+                              "id": "8rzuHlNyv~ck(fId?B}I",
+                              "fields": {
+                                "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "gamelab_makeNewSpriteAnon",
+                            "id": "?R!`=v_,ZW3tln(sr3`V",
+                            "fields": {
+                              "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 2\"</field>"
+                            },
+                            "inputs": {
+                              "LOCATION": {
+                                "block": {
+                                  "type": "gamelab_location_picker",
+                                  "id": "{I4-r~p5*#2y$feu+RV~",
+                                  "fields": {
+                                    "LOCATION": "{\"x\":336,\"y\":360}"
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "gamelab_spriteSayTime",
+                                "id": "]*Zqcg%w7S(`4-zQup,|",
+                                "inputs": {
+                                  "SPRITE": {
+                                    "block": {
+                                      "type": "gamelab_allSpritesWithAnimation",
+                                      "id": "Cfb%ZrO,EDOLoaPDeH=f",
+                                      "fields": {
+                                        "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 2\"</field>"
+                                      }
+                                    }
+                                  },
+                                  "TEXT1": {
+                                    "block": {
+                                      "type": "text",
+                                      "id": "O=,5)_!/B:;_18d3Zm#Q",
+                                      "fields": {
+                                        "TEXT": "move 2"
+                                      }
+                                    }
+                                  },
+                                  "NUM": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "id": "heCErSv{?~y%[kY~+ca:",
+                                      "fields": {
+                                        "NUM": 0
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_atTime",
+                  "id": "%8Egz3cBIA4Gkn*k$-u6",
+                  "x": 24,
+                  "y": 125,
+                  "fields": {
+                    "UNIT": "<field name=\"UNIT\">\"seconds\"</field>"
+                  },
+                  "inputs": {
+                    "N": {
+                      "block": {
+                        "type": "math_number",
+                        "id": "tt}@nyO;708azsC+)$6p",
+                        "fields": {
+                          "NUM": 1
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "procedures_callnoreturn",
+                      "id": "|iI8K8ZuVf::Y1eO2k:L",
+                      "extraState": {
+                        "name": "move-1"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_atTime",
+                  "id": "1FfAFmFjqWLXyv97aC=3",
+                  "x": 221,
+                  "y": 129,
+                  "fields": {
+                    "UNIT": "<field name=\"UNIT\">\"seconds\"</field>"
+                  },
+                  "inputs": {
+                    "N": {
+                      "block": {
+                        "type": "math_number",
+                        "id": "{d|n~GHs~53wP;@ZDQ-x",
+                        "fields": {
+                          "NUM": 4
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "procedures_callnoreturn",
+                      "id": ".Zm?=j0^rDJOe{[(fj^$",
+                      "extraState": {
+                        "name": "move-2"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "procedures": [
+              {
+                "id": "nCmzj[)Rc~D(=7YC.nP/",
+                "name": "move-1",
+                "returnTypes": null
+              },
+              {
+                "id": "qjp~t2V}N^vJ{{=nz=hw",
+                "name": "move-2",
+                "returnTypes": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "050ea1e3-35c9-4c8d-821a-01a04d6d3772",
+          "name": "Dance Move 2",
+          "source": {
+            "blocks": {
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-03 21:29:28 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 21:31:03 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\",\"level_mode\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 21:40:13 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 21:42:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 21:43:52 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:22:30 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

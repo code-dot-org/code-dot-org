@@ -1,12 +1,13 @@
 <Aichat>
   <config><![CDATA[{
+  "published": true,
   "game_id": 71,
   "created_at": "2026-07-29T13:29:59.000Z",
   "level_num": "custom",
   "user_id": 1574,
   "properties": {
     "encrypted": "false",
-    "long_instructions": "## Analyzing User Testing Results Using AI\r\n\r\n1. In the bottom-left side of the chat window, click **Upload** > **From Library**. Select the product that you examined in the previous level.\r\n2. Use AI Chat to summarize the user testing data, identifying patterns like recurring complaints or common praise.\r\n3. After reviewing the summary, revise your prompt to make it more specific or complete (for example, ask for the top three pain points or for suggestions to improve usability). Compare the new response to see what improved.\r\n",
+    "long_instructions": "## Analyzing User Testing Results Using AI\r\n\r\n1. In the bottom-left side of the chat window, click **Add file** > **From Library**. Select the product that you examined in the previous level.\r\n2. Use AI Chat to summarize the user testing data, identifying patterns like recurring complaints or common praise.\r\n3. After reviewing the summary, revise your prompt to make it more specific or complete (for example, ask for the top three pain points or for suggestions to improve usability). Compare the new response to see what improved.\r\n",
     "aichat_settings": {
       "initialCustomizations": {
         "selectedModelId": "gpt-4o-mini",
@@ -52,7 +53,6 @@
     "submittable": "false",
     "disable_edit_run_for_submission": "false"
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-07-29T13:29:59.818+00:00\",\"changed\":[\"cloned from \\\"computer-systems-lesson11-level2_v2_2026\\\"\"],\"cloned_from\":\"computer-systems-lesson11-level2_v2_2026\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-07-29T13:29:59.818+00:00\",\"changed\":[\"cloned from \\\"computer-systems-lesson11-level2_v2_2026\\\"\"],\"cloned_from\":\"computer-systems-lesson11-level2_v2_2026\"},{\"changed_at\":\"2026-12-04 13:44:58 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23979,\"changed_by_email\":\"kyra.patton+levelbuilder@code.org\"}]"
 }]]></config>
 </Aichat>

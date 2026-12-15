@@ -1,0 +1,11 @@
+name 'csp-unit2-lesson15-flowchart-choice_27_28'
+display_name 'Create a Flowchart'
+description '####Choose a scenario and build a flowchart modeling its decision logic. Pay close attention to which questions only apply down certain branches — you\'ll write code from this flowchart, then see how an AI tutor interprets it, in the levels that follow.'
+
+sublevels
+level 'csp-unit2-lesson15-flowchart-choice-a_27_28'
+level 'csp-unit2-lesson15-flowchart-choice-b_27_28'
+level 'csp-unit2-lesson15-flowchart-choice-c_27_28'
+level 'csp-unit2-lesson15-flowchart-choice-d_27_28'
+
+uses_lab2
