@@ -71,6 +71,7 @@ import {BuildPicture} from '../../appearance/fromWords/BuildPicture';
 import {characterAnimations} from '../../appearance/fromWords/characterAnimations';
 import type {BuildKind} from '../../appearance/fromWords/sentences';
 import type {GeneratedPicture} from '../../appearance/generatedPicture';
+import {KEEP_FAILED} from '../../appearance/pictureKeep';
 import type {StockAnimation} from '../../appearance/stock';
 import type {PaletteTab} from '../actorPurpose';
 import {
@@ -284,6 +285,7 @@ export const ActorCreator = ({
   /** A picture built and not yet written, which Next writes. */
   const [pending, setPending] = useState<GeneratedPicture>();
   const [busy, setBusy] = useState(false);
+  const [keepFailed, setKeepFailed] = useState(false);
   /**
    * The actor as it would be, once there is enough to say.
    *
@@ -392,9 +394,11 @@ export const ActorCreator = ({
     picture: GeneratedPicture,
   ): Promise<ActorLook | undefined> => {
     setBusy(true);
+    setKeepFailed(false);
     const file = await onKeep?.(picture);
     setBusy(false);
     if (!file) {
+      setKeepFailed(true);
       return undefined;
     }
     const kept: ActorLook = lookOfKept(file, picture);
@@ -689,6 +693,7 @@ export const ActorCreator = ({
                 setPending(undefined);
                 setBuilding(false);
               }}
+              keepProblem={keepFailed ? KEEP_FAILED : undefined}
             />
           )}
 

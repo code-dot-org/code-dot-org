@@ -12,5 +12,9 @@ import type {GeneratedPicture} from './generatedPicture';
 
 const seam = importSeam<[picture: GeneratedPicture]>();
 
+/** What a host shows when a keep answered nothing. */
+export const KEEP_FAILED =
+  'This picture could not be saved. Reload the page and try again.';
+
 export const setPictureKeepHandler = seam.register;
 export const requestPictureKeep = seam.request;

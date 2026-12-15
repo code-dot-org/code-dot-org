@@ -47,7 +47,7 @@ import type {BuiltPicture} from './fromWords/buildPicture';
 import {characterAnimations} from './fromWords/characterAnimations';
 import type {BuildKind} from './fromWords/sentences';
 import type {GeneratedPicture} from './generatedPicture';
-import {requestPictureKeep} from './pictureKeep';
+import {KEEP_FAILED, requestPictureKeep} from './pictureKeep';
 import type {SheetFile} from './sheetFile';
 import {sheetCells, type CellRect} from './sheetFrames';
 import styles from './spritePickerDialog.module.css';
@@ -221,6 +221,7 @@ export const SpritePickerDialog = ({
   /** A picture drawn and not yet written, which the confirm writes. */
   const [pending, setPending] = useState<GeneratedPicture | BuiltPicture>();
   const [busy, setBusy] = useState(false);
+  const [keepFailed, setKeepFailed] = useState(false);
   /**
    * A kept picture's answer, held until the host's project has the file.
    *
@@ -253,9 +254,11 @@ export const SpritePickerDialog = ({
     picture: GeneratedPicture,
   ): Promise<string | undefined> => {
     setBusy(true);
+    setKeepFailed(false);
     const file = await onKeep?.(picture);
     setBusy(false);
     if (!file) {
+      setKeepFailed(true);
       return undefined;
     }
     setPending(undefined);
@@ -332,6 +335,7 @@ export const SpritePickerDialog = ({
                 setPending(undefined);
                 setBuilding(false);
               }}
+              keepProblem={keepFailed ? KEEP_FAILED : undefined}
             />
           ) : (
             <>

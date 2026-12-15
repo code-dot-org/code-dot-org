@@ -79,6 +79,8 @@ export interface BuildPictureProps {
   onBuilt?: (picture?: BuiltPicture) => void;
   /** Back to the pictures the project has. */
   onBack?: () => void;
+  /** Why the host could not keep what was built, when it could not. */
+  keepProblem?: string;
 }
 
 export const BuildPicture = ({
@@ -87,6 +89,7 @@ export const BuildPicture = ({
   onKind,
   onBuilt,
   onBack,
+  keepProblem,
 }: BuildPictureProps) => {
   const [step, setStep] = useState<'kind' | 'make'>(
     kinds.length > 1 ? 'kind' : 'make',
@@ -376,9 +379,9 @@ export const BuildPicture = ({
         </div>
         <div className={styles.sentencePanel}>{menus.sentence}</div>
         <div className={styles.paneScroll}>{menus.chooser}</div>
-        {problem && (
+        {(problem ?? keepProblem) && (
           <Typography variant="body3" className={styles.error} role="alert">
-            {problem}
+            {problem ?? keepProblem}
           </Typography>
         )}
       </section>

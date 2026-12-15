@@ -14,6 +14,7 @@ import {BuildPicture} from '../appearance/fromWords/BuildPicture';
 import type {BuiltPicture} from '../appearance/fromWords/buildPicture';
 import type {BuildKind} from '../appearance/fromWords/sentences';
 import type {GeneratedPicture} from '../appearance/generatedPicture';
+import {KEEP_FAILED} from '../appearance/pictureKeep';
 
 export interface BuildPictureDialogProps {
   /** A backdrop, or an actor's picture. */
@@ -37,6 +38,7 @@ export const BuildPictureDialog = ({
   );
   const [built, setBuilt] = useState<BuiltPicture>();
   const [busy, setBusy] = useState(false);
+  const [keepFailed, setKeepFailed] = useState(false);
   return (
     <Dialog
       // A place to work in, not an alert (`RulesInPlayDialog`).
@@ -52,8 +54,10 @@ export const BuildPictureDialog = ({
             return;
           }
           setBusy(true);
+          setKeepFailed(false);
           void onKeep(built).then(fileName => {
             setBusy(false);
+            setKeepFailed(!fileName);
             // A refused write leaves the picture on show to try again.
             if (fileName) {
               onDone(fileName);
@@ -71,6 +75,7 @@ export const BuildPictureDialog = ({
           kinds={background ? BACKGROUND_KINDS : ACTOR_KINDS}
           onKind={setKind}
           onBuilt={setBuilt}
+          keepProblem={keepFailed ? KEEP_FAILED : undefined}
         />
       }
     />
