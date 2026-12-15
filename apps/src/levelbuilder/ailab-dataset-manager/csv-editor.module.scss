@@ -1,3 +1,4 @@
+@use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
 @use '@code-dot-org/component-library-styles/typography.module.scss' as
   typography;
 
@@ -77,15 +78,31 @@
   input {
     width: 8rem;
   }
+
+  // Matches the small MuiTextField of the column names.
+  .cell {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.3125rem 0.625rem;
+    border: 1px solid var(--borders-neutral-solid);
+    border-radius: 0.25rem;
+    background-color: var(--background-neutral-primary);
+    color: var(--text-neutral-primary);
+    caret-color: var(--text-brand-secondary);
+    font: inherit;
+
+    &:focus-visible {
+      @include mixins.focus-styles;
+    }
+
+    &[aria-invalid='true'] {
+      background-color: var(--background-warning-light);
+    }
+  }
 }
 
 .cellWithAction {
   display: flex;
   align-items: center;
   gap: var(--spacing-p-xxs);
-}
-
-// Duplicated class name to ensure precedence over MUI.
-.emptyCell.emptyCell input {
-  background-color: var(--background-warning-light);
 }

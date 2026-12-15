@@ -1,7 +1,7 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button, IconButton, Typography} from '@mui/material';
-import React, {useEffect, useId, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 
 import {
   addColumn,
@@ -53,6 +53,74 @@ const handleEditKeys =
     }
   };
 
+interface CsvEditorRowProps {
+  row: string[];
+  rowIndex: number;
+  columns: string[];
+  cellEdit?: CellEdit;
+  emptyCellNoteId: string;
+  onEditCell: (edit: CellEdit) => void;
+  onCommitCell: (edit?: CellEdit) => void;
+  onCancelCell: () => void;
+  onDeleteRow: (rowIndex: number) => void;
+}
+
+// Plain inputs in memoized rows: MuiTextField cells took seconds per page.
+const CsvEditorRow = React.memo(function CsvEditorRow({
+  row,
+  rowIndex,
+  columns,
+  cellEdit,
+  emptyCellNoteId,
+  onEditCell,
+  onCommitCell,
+  onCancelCell,
+  onDeleteRow,
+}: CsvEditorRowProps) {
+  const rowNumber = rowIndex + 1;
+  const commit = () => onCommitCell(cellEdit);
+  return (
+    <tr>
+      <th scope="row">
+        <div className={styles.cellWithAction}>
+          {rowNumber}
+          <IconButton
+            aria-label={`Delete row ${rowNumber}`}
+            variant="text"
+            color="secondary"
+            size="extraSmall"
+            onClick={() => onDeleteRow(rowIndex)}
+          >
+            <FontAwesomeV6Icon iconName="trash" aria-hidden="true" />
+          </IconButton>
+        </div>
+      </th>
+      {row.map((cell, columnIndex) => {
+        const value =
+          cellEdit?.columnIndex === columnIndex ? cellEdit.value : cell;
+        const isEmpty = value === '';
+        return (
+          <td key={columnIndex}>
+            <input
+              className={styles.cell}
+              name={`cell_${rowIndex}_${columnIndex}`}
+              aria-label={`${columns[columnIndex]}, row ${rowNumber}`}
+              aria-invalid={isEmpty}
+              aria-describedby={isEmpty ? emptyCellNoteId : undefined}
+              value={value}
+              onChange={event =>
+                onEditCell({rowIndex, columnIndex, value: event.target.value})
+              }
+              onBlur={commit}
+              onKeyDown={handleEditKeys(commit, onCancelCell)}
+            />
+          </td>
+        );
+      })}
+    </tr>
+  );
+});
+
 const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
   id,
   table,
@@ -80,16 +148,26 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     setFieldToFocus(undefined);
   }, [fieldToFocus]);
 
-  const commitCell = () => {
-    if (!cellEdit) {
-      return;
-    }
-    const {rowIndex, columnIndex, value} = cellEdit;
-    setCellEdit(undefined);
-    if (value !== table.rows[rowIndex][columnIndex]) {
-      onChange(setCell(table, rowIndex, columnIndex, value));
-    }
-  };
+  const commitCell = useCallback(
+    (edit?: CellEdit) => {
+      if (!edit) {
+        return;
+      }
+      const {rowIndex, columnIndex, value} = edit;
+      setCellEdit(undefined);
+      if (value !== table.rows[rowIndex][columnIndex]) {
+        onChange(setCell(table, rowIndex, columnIndex, value));
+      }
+    },
+    [table, onChange]
+  );
+
+  const cancelCell = useCallback(() => setCellEdit(undefined), []);
+
+  const deleteRowAt = useCallback(
+    (rowIndex: number) => onChange(deleteRow(table, rowIndex)),
+    [table, onChange]
+  );
 
   const applyName = ({columnIndex, value}: NameEdit) => {
     setNameEdit(undefined);
@@ -141,11 +219,6 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     setNameEdit(undefined);
     onChange(deleteColumn(table, columnIndex));
   };
-
-  const cellValue = (rowIndex: number, columnIndex: number) =>
-    cellEdit?.rowIndex === rowIndex && cellEdit.columnIndex === columnIndex
-      ? cellEdit.value
-      : table.rows[rowIndex][columnIndex];
 
   return (
     <div id={id} ref={editorRef} className={styles.editor}>
@@ -242,57 +315,21 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
           <tbody>
             {shownRows.map((row, shownIndex) => {
               const rowIndex = firstRowIndex + shownIndex;
-              const rowNumber = rowIndex + 1;
               return (
-                <tr key={rowIndex}>
-                  <th scope="row">
-                    <div className={styles.cellWithAction}>
-                      {rowNumber}
-                      <IconButton
-                        aria-label={`Delete row ${rowNumber}`}
-                        variant="text"
-                        color="secondary"
-                        size="extraSmall"
-                        onClick={() => onChange(deleteRow(table, rowIndex))}
-                      >
-                        <FontAwesomeV6Icon
-                          iconName="trash"
-                          aria-hidden="true"
-                        />
-                      </IconButton>
-                    </div>
-                  </th>
-                  {row.map((_, columnIndex) => {
-                    const value = cellValue(rowIndex, columnIndex);
-                    const isEmpty = value === '';
-                    return (
-                      <td key={columnIndex}>
-                        <MuiTextField
-                          name={`cell_${rowIndex}_${columnIndex}`}
-                          aria-label={`${table.columns[columnIndex]}, row ${rowNumber}`}
-                          aria-invalid={isEmpty}
-                          aria-describedby={
-                            isEmpty ? emptyCellNoteId : undefined
-                          }
-                          value={value}
-                          onChange={event =>
-                            setCellEdit({
-                              rowIndex,
-                              columnIndex,
-                              value: event.target.value,
-                            })
-                          }
-                          onBlur={commitCell}
-                          onKeyDown={handleEditKeys(commitCell, () =>
-                            setCellEdit(undefined)
-                          )}
-                          size="s"
-                          className={isEmpty ? styles.emptyCell : undefined}
-                        />
-                      </td>
-                    );
-                  })}
-                </tr>
+                <CsvEditorRow
+                  key={rowIndex}
+                  row={row}
+                  rowIndex={rowIndex}
+                  columns={table.columns}
+                  cellEdit={
+                    cellEdit?.rowIndex === rowIndex ? cellEdit : undefined
+                  }
+                  emptyCellNoteId={emptyCellNoteId}
+                  onEditCell={setCellEdit}
+                  onCommitCell={commitCell}
+                  onCancelCell={cancelCell}
+                  onDeleteRow={deleteRowAt}
+                />
               );
             })}
           </tbody>
