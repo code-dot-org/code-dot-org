@@ -71,9 +71,13 @@ const sourcesState = {
   updateSources: jest.fn(),
 };
 const baseSourcesState = {...sourcesState};
+const sourcesCalls: {registerProjectManager?: boolean}[] = [];
 jest.mock('@cdo/apps/lab2/hooks/useSources', () => ({
   __esModule: true,
-  default: () => sourcesState,
+  default: (options: {registerProjectManager?: boolean}) => {
+    sourcesCalls.push({registerProjectManager: options.registerProjectManager});
+    return sourcesState;
+  },
 }));
 
 const generateCalls: {
@@ -158,11 +162,22 @@ jest.mock('../../../../../lab2EntryPoints', () => {
       React.createElement(
         'p',
         null,
-        `continue: ${navigation?.enabled ? 'enabled' : 'disabled'}`
+        `continue: ${
+          navigation?.enabled === undefined
+            ? 'lab decides'
+            : navigation.enabled
+            ? 'enabled'
+            : 'disabled'
+        }`
       )
     );
   }
-  return {lab2EntryPoints: {weblab2: {view: TestView}}};
+  return {
+    lab2EntryPoints: {
+      weblab2: {view: TestView},
+      spritelab: {view: TestView, managesOwnProject: true},
+    },
+  };
 });
 
 // Suppress Suspense-related console output in tests.
@@ -206,6 +221,7 @@ describe('LevelStep (LevelPlayer)', () => {
     jest.clearAllMocks();
     Object.assign(sourcesState, baseSourcesState);
     generateCalls.length = 0;
+    sourcesCalls.length = 0;
   });
 
   function renderStep(step = makeLevelStep(), buildRequested = false) {
@@ -246,6 +262,32 @@ describe('LevelStep (LevelPlayer)', () => {
     mockIsViewingStudent = true;
     renderStep(checked);
     expect(screen.getByText('continue: enabled')).toBeInTheDocument();
+  });
+
+  it('registers its project manager only for a lab that does not load its own', () => {
+    const {unmount} = renderStep();
+    expect(sourcesCalls).toEqual([{registerProjectManager: true}]);
+    unmount();
+    sourcesCalls.length = 0;
+
+    renderStep(makeLevelStep({appName: 'spritelab'}));
+    expect(sourcesCalls).toEqual([{registerProjectManager: false}]);
+  });
+
+  it('mounts a level that uses no project without waiting for sources', () => {
+    sourcesState.currentSources = undefined as unknown as {source: string};
+    const {unmount} = renderStep();
+    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    unmount();
+
+    renderStep(makeLevelStep({usesProjects: false}));
+    expect(screen.queryByText('Loading...')).toBeNull();
+    expect(screen.getByText(/continue:/)).toBeInTheDocument();
+  });
+
+  it("leaves Continue to the lab's own rules on a step that is not checked", () => {
+    renderStep();
+    expect(screen.getByText('continue: lab decides')).toBeInTheDocument();
   });
 
   it('sets hideNonInstructionTabs on viewProperties passed to the lab view', () => {

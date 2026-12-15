@@ -1,0 +1,104 @@
+name 'pl-aif-y2-u3-s3-facilitating-lesson-5'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Analyzing Numerical Data
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> students form groups and each writes down a guess for the number of jelly beans in a jar</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Analyzing Jelly Bean Data:</strong> groups calculate the mean and range of their guesses, you reveal the real count, and two groups win: closest mean and smallest range</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Data Analysis in Python:</strong> after you introduce the <code style="font-size: 14px;">statistics</code> module, floats, and standard deviation, students work through Levels 1 to 4: predict what code reading two CSVs will do, cast strings to floats, calculate the mean and standard deviation of both datasets, and complete a Check for Understanding</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Mixing Up What Mean and Range Tell You
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Makes a Claim With No Reasoning</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"That group is good at guessing," or confuses what each statistic means.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Separates Group From Individuals</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"The mean is close, so the group may be good as a whole. The range is wide, so individual guesses may not be."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which statistic tells you about the group as a whole? Which tells you how far apart the individual guesses are?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What in the numbers makes you say that?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> As groups share, look for one with a wide range but a mean close to the real count, and use them in the discussion. If no group fits, use made-up values. Gauge that group's reaction to the question first.</div>
+</div>
+
+## Watch for: Strings Where Numbers Should Be
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Treats File Values as Numbers</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Appends values straight from the row, so the list holds text, and statistics calls fail or give odd results.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Converts Before Appending</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Wraps each value in <code style="font-size: 14px;">float()</code>, then appends the number.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What type of value does <code style="font-size: 14px;">csv.DictReader</code> give you?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Print the list. Do you see quotation marks?"</div>
+</div>
+
+## Watch for: Range and Standard Deviation Used Interchangeably
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Treats Them as the Same</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"They both tell you the spread, so it doesn't matter which one I use."</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Matches the Statistic to the Question</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"The range shows the biggest gap. The standard deviation shows the typical gap from the mean."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "If you want the biggest spread, which would you use? What about the average spread?"</div>
+</div>
+
+## Moments Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Is a group with a close mean and a wide range good at guessing?":</strong> strong answers say the group as a whole might be good, but its individual members might not be. Weaker answers make a claim without reasons, or mix up what the mean and the range tell you. If students are stuck, ask them to compare how good one member is to how good the whole group is.</div>
+</div>
+
+## Assessment: Interpreting Statistics
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 4 Check for Understanding:</strong> use it to assess whether students interpret mean, range, and standard deviation correctly. An argument for either dataset can be plausible, so judge the reasoning behind the claim, not which dataset a student picks.</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_5_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 5 lesson plan: Analyzing Numerical Data</a></p>
+  </div>
+</div>
+MARKDOWN

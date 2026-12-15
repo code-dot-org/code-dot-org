@@ -1,0 +1,18 @@
+{
+  "category": "Sprites",
+  "config": {
+    "func": "spriteSayValue",
+    "blockText": "{SPRITE} say {SPEECH}",
+    "args": [
+      {
+        "name": "SPRITE",
+        "type": "Sprite"
+      },
+      {
+        "name": "SPEECH"
+      }
+    ],
+    "inline": true,
+    "style": "default"
+  }
+}

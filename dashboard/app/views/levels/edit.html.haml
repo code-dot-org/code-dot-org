@@ -3,12 +3,14 @@
   = render partial: 'levels/editors/navigation_sidebar'
   %div{style: "flex: 1;"}
     %h1= @page_title = @level.new_record? ? "New #{@level.class.to_s} level" : "Editing #{@level.name}"
+    - if @standalone
+      .alert.alert-warning
+        %strong This is a standalone project level, maintained by engineers.
+        Changes made to this level must be submitted as a pull request.
 
     - content_for(:head) do
       = stylesheet_link_tag 'css/levelbuilder', media: 'all'
-      = stylesheet_link_tag 'jquery.handsontable.full', media: 'all'
       %script{src: webpack_asset_path('js/levelbuilder.js')}
-      = javascript_include_tag 'jquery.handsontable.full'
 
     = form_for [@level], method: @level.new_record? ? :post : :patch, remote: true do |f|
       = f.hidden_field :type, value: @type_class.to_s.presence || @level.type
@@ -122,9 +124,6 @@
 
       var inputs = $('.edit_level *[id]:visible');
       var form_values = {};
-      var FORM_VALUES_TO_SKIP = [
-        'level_tts_voice',
-      ];
       for (var i = 0; i < inputs.length; i++) {
         form_values[inputs[i].id] = inputs[i].value;
       }
@@ -134,8 +133,7 @@
           return;
         }
         for (var i = 0; i < inputs.length; i++) {
-          if (FORM_VALUES_TO_SKIP.indexOf(inputs[i].id) === -1 &&
-              inputs[i].value !== form_values[inputs[i].id]) {
+          if (inputs[i].value !== form_values[inputs[i].id]) {
             // prompt before navigating away
             return "You have unsaved changes, are you sure you want to leave?";
           }

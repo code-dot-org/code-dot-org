@@ -1,0 +1,7 @@
+/* The root font size grows with the screen past the Fire HD 8's 962 pixels, so
+   a larger tablet draws the same screen larger. */
+@media (orientation: landscape) and (min-width: 720px) and (min-height: 440px) {
+  html {
+    font-size: clamp(16px, calc(100vw / 962 * 16), 26px);
+  }
+}
