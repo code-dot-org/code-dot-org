@@ -15,7 +15,7 @@
   "properties": {
     "family_name": "csp-pilot-2026",
     "numbered_units": "auto",
-    "pilot_experiment": "csp-pilot-2026 ",
+    "pilot_experiment": "csp-pilot-2026",
     "version_year": "unversioned"
   },
   "resources": [

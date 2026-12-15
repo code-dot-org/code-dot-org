@@ -1,6 +1,8 @@
 // Markup shared by every rendering of the sentence.
 
-import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
+import FontAwesomeV6Icon, {
+  kitIcons,
+} from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import classNames from 'classnames';
 import React from 'react';
 
@@ -44,6 +46,7 @@ export const WordText: React.FunctionComponent<{
       word.icon && (
         <FontAwesomeV6Icon
           iconName={word.icon}
+          iconFamily={kitIcons.has(word.icon) ? 'kit' : undefined}
           className={styles.wordIcon}
           aria-hidden
         />

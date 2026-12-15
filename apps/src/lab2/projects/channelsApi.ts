@@ -5,6 +5,7 @@
 
 import HttpClient from '@cdo/apps/util/HttpClient';
 
+import {SAVE_REQUEST_TIMEOUT_MS} from '../constants';
 import {Channel, ShareFailure} from '../types';
 
 const rootUrl = '/v3/channels';
@@ -23,7 +24,8 @@ export async function update(channel: Channel): Promise<Response> {
     false,
     {
       'Content-Type': 'application/json; charset=UTF-8',
-    }
+    },
+    SAVE_REQUEST_TIMEOUT_MS
   );
 }
 

@@ -95,6 +95,17 @@ Resources:
               - Effect: Allow
                 Action: secretsmanager:*
                 Resource: '*'
+        # CloudWatch creates a Service Linked Role the first time an Alarm uses DB_PERF_INSIGHTS.
+        - PolicyName: ServiceLinkedRoles
+          PolicyDocument:
+            Version: 2012-10-17
+            Statement:
+              - Effect: Allow
+                Action: iam:CreateServiceLinkedRole
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/aws-service-role/pi-db.metrics.cloudwatch.amazonaws.com/*"
+                Condition:
+                  StringEquals:
+                    iam:AWSServiceName: pi-db.metrics.cloudwatch.amazonaws.com
       ManagedPolicyArns: [!Ref DevPermissions]
   # Shared 'Developer' permissions.
   # Used as default permissions for all developer Roles,

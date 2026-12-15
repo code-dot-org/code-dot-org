@@ -46,6 +46,7 @@ import {Verdict} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/verdict';
 import {readWordLayout} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/wordLayout';
 import PixelEditor from '@cdo/apps/pixelEditor/PixelEditor';
 import FlaggedImageModal from '@cdo/apps/sharedComponents/FlaggedImageModal';
+import UploadsDisabledModal from '@cdo/apps/sharedComponents/UploadsDisabledModal';
 import ImageUploadModal from '@cdo/apps/templates/imageUploadWarning/ImageUploadModal';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
@@ -120,6 +121,8 @@ interface ImagesTabProps {
   imageKinds?: ImageType[];
   /** Enable the user to upload their own images. */
   enableImageUpload?: boolean;
+  /** Uploads are blocked: the button stays visible but explains why when pressed. */
+  uploadsBlocked?: boolean;
   uploadWarningSettings?: UploadWarningSettings;
   /** Any image can be chosen and looked at; nothing can be changed. */
   viewOnly?: boolean;
@@ -177,6 +180,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   limitedPaintTools,
   imageKinds,
   enableImageUpload,
+  uploadsBlocked,
   uploadWarningSettings,
   viewOnly,
   paneWidth,
@@ -219,18 +223,21 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   // A session is one image's run of generations and drawings. The sentence
   // scene is remounted, and its state reset, when this number changes.
   const [session, setSession] = useState(0);
+  // A scene opened from + takes focus; one opened any other way leaves it.
+  const [sceneTakesFocus, setSceneTakesFocus] = useState(false);
   const startSession = useCallback(
-    (id: string | null) => {
+    (id: string | null, focus = false) => {
       writer.endSession();
       setChosenId(id);
       setSession(s => s + 1);
+      setSceneTakesFocus(focus);
     },
     [writer]
   );
   const startDraft = useCallback(
     (imageType: ImageType, subject?: ImageSubject) => {
       setDraft({id: DRAFT_ID, imageType, subject});
-      startSession(DRAFT_ID);
+      startSession(DRAFT_ID, true);
     },
     [startSession]
   );
@@ -389,6 +396,8 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
     kind: ImageKind;
     trigger: HTMLElement | null;
   } | null>(null);
+
+  const [uploadsBlockedShown, setUploadsBlockedShown] = useState(false);
 
   const handleUpload = useCallback(
     (kind: ImageKind, trigger: HTMLElement | null) => {
@@ -595,6 +604,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
   const newOffered =
     !viewOnly && !noNewImages && (!!editingOffered || !ownImageMade);
   const chooseOffered = !!editingOffered;
+  const uploadOffered = !!enableImageUpload && newOffered;
 
   return (
     <div className={styles.tab}>
@@ -655,7 +665,12 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
         chooseOffered={chooseOffered}
         heading={viewOnly ? 'Images' : undefined}
         newKind={lockedKind}
-        onUpload={enableImageUpload && newOffered ? handleUpload : undefined}
+        onUpload={uploadOffered && !uploadsBlocked ? handleUpload : undefined}
+        onUploadBlocked={
+          uploadOffered && uploadsBlocked
+            ? () => setUploadsBlockedShown(true)
+            : undefined
+        }
         notice={uploadError?.text}
         onNoticeClose={() => setUploadError(null)}
         onDelete={deleteOffered ? handleDelete : undefined}
@@ -683,6 +698,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
           onRate={handleRate}
           wordLayout={wordLayout}
           compactBehindTheScenes
+          focusOnOpen={sceneTakesFocus}
           onTellStory={tellStory}
           imageSource={imageSource}
           imageCacheUrl={imageCacheUrl}
@@ -767,6 +783,7 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
                   <>
                     {parts.rating.offered && !sceneCopyStale && (
                       <RatingBar
+                        groupRef={parts.rating.ref}
                         verdict={parts.rating.verdict}
                         onJudge={parts.rating.judge}
                         onReasons={parts.rating.explain}
@@ -995,6 +1012,9 @@ const ImagesTab: React.FunctionComponent<ImagesTabProps> = ({
           confirmUploadWarning={confirmPendingUpload}
           hasVersionHistory={false}
         />
+      )}
+      {uploadsBlockedShown && (
+        <UploadsDisabledModal onClose={() => setUploadsBlockedShown(false)} />
       )}
       <upload.FileInput />
       {upload.flaggedImage && (

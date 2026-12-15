@@ -180,14 +180,17 @@ import ImagesTab, {UploadWarningSettings} from './images/ImagesTab';
 import useUploadDrawingsOnSave from './images/useUploadDrawingsOnSave';
 import {createNamedAnimation} from './imageSave';
 import {
+  ARROW_AND_SPACE_KEYS,
   ArrowSet,
   arrowSetFor,
   ControlsState,
-  ARROW_AND_SPACE_KEYS,
+  GameKeyHandler,
+  sendGameKey,
 } from './playBar';
 import Playspace, {PlayspaceMode} from './Playspace';
 import ScenesDialog from './ScenesDialog';
 import useBlocklyWorkspace, {BLOCKLY_DIV_ID} from './useBlocklyWorkspace';
+import useCleanUpRemovedImages from './useCleanUpRemovedImages';
 import useDocumentHidden from './useDocumentHidden';
 import {useFlyoutDots, useBlockTypesUsedThisVisit} from './useFlyoutDots';
 import useLevelAnalytics from './useLevelAnalytics';
@@ -196,7 +199,6 @@ import {useObjectives, usePlayProgress} from './useObjectives';
 import usePicturesSheet from './usePicturesSheet';
 import usePreviewRefresh from './usePreviewRefresh';
 import useProjectPicture from './useProjectPicture';
-import useReleaseRemovedImages from './useReleaseRemovedImages';
 import useReportImageLoadFailures from './useReportImageLoadFailures';
 import useSceneEditing from './useSceneEditing';
 import useSceneMusic from './useSceneMusic';
@@ -420,14 +422,16 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   );
   const isRunning = useAppSelector(state => state.runState.isRunning);
   const isBlockedAbuse = useAppSelector(state => state.lab.isBlockedAbuse);
-  const releaseRemovedImages = useReleaseRemovedImages();
+  const cleanUpRemovedImages = useCleanUpRemovedImages();
   const hasRun = useAppSelector(state => state.spriteLab2.hasRun);
-  // Analytics only for a student working on their own level: not for someone
-  // playing or viewing another person's project, nor in level edit mode.
+  const viewAsUserId = useAppSelector(state => state.progress.viewAsUserId);
+  // Analytics only for a student working on their own level. A level with
+  // no project is never view only, so viewAsUserId covers a teacher who has
+  // a student selected there.
   const levelAnalytics = useLevelAnalytics(
     levelProperties,
     activeTab === 'Play',
-    !isShareView && !isViewOnly && !isLevelEditMode,
+    !isShareView && !isViewOnly && !isLevelEditMode && !viewAsUserId,
     levelProperties.isProjectLevel
       ? 'standalone'
       : isFreeplayMode(levelProperties.levelMode)
@@ -441,7 +445,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // StudioApp.init) and the AichatContextManager the aiGateway calls read.
   useEffect(() => {
     AichatContextManager.setContext({
-      clientType: AiChatClientTypes.FLOW_LAB,
+      clientType: AiChatClientTypes.EXPERIMENTAL,
       currentLevelId: currentLevelId ? parseInt(currentLevelId, 10) : null,
       scriptId: scriptId ?? null,
       channelId,
@@ -1341,7 +1345,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     seededReinitCountRef.current = sourcesReinitializedCount;
     const dropped = droppedImages(currentSources.animations);
     seedAnimationList(currentSources.animations);
-    releaseRemovedImages(dropped);
+    cleanUpRemovedImages(dropped);
     // The stage's scene belongs to the pre-reset sources; restart-scene
     // falls back to the first scene.
     setCurrentPlaying(null);
@@ -1353,7 +1357,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     rerunWhenAnimationsLoaded,
     setCurrentPlaying,
     droppedImages,
-    releaseRemovedImages,
+    cleanUpRemovedImages,
   ]);
 
   // Instantiate the engine once per level. No legacy default-sprite library:
@@ -1728,6 +1732,16 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // The arrow buttons the running scene wants, as the engine reports it.
   // No controls until the engine says which the running scene wants.
   const [arrowSet, setArrowSet] = useState<ArrowSet>('none');
+  const {reportButtonPress} = levelAnalytics;
+  const handleGameKey = useCallback<GameKeyHandler>(
+    (key, down) => {
+      sendGameKey(engineRef.current?.p5Wrapper, key, down);
+      if (down) {
+        reportButtonPress();
+      }
+    },
+    [reportButtonPress]
+  );
 
   // p5 listens for keys on window, so a game reading arrows/space would eat
   // them while the student edits blocks. Give the game the keyboard only in
@@ -2558,7 +2572,6 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                   catalogOffered && (
                     <DiscoverBlocksButton
                       remaining={heldBackBlocks.size}
-                      className={moduleStyles.barButton}
                       onClick={openBlockCatalog}
                     />
                   )
@@ -2646,9 +2659,9 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 learning={levelProperties.levelMode?.learning}
                 enableImageUpload={
                   !!levelProperties.levelMode?.enableImageUpload &&
-                  !!uploadImage &&
-                  !isBlockedAbuse
+                  !!uploadImage
                 }
+                uploadsBlocked={isBlockedAbuse}
                 uploadWarningSettings={uploadWarningSettings}
                 levelId={levelProperties.id}
                 generationsLeft={generationsLeft}
@@ -2762,7 +2775,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               </>
             }
             arrows={
-              <ArrowCross arrows={arrowSet} disabled={activeTab !== 'Play'} />
+              <ArrowCross
+                arrows={arrowSet}
+                onGameKey={handleGameKey}
+                disabled={activeTab !== 'Play'}
+              />
             }
             speakRef={speakRef}
             fadeTrigger={fadeTrigger}

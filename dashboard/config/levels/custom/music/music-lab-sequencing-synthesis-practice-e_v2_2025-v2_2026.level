@@ -1,5 +1,6 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2026-05-06T17:03:51.000Z",
   "level_num": "custom",
@@ -69,7 +70,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "shakira_whenever_wherever/vocals_chorus_1"
+                                "sound": "benson_boone_in_the_stars/vocals_chorus_1"
                               },
                               "next": {
                                 "block": {
@@ -81,7 +82,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "shakira_whenever_wherever/vocals_chorus_2"
+                                    "sound": "benson_boone_in_the_stars/vocals_chorus_2"
                                   },
                                   "next": {
                                     "block": {
@@ -93,7 +94,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "shakira_whenever_wherever/vocals_chorus_3"
+                                        "sound": "benson_boone_in_the_stars/vocals_chorus_3"
                                       },
                                       "next": {
                                         "block": {
@@ -105,7 +106,7 @@
                                             "disableNextConnection": true
                                           },
                                           "fields": {
-                                            "sound": "shakira_whenever_wherever/vocals_chorus_4"
+                                            "sound": "benson_boone_in_the_stars/vocals_chorus_4"
                                           }
                                         }
                                       }
@@ -137,7 +138,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "shakira_whenever_wherever/vocals_chorus_backups_1"
+                                    "sound": "benson_boone_in_the_stars/vocals_chorus_backups_1"
                                   },
                                   "next": {
                                     "block": {
@@ -149,7 +150,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "shakira_whenever_wherever/vocals_chorus_backups_2"
+                                        "sound": "benson_boone_in_the_stars/vocals_chorus_backups_2"
                                       },
                                       "next": {
                                         "block": {
@@ -161,7 +162,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "shakira_whenever_wherever/vocals_chorus_backups_3"
+                                            "sound": "benson_boone_in_the_stars/vocals_chorus_backups_3"
                                           },
                                           "next": {
                                             "block": {
@@ -173,7 +174,7 @@
                                                 "disableNextConnection": true
                                               },
                                               "fields": {
-                                                "sound": "shakira_whenever_wherever/vocals_chorus_backups_4"
+                                                "sound": "benson_boone_in_the_stars/vocals_chorus_backups_4"
                                               }
                                             }
                                           }
@@ -205,7 +206,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "shakira_whenever_wherever/acoustic_chorus_1"
+                                        "sound": "benson_boone_in_the_stars/acoustic_chorus_1"
                                       },
                                       "next": {
                                         "block": {
@@ -217,7 +218,7 @@
                                             "disableNextConnection": false
                                           },
                                           "fields": {
-                                            "sound": "shakira_whenever_wherever/acoustic_chorus_2"
+                                            "sound": "benson_boone_in_the_stars/acoustic_chorus_2"
                                           },
                                           "next": {
                                             "block": {
@@ -229,7 +230,7 @@
                                                 "disableNextConnection": false
                                               },
                                               "fields": {
-                                                "sound": "shakira_whenever_wherever/acoustic_chorus_3"
+                                                "sound": "benson_boone_in_the_stars/acoustic_chorus_3"
                                               },
                                               "next": {
                                                 "block": {
@@ -241,7 +242,7 @@
                                                     "disableNextConnection": true
                                                   },
                                                   "fields": {
-                                                    "sound": "shakira_whenever_wherever/acoustic_chorus_4"
+                                                    "sound": "benson_boone_in_the_stars/acoustic_chorus_4"
                                                   }
                                                 }
                                               }
@@ -266,12 +267,12 @@
         }
       },
       "allowChangeStartingPlayheadPosition": true,
-      "packId": "shakira_whenever_wherever",
+      "packId": "benson_boone_in_the_stars",
       "showSoundFilters": true,
       "validationTimeout": 1
     },
-    "long_instructions": "### Wherever Whenever\r\n\r\n**Define:** You've been hired to add effects to this remix of Wherever Whenever by Shakira. Your requirements are:\r\n- No changes to the lead vocals\r\n- All backing vocals should have a delay\r\n- All acoustic guitar tracks should be at medium volume\r\n- Each acoustic guitar track should have a different effect\r\n\r\nYou will only need to add effect blocks to the code - the rest of the song is locked!\r\n\r\n**Prepare:** Plan where you will add your effects\r\n\r\n**Try:** Code your song! Listen to the example for an idea of what it could sound like!\r\n<div style=\"background:#ebe8f1; border: 0; border-radius: 10px; clear:both; padding: 5px\">\r\n\r\nNeed some help? Try the [<i class=\"fa-solid fa-book\"></i> Docs](#clickable=documentation-button) in the upper-right corner!\r\n\r\n</div>\r\n\r\n**Reflect:** Make sure your code has:\r\n\r\n- At least 6 effect blocks",
-    "encrypted_exemplar_sources": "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\nbFK/uG23\n",
+    "long_instructions": "### In the Stars\r\n\r\n**Define:** You've been hired to add effects to this remix of In the Stars by Benson Boone. Your requirements are:\r\n- No changes to the lead vocals\r\n- All backing vocals should have a delay\r\n- All acoustic guitar tracks should be at medium volume\r\n- Each acoustic guitar track should have a different effect\r\n\r\nYou will only need to add effect blocks to the code - the rest of the song is locked!\r\n\r\n**Prepare:** Plan where you will add your effects\r\n\r\n**Try:** Code your song! Listen to the example for an idea of what it could sound like!\r\n<div style=\"background:#ebe8f1; border: 0; border-radius: 10px; clear:both; padding: 5px\">\r\n\r\nNeed some help? Try the [<i class=\"fa-solid fa-book\"></i> Docs](#clickable=documentation-button) in the upper-right corner!\r\n\r\n</div>\r\n\r\n**Reflect:** Make sure your code has:\r\n\r\n- At least 6 effect blocks",
+    "encrypted_exemplar_sources": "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\ncaBMJ/E5plPlr/icHA==\n",
     "predict_settings": {
       "isPredictLevel": false
     },
@@ -281,8 +282,8 @@
       "validationMode": "default",
       "playerTitle": "Example"
     },
-    "display_name": "Whenever Wherever Remix",
-    "bubble_choice_description": "You've been hired to add effects to this remix of Wherever Whenever by Shakira",
+    "display_name": "In the Stars Remix",
+    "bubble_choice_description": "You've been hired to add effects to this remix of In the Stars by Benson Boone",
     "validations": [
       {
         "key": "music-lab-sequencing-synthesis-practice-d_89468262-3db1-4391-8cbd-712d91a40411",
@@ -350,12 +351,14 @@
       }
     ],
     "name_suffix": "_2026",
-    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/shakira_amarillo/shakira_amarillo.jpg",
+    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/benson_boone_in_the_stars/benson_boone_in_the_stars.jpg",
     "ai_tutor_available": "true",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:03:51.224+00:00\",\"changed\":[\"cloned from \\\"music-lab-sequencing-synthesis-practice-e_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-sequencing-synthesis-practice-e_v2_2025-v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:03:51.224+00:00\",\"changed\":[\"cloned from \\\"music-lab-sequencing-synthesis-practice-e_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-sequencing-synthesis-practice-e_v2_2025-v2\"},{\"changed_at\":\"2026-12-03 03:37:02 +0000\",\"changed\":[\"level_data\",\"long_instructions\",\"predict_settings\",\"display_name\",\"bubble_choice_description\",\"thumbnail_url\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-03 03:39:49 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-03 03:40:31 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-03 03:43:31 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-07 22:13:09 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

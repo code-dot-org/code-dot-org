@@ -1,10 +1,10 @@
 name 'problem-solving-with-ai-lesson1-aichat-choice'
-display_name 'Website Brainstorming'
-description 'Choose one of the web sites below to build together with AI'
+display_name 'Home Page Brainstorming'
+description 'Choose one of the home pages below to build with AI.'
 
 sublevels
 level 'problem-solving-with-ai-lesson1-aichat'
-level 'problem-solving-with-ai-lesson1-aichat-2'
+level 'problem-solving-with-ai-lesson1-aichat-stoneage'
 level 'problem-solving-with-ai-lesson1-aichat-3'
 
 uses_lab2

@@ -86,6 +86,17 @@ class AdaptiveTest < ActiveSupport::TestCase
     refute so_far.key?('levelProperties')
   end
 
+  test "lab2 properties leave a level that does not run on Lab2 unresolved" do
+    create(:weblab2, name: 'adaptive-test-template')
+    create(:applab, name: 'adaptive-test-sandbox')
+    write_levels_pathway
+
+    pathway = create(:adaptive, adaptive_id: 'levels').summarize_for_lab2_properties(nil, nil, create(:student))[:pathway]
+
+    try = pathway['checkpoints'][0]['steps'][0]
+    refute try.key?('levelProperties'), 'a classic level passes through unresolved, like an unknown one'
+  end
+
   test "resolving levels leaves the cached pathway untouched" do
     create(:weblab2, name: 'adaptive-test-sandbox')
     write_levels_pathway

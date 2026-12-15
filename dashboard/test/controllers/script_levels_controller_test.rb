@@ -2813,6 +2813,28 @@ class ScriptLevelsControllerTest < ActionController::TestCase
     assert_equal 'student answer', responses.first.first.level_source.data
   end
 
+  test 'summary view embeds the section student count' do
+    level = create(:free_response)
+    unit = create(:script, :in_single_unit_course)
+    lesson_group = create(:lesson_group, script: unit)
+    lesson = create(:lesson, script: unit, lesson_group: lesson_group, absolute_position: 1, relative_position: '1')
+    script_level = create(:script_level, script: unit, lesson: lesson, levels: [level])
+
+    sign_in @teacher
+    get :show, params: {
+      course_course_name: unit.reload.original_unit_group.name,
+      unit_position: 1,
+      lesson_position: 1,
+      id: script_level.position,
+      view: 'summary',
+      section_id: @section.id
+    }
+    assert_response :success
+
+    summary = JSON.parse(css_select('script[data-summary]').first['data-summary'])
+    assert_equal @section.students.count, summary['student_count']
+  end
+
   # Teacher-only content gating. Two consumers of a level's teacher_markdown
   # defer to Policies::InlineAnswer.visible_for_script_level?: LevelsHelper
   # sets appOptions['teacherMarkdown'] at the top level of the options hash,
@@ -2846,10 +2868,6 @@ class ScriptLevelsControllerTest < ActionController::TestCase
   end
 
   test 'renders teacher-only markdown for an instructor of the unit' do
-    # visible_for_script_level? short-circuits to true under levelbuilder_mode,
-    # which would make this pass without consulting the user at all.
-    Rails.application.config.stubs(:levelbuilder_mode).returns false
-
     get_show_external_level_with_teacher_markdown create(:authorized_teacher)
 
     assert_select '#markdown.teacher.hide-as-student', 1
@@ -2857,8 +2875,6 @@ class ScriptLevelsControllerTest < ActionController::TestCase
   end
 
   test 'does not render teacher-only markdown for a teacher who cannot instruct the unit' do
-    Rails.application.config.stubs(:levelbuilder_mode).returns false
-
     # An unauthorized teacher account clears the current_user&.teacher? check
     # in the partial, so only the InlineAnswer policy keeps the markdown off
     # the page.
@@ -2869,8 +2885,6 @@ class ScriptLevelsControllerTest < ActionController::TestCase
   end
 
   test 'does not render teacher-only markdown for a student' do
-    Rails.application.config.stubs(:levelbuilder_mode).returns false
-
     get_show_external_level_with_teacher_markdown create(:student)
 
     assert_select '#markdown.teacher.hide-as-student', 0

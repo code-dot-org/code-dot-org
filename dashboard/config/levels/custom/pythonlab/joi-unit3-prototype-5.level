@@ -1,0 +1,36 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "game_id": 72,
+  "created_at": "2026-12-09T16:36:35.000Z",
+  "level_num": "custom",
+  "user_id": 22366,
+  "properties": {
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "\"\"\"\nWHAT this program does:\nHelps someone looking for a dog narrow the full breed list down to just\nthe breeds that fit the breed group and max weight they want.\n\nWHY this program exists:\nA cousin of mine is finally getting a dog and keeps going back and forth\nbecause the full breed list is overwhelming. She just wants to answer two\nquick questions and get back the breeds that actually fit -- and know why\neach one made the list, not just see a name.\n\"\"\"\n\nimport csv\nfrom helpers import get_column\n\n# ---------- PROVIDED CODE: you do not need to change this ----------\n# Each get_ function returns one flat list.\n# The lists are in the same order, so item 0 in each list is the same dog.\n\n\n\ndef get_dog_breeds():\n    return get_column(\"Name\")\n\ndef get_dog_groups():\n    return get_column(\"Breed Group\")\n\ndef get_dog_weights():\n    weights = []\n    for value in get_column(\"Maximum Weight\"):\n        weights.append(float(value))\n    return weights\n\ndef get_dog_temperaments():\n    return get_column(\"Temperament\")\n# ---------- END OF PROVIDED CODE ----------\n\n\n# Prints the title and the choices the user can search by.\ndef show_options():\n    print(\"=== FIND YOUR DOG ===\")\n    print(\"Answer 2 questions. I'll show you the breeds that fit.\")\n    print(\"Groups: Sporting, Hound, Toy, Herding, Working, Terrier, Non-Sporting\")\n    print(\"\")\n\n# Builds and returns one sentence that explains why a breed made the list.\ndef build_reason(breed, group, weight, temperament):\n    reason = breed + \" -- \" + group + \" group, up to \" + str(int(weight)) + \" lbs, known for being: \" + temperament\n    return reason\n\n# Checks every dog and returns a list of reasons for the breeds that fit.\ndef find_matches(breeds, groups, weights, temperaments, group_wanted, max_weight):\n    matches = []\n    for i in range(len(breeds)):\n        is_right_group = groups[i] == group_wanted\n        is_right_size = weights[i] <= max_weight\n        if is_right_group and is_right_size:\n            reason = build_reason(breeds[i], groups[i], weights[i], temperaments[i])\n            matches.append(reason)\n    return matches\n\n# Prints each match with a number, then prints how many fit.\ndef show_results(results, group_wanted, max_weight):\n    search = group_wanted + \" dog up to \" + str(int(max_weight)) + \" lbs\"\n    print(\"\")\n    print(\"==================================================\")\n    count = 0\n    for result in results:\n        count = count + 1\n        print(str(count) + \". \" + result)\n    print(\"--------------------------------------------------\")\n    if count == 0:\n        print(\"No breeds fit a \" + search + \". Try a different group or weight.\")\n    else:\n        print(\"Found \" + str(count) + \" breed(s) that fit a \" + search + \".\")\n    print(\"==================================================\")\n\n\n# Main program\n\n# Get the data. Each function returns one flat list.\nbreeds = get_dog_breeds()\ngroups = get_dog_groups()\nweights = get_dog_weights()\ntemperaments = get_dog_temperaments()\n\nshow_options()\n\ngroup_wanted = input(\"What breed group do you want? \")\nmax_weight = float(input(\"What is the most the dog should weigh, in pounds? \"))\n\nresults = find_matches(breeds, groups, weights, temperaments, group_wanted, max_weight)\nshow_results(results, group_wanted, max_weight)",
+          "folderId": "0",
+          "active": true
+        },
+        "1": {
+          "id": "1",
+          "name": "helpers.py",
+          "contents": "def get_column(column):\n    values = []\n    csv_file = open(\"Dogs.csv\", newline=\"\", encoding=\"utf-8\")\n    for row in csv.DictReader(csv_file):\n        values.append(row[column])\n    csv_file.close()\n    return values",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0",
+        "1"
+      ]
+    }
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-09 17:39:28 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-09 17:40:19 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"}]"
+}]]></config>
+</Pythonlab>
