@@ -510,6 +510,33 @@ class QuizQuestionsControllerTest < ActionController::TestCase
     assert_equal [], @question.reload.standards
   end
 
+  describe '#update' do
+    context 'when only the standards change' do
+      let(:standard) {create(:standard)}
+      let(:params) do
+        {
+          id: @question.id,
+          questionName: @question.name, questionTitle: 'Title',
+          choices: [{id: 'a', text: '1'}, {id: 'b', text: '2'}], correctChoiceId: 'a'
+        }
+      end
+
+      # Brings the content in line with params, so the next update changes only standards.
+      before {put :update, params: params}
+
+      it "rewrites the question's file" do
+        File.expects(:write).with(
+          Rails.root.join("config/quiz_questions/#{@question.key}.json"),
+          regexp_matches(/"shortcode": "#{standard.shortcode}"/)
+        )
+
+        put :update, params: params.merge(standards: [{frameworkShortcode: standard.framework.shortcode, shortcode: standard.shortcode}])
+
+        _(response).must_be :successful?
+      end
+    end
+  end
+
   test "update edits the question in place when no quizLevelId is given" do
     unattached = create(:multiple_choice_question)
 
