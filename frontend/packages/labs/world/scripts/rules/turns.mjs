@@ -1,16 +1,22 @@
 import {
   add,
   allWithTrait,
+  both,
   defineRule,
   doc,
   equals,
   filter,
   forEach,
   give,
+  minus,
   moduleFor,
+  moreThan,
   n,
+  not,
   param,
   remainder,
+  thisActor,
+  when,
 } from './dsl.mjs';
 
 const rule = defineRule({
@@ -98,10 +104,41 @@ const takes = rule
  * learner may type, and what it does (move on turn 0 and then never, since no
  * whole number divides by 2.5 evenly) is strange enough to be its own answer.
  */
-const perMove = takes.number('turns per move', 1);
+const perMove = takes.number('turns per move', 1, {simple: true});
 
 /** `when ⟨Enemy⟩ takes its turn` — where a taker does whatever it does. */
-const takesItsTurn = takes.event(['takes its turn']);
+const takesItsTurn = takes.event(['takes its turn'], {simple: true});
+/** `when ⟨Enemy⟩ waits a turn` — each turn that is not its own. */
+const waitsATurn = takes.event(['waits a turn'], {simple: true});
+/** `when ⟨Enemy⟩ is about to take its turn` — the turn before, for a slow one to warn on. */
+const aboutToAct = takes.event(['is about to take its turn'], {simple: true});
+
+/** `turns until ⟨Enemy⟩ acts` — its own count when it has just acted; nothing for one that never does. */
+takes.block({
+  returns: 'number',
+  simple: true,
+  description:
+    'How many more turns must pass before this actor takes its turn. Nothing for one that never does.',
+  say: ['turns until it acts'],
+  body: () => [
+    when(
+      [
+        [
+          moreThan(perMove.of(thisActor()), n(0)),
+          [
+            give(
+              minus(
+                perMove.of(thisActor()),
+                remainder(taken.of(), perMove.of(thisActor())),
+              ),
+            ),
+          ],
+        ],
+      ],
+      [give(n(0))],
+    ),
+  ],
+});
 
 export const TakesATurn = rule.traitRef('Takes a Turn');
 
@@ -126,6 +163,30 @@ export const endTheTurn = rule.block({
         where: equals(remainder(taken.of(), perMove.of(each.get())), n(0)),
       }),
       body: [takesItsTurn({}, each.get())],
+    }),
+    doc(
+      'The rest are told they waited, after the movers: a warning drawn on the turn before should see where the others went.',
+    ),
+    forEach(each, {
+      from: filter(each, {
+        from: allWithTrait(TakesATurn),
+        where: not(equals(remainder(taken.of(), perMove.of(each.get())), n(0))),
+      }),
+      body: [
+        waitsATurn({}, each.get()),
+        when([
+          [
+            both(
+              moreThan(perMove.of(each.get()), n(1)),
+              equals(
+                remainder(taken.of(), perMove.of(each.get())),
+                minus(perMove.of(each.get()), n(1)),
+              ),
+            ),
+            [aboutToAct({}, each.get())],
+          ],
+        ]),
+      ],
     }),
     doc(
       'Said last, when everybody has been told: a world handler that keeps its own books should see the turn already dealt out.',

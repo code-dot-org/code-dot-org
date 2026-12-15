@@ -39,13 +39,16 @@ describe('rules/turns.rule', () => {
       'end_the_turn',
       'start_the_turns_again',
     ]);
-    expect(meta.queries.map(query => query.id)).toEqual(['every_turns_']);
+    expect(meta.queries.map(query => query.id).sort()).toEqual([
+      'every_turns_',
+      'turns_until_it_acts',
+    ]);
   });
 
   it('tells each taker, and then tells the world', () => {
     expect(
       meta.events.filter(event => event.scope === 'actor').map(e => e.id),
-    ).toEqual(['takes_its_turn']);
+    ).toEqual(['takes_its_turn', 'waits_a_turn', 'is_about_to_take_its_turn']);
     expect(
       meta.events.filter(event => event.scope === 'world').map(e => e.id),
     ).toEqual(['a_turn_passes']);

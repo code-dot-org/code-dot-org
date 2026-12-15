@@ -2655,6 +2655,38 @@ describe('Turns', () => {
     expect(passed).toEqual([1, 2]);
   });
 
+  it('tells a slow one it waits, warns it the turn before, and counts down', () => {
+    const {world, endTurn} = game(3);
+    const slow = [...world.actors].find(one => one.name === 'slow')!;
+    const quick = [...world.actors].find(one => one.name === 'quick')!;
+    const heard: string[] = [];
+    for (const [who, tag] of [
+      [slow, 's'],
+      [quick, 'q'],
+    ] as const) {
+      who.on(of('rules/turns', 'WaitsATurnEvent'), () => {
+        heard.push(`${tag} waits`);
+      });
+      who.on(of('rules/turns', 'IsAboutToTakeItsTurnEvent'), () => {
+        heard.push(`${tag} soon`);
+      });
+    }
+    const until = () =>
+      slow.query(of('rules/turns', 'TurnsUntilItActsQuery')) as number;
+
+    expect(until()).toBe(3);
+    endTurn();
+    expect(heard).toEqual(['s waits']);
+    expect(until()).toBe(2);
+    endTurn();
+    expect(heard).toEqual(['s waits', 's waits', 's soon']);
+    expect(until()).toBe(1);
+    endTurn();
+    expect(heard).toHaveLength(3);
+    expect(until()).toBe(3);
+    expect(quick.query(of('rules/turns', 'TurnsUntilItActsQuery'))).toBe(1);
+  });
+
   it('answers every so many turns', () => {
     const {world, endTurn} = game(1);
     const every = (many: number) =>

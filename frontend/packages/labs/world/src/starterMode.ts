@@ -482,6 +482,14 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Steps toward',
     told: whom => `Steps toward ${whom}`,
     question: 'Steps toward whom?',
+    settingsFrom: [
+      {
+        label: 'Every how many turns',
+        rule: 'Turns',
+        property: 'turns per move',
+        count: {min: 1},
+      },
+    ],
     about: 'Each turn, it steps a square closer to somebody.',
     demo: 'turns',
   },
@@ -490,18 +498,42 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     sentence: 'Steps away from',
     told: whom => `Steps away from ${whom}`,
     question: 'Steps away from whom?',
+    settingsFrom: [
+      {
+        label: 'Every how many turns',
+        rule: 'Turns',
+        property: 'turns per move',
+        count: {min: 1},
+      },
+    ],
     about: 'Each turn, it steps a square further from somebody.',
     demo: 'turns',
   },
   {
     id: 'grid-wanders',
     sentence: 'Wanders a square at a time',
+    settingsFrom: [
+      {
+        label: 'Every how many turns',
+        rule: 'Turns',
+        property: 'turns per move',
+        count: {min: 1},
+      },
+    ],
     about: 'Each turn, it steps a square any way it can.',
     demo: 'turns',
   },
   {
     id: 'grid-beat',
     sentence: 'Paces a square at a time',
+    settingsFrom: [
+      {
+        label: 'Every how many turns',
+        rule: 'Turns',
+        property: 'turns per move',
+        count: {min: 1},
+      },
+    ],
     about: 'Each turn it steps along its beat, and turns back at a wall.',
     demo: 'turns',
   },

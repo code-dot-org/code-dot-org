@@ -9,7 +9,11 @@ import {DrawnOffsetProperty} from '../../engine/rules/animation';
 import {COLLECTOR_SOURCE} from '../../fixtures/collector';
 import {refFor} from '../../runtime/fileIds';
 import {projectFiles} from '../../runtime/projectFiles';
-import {withStarterVerb} from '../../sceneEditor/starterVerbs';
+import {
+  settingSetter,
+  withStarterVerb,
+  withStarterVerbSet,
+} from '../../sceneEditor/starterVerbs';
 
 const HERO = {kind: 'actor' as const, path: 'actors/hero', name: 'Hero'};
 const GEM = {kind: 'actor' as const, path: 'actors/gem', name: 'Gem'};
@@ -29,11 +33,16 @@ const MAIN = 'screens/main.screen';
 const started = async (
   given: readonly Given[] = COLLECTING,
   blocks?: (files: Record<string, string>) => unknown[],
+  prepare: (
+    source: typeof COLLECTOR_SOURCE,
+  ) => typeof COLLECTOR_SOURCE = source => source,
 ) => {
   const bare = projectFiles(
-    given.reduce<typeof COLLECTOR_SOURCE>(
-      (now, [who, verb, answer]) => withStarterVerb(now, who, verb, answer),
-      COLLECTOR_SOURCE,
+    prepare(
+      given.reduce<typeof COLLECTOR_SOURCE>(
+        (now, [who, verb, answer]) => withStarterVerb(now, who, verb, answer),
+        COLLECTOR_SOURCE,
+      ),
     ),
   );
   const files = blocks
@@ -386,5 +395,35 @@ describe('a goal square', () => {
     run(world, 2);
     expect(flagOf(far, 'covered')).toBe(false);
     spoke.mockRestore();
+  });
+});
+
+describe('a mover set to every third turn', () => {
+  it('steps on the third turn only', async () => {
+    const setter = settingSetter({
+      label: '',
+      rule: 'Turns',
+      property: 'turns per move',
+    });
+    const {world, hero, gems} = await started(
+      [
+        [HERO, 'grid-controls'],
+        [GEM, 'steps-toward', 'actors/hero'],
+      ],
+      undefined,
+      source => withStarterVerbSet(source, GEM, setter, 3),
+    );
+    const [gem, ...rest] = gems();
+    for (const other of rest) {
+      world.removeActor(other);
+    }
+    put(hero, 320, 320);
+    put(gem, 320 + 6 * TILE, 320);
+    const gemX = () => gem.get(PositionProperty).x;
+    for (const expected of [6, 6, 5]) {
+      frame(world, ['left arrow']);
+      run(world, 40);
+      expect(gemX()).toBe(320 + expected * TILE);
+    }
   });
 });

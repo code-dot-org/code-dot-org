@@ -140,6 +140,16 @@ BUILT.
 - **Marks a Tile** (BUILT), Grid's. `is entered by ⟨what⟩` is raised on
   a marker for each square a step lands on, a slide's included. Lets
   Through and Is a Goal require it.
+- **Every how many turns** (BUILT). Takes a Turn's `turns per move`, on
+  the card of Steps toward, Steps away from, Wanders a square at a time
+  and Paces a square at a time: a count, 1 or more. One number per
+  actor, so two of those abilities on one actor show the same value.
+  `waits a turn` is raised on each turn that is not the actor's own, and
+  `is about to take its turn` on the turn before one that is, for an
+  actor slower than every turn. `turns until it acts` reports the
+  count, its whole `turns per move` when it has just acted, 0 for one
+  that never acts. Every actor counts from the game's one turn count,
+  so two set alike act on the same turns. OPEN: no per-actor offset.
 - **Is a Goal** (BUILT), Grid's, `goal-square`. A square that wants one
   kind resting on it, named as Lets Through names one and compared by
   kind. `covered` is read-only; `is covered` and `is uncovered` are

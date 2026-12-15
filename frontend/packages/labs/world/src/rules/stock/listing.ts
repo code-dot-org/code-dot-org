@@ -250,7 +250,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   turns: {
     name: 'Turns',
-    version: '5fbfc1a4',
+    version: '057d19d3',
     requires: [],
   },
   turnMoves: {
