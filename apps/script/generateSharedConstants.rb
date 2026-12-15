@@ -155,7 +155,6 @@ def main
       QUIZ_PURPOSES
       QUIZ_QUESTION_BANK_MAX_LIMIT
       AUTOCOMPLETE_MIN_WORD_LENGTH
-      AUTOCOMPLETE_MAX_LIMIT
     ),
     file_type: 'ts'
   )

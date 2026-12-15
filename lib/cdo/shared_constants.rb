@@ -1241,7 +1241,4 @@ module SharedConstants
 
   # A shorter autocomplete search matches nothing.
   AUTOCOMPLETE_MIN_WORD_LENGTH = 3
-
-  # Most results one autocomplete search returns.
-  AUTOCOMPLETE_MAX_LIMIT = 40
 end

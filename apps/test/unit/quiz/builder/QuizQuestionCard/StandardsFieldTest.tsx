@@ -6,7 +6,6 @@ import {SEARCH_DELAY_MS} from '@cdo/apps/quiz/builder/constants';
 import StandardsField from '@cdo/apps/quiz/builder/QuizQuestionCard/StandardsField';
 import {StandardSummary} from '@cdo/apps/quiz/builder/types';
 import HttpClient from '@cdo/apps/util/HttpClient';
-import {AutocompleteMaxLimit} from '@cdo/generated-scripts/sharedConstants';
 
 const CS_01: StandardSummary = {
   frameworkShortcode: 'csta',
@@ -77,9 +76,7 @@ describe('StandardsField', () => {
 
     await search('3A-');
 
-    expect(getSpy).toHaveBeenCalledWith(
-      `/standards/search?query=3A-&limit=${AutocompleteMaxLimit}`
-    );
+    expect(getSpy).toHaveBeenCalledWith('/standards/search?query=3A-&limit=40');
     expect(
       screen.getByText('CSTA K-12 Computer Science Standards (2017)')
     ).toBeInTheDocument();

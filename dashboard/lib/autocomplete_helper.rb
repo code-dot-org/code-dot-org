@@ -6,7 +6,7 @@ class AutocompleteHelper
   MIN_LIMIT = 1
 
   # The upper bound limit value.
-  MAX_LIMIT = SharedConstants::AUTOCOMPLETE_MAX_LIMIT
+  MAX_LIMIT = 40
 
   # Bounds the limit by the mininum and maximum allowed range.
   # @param limit [Integer] The specified limit.

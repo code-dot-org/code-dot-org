@@ -7,14 +7,14 @@ import React, {useEffect, useId, useRef, useState} from 'react';
 
 import {networkErrorMessage} from '@cdo/apps/quiz/networkError';
 import HttpClient from '@cdo/apps/util/HttpClient';
-import {AutocompleteMaxLimit} from '@cdo/generated-scripts/sharedConstants';
 
 import {SEARCH_DELAY_MS} from '../constants';
 import {StandardSummary} from '../types';
 
 import styles from './standards-field.module.scss';
 
-const MAX_RESULTS = AutocompleteMaxLimit;
+// AutocompleteHelper::MAX_LIMIT.
+const MAX_RESULTS = 40;
 
 interface StandardsFieldProps {
   standards: StandardSummary[];
