@@ -2,6 +2,7 @@ import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React from 'react';
 
+import {SEARCH_DELAY_MS} from '@cdo/apps/quiz/builder/constants';
 import StandardsField from '@cdo/apps/quiz/builder/QuizQuestionCard/StandardsField';
 import {StandardSummary} from '@cdo/apps/quiz/builder/types';
 import HttpClient from '@cdo/apps/util/HttpClient';
@@ -43,7 +44,7 @@ async function search(text: string) {
     target: {value: text},
   });
   await act(async () => {
-    jest.advanceTimersByTime(300);
+    jest.advanceTimersByTime(SEARCH_DELAY_MS);
   });
 }
 
