@@ -546,26 +546,34 @@ $list-button-icon: 20px;
   }
 }
 
-// The question and the thumbs float over the frame's bottom edge, dark on
-// any theme, as a floating bar.
+// The question and the thumbs float over the frame's bottom edge. The
+// surface takes the opposite theme, so it stands out from the picture.
 .ratingBar {
   position: absolute;
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--background-neutral-alpha-30);
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focused-primary);
+    outline-offset: 2px;
+  }
+}
+
+.ratingSurface {
   display: flex;
   align-items: center;
   gap: 4px;
   padding: 6px 10px 6px 18px;
   // Without the outline, the bar is hard to see over a picture that is
   // the same color as the bar. The outline is the opposite of the bar's
-  // own color: white around the dark bar of the light theme, dark around
-  // the light bar of the dark theme.
-  border: 2px solid var(--background-neutral-primary);
+  // own color.
+  border: 2px solid var(--background-neutral-primary-inverse);
   border-radius: 12px;
-  background-color: var(--background-neutral-primary-inverse);
-  color: var(--text-neutral-primary-inverse);
-  box-shadow: 0 2px 8px var(--background-neutral-alpha-30);
+  background-color: var(--background-neutral-primary);
+  color: var(--text-neutral-primary);
   white-space: nowrap;
 }
 
@@ -578,7 +586,7 @@ $list-button-icon: 20px;
 // Nested under the bar to outrank the library button's own colors.
 .ratingBar .thumb,
 .ratingBar .dismiss {
-  color: var(--text-neutral-primary-inverse);
+  color: var(--text-neutral-primary);
   font-size: 20px;
 
   &:hover {
@@ -588,8 +596,8 @@ $list-button-icon: 20px;
 }
 
 .ratingBar .thumbChosen {
-  background-color: var(--background-neutral-primary);
-  color: var(--text-neutral-primary);
+  background-color: var(--background-neutral-primary-inverse);
+  color: var(--text-neutral-primary-inverse);
 }
 
 // The question: the design-system dialog, its content a line with the

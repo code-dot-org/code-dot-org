@@ -19,8 +19,7 @@
 #  index_quiz_questions_on_name        (name)
 #
 class QuizQuestion < ApplicationRecord
-  # Every concrete question subtype.
-  TYPES = %w(MultipleChoiceQuestion FreeResponseQuestion MultipleSelectQuestion MatchQuestion).freeze
+  TYPES = SharedConstants::QUIZ_QUESTION_TYPES
 
   after_initialize {self.type ||= self.class.sti_name}
 

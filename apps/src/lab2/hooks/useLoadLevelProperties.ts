@@ -1,9 +1,7 @@
 import {useEffect, useState} from 'react';
 
-import {queryParams} from '@cdo/apps/code-studio/utils';
 import DCDO from '@cdo/apps/dcdo';
-import {WIDGET2_SOURCES} from '@cdo/apps/lab2/constants';
-import {getAppOptionsEditBlocks} from '@cdo/apps/lab2/projects/utils';
+import {getAppOptionsWidget2Id} from '@cdo/apps/lab2/projects/utils';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 
@@ -16,8 +14,7 @@ const useLessonIdPath = DCDO.get(
   true
 );
 
-const isWidget2SourcesMode = getAppOptionsEditBlocks() === WIDGET2_SOURCES;
-const widget2Id = isWidget2SourcesMode ? queryParams('widget2') : null;
+const widget2Id = getAppOptionsWidget2Id();
 
 async function loadLevelProperties(path: string) {
   const response = await HttpClient.fetchJson<LevelPropertiesMap>(

@@ -69,7 +69,7 @@
               "disableNextConnection": false
             },
             "fields": {
-              "sound": "shakira_amarillo/vocals_chorus_1"
+              "sound": "twinkle_twinkle/vocals_chorus_1"
             },
             "enabled": true
           },
@@ -128,7 +128,7 @@
     "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "audit_log": "[{\"changed_at\":\"2025-06-27T21:56:07.218+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-sequences-practice-artist-choice-c_v2\\\"\"],\"cloned_from\":\"test-music-lab-sequences-practice-artist-choice-c_v2\"},{\"changed_at\":\"2025-06-27 22:05:59 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-27 22:08:06 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-27 22:09:12 +0000\",\"changed\":[\"long_instructions\",\"display_name\",\"thumbnail_url\",\"predict_settings\",\"bubble_choice_description\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-27 22:10:16 +0000\",\"changed\":[\"exemplar_settings\",\"predict_settings\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-30 22:30:53 +0000\",\"changed\":[\"exemplar_settings\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2025-06-27T21:56:07.218+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-sequences-practice-artist-choice-c_v2\\\"\"],\"cloned_from\":\"test-music-lab-sequences-practice-artist-choice-c_v2\"},{\"changed_at\":\"2025-06-27 22:05:59 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-27 22:08:06 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-27 22:09:12 +0000\",\"changed\":[\"long_instructions\",\"display_name\",\"thumbnail_url\",\"predict_settings\",\"bubble_choice_description\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-27 22:10:16 +0000\",\"changed\":[\"exemplar_settings\",\"predict_settings\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-30 22:30:53 +0000\",\"changed\":[\"exemplar_settings\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-07 21:46:52 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

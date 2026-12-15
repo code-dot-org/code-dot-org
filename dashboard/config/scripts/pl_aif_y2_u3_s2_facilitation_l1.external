@@ -1,0 +1,110 @@
+name 'pl-aif-y2-u3-s2-facilitation-l1'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating What is Data Analysis?
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Round 1 of Candidate:</strong> students write a yes-or-no question, pass their Activity Guide left, and answer each question they receive using their Persona Card</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Round 2 and the tally:</strong> after a short class discussion about good questions, students repeat the process, choose a policy, and you tally the results on the board</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Reflecting on Candidate:</strong> students answer the Question of the Day in Lesson 1, Level 1, then discuss how confident they felt and what more data would have helped</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Questions That Can't Be Tallied
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Writes an Open Question</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"How do you get to school?" A persona can't answer this with a check in Yes or No.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Writes a Yes-or-No Question</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"Do you ride the bus?" Every persona can answer, and the class can count the results.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Can a persona answer that with just yes or no?"</div>
+</div>
+
+## Watch for: Answering as Themselves
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Answers as Themselves</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Checks Yes or No based on their own life instead of the Persona Card in front of them.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Answers as the Persona</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Reads the card, then checks Yes, No, or Unsure based only on what it says.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What does your Persona Card say about that?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "If the card doesn't say, check Unsure."</div>
+</div>
+
+## Watch for: Choosing a Favorite Instead of the Most Popular
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Picks the Policy They Want</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"I'm running on the later school day because I'd like to sleep in."</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Picks What the Data Points To</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"Most personas in my group said they're busy after school, so I think the bus policy will be most popular."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "You choose the policy. The Persona Cards do the voting. Which policy do you think most of them will vote for?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> Say this one early. A student's Persona Card votes for one policy, but the student doesn't have to run on that same policy. Saying so before Round 1 heads off a lot of confusion later.</div>
+</div>
+
+## Two Discussions Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Before Round 2, "What makes a good question?":</strong> strong answers describe questions that surface a common theme across several policies, like "Do you have a lot to do after school?" Questions about one specific policy use up a round on one policy. Take one or two examples from students, then move on.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 16px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; After the Check Your Understanding, "How confident were you, and what more data would help?":</strong> strong answers recognize that no one can ask every persona. More data helps, but each extra answer adds a little less. Intuition and knowledge of the school also count, and together with data they lead to better decisions than data alone.</div>
+</div>
+
+## If You're Short on Time
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Shortened pathways:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; Turn the written response after Round 1 into a quick mental check</div>
+  <div style="font-size: 16px; color: #222222;">&bull; Limit the "good question" discussion to one or two examples</div>
+  <div style="font-size: 16px; color: #222222;">&bull; Skip the tally of the policies students chose, and count only the Persona Card votes</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_1_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 1 lesson plan: What is Data Analysis?</a></p>
+  </div>
+</div>
+MARKDOWN

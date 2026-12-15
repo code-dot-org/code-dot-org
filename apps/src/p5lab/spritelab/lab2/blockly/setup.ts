@@ -137,20 +137,22 @@ function installLabBlocks(): void {
 }
 
 /**
- * Install the level's DB-backed block pool; returns category -> block type
- * names. Lab-owned blocks install via installLabBlocks, not here.
+ * Install the level's DB-backed block pools; returns category -> block type
+ * names, and the pool each type came from.
  */
 export function installSharedBlocks(sharedBlocks: BlockDefinition[]): {
-  [category: string]: string[];
+  blocksByCategory: {[category: string]: string[]};
+  poolByType: {[type: string]: string};
 } {
-  return blockUtils.installCustomBlocks({
-    blockly: Blockly,
+  const definitions = (sharedBlocks || []).map(definition => ({
+    ...definition,
     // The pool's event blocks carry a mini toolbox of pointer blocks, the
     // "+" on "when clicked". This lab does not teach them.
-    blockDefinitions: (sharedBlocks || []).map(definition => ({
-      ...definition,
-      config: omit(definition.config, 'miniToolboxBlocks') as BlockConfig,
-    })),
+    config: omit(definition.config, 'miniToolboxBlocks') as BlockConfig,
+  }));
+  const blocksByCategory = blockUtils.installCustomBlocks({
+    blockly: Blockly,
+    blockDefinitions: definitions,
     customInputTypes: {
       ...(spritelabBlocks.customInputTypes as unknown as CustomInputTypes),
       // Lab2 pickers: trim-aware costume thumbnails (backgrounds stay
@@ -161,4 +163,8 @@ export function installSharedBlocks(sharedBlocks: BlockDefinition[]): {
       blockPicker: animationPicker('block'),
     } as unknown as CustomInputTypes,
   });
+  const poolByType = Object.fromEntries(
+    definitions.map(({name, pool}) => [name, pool])
+  );
+  return {blocksByCategory, poolByType};
 }

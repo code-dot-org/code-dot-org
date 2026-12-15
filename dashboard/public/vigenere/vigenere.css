@@ -52,6 +52,12 @@
   margin-left: 0px;
 }
 
+.vigenere .input-block-level {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .vigenere #inputs {
   margin-top: -10px;
 }

@@ -1,0 +1,11 @@
+name 'csp-unit2-lesson15-ai-gen-flowchart-choice_27_28'
+display_name 'AI Codes Your Flowchart'
+description '####Hand your flowchart to the AI Tutor and see what code it writes from it. Run that code against the same three test inputs from Level 2, then decide whether you\'d accept or reject it.'
+
+sublevels
+level 'csp-unit2-lesson15-ai-gen-flowchart-choice-a_27_28'
+level 'csp-unit2-lesson15-ai-gen-flowchart-choice-b_27_28'
+level 'csp-unit2-lesson15-ai-gen-flowchart-choice-c_27_28'
+level 'csp-unit2-lesson15-ai-gen-flowchart-choice-d_27_28'
+
+uses_lab2
