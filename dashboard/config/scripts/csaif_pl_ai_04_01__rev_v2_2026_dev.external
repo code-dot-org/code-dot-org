@@ -3,117 +3,68 @@ title 'title'
 description 'description here'
 
 markdown <<MARKDOWN
-# AI Time Capsule Project Overview
+# Product Launch Project
 
-In this project, students work with AI to develop a future prediction and create a presentation that explains their process. They collaborate with AI to generate and refine ideas, evaluate outputs for accuracy and bias, and reflect on how they shaped the final prediction. The project centers on ethical reasoning, student voice, and thoughtful use of multimodal inputs to support transparency and agency in AI collaboration.
-
-<div style="display: flex; align-items: center; justify-content: space-between; background: #f7f8fa; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); font-size: 14pt; line-height: 1.6; max-width: 800px; margin: 20px auto;">
-
-  <div>
-    <p>In this project, students will:</p>
-    <ul style="list-style-type: disc; padding-left: 10px; font-size: 14pt">
-      <li>Develop an AI-assisted future prediction by integrating research on past and present trends with AI-generated insights
-</li> <br>
-    <li>Evaluate AI-generated predictions for feasibility, inclusivity, and accuracy by identifying bias, missing perspectives, and real-world constraints
-</li><br>
-        <li>Refine AI-generated predictions by iterating on prompts and applying human reasoning to improve clarity and alignment with real-world trends
-</li><br>
-		<li>Work iteratively with AI to refine their final product to improve clarity, coherence, and engagement</li>
-    </ul>
-  </div>
-  <div>
-    <img src="https://images.code.org/4e1b6412c687590c048f087cef0675e6-image-1741789708762.png" 
-         alt="Icon of clipboard and pen" 
-         style="border-radius: 10px; width: 300px; height: auto;">
-  </div>
+<div style="flex:1; min-width:260px; margin:20px 0;">
+<p>This is the end-of-unit project. Over 3 days, your students invent a fictional product that solves a real problem from their own lives, then take it through a launch cycle: Define, Build, Test, and Ship.</p>
+<p>Students create three things: a <b>factual product spec sheet</b>, a <b>customer chatbot</b> powered by a system prompt they write and test, and a <b>social media post</b> built from AI-generated assets they keep, modify, or reject. They use AI at every stage, but their own judgment drives each decision.</p>
 </div>
 
-## Project Requirements
+## The Three-Day Project Arc
 
+<div style="display:flex; gap:16px; flex-wrap:wrap; margin:20px 0;">
+<div style="flex:1; min-width:220px; background-color:#F7F7FB; border:1px solid #E4E2F8; border-radius:10px; padding:16px;">
+<div style="display:inline-block; background-color:#4C42CF; color:#FFFFFF; border-radius:8px; padding:4px 12px; font-size:16px; font-weight:bold;">Day 1</div>
+<div style="font-size:16px; font-weight:bold; color:#1F1976; margin:8px 0;">Define & Build</div>
+<p>Choose a problem and an audience, write the spec sheet, and draft a system prompt.</p>
+<div style="font-size:16px; color:#1F1976;">Student Levels 1 and 2</div>
+</div>
+<div style="flex:1; min-width:220px; background-color:#F7F7FB; border:1px solid #E4E2F8; border-radius:10px; padding:16px;">
+<div style="display:inline-block; background-color:#4C42CF; color:#FFFFFF; border-radius:8px; padding:4px 12px; font-size:16px; font-weight:bold;">Day 2</div>
+<div style="font-size:16px; font-weight:bold; color:#1F1976; margin:8px 0;">Build & Test</div>
+<p>Create the chatbot, test it with three kinds of questions, and fix what breaks.</p>
+<div style="font-size:16px; color:#1F1976;">Student Levels 3 and 4</div>
+</div>
+<div style="flex:1; min-width:220px; background-color:#F7F7FB; border:1px solid #E4E2F8; border-radius:10px; padding:16px;">
+<div style="display:inline-block; background-color:#4C42CF; color:#FFFFFF; border-radius:8px; padding:4px 12px; font-size:16px; font-weight:bold;">Day 3</div>
+<div style="font-size:16px; font-weight:bold; color:#1F1976; margin:8px 0;">Ship</div>
+<p>Make AI-assisted launch assets and assemble the social media post.</p>
+<div style="font-size:16px; color:#1F1976;">Student Levels 5 and 6</div>
+</div>
+</div>
 
-<details style="background-color: #ececec; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 5px;">
-    <summary style="font-size: 1.5em; font-weight: bold;">🧠 Evaluating AI-Generated Predictions
-</summary>
-<div style="margin-top: 20px; margin-left: 20px; margin-right: 20px;">
-    <p>
+## What Students Need to Show
 
+Students launch a product and show evidence of four things:
 
-- Student accurately identifies unrealistic, incorrect, or hallucinated elements in AI outputs and refines them using evidence and reasoning.
+<div style="display:flex; gap:16px; flex-wrap:wrap; margin:20px 0;">
+<div style="flex:1; min-width:220px; background-color:#D5EFFF; color:#06338D; border-radius:10px; padding:14px 16px;">
+<div style="font-size:16px; font-weight:bold;">Define</div>
+<p>Define a product that responds to a problem they know personally, and name a specific audience for it.</p>
+</div>
+<div style="flex:1; min-width:220px; background-color:#E4E2F8; color:#1F1976; border-radius:10px; padding:14px 16px;">
+<div style="font-size:16px; font-weight:bold;">Spec Sheet</div>
+<p>Document the product with facts a chatbot can reference, including what it is and what it is not.</p>
+</div>
+</div>
+<div style="display:flex; gap:16px; flex-wrap:wrap; margin:20px 0;">
+<div style="flex:1; min-width:220px; background-color:#CCF1D0; color:#003F25; border-radius:10px; padding:14px 16px;">
+<div style="font-size:16px; font-weight:bold;">Chatbot</div>
+<p>Write a TaCoFoRT system prompt, test it with realistic customer questions, trace errors to the component that allowed them, and confirm that revisions fixed the problem.</p>
+</div>
+<div style="flex:1; min-width:220px; background-color:#F7F7FB; color:#222222; border-radius:10px; padding:14px 16px;">
+<div style="font-size:16px; font-weight:bold;">Launch Post</div>
+<p>Keep, modify, or reject AI-generated assets, and make sure every claim in the post matches what the spec sheet supports.</p>
+</div>
+</div>
 
+Students find the assessment rubric on the last pages of the Project Planning Guide. It rewards evidence of process, such as testing, revising, and deciding what to do with AI output, not only the finished work.
 
-</p></div>
-</details>
+<div style="background-color:#E4E2F8; color:#222222; border-radius:10px; padding:14px 16px; margin:20px 0;">
+<p><strong>💡 Teacher tip:</strong> Each team shares one product, one spec sheet, and one chatbot. On Day 3, every team member takes a different launch job. Art Director and Copywriter are required, and the third job is a choice. The chatbot can only answer from the spec sheet, so a vague spec sheet leads to a chatbot that makes things up.</p>
+</div>
 
-<details style="background-color: #ececec; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 5px;">
-    <summary style="font-size: 1.5em; font-weight: bold;">🧩 Multimodal Input Exploration</summary>
-<div style="margin-top: 20px; margin-left: 20px; margin-right: 20px;">
-    <p>
-
-
-- Student uses multiple input types (e.g., text, image, PDF) and explains how each one contributes to the AI output or product.
-- The use of inputs is clearly documented and connected to decisions made during the process.
-
-
-</p></div>
-</details>
-
-<details style="background-color: #ececec; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 5px;">
-    <summary style="font-size: 1.5em; font-weight: bold;">🤖 Prompt Iteration and Refinement </summary>
-<div style="margin-top: 20px; margin-left: 20px; margin-right: 20px;">
-    <p>
-
-
-- Student revises prompts multiple times, with changes that result in clearly improved or more targeted AI responses. 
-- Revisions show increasing control over the content or quality of AI output.
-
-
-</p></div>
-</details>
-
-<details style="background-color: #ececec; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 5px;">
-    <summary style="font-size: 1.5em; font-weight: bold;">💜 Bias & Ethical Awareness</summary>
-<div style="margin-top: 20px; margin-left: 20px; margin-right: 20px;">
-    <p>
-
-
-- Student identifies bias, missing perspectives, or potential harms in AI outputs and makes specific changes to improve fairness, representation, or ethical responsibility.
-
-
-
-</p></div>
-</details>
-
-<details style="background-color: #ececec; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 5px;">
-    <summary style="font-size: 1.5em; font-weight: bold;">💭 Reflection and Process Awareness
-</summary>
-<div style="margin-top: 20px; margin-left: 20px; margin-right: 20px;">
-    <p>
-
-
-- Student describes multiple decisions made while working with AI and explains how those decisions affected their prediction or presentation. 
-- Reflection includes what they learned about AI’s strengths and limitations. 
-
-
-</p></div>
-</details>
-
-<details style="background-color: #ececec; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 5px;">
-    <summary style="font-size: 1.5em; font-weight: bold;">📝 Presentation and Synthesis
-</summary>
-<div style="margin-top: 20px; margin-left: 20px; margin-right: 20px;">
-    <p>
-
-
-- Final product explains the steps the student took to create and refine their prediction using AI.
-- The presentation includes specific examples of prompt changes, decisions made, and how the student shaped or revised the output.
-- The student clearly revises AI-generated content and presents it in their own voice.
-
-</p></div>
-</details>
-
-<br>
-
-<p style="font-size: 18px; font-weight: bold; background-color: #F5F7F8; padding: 10px; border-left: 5px solid #8148B2; display: inline-block;">
-    ➡️ Check out the <a href="https://drive.google.com/file/d/180dIgV9g3UfwKRbvF08D4Yw-iiKQIuE8/view?usp=sharing" target="blank" rel="noopener noreferrer">Exemplar</a> to see how these concepts come to life in the classroom.
-</p>
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px;">
+<p>➡️ Find the full details in the <a href="LESSON-10-URL" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 10 lesson plan: Product Launch Project</a>.</p>
+</div>
 MARKDOWN

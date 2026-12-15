@@ -7,11 +7,20 @@ markdown <<MARKDOWN
 
 This is the finished project your students are aiming for. Read it the way they will, by tracing each row of the data table into a line of code.
 
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><b>Reflect as you go:</b> What might your students find challenging about this?</div>
+</div>
+
 **☑️ Do This:**
 - In the Project Planning Guide, find the Step 3 table.
 - In the code, match each Train row to its dictionary.
 - Pick a test image and run the code. Does the prediction match the guide?
 
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 18px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.5;"><b>&#8505; Good to know:</b> the finished Project Planning Guide is also in the lesson plan, so you don't need to come back to this page to find it when you teach.</div>
+</div>
+
+---
 <div style="width:100%; border-radius:10px; overflow:hidden; margin:20px 0;">
   <iframe
     src="https://amandadennard-dotcom.github.io/AIFY2/unit-2/image-classifier-sim.html"
@@ -23,5 +32,5 @@ This is the finished project your students are aiming for. Read it the way they 
   </iframe>
 </div>
 
-What might your students find challenging about this?
+---
 MARKDOWN
