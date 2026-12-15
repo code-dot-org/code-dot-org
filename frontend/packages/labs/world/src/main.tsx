@@ -395,7 +395,11 @@ function ScenarioSwitcher({value}: {value: string}) {
 }
 
 const rootElement = document.getElementById('root');
-if (rootElement && showTree) {
+if (rootElement && new URLSearchParams(window.location.search).has('rules')) {
+  // The stock rule library, for whoever works on it (`devDocs`).
+  const {StockRulesDoc} = await import('./devDocs/StockRulesDoc');
+  createRoot(rootElement).render(<StockRulesDoc />);
+} else if (rootElement && showTree) {
   const {ProgressionMapDemo, PROGRESSION_DEMO_CSS} = await import(
     './progression/ProgressionMapDemo'
   );

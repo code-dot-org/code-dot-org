@@ -146,6 +146,11 @@ which happened ("↻ Applied changes live" / "↻ Restarted the game").
 > a stale saved project can shadow it — load once with `?cdoMockReset=1` (or
 > clear `sessionStorage`) to drop it.
 
+Two pages of the same harness are for whoever works on the lab rather than in
+it: **`?rules`** is the stock rule library, each rule with its traits, their
+blocks, and a graph of which rules need which; **`?scene`** is the progression
+map.
+
 `yarn dev` alone (lab only) shows the editor, but the preview says "no sandbox
 origin configured" until the sandbox is also running. Both `dev` and
 `dev:sandbox` run `yarn setup:world` first, which self-hosts the sandbox assets
