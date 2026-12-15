@@ -5,9 +5,11 @@ description 'description here'
 markdown <<MARKDOWN
 ## Following the Data in the Lab Code
 
-<div style="line-height: 2;">
-  <div style="font-size: 16px; line-height: 1.25;">Your students' classifier lab uses names they did not write: three imports from <code style="font-size: 16px; line-height: 1; padding: 0 4px;">helpers</code>, a trained model, and a dictionary for today's features. Step through a similar program, one line at a time, to see what each name holds. The lab also uses temperature and traffic as features, instead of the snowfall and visibility you just saw.</div>
+<div style="line-height: 1;">
+  <div style="font-size: 16px; line-height: 2;">Your students' classifier lab uses names they did not write: three imports from <code style="font-size: 16px; line-height: 1; padding: 0 4px;">helpers</code>, a trained model, and a dictionary for today's features. Step through a similar program, one line at a time, to see what each name holds. The lab also uses temperature and traffic as features, instead of the snowfall and visibility you just saw.</div>
 </div>
+
+---
 
 <div style="width:100%; border-radius:10px; overflow:hidden; margin:20px 0;">
   <iframe
@@ -20,9 +22,11 @@ markdown <<MARKDOWN
   </iframe>
 </div>
 
+---
+
 <div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 18px; margin: 16px 0;">
   <div style="font-size: 16px; color: #06338D; line-height: 2;">
-    <strong>&#8505; In the lab:</strong> students edit the values in <code style="font-size: 16px; line-height: 1; padding: 0 4px;">today</code>, run the program again, and watch how the prediction changes. They leave the key names alone.
+    <strong>&#8505; In the lab:</strong> students edit the values in <code style="font-size: 16px; line-height: 1; padding: 0 4px;">today</code>, run the program again, and watch how the prediction changes.
   </div>
 </div>
 MARKDOWN

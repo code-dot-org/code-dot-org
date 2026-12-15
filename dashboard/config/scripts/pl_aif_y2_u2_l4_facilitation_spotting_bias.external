@@ -20,9 +20,9 @@ markdown <<MARKDOWN
 
 <hr>
 
-## The Three Real Circulate Questions
+## Three Questions to Ask as You Circulate
 
-To decide whether a dataset is representative, students need more than a gut feeling, they need a repeatable way to check. The lesson gives them exactly that: three questions to ask of any dataset, in order.
+To decide whether a dataset is representative, students need more than a gut feeling, they need a repeatable way to check. The lesson gives them exactly that: three questions to ask of any dataset, in order. These are also the questions to bring to each pair as you circulate.
 
 <div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
   <div style="font-size: 16px; line-height: 1.6; margin-bottom: 10px;">1. What group are we trying to make predictions about?</div>
@@ -30,74 +30,71 @@ To decide whether a dataset is representative, students need more than a gut fee
   <div style="font-size: 16px; line-height: 1.6;">3. Does the data include each relevant subgroup?</div>
 </div>
 
-Here's the real exercise students apply these to, predicting vocabulary size by age, for all English speakers in the US:
+Here's an example from the activity guide. Students apply the three questions to a dataset that predicts vocabulary size by age, for all English speakers in the US:
 
-<div style="font-family: Arial, sans-serif; font-size: 14pt; color: #111; line-height: 1.4; max-width: 1000px; margin: 0 auto; border: 2px solid #7050cc; border-radius: 16px; padding: 24px; background-color: #fff;">
-
-  <p style="margin: 0 0 12px;"><strong>Dataset:</strong></p>
-
-  <table style="width: 100%; border-collapse: collapse; font-size: 14pt;">
-    <thead>
-      <tr style="background-color: #7050cc; color: #fff;">
-        <th scope="col" style="border: 1px solid #111; padding: 8px; text-align: center;">Who</th>
-        <th scope="col" style="border: 1px solid #111; padding: 8px; text-align: center;">Age</th>
-        <th scope="col" style="border: 1px solid #111; padding: 8px; text-align: center;">Vocab (number of words)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in Massachusetts</td>
-        <td style="border: 1px solid #111; padding: 8px;">5</td>
-        <td style="border: 1px solid #111; padding: 8px;">7,000</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in California</td>
-        <td style="border: 1px solid #111; padding: 8px;">15</td>
-        <td style="border: 1px solid #111; padding: 8px;">8,000</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in Massachusetts</td>
-        <td style="border: 1px solid #111; padding: 8px;">25</td>
-        <td style="border: 1px solid #111; padding: 8px;">15,000</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in Arizona</td>
-        <td style="border: 1px solid #111; padding: 8px;">35</td>
-        <td style="border: 1px solid #111; padding: 8px;">18,000</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in New Mexico</td>
-        <td style="border: 1px solid #111; padding: 8px;">45</td>
-        <td style="border: 1px solid #111; padding: 8px;">22,000</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in Massachusetts</td>
-        <td style="border: 1px solid #111; padding: 8px;">55</td>
-        <td style="border: 1px solid #111; padding: 8px;">27,000</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in New York</td>
-        <td style="border: 1px solid #111; padding: 8px;">65</td>
-        <td style="border: 1px solid #111; padding: 8px;">28,000</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #111; padding: 8px;">Native speaker in Texas</td>
-        <td style="border: 1px solid #111; padding: 8px;">75</td>
-        <td style="border: 1px solid #111; padding: 8px;">35,000</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <p style="margin: 18px 0 12px;">
-    Does the data include each relevant subgroup? Is the data biased or representative?
-  </p>
-
-  <div style="border: 1px solid #111; border-radius: 10px; padding: 12px; min-height: 110px; color: #c00000;">
-    The data includes people of different ages and locations, but only includes native speakers. It leaves out anyone who isn’t a native speaker of English, which is a relevant subgroup. As a result, the data is biased.
+<div style="position: relative; max-width: 820px; margin: 24px auto; font-size: 16px; background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 4px; box-shadow: 0 8px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.06); padding: 28px 32px;">
+  <div aria-hidden="true" style="position: absolute; top: -1px; right: -1px; width: 36px; height: 36px; background: linear-gradient(225deg, #FFFFFF 50%, #E3E5E8 50%); border-bottom-left-radius: 4px; box-shadow: -2px 2px 3px rgba(0,0,0,0.06);"></div>
+  <div style="margin: 0; font-size: 16px; color: #4C42CF; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;">Activity Guide · Exploring Data Bias</div>
+  <hr aria-hidden="true" style="border: none; border-top: 1px solid #D3D6DA; height: 0; margin: 12px 0px 20px 0px;">
+  <div style="margin: 0 0 12px 0; font-size: 16px;"><strong>Dataset:</strong></div>
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 16px;">
+      <thead>
+        <tr style="background-color: #4C42CF; color: #FFFFFF;">
+          <th scope="col" style="border: 1px solid #D3D6DA; padding: 8px; text-align: center;">Who</th>
+          <th scope="col" style="border: 1px solid #D3D6DA; padding: 8px; text-align: center;">Age</th>
+          <th scope="col" style="border: 1px solid #D3D6DA; padding: 8px; text-align: center;">Vocab (number of words)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in Massachusetts</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">5</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">7,000</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in California</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">15</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">8,000</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in Massachusetts</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">25</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">15,000</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in Arizona</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">35</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">18,000</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in New Mexico</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">45</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">22,000</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in Massachusetts</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">55</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">27,000</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in New York</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">65</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">28,000</td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">Native speaker in Texas</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">75</td>
+          <td style="border: 1px solid #D3D6DA; padding: 8px;">35,000</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
-
+  <div style="margin: 18px 0 12px 0; font-size: 16px;">Does the data include each relevant subgroup? Is the data biased or representative?</div>
+  <div style="background-color: #F7F7FB; border: 1px solid #D3D6DA; border-radius: 10px; padding: 12px 14px; font-size: 16px; line-height: 1.6; color: #1F1976;">
+    <strong>Sample student answer:</strong> The data includes people of different ages and locations, but only includes native speakers. It leaves out anyone who isn’t a native speaker of English, which is a relevant subgroup. As a result, the data is biased.
+  </div>
 </div>
-    
 
 <div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
   <div style="font-size: 16px; color: #222222; line-height: 1.5;">
