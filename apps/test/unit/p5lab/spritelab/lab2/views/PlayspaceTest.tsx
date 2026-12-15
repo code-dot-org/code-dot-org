@@ -266,8 +266,8 @@ describe('picking a location by drag', () => {
     expect(capture.releasePointerCapture).toHaveBeenCalledWith(7);
   });
 
-  // Each dispatch writes the block's field, which serializes the workspace,
-  // saves the scene and re-runs the preview.
+  // Each dispatch writes the block's field, which serializes the workspace
+  // and re-runs the preview.
   it('dispatches nothing while the pointer moves', () => {
     const {boxEl} = renderPreview();
     fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});

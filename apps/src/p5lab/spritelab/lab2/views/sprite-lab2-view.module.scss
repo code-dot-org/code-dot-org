@@ -659,10 +659,8 @@ $arrow-gap: 6px;
   height: 400px;
 }
 
-// Click-to-play's appearance over the live preview: transparent until the
-// box is hovered or focused, when a faint veil and a play glyph signal that
-// clicking opens Play on this scene. The box takes the click, so this layer
-// never takes pointer events.
+// The hover and focus signal for click-to-play. The box takes the click, so
+// this layer never takes pointer events.
 .previewVeil {
   position: absolute;
   inset: 0;

@@ -40,9 +40,8 @@ const SHORT_HELP = 'Arrow keys move. Press H for help.';
 const LOG_LENGTH = 5;
 // Focus arriving this soon after play starts is Run handing it to the game.
 const PLAY_FOCUS_MS = 1000;
-// A pick's own trailing click arrives within a frame of pointerup; a touch's
-// synthesized click lags further behind. A click this soon after a pick
-// belongs to the pick, not to click-to-play.
+// A click this soon after a pick is the pick's own trailing click, not
+// click-to-play; the slack is for touch, whose synthesized click lags.
 const CLICK_AFTER_PICK_MS = 350;
 
 // The engine's p5 canvas is a fixed 400x400 (p5lab APP_WIDTH/HEIGHT); we scale
@@ -366,9 +365,8 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   });
 
   // Maps screen points to the intrinsic 400x400 space; correct despite the
-  // CSS transform scaling (getBoundingClientRect vs offsetWidth). A drag
-  // that is released off the box still has to name a point on it, so the
-  // result is clamped.
+  // CSS transform scaling (getBoundingClientRect vs offsetWidth). A drag can
+  // be released off the box, so the result is clamped.
   const coordsFromEvent = useCallback((e: React.PointerEvent) => {
     if (!canvasRef.current) {
       return null;
@@ -384,14 +382,10 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     };
   }, []);
 
-  // Set between pointerdown and pointerup while picking, when the box holds
-  // the pointer capture that keeps a drag alive outside its 400px square.
   const draggingPickRef = useRef(false);
 
-  // The hovered point only moves the ghost. It is deliberately not dispatched
-  // on the way: the block's field is written from the store, and each write
-  // serializes the workspace, saves the scene and re-runs the preview, which
-  // no pointer move can afford. The field is written once, on release.
+  // Not dispatched: a store write reaches the block's field, and each field
+  // write serializes the workspace and re-runs the preview.
   const handlePointerMove = useCallback(
     (e: React.PointerEvent) => {
       if (!picking) {
@@ -406,17 +400,13 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   );
 
   const handlePointerLeave = useCallback(() => {
-    // A captured drag reports leaving on its way past the box's edge; the
-    // ghost belongs to the pointer until the drag ends.
+    // A captured drag reports leaving as the pointer passes the box's edge.
     if (!draggingPickRef.current) {
       setHoverCoords(null);
     }
   }, []);
 
-  // When the last pick finished. selectLocation leaves picking mode before
-  // the browser fires the gesture's trailing click, so the click is
-  // recognized by its timing rather than by a flag some later event has to
-  // clear: a flag left armed would eat the next real click-to-play.
+  // Picking ends on pointerup, before the browser fires the gesture's click.
   const pickedAtRef = useRef(0);
 
   const releasePick = useCallback((e: React.PointerEvent) => {
@@ -438,8 +428,7 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       pickedAtRef.current = Date.now();
       const coords = coordsFromEvent(e);
       if (coords) {
-        // Update first: the block's field is written from UPDATE_LOCATION,
-        // and only then is the selection finalized.
+        // The block's field is written from UPDATE_LOCATION, not SELECT.
         dispatch(updateLocation(coords) as unknown as AnyAction);
         dispatch(selectLocation(coords) as unknown as AnyAction);
       }
@@ -452,22 +441,21 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       if (!picking) {
         return;
       }
-      // Hold the pointer for the whole drag. Without this the moves stop and
-      // the release is lost the moment the pointer passes the box's edge,
-      // which on a preview this small is most drags: picking would stay on
-      // with nothing left listening.
+      // Without capture the moves stop and the release is lost once the
+      // pointer passes the box's edge, leaving the picker on with nothing
+      // driving it.
       draggingPickRef.current = true;
       e.currentTarget.setPointerCapture?.(e.pointerId);
-      // A pick's press carries focus and selection side effects that belong
-      // to neither the game nor Blockly.
+      // The press's focus and selection side effects belong to neither the
+      // game nor Blockly.
       e.stopPropagation();
       e.preventDefault();
     },
     [picking]
   );
 
-  // A pointer the system takes away (a gesture turning into a scroll, say)
-  // ends the pick rather than leaving it live with nothing to drive it.
+  // The system can take the pointer away, e.g. when a gesture becomes a
+  // scroll.
   const handlePointerCancel = useCallback(
     (e: React.PointerEvent) => {
       if (!picking) {
@@ -480,9 +468,7 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     [picking, dispatch, releasePick]
   );
 
-  // Escape leaves the picker, restoring the block's value: the only other way
-  // out is a release on the box, and a student who changes their mind would
-  // otherwise be stuck picking.
+  // Otherwise a release on the box is the only way out of the picker.
   useEffect(() => {
     if (!picking) {
       return;
@@ -499,10 +485,8 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [picking, dispatch]);
 
-  // Click-to-play is off entirely while the picker is on, and lives on the
-  // box itself rather than a layer above the canvas: picking ends mid-gesture,
-  // and a layer mounted on `!picking` would reappear in time to catch the
-  // pick's own trailing click.
+  // Not a layer over the canvas: picking ends mid-gesture, so a layer mounted
+  // on `!picking` would reappear in time to catch the pick's trailing click.
   const clickToPlay = mode === 'preview' && !!onPreviewClick && !picking;
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -703,7 +687,7 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
         // after the tab-bar buttons (a focused button turns Space into its
         // activator). role="application" also makes screen readers pass
         // keystrokes through to the game. In preview the same box is the
-        // click-to-play button, except while it is picking a location.
+        // click-to-play button.
         role={
           mode === 'play' ? 'application' : clickToPlay ? 'button' : undefined
         }
@@ -756,14 +740,11 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
           transition: slide
             ? `transform ${SLIDE_MS}ms ease, opacity ${FADE_MS}ms ease-in`
             : `opacity ${FADE_MS}ms ease-in`,
-          // Interactive in Play, as the click-to-play button in preview, and
-          // while picking a location (so the preview can be clicked even on
-          // the Code tab).
+          // Picking makes the preview clickable on the Code tab too.
           pointerEvents:
             mode === 'play' || picking || clickToPlay ? 'auto' : 'none',
           cursor: picking ? 'crosshair' : clickToPlay ? 'pointer' : undefined,
-          // A touch drag over the box is the pick, not a scroll of the page
-          // under it.
+          // A touch drag over the box is the pick, not a page scroll.
           touchAction: picking ? 'none' : undefined,
         }}
         onPointerDown={handlePointerDown}
@@ -780,9 +761,7 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
           id="divGameLab"
           className={moduleStyles.playspaceCanvas}
         />
-        {/* What click-to-play looks like under the pointer: the veil and its
-            glyph only draw, so mounting or unmounting it cannot take a click
-            from the box beneath. */}
+        {/* Draws only; the box takes the click. */}
         {clickToPlay && <div className={moduleStyles.previewVeil} />}
         {/* Location-picker hover ghost: preview the sprite being placed at
             the hovered spot (box coordinates are canvas coordinates). */}
