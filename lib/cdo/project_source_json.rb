@@ -1,7 +1,9 @@
+require 'cdo/project_json'
+
 # Manipulate Source JSON for projects
 class ProjectSourceJson
   def initialize(source_string)
-    @parsed_json = JSON.parse(source_string)
+    @parsed_json = ProjectJson.parse(source_string)
   rescue JSON::ParserError
     @unparseable = true
   end
@@ -19,7 +21,7 @@ class ProjectSourceJson
 
   def to_json(*_args)
     raise "Can't convert unparseable body to JSON" if @unparseable
-    JSON.generate(@parsed_json)
+    ProjectJson.generate(@parsed_json)
   end
 
   def animation_manifest?

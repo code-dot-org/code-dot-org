@@ -1,0 +1,99 @@
+name 'pl-aif-y2-u3-s3-python-row'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Counting Categories in Python</h1>
+
+<p>To find an anomaly in code, students count how many rows fall into each category. That takes one skill your students haven't practiced yet: <b>checking the value in each row and adding to the right counter.</b></p>
+
+<p> Here it is with coin flips, so you see the pattern before you apply it in the lab.</p>
+
+<h2>The pattern</h2>
+
+<p>Imagine a file called flips.csv with a header named result, followed by four rows: H, H, T, H.</p>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 14px 18px; margin: 16px 0; font-family: 'Courier New', monospace; font-size: 14px; color: #222222; line-height: 1.7; white-space: pre; overflow-x: auto;">heads = 0
+tails = 0
+
+for row in reader:
+&nbsp;&nbsp;&nbsp;if row["result"] == "H":
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;heads += 1
+&nbsp;&nbsp;&nbsp;elif row["result"] == "T":
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tails += 1
+
+print(f"Heads: {heads}")
+print(f"Tails: {tails}")</div>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Start each counter at zero before the loop.</strong> If you set them inside the loop, they reset on every row.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Check the row's value.</strong> <code style="font-size: 14px;">==</code> asks whether two things are equal. A single <code style="font-size: 14px;">=</code> would assign a value instead.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Add one to the matching counter.</strong> <code style="font-size: 14px;">heads += 1</code> adds one to heads. The <code style="font-size: 14px;">elif</code> only runs when the first check was false.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Print after the loop ends.</strong> Printing inside the loop would show a running total on every row.</div>
+  </div>
+</div>
+
+<h2>Watching the counters change</h2>
+
+<div style="overflow-x: auto; margin: 16px 0;">
+  <div role="table" aria-label="How the heads and tails counters change as each row is read" style="min-width: 420px; border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+        <div role="columnheader" style="flex: 1.4; padding: 8px 10px;">After reading</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">result</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">heads</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">tails</div>
+      </div>
+    </div>
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">Before the loop</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">none</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">0</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">0</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">Row 1</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">H</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">1</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">0</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">Row 2</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">H</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">2</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">0</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">Row 3</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">T</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">2</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">1</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1.4; padding: 8px 10px;">Row 4</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">H</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">3</div>
+        <div role="cell" style="flex: 1; padding: 8px 10px;">1</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> The value in the file has to match the text in the code exactly. "H" and "h" are different, so a student who checks for "heads" in a file full of "H" will count nothing and see zeros.</p>
+</div>
+</div>
+MARKDOWN

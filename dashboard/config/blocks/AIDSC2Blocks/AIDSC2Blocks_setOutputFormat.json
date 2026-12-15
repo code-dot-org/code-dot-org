@@ -1,0 +1,14 @@
+{
+  "category": "AI",
+  "config": {
+    "func": "setOutputFormat",
+    "blockText": "set output format to {FORMAT}",
+    "args": [
+      {
+        "name": "FORMAT",
+        "type": "String"
+      }
+    ],
+    "style": "default"
+  }
+}

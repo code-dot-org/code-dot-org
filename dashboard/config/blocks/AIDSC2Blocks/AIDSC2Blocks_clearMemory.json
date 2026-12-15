@@ -1,0 +1,11 @@
+{
+  "category": "AI",
+  "config": {
+    "func": "clearMemory",
+    "blockText": "clear memory",
+    "args": [
+
+    ],
+    "style": "default"
+  }
+}
