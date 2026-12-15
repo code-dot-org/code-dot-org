@@ -59,7 +59,11 @@ import {
 } from '@cdo/generated-scripts/sharedConstants';
 
 import {ownsTop} from '../addBlocks';
-import {ImageSource, isImageSource} from '../ai/images/imageCache';
+import {
+  ImageSource,
+  imageSourceFor,
+  isImageSource,
+} from '../ai/images/imageCache';
 import {
   uploadAssetToLevel,
   uploadAssetToProject,
@@ -101,14 +105,8 @@ import {
   imagesNamedInRole,
 } from '../imageRoleDefaults';
 import {onTrimsUpdated} from '../imageTrim';
-import {
-  editsWorld,
-  generationLimitForMode,
-  imageSourceFor,
-  isFreeplayMode,
-  isOneImageMode,
-  tabsForMode,
-} from '../levelMode';
+import {levelConfigOf} from '../levelConfig/levelConfigOf';
+import {isWorldLevel, levelTabs} from '../levelConfig/levelTabs';
 import {
   migrateAnimationList,
   migrateBlockTypes,
@@ -222,7 +220,6 @@ registerReducers({
   spriteLab2: spriteLab2Reducer,
 });
 
-const ENABLED_TABS: readonly Tab[] = ['Images', 'Code', 'Play'];
 const SHARE_TABS: readonly Tab[] = ['Play'];
 // On the body while a share link is open; scopes the page footer's styles
 // in sprite-lab2-view.module.scss.
@@ -353,15 +350,10 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   );
   const imagesAdvanced =
     (isLevelbuilder && imagesAdvancedParam) || isLevelEditMode;
-  // The mode decides the tab set, and an image level's is empty: its panel
-  // replaces the shell. A level with no mode, or one whose authored kind is
-  // not a kind we know, falls back to the lab defaults.
+  const config = levelConfigOf(levelProperties);
   const tabs = useMemo(
-    () =>
-      isShareView
-        ? SHARE_TABS
-        : tabsForMode(levelProperties.levelMode) ?? ENABLED_TABS,
-    [isShareView, levelProperties.levelMode]
+    () => (isShareView ? SHARE_TABS : levelTabs(config)),
+    [isShareView, config]
   );
   useEffect(() => {
     if (!isShareView) {
@@ -380,20 +372,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     (scene?: Scene) => resizeWorld(scene?.world, seedSceneSize),
     [seedSceneSize]
   );
-  // A level's mode opens it on the first tab the mode names (display order is
-  // fixed, so that order is free to carry the start tab).
+  // tabs[0] is the tab the level opens on.
   useEffect(() => {
-    if (levelProperties.levelMode && tabs.length) {
-      dispatch(setActiveTab(tabs[0]));
-    }
+    dispatch(setActiveTab(tabs[0]));
     // Only the level identity should re-trigger the start tab.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [levelProperties.id, dispatch]);
-  // The slice's initial tab is 'Code'; a level hiding Code (an images-only
-  // level, say) needs the selection steered onto a tab that exists. A mode
-  // with no tabs at all renders no shell, so leave the selection alone.
   useEffect(() => {
-    if (tabs.length && !tabs.includes(activeTab)) {
+    if (!tabs.includes(activeTab)) {
       dispatch(setActiveTab(tabs.includes('Code') ? 'Code' : tabs[0]));
     }
   }, [tabs, activeTab, dispatch]);
@@ -434,7 +420,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     !isShareView && !isViewOnly && !isLevelEditMode && !viewAsUserId,
     levelProperties.isProjectLevel
       ? 'standalone'
-      : isFreeplayMode(levelProperties.levelMode)
+      : config.instructions?.startCollapsed
       ? 'freeplay'
       : 'progression'
   );
@@ -569,7 +555,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // student adds them from the dialog. Off in the levelbuilder's
   // edit modes, whose saves would carry its flags into every student's
   // start sources.
-  const catalogOn = !!levelProperties.blockCatalog && !isLevelEditMode;
+  const catalogOn = !!config.blocks?.catalog && !isLevelEditMode;
   // The catalog's blocks are the ones no earlier level of the lesson
   // required (blockCatalog.ts).
   const {levelPropertiesMap} = useLevelProperties();
@@ -656,30 +642,29 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     [catalog, inToolboxBlocks]
   );
 
-  // Toolbox mode has no scenes to pin, so it ignores the level's pinned and
-  // extra scenes.
-  const pinnedScene = isToolboxMode ? undefined : levelProperties.pinnedScene;
-  const levelExtraScene = isToolboxMode
-    ? undefined
-    : levelProperties.extraScene;
+  // Toolbox mode has no scenes to pin, so it ignores the level's starting
+  // scenes.
+  const startingScenes = isToolboxMode ? undefined : config.scenes?.starting;
+  const pinnedScene = startingScenes?.[0];
+  const levelExtraScene = startingScenes?.[1];
   const pinnedSceneId = pinnedScene?.id;
   const pinnedSceneName = pinnedScene?.name;
-  // The level's pinned and extra scenes are copied into the student's
-  // project in the student's language; levelbuilder edits them in English.
+  // The level's starting scenes are copied into the student's project in
+  // the student's language; levelbuilder edits them in English.
   const pinnedSceneSource = useMemo(
     () =>
       isLevelEditMode
-        ? pinnedScene?.source
-        : localizeLevelText(pinnedScene?.source),
-    [pinnedScene?.source]
+        ? pinnedScene?.code
+        : localizeLevelText(pinnedScene?.code),
+    [pinnedScene?.code]
   );
   const extraScene = useMemo(
     () =>
-      isLevelEditMode || !levelExtraScene?.source
+      isLevelEditMode || !levelExtraScene?.code
         ? levelExtraScene
         : {
             ...levelExtraScene,
-            source: localizeLevelText(levelExtraScene.source),
+            code: localizeLevelText(levelExtraScene.code),
           },
     [levelExtraScene]
   );
@@ -707,7 +692,15 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
           name: pinnedSceneName || 'Scene',
           source: pinnedSceneSource,
         },
-        ...(extraScene ? [extraScene] : []),
+        ...(extraScene
+          ? [
+              {
+                id: extraScene.id,
+                name: extraScene.name,
+                source: extraScene.code,
+              },
+            ]
+          : []),
       ].filter(scene => !existing.some(s => s.id === scene.id));
       if (!wanted.length) {
         return prev;
@@ -766,20 +759,19 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // the preview column is or would be.
   const paneWidthPx = previewColumnWidth || DEFAULT_PANE_WIDTH;
   const clearOfPane = {right: paneWidthPx};
-  // Free play keeps the instructions out of the way: the panel starts
-  // collapsed to its tab, which expands it again. The view stays mounted
-  // from level to level, so the level's id is a dependency too.
-  const freeplayLevel = isFreeplayMode(levelProperties.levelMode);
+  // The view stays mounted from level to level, so the level's id is a
+  // dependency too.
+  const instructionsStartCollapsed = !!config.instructions?.startCollapsed;
   const instructionsCollapsed = useAppSelector(
     state => state.lab2View.isStandaloneCollapsed
   );
   useEffect(() => {
-    dispatch(setIsStandaloneCollapsed(freeplayLevel));
+    dispatch(setIsStandaloneCollapsed(instructionsStartCollapsed));
     // Another lab's view may follow in the same page.
     return () => {
       dispatch(setIsStandaloneCollapsed(false));
     };
-  }, [freeplayLevel, levelProperties.id, dispatch]);
+  }, [instructionsStartCollapsed, levelProperties.id, dispatch]);
   // The workspace does not notice its container changing size.
   useEffect(() => {
     const workspace = Blockly.getMainWorkspace?.() as
@@ -863,22 +855,22 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
 
   // Premade world, when the level authors one.
   const paintedWorld = useWorldStartPattern({
-    pattern: levelProperties.worldStartPattern,
+    pattern: pinnedScene?.world?.pattern,
     pinnedSceneId,
     enabled: labReady,
     animations: animationList,
-    spriteRole: defaultRole(levelProperties.imageRoleDefaults, 'sprite'),
-    roles: levelProperties.worldStartRoles,
+    spriteRole: defaultRole(config.blocks?.dropdownsStartOn, 'sprite'),
+    roles: pinnedScene?.world?.roles,
     updateSources,
   });
   // The extra scene's premade world, painted by the same rules.
   useWorldStartPattern({
-    pattern: extraScene?.worldStartPattern,
+    pattern: extraScene?.world?.pattern,
     pinnedSceneId: extraScene?.id,
     enabled: labReady,
     animations: animationList,
-    spriteRole: defaultRole(levelProperties.imageRoleDefaults, 'sprite'),
-    roles: extraScene?.worldStartRoles,
+    spriteRole: defaultRole(config.blocks?.dropdownsStartOn, 'sprite'),
+    roles: extraScene?.world?.roles,
     updateSources,
   });
 
@@ -899,8 +891,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // The level's checklist.
   const playing = activeTab === 'Play' && isRunning;
   const needs = useMemo(
-    () => runtimeNeeds(levelProperties.objectives),
-    [levelProperties.objectives]
+    () => runtimeNeeds(config.objectives),
+    [config.objectives]
   );
   const playProgress = usePlayProgress(playing, needs);
   const {onPlayerProgress, onSceneLanded} = playProgress;
@@ -909,8 +901,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // visit. A student who comes back changes that image in place, so no new
   // image would ever be counted, and the level's image steps could not be
   // ticked.
-  const levelImageType = levelProperties.levelMode?.imageType;
-  const levelImageRole = levelProperties.levelMode?.imageRole;
+  const levelImageType = config.images?.makes?.type;
+  const levelImageRole = config.images?.makes?.role;
   const objectiveImages = useMemo(() => {
     // No image is counted until this level's image list has loaded. Until
     // then the store still holds the previous level's images, and a step
@@ -942,13 +934,13 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   );
   const objectiveRoles = useMemo(() => {
     const roles = new Set<string>();
-    objectiveChecks(levelProperties.objectives).forEach(check => {
+    objectiveChecks(config.objectives).forEach(check => {
       if ('role' in check && check.role) {
         roles.add(check.role);
       }
     });
     return [...roles];
-  }, [levelProperties.objectives]);
+  }, [config.objectives]);
   const imagesForRole = useMemo(
     () =>
       Object.fromEntries(
@@ -974,7 +966,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // Several starters may share a role (a set of blocks), so a sibling
   // starter in the role does not keep the others out.
   useEffect(() => {
-    const starters = levelProperties.starterImages;
+    const starters = config.images?.starters;
     if (!starters?.length || !labReady || !isEditable || isLevelEditMode) {
       return;
     }
@@ -998,7 +990,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
       });
     });
   }, [
-    levelProperties.starterImages,
+    config.images?.starters,
     labReady,
     isEditable,
     animationList,
@@ -1045,7 +1037,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
       getCurrentLevel(state)?.status === LevelStatus.perfect
   );
   const objectives = useObjectives({
-    objectives: levelProperties.objectives,
+    objectives: config.objectives,
     images: objectiveImages,
     grid: activeWorld.grid,
     baselineGrid,
@@ -1061,7 +1053,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   });
 
   // The callout arrow at a tab, shown while the level's condition holds.
-  const callout = activeCallout(levelProperties.callouts, {
+  const callout = activeCallout(config.callouts, {
     done: objectives.earned,
     tab: activeTab,
     scene: activeScene.id,
@@ -1082,16 +1074,16 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     },
     []
   );
-  // The World palette preselects the level's image of its imageType. A
+  // The World palette preselects the image of the type the level makes. A
   // background is never preselected, since a world cell holds a sprite or a
   // block. A selection whose image has since been deleted counts as none.
-  const focusImageType = levelProperties.levelMode?.imageType;
-  const focusImageRole = levelProperties.levelMode?.imageRole;
-  const imageRoleDefaults = levelProperties.imageRoleDefaults;
-  const paletteRoles = levelProperties.levelMode?.paletteRoles;
+  const focusImageType = config.images?.makes?.type;
+  const focusImageRole = config.images?.makes?.role;
+  const imageRoleDefaults = config.blocks?.dropdownsStartOn;
+  const paletteRoles = config.world?.palette;
   // The palette's starting selection. On a level about one kind of image:
-  // the image made on this level (its imageRole) first, then the
-  // image_role_defaults image for that role, else the newest image of the
+  // the image made on this level (its role) first, then the image
+  // dropdownsStartOn names for that role, else the newest image of the
   // kind (orderedKeys is newest-first, since Sprite Lab prepends new
   // animations). On a world level with palette roles and no kind: the first
   // image of the first role, so the role the level lists first is what the
@@ -1664,14 +1656,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // start sources.
   useEffect(() => {
     setShowFreeplayIntro(
-      !!levelProperties.freeplayIntro &&
+      !!config.instructions?.freePlayIntro &&
         isEditable &&
         !isLevelEditMode &&
         labReady &&
         !currentSources.freeplayIntroSeen
     );
   }, [
-    levelProperties.freeplayIntro,
+    config.instructions?.freePlayIntro,
     isEditable,
     labReady,
     currentSources.freeplayIntroSeen,
@@ -1958,9 +1950,9 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     [updateSources, activeSceneId, scheduleRun, worldFor]
   );
   // The images a scene keeps at least one of: those in the roles the level
-  // names (world_keeps_roles). A later level's step can need the player to
+  // names (world.keepsOneOf). A later level's step can need the player to
   // reach one, and that level may not show the World tab.
-  const worldKeepsRoles = levelProperties.worldKeepsRoles;
+  const worldKeepsRoles = config.world?.keepsOneOf;
   const worldKeeps = useMemo(
     () =>
       new Map(
@@ -1990,11 +1982,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
         .filter(props => props?.role && paletteRoles.includes(props.role))
         .map(props => props.name);
     }
-    if (editsWorld(levelProperties.levelMode) && focusImageName) {
+    if (isWorldLevel(config) && focusImageName) {
       return [focusImageName];
     }
     return undefined;
-  }, [paletteRoles, animationList, levelProperties.levelMode, focusImageName]);
+  }, [paletteRoles, animationList, config, focusImageName]);
   const handleDeleteImage = useCallback(
     (name: string) => {
       updateSources(prev => removeImageReferences(prev, name));
@@ -2038,12 +2030,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // The level's added blocks, their outlines and their lock.
   // The blocks a level adds go into the student's code in their language;
   // levelbuilder edits them in English.
+  const levelAddBlocks = config.blocks?.addOnArrival;
   const addBlocks = useMemo(
     () =>
-      isLevelEditMode
-        ? levelProperties.addBlocks
-        : localizeLevelText(levelProperties.addBlocks),
-    [levelProperties.addBlocks]
+      isLevelEditMode ? levelAddBlocks : localizeLevelText(levelAddBlocks),
+    [levelAddBlocks]
   );
   const {addLevelBlocks, sceneLoadsRef, leavingResetRef} = useLevelBlocks({
     ready: labReady && !isToolboxMode,
@@ -2052,7 +2043,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     addBlocks,
     pinnedSceneId,
     activeSceneId: activeScene.id,
-    objectives: levelProperties.objectives,
+    objectives: config.objectives,
     sourcesReinitializedCount,
     workspaceVersion,
   });
@@ -2086,9 +2077,9 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     // The blocks under a stack this level added stay deletable, and so do
     // the toolbox blocks no earlier level required.
     loadCode(source, {
-      lock: !isLevelEditMode && !!levelProperties.lockEarlierBlocks,
+      lock: !isLevelEditMode && !!config.blocks?.lockEarlier,
       isOwn: block =>
-        ownsTop(levelProperties.addBlocks ?? [], block.getRootBlock()) ||
+        ownsTop(config.blocks?.addOnArrival ?? [], block.getRootBlock()) ||
         ownTypes.has(block.type),
     });
     if (isPlayingRef.current) {
@@ -2102,14 +2093,13 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     addLevelBlocks,
     sceneLoadsRef,
     labReady,
-    levelProperties.addBlocks,
-    levelProperties.lockEarlierBlocks,
+    config.blocks?.addOnArrival,
+    config.blocks?.lockEarlier,
     ownTypes,
     activeScene,
     currentSources.source,
     getCurrentBlocks,
     loadCode,
-    levelProperties.levelMode,
     runLocalScene,
     runProgram,
     sourcesReinitializedCount,
@@ -2140,7 +2130,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   );
   // A level that checks for a rating keeps the rating strip up until a
   // thumb is given.
-  const ratingRequired = objectiveChecks(levelProperties.objectives).some(
+  const ratingRequired = objectiveChecks(config.objectives).some(
     check => check.kind === 'rated'
   );
   const handleEditorChange = useCallback(
@@ -2307,11 +2297,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     getWorkspace: getMainWorkspace,
   });
 
-  // Only freeplay adds, renames, reorders or deletes scenes; a level with no
-  // mode is unconstrained.
-  const scenesEditable =
-    !isViewOnly &&
-    (!levelProperties.levelMode || isFreeplayMode(levelProperties.levelMode));
+  const scenesEditable = !isViewOnly && !!config.scenes?.canChange;
   const documentHidden = useDocumentHidden();
   // Freeze the game while nobody can see it: a hidden document stops
   // drawing on its own, but its timers would jump forward on return.
@@ -2348,8 +2334,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     () => setGenerationCount(count => Math.max(count - 1, 0)),
     []
   );
-  const oneImage = isOneImageMode(levelProperties.levelMode);
-  const generationLimit = generationLimitForMode(levelProperties.levelMode);
+  const oneImage = !!config.images?.onlyThisImage;
+  const generationLimit = config.images?.generationLimit;
   const generationsLeft =
     generationLimit === undefined
       ? undefined
@@ -2534,7 +2520,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               moduleStyles.instructionsColumn,
               instructionsCollapsed && moduleStyles.instructionsCollapsed
             )}
-            collapsible={freeplayLevel || undefined}
+            collapsible={instructionsStartCollapsed || undefined}
             hideCollapsedTabBorder
             // The objectives checklist, and the Continue button it enables,
             // render inside the instructions panel.
@@ -2651,16 +2637,13 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               <ImagesTab
                 uploadImage={uploadImage}
                 onDeleteImage={handleDeleteImage}
-                lockedImageType={levelProperties.levelMode?.imageType}
-                lockedImageSubject={levelProperties.levelMode?.imageSubject}
-                imageRole={levelProperties.levelMode?.imageRole}
+                lockedImageType={config.images?.makes?.type}
+                lockedImageSubject={config.images?.makes?.subject}
+                imageRole={config.images?.makes?.role}
                 ownImageMade={ownImageMade}
                 oneImage={oneImage}
-                learning={levelProperties.levelMode?.learning}
-                enableImageUpload={
-                  !!levelProperties.levelMode?.enableImageUpload &&
-                  !!uploadImage
-                }
+                learning={config.images?.explainAi}
+                enableImageUpload={!!config.images?.upload && !!uploadImage}
                 uploadsBlocked={isBlockedAbuse}
                 uploadWarningSettings={uploadWarningSettings}
                 levelId={levelProperties.id}
@@ -2668,10 +2651,10 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 onGenerate={countGeneration}
                 onGenerateFailed={subtractFailedGeneration}
                 editingOffered={!oneImage}
-                noNewImages={levelProperties.levelMode?.noNewImages}
-                noDeletingImages={levelProperties.levelMode?.noDeletingImages}
-                limitedPaintTools={levelProperties.levelMode?.limitedPaintTools}
-                imageKinds={levelProperties.levelMode?.imageKinds}
+                noNewImages={config.images?.canAdd === false}
+                noDeletingImages={config.images?.canDelete === false}
+                limitedPaintTools={config.images?.paintTools === 'limited'}
+                imageKinds={config.images?.kinds}
                 viewOnly={isViewOnly}
                 paneWidth={paneWidthPx}
                 onSaveProjectNow={saveImagesNow}
@@ -2680,7 +2663,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 onDrawingHistory={setDrawingHistory}
                 ratingRequired={ratingRequired}
                 imageSource={imageSourceFor(
-                  levelProperties.levelMode,
+                  config.images?.source,
                   imageSourceParam,
                   isLevelbuilder
                 )}
@@ -2707,7 +2690,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
                 sceneSize={activeSceneSize}
                 onPaintCell={handlePaintWorldCell}
                 emptyMessage={
-                  picturesOffered && !levelProperties.levelMode?.noNewImages
+                  picturesOffered && config.images?.canAdd !== false
                     ? 'Make some pictures first.'
                     : 'Go back and make your image first.'
                 }
