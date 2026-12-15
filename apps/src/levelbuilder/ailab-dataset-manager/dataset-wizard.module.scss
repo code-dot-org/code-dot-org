@@ -1,0 +1,31 @@
+.wizard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-m);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--spacing-p-s) var(--spacing-p-xs) var(--spacing-p-xl);
+  color: var(--text-neutral-primary);
+}
+
+.header,
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-xs);
+}
+
+.upload {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-p-xs);
+}
+
+// Bootstrap sets `input[type='file'] { display: block }`, which one class cannot override.
+.upload .fileInput {
+  display: none;
+}
+
+.alert {
+  align-self: flex-start;
+}

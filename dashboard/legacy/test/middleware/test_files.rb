@@ -938,7 +938,7 @@ class FilesTest < FilesApiTestBase
         {'category' => 'Hate', 'severity' => 0}
       ]
     }
-    ImageModeration.expects(:moderate_image).with(instance_of(StringIO), 'image/png').returns(png_moderation_result)
+    ImageModeration.expects(:moderate_image).with(instance_of(String), 'image/png').returns(png_moderation_result)
 
     header 'CONTENT_TYPE', 'image/png'
     post '/v3/images/moderate', png_data
@@ -950,7 +950,7 @@ class FilesTest < FilesApiTestBase
         {'category' => 'Sexual', 'severity' => 2}
       ]
     }
-    ImageModeration.expects(:moderate_image).with(instance_of(StringIO), 'image/jpeg').returns(jpeg_moderation_result)
+    ImageModeration.expects(:moderate_image).with(instance_of(String), 'image/jpeg').returns(jpeg_moderation_result)
 
     header 'CONTENT_TYPE', 'image/jpeg'
     post '/v3/images/moderate', jpeg_data
@@ -984,7 +984,7 @@ class FilesTest < FilesApiTestBase
     }
 
     FilesApi.any_instance.expects(:fetch_image_for_moderation).with(url).returns(['fake-image-bytes', 'image/png'])
-    ImageModeration.expects(:moderate_image).with(instance_of(StringIO), 'image/png').returns(moderation_result)
+    ImageModeration.expects(:moderate_image).with(instance_of(String), 'image/png').returns(moderation_result)
 
     header 'CONTENT_TYPE', 'application/json'
     post '/v3/images/moderate_url', {url:}.to_json

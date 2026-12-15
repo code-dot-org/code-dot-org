@@ -451,10 +451,119 @@ class QuizAttemptsControllerTest < ActionController::TestCase
     assert_response :bad_request
   end
 
+  test "create is forbidden while the Quiz's lockable lesson is locked" do
+    unit = create_unit_with_lock_quiz(@quiz)
+    sign_in @student
+
+    assert_no_difference 'QuizAttempt.count' do
+      post :create, params: {levelId: @quiz.id, unitId: unit.id}
+    end
+
+    assert_response :forbidden
+  end
+
+  test "create starts an attempt once the teacher unlocks the lesson" do
+    unit = create_unit_with_lock_quiz(@quiz)
+    UserLevel.update_lockable_state(@student.id, @quiz.id, unit.id, false, false)
+    sign_in @student
+
+    post :create, params: {levelId: @quiz.id, unitId: unit.id}
+
+    assert_response :created
+  end
+
+  test "create is forbidden while the lesson is released read-only" do
+    unit = create_unit_with_lock_quiz(@quiz)
+    UserLevel.update_lockable_state(@student.id, @quiz.id, unit.id, false, true)
+    sign_in @student
+
+    post :create, params: {levelId: @quiz.id, unitId: unit.id}
+
+    assert_response :forbidden
+  end
+
+  test "create lets a verified instructor take a Quiz in a locked lesson" do
+    unit = create_unit_with_lock_quiz(@quiz)
+    sign_in create(:authorized_teacher)
+
+    post :create, params: {levelId: @quiz.id, unitId: unit.id}
+
+    assert_response :created
+  end
+
+  test "update does not submit an attempt while the Quiz's lockable lesson is locked" do
+    unit = create_unit_with_lock_quiz(@quiz)
+    attempt = create(:quiz_attempt, user: @student, level: @quiz, unit: unit)
+    sign_in @student
+
+    put :update, params: {id: attempt.id}
+
+    assert_response :forbidden
+    assert_nil attempt.reload.submitted_at
+  end
+
+  test "index shows a student released read-only the score, correctness, and explanation" do
+    quiz = create(:quiz, show_correctness: false, reveal_answer_explanation: false)
+    question = create(:multiple_choice_question, explanation: 'because math')
+    create(:quiz_question_placement, level: quiz, quiz_question: question)
+    unit = create_unit_with_lock_quiz(quiz)
+    attempt = create(:quiz_attempt, user: @student, level: quiz, unit: unit, submitted_at: Time.now, score: 1, max_score: 1)
+    create(
+      :quiz_question_response,
+      quiz_attempt: attempt,
+      quiz_question: question,
+      response_data: {'selectedChoiceId' => 'b'},
+      grading_status: 'auto_graded',
+      score: 1,
+      max_score: 1
+    )
+    sign_in @student
+
+    get :index, params: {levelId: quiz.id, unitId: unit.id}
+    assert_nil JSON.parse(response.body)['score'], 'the score is hidden until the teacher releases the answers'
+
+    UserLevel.update_lockable_state(@student.id, quiz.id, unit.id, false, true)
+    get :index, params: {levelId: quiz.id, unitId: unit.id}
+
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal 1, body['score']
+    result = body['questionResults'].first
+    assert result['correct']
+    assert_equal 'because math', result['explanation']
+    assert_equal 'b', result['correctChoiceId']
+  end
+
+  test "index stops showing results once a read-only release relocks" do
+    quiz = create(:quiz, show_correctness: false, reveal_answer_explanation: false)
+    unit = create_unit_with_lock_quiz(quiz)
+    create(:quiz_attempt, user: @student, level: quiz, unit: unit, submitted_at: Time.now, score: 1, max_score: 1)
+    UserLevel.update_lockable_state(@student.id, quiz.id, unit.id, false, true)
+    sign_in @student
+
+    get :index, params: {levelId: quiz.id, unitId: unit.id}
+    assert_equal 1, JSON.parse(response.body)['score']
+
+    travel(UserLevel::AUTOLOCK_PERIOD + 1.minute) do
+      get :index, params: {levelId: quiz.id, unitId: unit.id}
+      assert_nil JSON.parse(response.body)['score']
+    end
+  end
+
   private def create_unit_with_quiz(quiz)
     unit = create(:unit)
     lesson = create(:lesson, script: unit)
     create(:script_level, script: unit, lesson: lesson, levels: [quiz])
+    unit
+  end
+
+  private def create_unit_with_lock_quiz(quiz)
+    # An exam withholds feedback (Quiz#exam_hides_all_feedback), so clear the
+    # fixture's feedback flags as the purpose becomes exam.
+    quiz.update!(purpose: 'exam', show_correctness: false, show_questions_after_submit: false, reveal_answer_explanation: false)
+    unit = create(:unit)
+    lesson = create(:lesson, script: unit, lockable: true)
+    create(:script_level, script: unit, lesson: lesson, levels: [quiz], assessment: true)
     unit
   end
 end

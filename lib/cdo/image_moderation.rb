@@ -1,10 +1,12 @@
 require 'cdo/azure_ai_content_safety'
 require 'cdo/imagemagick_guard'
+require 'cdo/shared_cache'
 require 'cdo/shared_constants'
 
+require 'active_support/core_ext/integer/time'
+require 'digest'
 require 'honeybadger/ruby'
 require 'mini_magick'
-require 'stringio'
 require 'observability/errors'
 
 module ImageModeration
@@ -19,16 +21,31 @@ module ImageModeration
   MAX_SIZE_SCALE_ATTEMPTS = 5
   # JPEG/WebP re-encode quality when shrinking to fit MAX_MODERATION_SIZE.
   SIZE_SCALE_QUALITY = 70
+  # Results are keyed by image bytes; bump the version if Azure's model or request shape changes.
+  CACHE_PREFIX = 'image_moderation/v1'
+  # Identical bytes never change; the TTL only bounds how long an old Azure verdict is trusted.
+  CACHE_TTL = 30.days
 
-  # @param [IO] image_data - binary image data to be rated
+  # @param [String] image_data - binary image data to be rated
   # @param [String] content_type - image/gif, image/jpeg, image/png, etc
   # @return [Hash, nil] categoriesAnalysis response from Azure, or nil on error
   # @raise [AzureAiContentSafety::UnsupportedContentType] when magic-byte sniffing
   #   determines the image format is not supported; callers should map this to a 400.
   def self.moderate_image(image_data, content_type)
+    # nil means moderation failed; skip_nil keeps it out of the cache.
+    CDO.shared_cache.fetch(
+      "#{CACHE_PREFIX}/#{Digest::SHA256.hexdigest(image_data)}",
+      expires_in: CACHE_TTL,
+      skip_nil: true
+    ) do
+      moderate_image_uncached(image_data, content_type)
+    end
+  end
+
+  def self.moderate_image_uncached(image_data, content_type)
     # Validate and prepare the image before checking the API key so that
     # UnsupportedContentType is always raised for bad formats.
-    moderation_io, moderation_type = scale_image_for_moderation_if_needed(image_data, content_type)
+    moderation_data, moderation_type = scale_image_for_moderation_if_needed(image_data, content_type)
 
     unless CDO.azure_ai_content_safety_key
       Observability::Errors.report("Azure AI Content Safety API key is missing", context: {endpoint: CDO.azure_ai_content_safety_endpoint})
@@ -38,7 +55,7 @@ module ImageModeration
     AzureAiContentSafety.new(
       endpoint: CDO.azure_ai_content_safety_endpoint,
       api_key: CDO.azure_ai_content_safety_key
-    ).moderate_image(moderation_io)
+    ).moderate_image(moderation_data)
   rescue AzureAiContentSafety::UnsupportedContentType
     raise # This is a client error, not a service failure — let callers map to 400.
   rescue AzureAiContentSafety::AzureError => exception
@@ -47,10 +64,9 @@ module ImageModeration
   end
 
   def self.extract_and_validate_actual_content_type(image_data, content_type)
-    raw_data = image_data.read
-    actual_type = ImageMagickGuard.actual_content_type(raw_data)
+    actual_type = ImageMagickGuard.actual_content_type(image_data)
     raise AzureAiContentSafety::UnsupportedContentType, "Unrecognized image format (reported: #{content_type})" if actual_type.nil? || !SharedConstants::SAFE_AND_SUPPORTED_IMAGE_TYPES.include?(actual_type)
-    [raw_data, actual_type]
+    actual_type
   end
 
   # Scales images to meet Azure AI Content Safety dimension and size requirements.
@@ -62,7 +78,8 @@ module ImageModeration
   # Uses magic-byte sniffing to determine actual content type, overriding the
   # reported content_type value which may be incorrect.
   def self.scale_image_for_moderation_if_needed(image_data, content_type)
-    raw_data, actual_type = extract_and_validate_actual_content_type(image_data, content_type)
+    actual_type = extract_and_validate_actual_content_type(image_data, content_type)
+    raw_data = image_data
     image = MiniMagick::Image.read(raw_data)
 
     if image.width < MIN_MODERATION_DIMENSION || image.height < MIN_MODERATION_DIMENSION
@@ -108,8 +125,8 @@ module ImageModeration
       image = MiniMagick::Image.read(raw_data) if raw_data.bytesize > MAX_MODERATION_SIZE
     end
 
-    [StringIO.new(raw_data), actual_type]
+    [raw_data, actual_type]
   rescue MiniMagick::Invalid, MiniMagick::Error
-    [StringIO.new(raw_data), actual_type]
+    [raw_data, actual_type]
   end
 end
