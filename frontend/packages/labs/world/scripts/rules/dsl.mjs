@@ -1384,6 +1384,7 @@ export const BINDING_BLOCKS = {
   world_ordered_actors: {fields: ['VAR'], over: ['KEY']},
   world_extreme_actor: {fields: ['VAR'], over: ['KEY']},
   world_add_actor: {fields: ['VAR'], over: ['DO']},
+  world_create_actor: {fields: ['CREATED'], over: ['DO']},
 };
 
 /**

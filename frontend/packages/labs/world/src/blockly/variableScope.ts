@@ -82,6 +82,8 @@ export const BINDERS: Readonly<Record<string, Binder>> = {
   world_extreme_actor: {fields: ['VAR'], over: ['KEY']},
   // `add actor ⟨Ball⟩ as ⟨ball⟩`, which names what it places for its body.
   world_add_actor: {fields: ['VAR'], over: ['DO']},
+  // `create ⟨Coin⟩ ⟨created actor⟩`, whose chip names what it makes.
+  world_create_actor: {fields: ['CREATED'], over: ['DO']},
 };
 
 /**

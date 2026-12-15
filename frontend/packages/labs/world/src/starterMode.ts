@@ -114,6 +114,26 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         // The game's code has no `this actor`.
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
+      'world_create_actor',
+      {
+        kind: 'block',
+        type: 'world_move_to_place',
+        inputs: {
+          ACTOR: {shadow: {type: 'world_subject_actor'}},
+          // A real block, so a created actor can be dropped in its socket.
+          PLACE: {
+            block: {
+              type: 'world_location_of',
+              inputs: {ACTOR: {shadow: {type: 'world_object_actor'}}},
+            },
+          },
+        },
+      },
+      {
+        kind: 'block',
+        type: 'world_location_of',
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
       {
         kind: 'block',
         type: 'world_play_effect',

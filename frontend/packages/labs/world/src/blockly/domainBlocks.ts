@@ -6396,6 +6396,72 @@ const worldMoveTo = defineBlock({
   },
 });
 
+/** `location of ⟨actor⟩` — where an actor's middle is, as a place. */
+const worldLocationOf = defineBlock({
+  type: 'world_location_of',
+  message0: 'location of %1',
+  args0: [{type: 'input_value', name: 'ACTOR', check: 'Actor'}],
+  inputsInline: true,
+  output: 'Vector',
+  extensions: [actorInputExtension],
+  style: 'location_blocks',
+  tooltip: 'Where an actor is: the place at its middle.',
+  generator: {
+    javascript(block, generator) {
+      const who = generator.valueToCode(block, 'ACTOR', Order.NONE) || 'actor';
+      return [
+        `WorldLab.one(${who}).get(WorldLab.PositionProperty)`,
+        Order.FUNCTION_CALL,
+      ] as [string, number];
+    },
+  },
+});
+
+/** `move ⟨actor⟩ to ⟨place⟩` — to a place, where `move to` goes to an actor. */
+const worldMoveToPlace = defineBlock({
+  type: 'world_move_to_place',
+  message0: 'move %1 to %2',
+  args0: [
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+    {type: 'input_value', name: 'PLACE', check: 'Vector'},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorInputExtension, valueShadowExtension],
+  style: 'behavior_blocks',
+  tooltip:
+    'Move an actor so its middle is at a place: the location of another ' +
+    'actor, or an x and a y.',
+  generator: {
+    javascript(block, generator) {
+      const to = generator.valueToCode(block, 'PLACE', Order.NONE);
+      if (!to) {
+        return '';
+      }
+      if (inTweenBody(block)) {
+        return tweenStepCode('WorldLab.PositionProperty', to);
+      }
+      return forEachActor(
+        actorTarget(block, generator, Order.MEMBER),
+        actor => `${actor}.set(WorldLab.PositionProperty, ${to})`,
+      );
+    },
+  },
+});
+registerValueShadows('world_move_to_place', [
+  {
+    name: 'PLACE',
+    shadow: {
+      type: 'world_vector_of',
+      inputs: {
+        X: {shadow: {type: 'math_number', fields: {NUM: 0}}},
+        Y: {shadow: {type: 'math_number', fields: {NUM: 0}}},
+      },
+    },
+  },
+]);
+
 const worldCountActors = defineBlock({
   type: 'world_count_actors',
   message0: 'how many actors in %1',
@@ -7489,6 +7555,62 @@ const worldAddActor = defineBlock({
             DEFAULT_LAYER_ID,
           )})`,
         )};\n` + `${body}}\n`
+      );
+    },
+  },
+});
+
+/**
+ * `create ⟨Coin⟩ ⟨created actor⟩ do …` — a new actor at the middle of the
+ * scene, named for the body by a chip of its own, so `subject actor` keeps
+ * meaning the event's actor inside it. Each block has its own variable.
+ */
+const worldCreateActor = defineBlock({
+  type: 'world_create_actor',
+  message0: 'create %1 %2',
+  args0: [
+    {type: 'field_dropdown', name: 'ACTOR', options: actorFieldOptions},
+    {
+      type: EVENT_LOCAL_FIELD,
+      name: 'CREATED',
+      local: 'created actor',
+      variableType: 'Actor',
+      getterType: 'variables_get_Actor',
+      chipStyle: 'sprite_blocks',
+    } as unknown as BlockArgDefinition,
+  ],
+  message1: 'do %1',
+  args1: [{type: 'input_statement', name: 'DO'}],
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorImportOptionsExtension, actorImportFieldExtension],
+  style: 'behavior_blocks',
+  tooltip:
+    'Make a new actor in the middle of the scene. Drag “created actor” out ' +
+    'to move it or change it in the blocks inside.',
+  generator: {
+    javascript(block, generator) {
+      const actor = block.getFieldValue('ACTOR');
+      if (!actor) {
+        return '';
+      }
+      addImport(
+        generator,
+        `mod:${actor}`,
+        `import ${importVar(actor)} from ${str(actor)};`,
+      );
+      const id = block.getFieldValue('CREATED');
+      const binding = id ? generator.getVariableName(id) : 'created';
+      const body = generator.statementToCode(block, 'DO');
+      return (
+        `{\nconst ${binding} = ${asMine(
+          generator,
+          `world.addActor(${importVar(actor)}, ${str(block.id)}, ${str(
+            actor,
+          )}, ${str(DEFAULT_LAYER_ID)})`,
+        )};\n` +
+        `${binding}.set(WorldLab.PositionProperty, world.sceneBounds().scale(0.5));\n` +
+        `${body}}\n`
       );
     },
   },
@@ -10758,6 +10880,9 @@ export const DOMAIN_BLOCKS = [
   worldOfferAction,
   worldMoveToLayer,
   worldMoveTo,
+  worldMoveToPlace,
+  worldLocationOf,
+  worldCreateActor,
   worldLayer,
   worldLayerOf,
   worldSceneName,
@@ -10953,7 +11078,8 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
     }
     for (const query of rule.queries) {
       if (query.simple && query.ref.exportName !== '') {
-        ask.push(
+        // A place is not a question: it goes where `move to` is.
+        (query.returns === 'vector' ? doing : ask).push(
           item(queryBlockType(memberKey(query.ref)), subjectOf(query.scope)),
         );
       }
@@ -11164,6 +11290,11 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_move_to_layer',
       // …or to another actor, onto its layer: a teleport.
       'world_move_to',
+      // …or to a place, and the place an actor is.
+      'world_move_to_place',
+      'world_location_of',
+      // A new actor, named for the blocks inside, in the middle of the scene.
+      'world_create_actor',
       'world_layer_of',
       'world_pause_game',
       'world_resume_game',

@@ -427,3 +427,69 @@ describe('a mover set to every third turn', () => {
     }
   });
 });
+
+describe('creating an actor', () => {
+  it('makes a new one in the middle of the scene, and moves it by its chip', async () => {
+    const created = 'created-1';
+    const {world, hero, gems} = await started(
+      [[HERO, 'grid-controls']],
+      files => [
+        {
+          type: 'world_on_Turns_ATurnPassesEvent',
+          next: {
+            block: {
+              type: 'world_create_actor',
+              fields: {ACTOR: refFor(files, 'actors/gem'), CREATED: created},
+              inputs: {
+                DO: {
+                  block: {
+                    type: 'world_move_to_place',
+                    inputs: {
+                      ACTOR: {
+                        block: {
+                          type: 'variables_get_Actor',
+                          fields: {VAR: {id: created}},
+                        },
+                      },
+                      PLACE: {
+                        block: {
+                          type: 'world_query_Grid_TheSquareRightOfQuery',
+                          inputs: {
+                            PLACE: {
+                              block: {
+                                type: 'world_location_of',
+                                inputs: {
+                                  ACTOR: {
+                                    block: {
+                                      type: 'variables_get_Actor',
+                                      fields: {VAR: {id: created}},
+                                    },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      ],
+    );
+    const before = gems().length;
+    put(hero, 320, 320);
+    frame(world, ['left arrow']);
+    run(world, 40);
+    const made = gems().filter(one => !one.id.startsWith('gem'));
+    expect(gems().length).toBe(before + 1);
+    const middle = world.sceneBounds().scale(0.5);
+    expect(made.map(one => one.get(PositionProperty).x)).toEqual([
+      middle.x + TILE,
+    ]);
+    expect(made[0].get(PositionProperty).y).toBe(middle.y);
+  });
+});

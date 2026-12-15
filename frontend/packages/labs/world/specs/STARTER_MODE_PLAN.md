@@ -201,14 +201,24 @@ About twenty, in one flat list with no drawers.
 - Look: set picture, play animation, show, hide, set size.
 - Say: show words over the actor for a moment (the Speech rule's block).
 - Sound: play sound (`world_play_sound`).
-- Things: make a ⟨kind⟩ here, remove this actor.
+- Things: remove this actor; `create ⟨kind⟩ ⟨created actor⟩ do …`
+  (BUILT). The new actor is placed at the middle of the scene. Its chip
+  is a variable of its own, so `subject actor` keeps meaning the event's
+  actor inside the body, and two create blocks name two actors. Pressing
+  the chip takes out a getter for it, as a hat's value chips do.
+- Places (BUILT): `move ⟨actor⟩ to ⟨place⟩`, offered with `location of
+⟨object actor⟩` in its socket as a real block, so a created actor can
+  be dropped inside it; `location of ⟨actor⟩` on its own. A rule block
+  that gives a place is offered in Do, beside them, not in Ask: Grid's
+  `the square above / below / left of / right of ⟨place⟩`, one square of
+  the scene editor's grid (32 pixels), since no mover is there to ask.
 - Score: add ⟨n⟩ to the score.
 - Game: `start the next scene`, `start scene ⟨scene⟩`, `restart the current scene`
   (built; a scene is a scene, and the blocks say scene as the full lab's do).
 - Waiting: wait ⟨n⟩ seconds (missing; see below).
 
-No expressions beyond a number, a dropdown and a place picked on the
-stage. No variables. `if` and `repeat` are in, by the user's word
+No expressions beyond a number, a dropdown, a place and the actor a
+create block names. No other variables. `if` and `repeat` are in, by the user's word
 (2026-12-10), and are to be unlocked by the lessons that teach them.
 
 ### Pictures and sound

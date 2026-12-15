@@ -77,6 +77,9 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_actor_kind',
     'world_move_to_layer',
     'world_move_to',
+    'world_move_to_place',
+    'world_location_of',
+    'world_create_actor',
     'world_layer_of',
   ],
   // Withheld whole: a world's cameras are made in the scene editor, so the
