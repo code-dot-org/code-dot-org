@@ -1,5 +1,6 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2026-05-06T17:04:08.000Z",
   "level_num": "custom",
@@ -7,7 +8,7 @@
   "properties": {
     "encrypted": "false",
     "instructions_important": "false",
-    "long_instructions": "#### Fade Out\r\n\r\nRosa wants to create a \"fade out\" effect where the song gradually stops playing certain tracks:\r\n\r\n> First I want the vocals to stop after 2 measures. Then the guitar should stop, and then the bass. Then the beat stops so all that's playing is the flute for one last measure. I love the flute part!\r\n\r\nRosa is focusing on the essential layers of her song to shape the mood, using **abstraction** to highlight just the flute in the end.\r\n\r\n**Your task**: Create this remix by identifying which tracks should continue or stop at each stage. Use loops to simplify your code so the flute alone in the last measure. When you're finished, your timeline should look like this:\r\n\r\n![](https://images.code.org/ad443c960e5d186f910a6e922b41a1f6-image-1743189322873.png)\r\n",
+    "long_instructions": "#### Fade Out\r\n\r\nRosa wants to create a \"fade out\" effect where the song gradually stops playing certain tracks:\r\n\r\n> First I want the vocals to stop after 2 measures. Then the guitar should stop, and then the bass. Then the beat stops so all that's playing is the piano for one last measure. I love the piano part!\r\n\r\nRosa is focusing on the essential layers of her song to shape the mood, using **abstraction** to highlight just the piano in the end.\r\n\r\n**Your task**: Create this remix by identifying which tracks should continue or stop at each stage. Use loops to simplify your code so the piano alone in the last measure. When you're finished, your timeline should look like this:\r\n\r\n![](https://images.code.org/ad443c960e5d186f910a6e922b41a1f6-image-1743189322873.png)\r\n",
     "offer_browser_tts": "true",
     "use_secondary_finish_button": "false",
     "hide_share_and_remix": "true",
@@ -53,14 +54,14 @@
         }
       },
       "allowChangeStartingPlayheadPosition": true,
-      "packId": "shakira_whenever_wherever",
+      "packId": "chainsmokers_coldplay_something_just_like_this",
       "sounds": {
-        "shakira_whenever_wherever": [
-          "vocals_chorus_backups_2",
-          "acoustic_hook",
-          "bass_hook_2",
-          "drum_beat_no_sample",
-          "flute_hook"
+        "chainsmokers_coldplay_something_just_like_this": [
+          "vocals_hook_high",
+          "guitar_acoustic",
+          "bass_sub",
+          "drums_drop_beat",
+          "piano_melody"
         ]
       },
       "showSoundFilters": true,
@@ -117,12 +118,14 @@
       }
     ],
     "name_suffix": "_2026",
-    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/shakira_whenever_wherever/shakira_whenever_wherever.jpg",
+    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/chainsmokers_coldplay_something_just_like_this/chainsmokers_coldplay_something_just_like_this.jpg",
     "ai_tutor_available": "true",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:04:08.991+00:00\",\"changed\":[\"cloned from \\\"music-lab-loops-explore-practice-f_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-loops-explore-practice-f_v2_2025-v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:04:08.991+00:00\",\"changed\":[\"cloned from \\\"music-lab-loops-explore-practice-f_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-loops-explore-practice-f_v2_2025-v2\"},{\"changed_at\":\"2026-12-07 23:26:45 +0000\",\"changed\":[\"long_instructions\",\"level_data\",\"predict_settings\",\"thumbnail_url\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>
