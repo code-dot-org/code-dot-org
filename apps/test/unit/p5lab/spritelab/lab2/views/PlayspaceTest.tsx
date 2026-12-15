@@ -320,4 +320,21 @@ describe('picking a location by drag', () => {
       type: CANCEL_LOCATION_SELECTION,
     });
   });
+
+  // Escape ends the pick mid-gesture, so the release runs with click-to-play
+  // already live again.
+  it('places nothing and runs nothing when Escape cancels a drag', () => {
+    const {boxEl, capture, onPreviewClick, redraw} = renderPreview();
+    fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    fireEvent.keyDown(window, {key: 'Escape'});
+    mockPicking = false;
+    redraw();
+    mockDispatch.mockClear();
+    fireEvent.pointerUp(boxEl, {pointerId: 7, clientX: 120, clientY: 300});
+    fireEvent.click(boxEl);
+    expect(onPreviewClick).not.toHaveBeenCalled();
+    expect(mockDispatch).not.toHaveBeenCalled();
+    // Given back, so the next hover off the box clears the ghost again.
+    expect(capture.releasePointerCapture).toHaveBeenCalledWith(7);
+  });
 });

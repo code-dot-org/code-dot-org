@@ -415,7 +415,7 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
-      if (!picking) {
+      if (!picking && !draggingPickRef.current) {
         return;
       }
       releasePick(e);
@@ -423,6 +423,9 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       e.stopPropagation();
       e.preventDefault();
       pickedAtRef.current = Date.now();
+      if (!picking) {
+        return;
+      }
       const coords = coordsFromEvent(e);
       if (coords) {
         dispatch(updateLocation(coords) as unknown as AnyAction);
@@ -450,12 +453,14 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
 
   const handlePointerCancel = useCallback(
     (e: React.PointerEvent) => {
-      if (!picking) {
+      if (!picking && !draggingPickRef.current) {
         return;
       }
       releasePick(e);
       setHoverCoords(null);
-      dispatch(cancelLocationSelection() as unknown as AnyAction);
+      if (picking) {
+        dispatch(cancelLocationSelection() as unknown as AnyAction);
+      }
     },
     [picking, dispatch, releasePick]
   );
