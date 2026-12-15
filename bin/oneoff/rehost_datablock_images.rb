@@ -211,6 +211,8 @@ def rehost(url)
     key = AWS::S3.upload_to_bucket(BUCKET, upload_filename(absolute(url.strip), content_type), data, acl: 'public-read', content_type: content_type)
     {status: 'uploaded', new_url: "https://#{BUCKET}/#{key}"}.merge(sizes)
   end
+rescue Aws::S3::Errors::AccessDenied => exception
+  {status: 'skipped', error: exception.message[0, 200], access_denied: true}
 rescue StandardError => exception
   {status: 'skipped', error: exception.message[0, 200]}
 end
@@ -266,6 +268,8 @@ def main
         cached = lock.synchronize {uploaded[url]}
         result = cached ? {status: 'already uploaded', new_url: cached} : rehost(url)
         lock.synchronize do
+          # Every later upload would be refused the same way.
+          queue.clear if result[:access_denied]
           results[url] = result
           if result[:status] == 'uploaded'
             uploaded[url] = result[:new_url]
@@ -278,6 +282,8 @@ def main
     end
   end
   workers.each(&:join)
+  denied = results.values.find {|r| r[:access_denied]}
+  abort "No write access to #{BUCKET}; nothing was uploaded or written.\n#{denied[:error]}" if denied
 
   files_changed = 0
   parsed.each do |name, dataset|
@@ -352,7 +358,7 @@ def main
   puts "Report: #{REPORT_FILE}"
   puts "Skipped: #{SKIPPED_FILE}"
   puts "Upload map: #{MAP_FILE}" unless DRY_RUN
-  puts DRY_RUN ? 'NO CHANGES WERE WRITTEN' : 'CHANGES WERE WRITTEN'
+  puts((DRY_RUN || files_changed.zero?) ? 'NO FILES WERE WRITTEN' : 'FILES WERE WRITTEN')
 end
 
 main
