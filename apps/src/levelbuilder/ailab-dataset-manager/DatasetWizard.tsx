@@ -25,6 +25,7 @@ import {
   draftFromSaved,
   renameDraftColumn,
   type SavedDataset,
+  withFormChanges,
   withRows,
 } from './datasetDraft';
 import MetadataPreview from './MetadataPreview';
@@ -46,8 +47,8 @@ interface Upload {
   rows: DataRow[];
   removedRowsCount: number;
   draft: DatasetDraft;
-  // The draft as the form last set it. CSV edits adjust a copy to the rows, so
-  // undoing an edit brings back the column settings it cleared.
+  // The settings the levelbuilder chose. CSV edits adjust a copy to the rows,
+  // so undoing an edit brings back the column settings it cleared.
   chosenDraft: DatasetDraft;
   editError?: DatasetError;
 }
@@ -219,7 +220,11 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   };
 
   const setDraft = (draft: DatasetDraft) =>
-    setUpload({...upload!, draft, chosenDraft: draft});
+    setUpload({
+      ...upload!,
+      draft,
+      chosenDraft: withFormChanges(upload!.chosenDraft, upload!.draft, draft),
+    });
 
   const editTable = useCallback(
     (table: CsvTable, renamedColumn?: RenamedColumn) =>
@@ -310,7 +315,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
               </Button>
             )}
             {upload && (
-              <Typography variant="body3">
+              <Typography variant="body3" className={styles.fileNote}>
                 {upload.file.name}.{' '}
                 {savedDataset
                   ? 'A new upload keeps the details, and the settings of the columns it still has.'

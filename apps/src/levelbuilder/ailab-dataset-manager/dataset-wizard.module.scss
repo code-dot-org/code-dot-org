@@ -17,8 +17,13 @@
 
 .upload {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-p-xs);
+}
+
+.fileNote {
+  flex: 1 1 12rem;
 }
 
 // Bootstrap sets `input[type='file'] { display: block }`, which one class cannot override.

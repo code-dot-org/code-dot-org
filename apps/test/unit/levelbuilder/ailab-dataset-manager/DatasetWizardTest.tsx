@@ -331,6 +331,7 @@ describe('DatasetWizard', () => {
 
       expect(shownMetadata().defaultIdColumn).toBeUndefined();
       expect(shownMetadata().fields[1]).toMatchObject({type: 'categorical'});
+      editField('Description of Pet', 'The name of the pet');
 
       editField('Legs, row 1', '4');
       editField('Pet, row 2', 'Tweety');

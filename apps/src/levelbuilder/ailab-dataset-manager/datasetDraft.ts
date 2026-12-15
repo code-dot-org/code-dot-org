@@ -164,6 +164,49 @@ export function renameDraftColumn(
   };
 }
 
+// Takes what the form changed in the shown draft, keeping the chosen type and
+// roles where the form left them as shown.
+export function withFormChanges(
+  chosen: DatasetDraft,
+  shown: DatasetDraft,
+  changed: DatasetDraft
+): DatasetDraft {
+  const unlessChanged = <T>(value: T, shownValue: T, chosenValue: T) =>
+    value === shownValue ? chosenValue : value;
+  const shownColumns = new Map(
+    shown.columns.map(column => [column.id, column])
+  );
+  const chosenColumns = new Map(
+    chosen.columns.map(column => [column.id, column])
+  );
+  return {
+    ...changed,
+    defaultIdColumn: unlessChanged(
+      changed.defaultIdColumn,
+      shown.defaultIdColumn,
+      chosen.defaultIdColumn
+    ),
+    defaultLabelColumn: unlessChanged(
+      changed.defaultLabelColumn,
+      shown.defaultLabelColumn,
+      chosen.defaultLabelColumn
+    ),
+    columns: changed.columns.map(column => {
+      const chosenColumn = chosenColumns.get(column.id);
+      return chosenColumn
+        ? {
+            ...column,
+            type: unlessChanged(
+              column.type,
+              shownColumns.get(column.id)!.type,
+              chosenColumn.type
+            ),
+          }
+        : column;
+    }),
+  };
+}
+
 export function withRows(draft: DatasetDraft, rows: DataRow[]): DatasetDraft {
   const oldColumns = new Map(draft.columns.map(column => [column.id, column]));
   const columns = columnsFromRows(rows).map(column => {

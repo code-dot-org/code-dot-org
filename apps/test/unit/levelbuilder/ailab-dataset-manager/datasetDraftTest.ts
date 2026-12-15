@@ -9,6 +9,7 @@ import {
   labelChoices,
   renameDraftColumn,
   setColumnType,
+  withFormChanges,
   withRows,
 } from '@cdo/apps/levelbuilder/ailab-dataset-manager/datasetDraft';
 
@@ -247,6 +248,29 @@ describe('renameDraftColumn', () => {
       {id: 'Activity', type: 'categorical', description: 'What they did.'},
       {id: 'Day Type', type: 'categorical', description: ''},
     ]);
+  });
+});
+
+describe('withFormChanges', () => {
+  it('takes what the form changed and keeps the chosen settings it left alone', () => {
+    const chosen = savedDraft();
+    const shown = withRows(
+      chosen,
+      FITNESS_ROWS.map(row => ({...row, ID: 'A1', Steps: 'many'}))
+    );
+
+    const draft = withFormChanges(chosen, shown, {
+      ...shown,
+      name: 'Walks',
+      defaultLabelColumn: 'Day Type',
+    });
+
+    expect(draft).toMatchObject({
+      name: 'Walks',
+      defaultIdColumn: 'ID',
+      defaultLabelColumn: 'Day Type',
+    });
+    expect(draft.columns[1].type).toBe('numerical');
   });
 });
 
