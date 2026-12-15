@@ -15,7 +15,7 @@ interface ObjectivesListProps {
   showTts?: boolean;
   /** The pointer is over this item, or over none. */
   onItemHover?: (item: ObjectiveItem | undefined, index: number) => void;
-  /** The item was chosen; with this, each line is a button. */
+  /** The item was chosen; with this, each line with an id is a button. */
   onItemClick?: (item: ObjectiveItem, index: number) => void;
 }
 
@@ -81,7 +81,7 @@ const ObjectivesList: React.FunctionComponent<ObjectivesListProps> = ({
                 <span className={styles.srOnly}>
                   {item.done ? 'Done: ' : 'To do: '}
                 </span>
-                {onItemClick ? (
+                {onItemClick && item.id ? (
                   <button
                     type="button"
                     className={styles.textButton}

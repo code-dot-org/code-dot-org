@@ -11,6 +11,9 @@ interface BaseMainInstructionsContentProps {
   markdownClassName?: string;
   /** The callback for interactions with 'clickable text' */
   handleInstructionsTextClick?: (id: string) => void;
+  /** While true, clickable text is plain text: it cannot be clicked or
+      reached with the keyboard. */
+  clickableTextDisabled?: boolean;
   /** When true, renders a TextToSpeech play button to read the text */
   showTts?: boolean;
   /** The text is in English on a page in another language. */
@@ -74,6 +77,7 @@ const MainInstructionsContent = forwardRef<
       content,
       markdownClassName,
       handleInstructionsTextClick,
+      clickableTextDisabled,
       showTts,
       untranslated,
       ttsOverride,
@@ -98,6 +102,7 @@ const MainInstructionsContent = forwardRef<
             markdownClassName
           )}
           handleInstructionsTextClick={handleInstructionsTextClick}
+          clickableTextDisabled={clickableTextDisabled}
         />
         {showTts && (
           <div className={moduleStyles.markdownTtsContainer}>

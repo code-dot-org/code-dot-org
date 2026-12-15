@@ -30,6 +30,7 @@ import {
   getAppOptionsEditingExemplar,
 } from '@cdo/apps/lab2/projects/utils';
 import {setIsStandaloneCollapsed} from '@cdo/apps/lab2/redux/lab2ViewRedux';
+import {ObjectiveItem} from '@cdo/apps/lab2/types';
 import HeaderActionButton from '@cdo/apps/lab2/views/components/HeaderActionButton';
 import IconButtonWithTooltip from '@cdo/apps/lab2/views/components/IconButtonWithTooltip';
 import ResourcePanel from '@cdo/apps/lab2/views/components/Instructions/ResourcePanel';
@@ -1066,13 +1067,23 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     scene: activeScene.id,
   });
 
-  // The arrow summoned by clicking marked text in the instructions. It
+  // The arrow summoned by clicking marked text or a checklist item in the
+  // instructions. It
   // stays until clicked again, the game starts or restarts, or the level
   // changes, and it outranks the level's own callout.
   const [clickedCalloutId, setClickedCalloutId] = useState<string>();
   const onInstructionsTextClick = useCallback((id: string) => {
     setClickedCalloutId(previous => (previous === id ? undefined : id));
   }, []);
+  // A checklist item's id names a spot the same way clickable text does.
+  const onObjectiveClick = useCallback(
+    ({id}: ObjectiveItem) => {
+      if (id) {
+        onInstructionsTextClick(id);
+      }
+    },
+    [onInstructionsTextClick]
+  );
   const clicked = useMemo(
     () =>
       clickedCalloutId
@@ -2548,6 +2559,9 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             hasRun={hasRun}
             hasEdited={hasEdited}
             handleInstructionsTextClick={onInstructionsTextClick}
+            // While the game plays, the spots the hints point at are off
+            // the page, so the hints turn off.
+            clickableTextDisabled={playing}
             settings={[...blocklySettings, themeSetting, ...gameAudio.settings]}
             className={classNames(
               moduleStyles.instructionsColumn,
@@ -2558,6 +2572,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             // The objectives checklist, and the Continue button it enables,
             // render inside the instructions panel.
             objectives={objectives.active ? objectives : undefined}
+            onObjectiveClick={playing ? undefined : onObjectiveClick}
             hideContinueIfDisabled
             continueButtonColor="success"
             footerButtons={

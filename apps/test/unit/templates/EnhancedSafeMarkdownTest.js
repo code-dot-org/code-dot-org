@@ -66,6 +66,30 @@ describe('EnhancedSafeMarkdown', () => {
       pressKey(text, 'a');
       expect(onClick).toHaveBeenCalledTimes(2);
     });
+
+    it('is plain text while disabled', () => {
+      const onClick = jest.fn();
+      const wrapper = mount(
+        <ClickableTextWrapper handleInstructionsTextClick={onClick} disabled>
+          <div>
+            <b className="clickable-text" data-id="hint" />
+          </div>
+        </ClickableTextWrapper>
+      );
+      const text = wrapper.getDOMNode().querySelector('b');
+      expect(text.getAttribute('role')).toBeNull();
+      expect(text.getAttribute('tabIndex')).toBeNull();
+      expect(text.className).toContain('clickable-text-inert');
+      text.click();
+      pressKey(text, 'Enter');
+      expect(onClick).not.toHaveBeenCalled();
+
+      wrapper.setProps({disabled: false});
+      expect(text.getAttribute('role')).toBe('button');
+      expect(text.className).not.toContain('clickable-text-inert');
+      text.click();
+      expect(onClick).toHaveBeenCalledWith('hint');
+    });
   });
 
   describe('ExpandableImagesWrapper', () => {

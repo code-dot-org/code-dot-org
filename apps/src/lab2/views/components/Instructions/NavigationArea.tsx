@@ -41,6 +41,9 @@ import moduleStyles from './instructions.module.scss';
 interface NavigationAreaProps {
   levelProperties: LevelProperties;
   handleInstructionsTextClick?: (id: string) => void;
+  /** While true, clickable text is plain text: it cannot be clicked or
+      reached with the keyboard. */
+  clickableTextDisabled?: boolean;
   isRunning: boolean;
   hasRun: boolean;
   hasEdited: boolean;
@@ -78,6 +81,7 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
   requireRun,
   validationTooltip,
   handleInstructionsTextClick,
+  clickableTextDisabled,
   hideContinueIfDisabled,
   continueButtonColor,
   continueButtonSize = 'small',
@@ -371,6 +375,7 @@ const NavigationArea: React.FC<NavigationAreaProps> = ({
                   markdownClassName
                 )}
                 handleInstructionsTextClick={handleInstructionsTextClick}
+                clickableTextDisabled={clickableTextDisabled}
               />
             </div>
           )}

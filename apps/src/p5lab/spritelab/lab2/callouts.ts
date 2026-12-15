@@ -5,7 +5,7 @@
 //
 // Instructions can also summon an arrow: [text](#clickable=id) in the
 // level's markdown renders as clickable text, and clickedCallout maps the
-// clicked id to a spot.
+// clicked id to a spot. A checklist item's id works the same way.
 
 import * as BlocklyCore from 'blockly/core';
 
@@ -161,19 +161,21 @@ export function clickedCallout(
         fallback: {selector: calloutSelector({target: 'scene-menu'})},
       };
     case 'toolbox':
-    case 'workspace':
+    case 'workspace': {
       if (!arg) {
         break;
       }
       if (tab !== 'Code') {
         return codeTabSpot;
       }
-      return {
-        selector: blockByType(kind, arg),
-        direction: 'left',
-        // While the block is not in the toolbox or workspace.
-        fallback: codeTabSpot,
-      };
+      // On the Code tab a missing block gets no arrow: an arrow at the tab
+      // the student is already on would say nothing.
+      const block = blockByType(kind, arg);
+      if (!block()) {
+        console.warn(`clickable callout block is not on the page: ${id}`);
+      }
+      return {selector: block, direction: 'left'};
+    }
   }
   console.warn(`clickable callout names no known spot: ${id}`);
   return undefined;

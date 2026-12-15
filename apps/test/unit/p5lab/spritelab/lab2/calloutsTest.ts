@@ -93,13 +93,19 @@ describe('clickedCallout', () => {
     });
   });
 
-  it('looks a block up per poll on the Code tab', () => {
+  it('looks a block up per poll on the Code tab, warning while it is absent', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     for (const id of ['toolbox:play_sound', 'workspace:play_sound']) {
       const spot = clickedCallout(id, 'Code');
       expect(typeof spot?.selector).toBe('function');
       expect(spot?.direction).toBe('left');
-      expect(spot?.fallback).toEqual({selector: '#editor-switch-code'});
+      // No fallback: an arrow at the Code tab the student is on says nothing.
+      expect(spot?.fallback).toBeUndefined();
+      expect(warn).toHaveBeenCalledWith(
+        `clickable callout block is not on the page: ${id}`
+      );
     }
+    warn.mockRestore();
   });
 
   it('points a block id at the Code tab while another tab is open', () => {
