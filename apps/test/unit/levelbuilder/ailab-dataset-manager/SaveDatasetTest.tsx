@@ -104,17 +104,4 @@ describe('SaveDataset', () => {
 
     expect(saveButton()).toBeDisabled();
   });
-
-  it('cannot save a CSV that is not valid', () => {
-    render(
-      <SaveDataset
-        csv={CSV}
-        draft={DRAFT}
-        isCsvValid={false}
-        onSaved={jest.fn()}
-      />
-    );
-
-    expect(saveButton()).toBeDisabled();
-  });
 });

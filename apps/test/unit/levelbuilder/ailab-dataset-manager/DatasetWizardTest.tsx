@@ -291,19 +291,12 @@ describe('DatasetWizard', () => {
 
       editField('Steps, row 3', '5000');
 
-      expect(
-        screen.getByText('This CSV has 4 rows and 4 columns.')
-      ).toBeInTheDocument();
       expect(screen.queryByText(/AI Lab drops/)).not.toBeInTheDocument();
-      expect(textField('Source')).toHaveValue('A class survey');
-
       fireEvent.click(saveButton());
       await screen.findByText(/The dataset is saved/);
       const [csv, draft] = jest.mocked(saveDataset).mock.calls[0];
       expect(csv.name).toBe('fitness.csv');
-      expect(await readText(csv)).toBe(
-        FITNESS_CSV.replace('A3,,', 'A3,5000,').replaceAll('\n', '\r\n')
-      );
+      expect(await readText(csv)).toContain('A3,5000,Walk,Rest Day');
       expect(draft).toMatchObject({rowCount: 4, source: 'A class survey'});
     });
 

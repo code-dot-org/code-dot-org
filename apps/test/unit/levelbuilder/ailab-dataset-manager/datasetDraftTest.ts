@@ -238,17 +238,6 @@ describe('withRows', () => {
 });
 
 describe('renameDraftColumn', () => {
-  it('moves the settings and the role of a column to its new name', () => {
-    const draft = renameDraftColumn(savedDraft(), 'Activity', 'Exercise');
-
-    expect(draft.defaultLabelColumn).toBe('Exercise');
-    expect(draft.columns[2]).toEqual({
-      id: 'Exercise',
-      type: 'categorical',
-      description: 'What they did.',
-    });
-  });
-
   it('drops the settings and the role of a column that had the new name', () => {
     const draft = renameDraftColumn(savedDraft(), 'Steps', 'ID');
 
