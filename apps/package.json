@@ -314,7 +314,7 @@
     "handsontable": "^18.1.2",
     "html2canvas": "^0.5.0-beta4",
     "htmlhint": "^1.1.4",
-    "immutable": "3.8.1",
+    "immutable": "3.8.4",
     "intro.js": "^7.2.0",
     "intro.js-react": "^1.0.0",
     "isolate-react": "^2.3.0",
