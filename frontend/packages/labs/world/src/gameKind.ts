@@ -89,6 +89,7 @@ export const ABILITY_TAGS: Readonly<Record<string, AbilityTag>> = {
   'top-down-controls': {group: 'moving', suits: T},
   'grid-controls': {group: 'moving', suits: G},
   'is-solid': {group: 'things', suits: GAME_KINDS},
+  'goes-to-next-scene': {group: 'game', suits: GAME_KINDS},
   'can-be-pushed': {group: 'things', suits: G},
   'grid-slides': {group: 'moving', suits: G},
   'lets-through': {group: 'things', suits: G},

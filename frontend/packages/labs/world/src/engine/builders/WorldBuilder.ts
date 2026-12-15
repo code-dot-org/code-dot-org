@@ -54,6 +54,7 @@ import type {Vector} from '../core/Vector';
 import {World, type WorldScene} from '../core/World';
 import {AnimationRule} from '../rules/animation';
 import {BoxedRule} from '../rules/boxed';
+import {CarryOverRule} from '../rules/carryOver';
 import {ChannelsRule} from '../rules/channels';
 import {ScrollingRule} from '../rules/scrolling';
 import {SpatialRule} from '../rules/spatial';
@@ -86,6 +87,9 @@ const FOUNDATION_RULES: readonly Rule[] = [
   // …and a channel, which the scene editor draws as a swatch and lines
   // (specs/CHANNELS_PLAN.md).
   ChannelsRule,
+  // …and what goes to the next scene, which starting one asks about
+  // (specs/SCENE_TRANSITIONS_PLAN.md).
+  CarryOverRule,
 ];
 
 // A Scene — the data a level is — is the World's now, because loading one is

@@ -5,6 +5,7 @@
 // then flush the events those steps raised.
 
 import {BOXED} from '../rules/boxed';
+import {GoesToTheNextSceneTrait} from '../rules/carryOver';
 import {
   ContentProperty,
   ScrollProperty,
@@ -311,7 +312,10 @@ export class SceneLoad {
    */
   readonly space: Space;
   /** Every actor this load placed, in placement order. */
-  readonly actors: readonly Actor[];
+  get actors(): readonly Actor[] {
+    return this.placed;
+  }
+  private readonly placed: Actor[];
   /** The theme this scene named, or empty — see `WorldScene.theme`. */
   readonly theme: string;
 
@@ -346,7 +350,7 @@ export class SceneLoad {
     values: readonly Property<unknown>[] = [],
   ) {
     this.world = world;
-    this.actors = actors;
+    this.placed = [...actors];
     this.space = space;
     this.among = space.loads;
     this.theme = theme;
@@ -419,6 +423,14 @@ export class SceneLoad {
     }
     for (const actor of this.actors) {
       this.world.removeActor(actor);
+    }
+  }
+
+  /** Let go of an actor so unloading leaves it: one going to the next scene. */
+  release(actor: Actor): void {
+    const at = this.placed.indexOf(actor);
+    if (at >= 0) {
+      this.placed.splice(at, 1);
     }
   }
 
@@ -2816,9 +2828,18 @@ export class World {
     const path =
       typeof scene === 'string' ? this.sceneKeyFor(scene) : undefined;
     const world = this.worldSpace;
+    // Starting the same scene again is a restart, and a restart takes
+    // everything back to how the scene placed it.
+    const carried =
+      path !== undefined && path === world.shown ? [] : this.carriedFrom(world);
+    for (const actor of carried) {
+      this.loadOf.get(actor)?.release(actor);
+    }
     this.unloadSpace(world);
-    // What followed a one-shot belonged to the scene that is going.
-    this.oneShots = [];
+    // What followed a one-shot belonged to the scene that is going, unless
+    // it was on something that goes along.
+    this.oneShots = this.oneShots.filter(one => carried.includes(one.actor));
+    this.carrying = carried;
     const held =
       path !== undefined ? this.scenes.get(path) : (scene as WorldScene);
     world.shown = path;
@@ -2844,7 +2865,12 @@ export class World {
     if (!held) {
       return [];
     }
-    const added = this.loadInto(world, held, layer);
+    let added: Actor[];
+    try {
+      added = this.loadInto(world, held, layer);
+    } finally {
+      this.carrying = [];
+    }
     if (path !== undefined) {
       this.emitToWorld(SceneStartsEvent, path);
     }
@@ -2891,6 +2917,37 @@ export class World {
       space => space.owner && space.owner.space !== this.worldSpace,
     )?.owner;
   }
+
+  /**
+   * The actors in `space` that go to the next scene, without a parent: a
+   * child goes or stays with what holds it.
+   */
+  private carriedFrom(space: Space): Actor[] {
+    return this.actorList.filter(
+      actor =>
+        actor.space === space &&
+        actor.has(GoesToTheNextSceneTrait) &&
+        !actor.parent(),
+    );
+  }
+
+  /**
+   * Put a carried actor where `entry` would have stood: its position only, so
+   * what it carries — health, a bag — is its own and not the scene's.
+   */
+  private standAt(actor: Actor, entry: WorldScene['actors'][number]): void {
+    const position = this.positionalProperty(SPATIAL.position);
+    if (!position) {
+      return;
+    }
+    const at = entry.properties?.[position.ownerId]?.[position.id];
+    if (at !== undefined) {
+      actor.set(position, at as never);
+    }
+  }
+
+  /** What the scene being started may place instead of making anew. */
+  private carrying: Actor[] = [];
 
   private unloadSpace(space: Space): void {
     for (const load of space.loads.splice(0)) {
@@ -3532,6 +3589,16 @@ export class World {
     const placed = new Map<string, Actor>();
     const deferred: Array<[Actor, Property, string | string[]]> = [];
     for (const entry of scene.actors) {
+      const kept = this.carrying.findIndex(one => one.type === entry.type);
+      if (kept >= 0) {
+        const [actor] = this.carrying.splice(kept, 1);
+        this.standAt(actor, entry);
+        if (entry.id) {
+          placed.set(entry.id, actor);
+        }
+        added.push(actor);
+        continue;
+      }
       const builder = this.types.get(entry.type);
       if (!builder) {
         throw new Error(
@@ -3591,6 +3658,9 @@ export class World {
       }
       added.push(actor);
     }
+    // What came from the last scene and found no place here stays where it
+    // stood, and is this scene's now.
+    added.push(...this.carrying.splice(0));
     // Every entry exists now, so the references can be followed.
     //
     // One that names nothing is LEFT UNSET, which is what a scene already does

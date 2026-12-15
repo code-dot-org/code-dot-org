@@ -25,6 +25,7 @@ describe('the foundation', () => {
     expect(world.snapshot().ruleIds).toEqual([
       'animation',
       'boxed',
+      'carryOver',
       'channels',
       'scrolling',
       'spatial',
@@ -80,6 +81,7 @@ describe('the foundation', () => {
     expect(world.snapshot().ruleIds).toEqual([
       'animation',
       'boxed',
+      'carryOver',
       'channels',
       'scrolling',
       'spatial',
@@ -100,6 +102,7 @@ describe('the foundation', () => {
     expect(world.snapshot().ruleIds).toEqual([
       'animation',
       'boxed',
+      'carryOver',
       'channels',
       'scrolling',
       'spatial',

@@ -308,6 +308,13 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'grid',
   },
   {
+    id: 'goes-to-next-scene',
+    sentence: 'Goes to the next scene',
+    about:
+      'The same one goes on to the next scene, with what it carries, and stands where that scene puts one.',
+    demo: 'carryOver',
+  },
+  {
     id: 'is-solid',
     sentence: 'Is solid',
     about: 'Nothing passes through it: a wall, a door, a rock.',

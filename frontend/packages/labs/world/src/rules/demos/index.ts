@@ -15,6 +15,7 @@ import {
   cameraFollowDemo,
 } from './cameras';
 import {carryDemo} from './carry';
+import {carryOverDemo} from './carryOver';
 import {climbDemo} from './climb';
 import {collectDemo} from './collect';
 import {conversationDemo} from './conversation';
@@ -66,6 +67,7 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   inventory: inventoryDemo,
   health: healthDemo,
   stomping: stompingDemo,
+  carryOver: carryOverDemo,
   steering: steeringDemo,
   path: pathDemo,
   patrol: patrolDemo,

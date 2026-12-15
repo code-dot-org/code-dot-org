@@ -94,6 +94,7 @@ import {
 import {expiresEnhancement} from './expires';
 import {fallsEnhancement} from './falls';
 import {gameGravityEnhancement} from './gameGravity';
+import {goesToNextSceneEnhancement} from './goesToNextScene';
 import {
   canBePushedEnhancement,
   goalSquareEnhancement,
@@ -328,6 +329,8 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       gridControlsEnhancement,
       // A wall in every kind of game, so on a grid too (`isSolid`).
       isSolidEnhancement,
+      // The player, kept from one scene to the next (`goesToNextScene`).
+      goesToNextSceneEnhancement,
       canBePushedEnhancement,
       letsThroughEnhancement,
       goalSquareEnhancement,

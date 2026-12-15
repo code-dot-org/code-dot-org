@@ -130,6 +130,7 @@ export * from './rules/looks';
 export {SceneStartsEvent} from './core/sceneEvents';
 export * from './rules/animation';
 export * from './rules/boxed';
+export * from './rules/carryOver';
 export * from './rules/channels';
 // …and which theme it is painted out of (specs/STYLES_PLAN.md).
 export * from './rules/styled';

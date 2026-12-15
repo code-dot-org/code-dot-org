@@ -1214,3 +1214,8 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   picture or for a screen reader, is the fix.
 - **The fade is short** (a quarter second in and out) and not yet held
   steady under reduced motion.
+
+## Scene changes (2026-12-15)
+
+- **Gap: a scene change is silent.** Nothing tells a screen reader that the
+  game moved to another scene, or which. `specs/SCENE_TRANSITIONS_PLAN.md`.

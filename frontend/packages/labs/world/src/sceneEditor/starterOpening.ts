@@ -76,13 +76,17 @@ const OPENINGS: Readonly<Record<GameKind, Opening>> = {
   'top-down': {
     walls: border,
     hero: (width, height) => [Math.floor(width / 2), Math.floor(height / 2)],
-    gives: {hero: ['top-down-controls'], wall: ['is-solid'], game: []},
+    gives: {
+      hero: ['top-down-controls', 'goes-to-next-scene'],
+      wall: ['is-solid'],
+      game: [],
+    },
   },
   side: {
     walls: platforms,
     hero: (_width, height) => [1, height - 2],
     gives: {
-      hero: ['platformer-controls'],
+      hero: ['platformer-controls', 'goes-to-next-scene'],
       wall: ['holds-things-up'],
       game: ['game-gravity'],
     },
@@ -90,7 +94,11 @@ const OPENINGS: Readonly<Record<GameKind, Opening>> = {
   'turn-based': {
     walls: border,
     hero: (width, height) => [Math.floor(width / 2), Math.floor(height / 2)],
-    gives: {hero: ['grid-controls'], wall: ['is-solid'], game: []},
+    gives: {
+      hero: ['grid-controls', 'goes-to-next-scene'],
+      wall: ['is-solid'],
+      game: [],
+    },
   },
 };
 

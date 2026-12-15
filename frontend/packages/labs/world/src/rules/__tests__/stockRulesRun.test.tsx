@@ -91,6 +91,17 @@ beforeAll(async () => {
   modules = await compileStockRules(ALL_STOCK_SOURCES);
 }, 30000);
 
+describe('Goes to the Next Scene', () => {
+  it('is the same hero in the second scene, and the coin is gone', () => {
+    const {world, cast} = play(RULE_DEMOS.carryOver);
+
+    expect(world.worldSceneIs('Two')).toBe(true);
+    expect(world.actors.ofType('actors/hero')).toEqual([cast.hero]);
+    expect(world.actors.ofType('actors/coin')).toEqual([]);
+    expect(world.actors.ofType('actors/gem')).toHaveLength(1);
+  });
+});
+
 describe('Gravity', () => {
   it('falls, lands, and stops', () => {
     const {world, cast} = play(RULE_DEMOS.gravity);
