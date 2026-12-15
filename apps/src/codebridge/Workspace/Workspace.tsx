@@ -10,19 +10,18 @@ import classnames from 'classnames';
 import React, {useRef} from 'react';
 
 import AiTutorVersionAlert from '@cdo/apps/aiComponentLibrary/aiTutorVersionAlert/AiTutorVersionAlert';
-import {queryParams} from '@cdo/apps/code-studio/utils';
 import codebridgeI18n from '@cdo/apps/codebridge/locale';
+import {START_SOURCES, WARNING_BANNER_MESSAGES} from '@cdo/apps/lab2/constants';
 import {
-  START_SOURCES,
-  WIDGET2_SOURCES,
-  WARNING_BANNER_MESSAGES,
-} from '@cdo/apps/lab2/constants';
-import {getAppOptionsEditBlocks} from '@cdo/apps/lab2/projects/utils';
+  getAppOptionsEditBlocks,
+  getAppOptionsWidget2Id,
+} from '@cdo/apps/lab2/projects/utils';
 import {
   isProjectTemplateLevel,
   isPermanentlyReadOnlyWorkspace,
   isTemporarilyReadOnlyWorkspace,
 } from '@cdo/apps/lab2/redux/lab2ReduxSelectors';
+import BannerAlert from '@cdo/apps/lab2/views/alerts/bannerAlert';
 import WorkspaceAlerts from '@cdo/apps/lab2/views/alerts/workspaceAlerts';
 import PanelContainer from '@cdo/apps/lab2/views/components/PanelContainer';
 import {WorkspaceHeader} from '@cdo/apps/lab2/views/components/WorkspaceHeader';
@@ -52,7 +51,7 @@ const Workspace: React.FunctionComponent<WorkspaceProps> = ({
   const {config} = useCodebridgeContext();
 
   const isStartMode = getAppOptionsEditBlocks() === START_SOURCES;
-  const isWidget2SourcesMode = getAppOptionsEditBlocks() === WIDGET2_SOURCES;
+  const widget2Id = getAppOptionsWidget2Id();
   const containerRef = useRef<HTMLDivElement>(null);
   const projectTemplateLevel = useAppSelector(isProjectTemplateLevel);
   const isPermanentlyReadOnly = useAppSelector(isPermanentlyReadOnlyWorkspace);
@@ -96,6 +95,16 @@ const Workspace: React.FunctionComponent<WorkspaceProps> = ({
         {/* Labs that hide headers show this alert themselves. */}
         {!hideHeaders && isAiTutorVersion && (
           <AiTutorVersionAlert aiTutorVersionFiles={aiTutorVersionFiles} />
+        )}
+        {!!widget2Id && (
+          <BannerAlert
+            inWorkspaceContainer
+            text={WARNING_BANNER_MESSAGES.EDITING_WIDGET2.replace(
+              '{widgetId}',
+              widget2Id
+            )}
+            type="warning"
+          />
         )}
         <div
           className={classnames(moduleStyles.workspaceWorkarea, {
@@ -156,16 +165,6 @@ const Workspace: React.FunctionComponent<WorkspaceProps> = ({
                 type={'warning'}
               />
             )}
-            {isWidget2SourcesMode && (
-              <Alert
-                text={WARNING_BANNER_MESSAGES.EDITING_WIDGET2.replace(
-                  '{widgetId}',
-                  queryParams('widget2') as string
-                )}
-                type={'warning'}
-              />
-            )}
-
             {projectTooLarge && (
               <Alert text={codebridgeI18n.projectTooLarge()} type={'danger'} />
             )}

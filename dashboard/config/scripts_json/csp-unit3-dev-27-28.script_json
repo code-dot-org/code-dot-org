@@ -8,7 +8,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-08-04 18:25:40 UTC",
+    "serialized_at": "2026-12-14 22:45:18 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -181,6 +181,126 @@
         "lesson_group.key": "",
         "script.name": "csp-unit3-dev-27-28"
       }
+    },
+    {
+      "key": "lesson-11",
+      "name": "Lesson 11",
+      "absolute_position": 11,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 11,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-12",
+      "name": "Lesson 12",
+      "absolute_position": 12,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 12,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-12",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-13",
+      "name": "Lesson 13",
+      "absolute_position": 13,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 13,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-13",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-14",
+      "name": "Lesson 14",
+      "absolute_position": 14,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 14,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-14",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-15",
+      "name": "Lesson 15",
+      "absolute_position": 15,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 15,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-15",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-16",
+      "name": "Lesson 16",
+      "absolute_position": 16,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 16,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-16",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-17",
+      "name": "Lesson 17",
+      "absolute_position": 17,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 17,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-17",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
+    },
+    {
+      "key": "lesson-18",
+      "name": "Lesson 18",
+      "absolute_position": 18,
+      "lockable": false,
+      "has_lesson_plan": true,
+      "relative_position": 18,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-18",
+        "lesson_group.key": "",
+        "script.name": "csp-unit3-dev-27-28"
+      }
     }
   ],
   "lesson_activities": [
@@ -217,6 +337,9 @@
 
   ],
   "objectives": [
+
+  ],
+  "objectives_script_levels": [
 
   ],
   "lessons_standards": [

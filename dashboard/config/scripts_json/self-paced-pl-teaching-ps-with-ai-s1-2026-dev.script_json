@@ -13,7 +13,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-04 18:47:13 UTC",
+    "serialized_at": "2026-12-14 18:34:22 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -841,28 +841,6 @@
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
-          "csaif_pl_ai_04_01B_-rev_v2_2026-dev"
-        ],
-        "lesson.key": "Teaching Problem Solving with AI",
-        "lesson_group.key": "",
-        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
-        "activity_section.key": "249e601a-002b-4d1e-aeb0-f2998d16d084"
-      },
-      "level_keys": [
-        "csaif_pl_ai_04_01B_-rev_v2_2026-dev"
-      ]
-    },
-    {
-      "chapter": 33,
-      "position": 33,
-      "activity_section_position": 3,
-      "assessment": false,
-      "properties": {
-        "progression": "Preparing for the Project"
-      },
-      "bonus": false,
-      "seeding_key": {
-        "script_level.level_keys": [
           "csaif_pl_ai_04_02_-rev_v2_2026-dev"
         ],
         "lesson.key": "Teaching Problem Solving with AI",
@@ -875,12 +853,12 @@
       ]
     },
     {
-      "chapter": 34,
-      "position": 34,
-      "activity_section_position": 4,
+      "chapter": 33,
+      "position": 33,
+      "activity_section_position": 1,
       "assessment": false,
       "properties": {
-        "progression": "Preparing for the Project"
+        "progression": "Wrap-Up"
       },
       "bonus": false,
       "seeding_key": {
@@ -890,16 +868,16 @@
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
         "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
-        "activity_section.key": "249e601a-002b-4d1e-aeb0-f2998d16d084"
+        "activity_section.key": "e9320ca7-ccc8-44dc-945b-9c20263c39ff"
       },
       "level_keys": [
         "csaif_pl_ai_04_03_-rev_v2_2026-dev"
       ]
     },
     {
-      "chapter": 35,
-      "position": 35,
-      "activity_section_position": 1,
+      "chapter": 34,
+      "position": 34,
+      "activity_section_position": 2,
       "assessment": false,
       "properties": {
         "progression": "Wrap-Up"
@@ -919,9 +897,9 @@
       ]
     },
     {
-      "chapter": 36,
-      "position": 36,
-      "activity_section_position": 2,
+      "chapter": 35,
+      "position": 35,
+      "activity_section_position": 3,
       "assessment": false,
       "properties": {
         "progression": "Wrap-Up"
@@ -1316,18 +1294,6 @@
     },
     {
       "seeding_key": {
-        "level.key": "csaif_pl_ai_04_01B_-rev_v2_2026-dev",
-        "script_level.level_keys": [
-          "csaif_pl_ai_04_01B_-rev_v2_2026-dev"
-        ],
-        "lesson.key": "Teaching Problem Solving with AI",
-        "lesson_group.key": "",
-        "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
-        "activity_section.key": "249e601a-002b-4d1e-aeb0-f2998d16d084"
-      }
-    },
-    {
-      "seeding_key": {
         "level.key": "csaif_pl_ai_04_02_-rev_v2_2026-dev",
         "script_level.level_keys": [
           "csaif_pl_ai_04_02_-rev_v2_2026-dev"
@@ -1347,7 +1313,7 @@
         "lesson.key": "Teaching Problem Solving with AI",
         "lesson_group.key": "",
         "script.name": "self-paced-pl-teaching-ps-with-ai-s1-2026-dev",
-        "activity_section.key": "249e601a-002b-4d1e-aeb0-f2998d16d084"
+        "activity_section.key": "e9320ca7-ccc8-44dc-945b-9c20263c39ff"
       }
     },
     {
