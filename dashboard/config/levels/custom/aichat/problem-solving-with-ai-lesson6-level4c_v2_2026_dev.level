@@ -44,14 +44,14 @@
     "bubble_choice_description": "Use an AI Chatbot to help choose which applicants get interviews. Ask it questions to find out which resume details it ranks highest.",
     "display_name": "Hiring Manager",
     "thumbnail_url": "https://images.code.org/7193f916041bd04a50a864d43e908987-slide-one.jpg",
-    "starter_assets": {
-      "Resumes.pdf": "51c0abef-710a-48c5-bc91-e2b76887796a.pdf"
-    },
     "name_suffix": "_2026_dev",
     "ai_tutor_available": "true",
     "offer_browser_tts": "false",
     "submittable": "false",
-    "disable_edit_run_for_submission": "false"
+    "disable_edit_run_for_submission": "false",
+    "starter_assets": {
+      "Resumes.pdf": "2871dd54-b2d8-45f4-b919-bc4d0668ebe3.pdf"
+    }
   },
   "published": true,
   "audit_log": "[{\"changed_at\":\"2026-07-29T13:22:02.992+00:00\",\"changed\":[\"cloned from \\\"problem-solving-with-ai-lesson6-level4c_v2_2026\\\"\"],\"cloned_from\":\"problem-solving-with-ai-lesson6-level4c_v2_2026\"},{\"changed_at\":\"2026-08-04 20:36:23 +0000\",\"changed\":[\"long_instructions\",\"aichat_settings\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 20:42:00 +0000\",\"changed\":[\"bubble_choice_description\",\"thumbnail_url\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-05 14:25:09 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 01:35:41 +0000\",\"changed\":[\"long_instructions\",\"bubble_choice_description\",\"display_name\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]"
