@@ -1,0 +1,25 @@
+{
+  "name": "aid-data-makes-ai-pilot",
+  "script_names": [
+    "aid-data-makes-ai-2026-pilot"
+  ],
+  "original_script_names": [
+    "aid-data-makes-ai-2026-pilot"
+  ],
+  "published_state": "pilot",
+  "instruction_type": "teacher_led",
+  "participant_audience": "student",
+  "instructor_audience": "teacher",
+  "properties": {
+    "family_name": "aid-data-makes-ai-pilot",
+    "numbered_units": "auto",
+    "pilot_experiment": "aid-data-makes-ai-pilot-2026",
+    "version_year": "unversioned"
+  },
+  "resources": [
+
+  ],
+  "student_resources": [
+
+  ]
+}

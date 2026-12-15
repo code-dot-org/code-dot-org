@@ -193,8 +193,34 @@ module AichatAiHelper
     end
   end
 
+  def self.any_assets?(stored_messages, new_message)
+    [new_message, *stored_messages].any? {|message| message['assets'].present?}
+  end
+
+  # Equivalent to get_project_channel_id(storage_id_for_user_id(user_id), project_id),
+  # but through ActiveRecord. This avoids Sequel query timeouts from job workers.
+  def self.project_channel_id(user_id, project_id)
+    storage_id = ProjectStorage.find_by(user_id: user_id)&.id
+    raise ArgumentError, "no project storage for user #{user_id}" unless storage_id
+
+    if DCDO.get('project-uuid-in-url', false)
+      uuid = Project.where(id: project_id).pick(:uuid)
+      return uuid if uuid
+    end
+
+    storage_encrypt_channel_id(storage_id, project_id)
+  end
+
   def self.get_openai_assistant_response(aichat_model_customizations, stored_messages, new_message, level_id, project_id, user_id)
-    encrypted_channel_id = get_project_channel_id(storage_id_for_user_id(user_id), project_id) if project_id
+    # The channel id is only used to fetch assets.
+    if project_id && any_assets?(stored_messages, new_message)
+      encrypted_channel_id =
+        if DCDO.get('projects-active-record', false)
+          project_channel_id(user_id, project_id)
+        else
+          get_project_channel_id(storage_id_for_user_id(user_id), project_id)
+        end
+    end
 
     model_id = aichat_model_customizations["selectedModelId"]
 

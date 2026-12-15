@@ -19,10 +19,11 @@ let mockProgress: {steps: {[stepId: string]: {status?: string}}} = {
 };
 let mockBuildRequested = false;
 const mockSetBuildRequested = jest.fn();
+let mockAiAvailable = false;
+let mockIsViewingStudent = false;
 
-const mockAdaptiveAiEnabled = jest.fn(() => false);
-jest.mock('@cdo/apps/adaptive/ai/generate', () => ({
-  isAdaptiveAiEnabled: () => mockAdaptiveAiEnabled(),
+jest.mock('@cdo/apps/adaptive/ai/access', () => ({
+  isAdaptiveAiAvailable: () => mockAiAvailable,
 }));
 jest.mock('@cdo/apps/adaptive/views/PathwayContext', () => ({
   usePathwayContext: () => ({
@@ -36,6 +37,8 @@ jest.mock('@cdo/apps/adaptive/views/PathwayContext', () => ({
     checkpoint: {id: 'ck', title: 'CK', steps: []},
     statusMap: {},
     progress: mockProgress,
+    isViewingStudent: mockIsViewingStudent,
+    isReadonly: mockIsViewingStudent,
     saveGeneratedInstructions: jest.fn(),
     aiContext: undefined,
   }),
@@ -120,10 +123,15 @@ jest.mock('../../../../../lab2EntryPoints', () => {
     levelProperties: {
       hideNonInstructionTabs?: boolean;
       spotlightInstructions?: boolean;
+      disableAiTutorWelcome?: boolean;
       aiTutorModelParameters?: {selectedModelId: string};
     };
   }) {
     const tutor = levelProperties?.aiTutorModelParameters;
+    const navigation = React.useContext(
+      require('@cdo/apps/lab2/views/components/Instructions/ExternalNavigationContext')
+        .ExternalNavigationContext
+    );
     return React.createElement(
       'div',
       null,
@@ -140,7 +148,17 @@ jest.mock('../../../../../lab2EntryPoints', () => {
       React.createElement(
         'p',
         null,
+        `no welcome: ${String(levelProperties?.disableAiTutorWelcome)}`
+      ),
+      React.createElement(
+        'p',
+        null,
         `tutor: ${tutor ? tutor.selectedModelId : 'default'}`
+      ),
+      React.createElement(
+        'p',
+        null,
+        `continue: ${navigation?.enabled ? 'enabled' : 'disabled'}`
       )
     );
   }
@@ -182,6 +200,8 @@ describe('LevelStep (LevelPlayer)', () => {
   afterEach(() => {
     mockProgress = {steps: {}};
     mockBuildRequested = false;
+    mockAiAvailable = false;
+    mockIsViewingStudent = false;
     restoreRedux();
     jest.clearAllMocks();
     Object.assign(sourcesState, baseSourcesState);
@@ -201,20 +221,43 @@ describe('LevelStep (LevelPlayer)', () => {
     );
   }
 
-  it("gives the tutor the shell's model only while adaptive AI is on", () => {
+  it("gives the tutor the shell's model only while the shell makes AI calls", () => {
     renderStep();
     expect(screen.getByText('tutor: default')).toBeInTheDocument();
-    mockAdaptiveAiEnabled.mockReturnValue(true);
+    mockAiAvailable = true;
     renderStep();
     expect(
       screen.getByText('tutor: gemini-3.5-flash-lite')
     ).toBeInTheDocument();
-    mockAdaptiveAiEnabled.mockReturnValue(false);
+  });
+
+  it('keeps Continue on a checked step locked for the student and open for a teacher viewing them', () => {
+    mockAiAvailable = true;
+    const checked = {
+      ...makeLevelStep(),
+      project: true,
+      validation: {condition: 'Has a heading.', measures: {skillId: 'build'}},
+    } as LevelStepContent;
+
+    const {unmount} = renderStep(checked);
+    expect(screen.getByText('continue: disabled')).toBeInTheDocument();
+    unmount();
+
+    mockIsViewingStudent = true;
+    renderStep(checked);
+    expect(screen.getByText('continue: enabled')).toBeInTheDocument();
   });
 
   it('sets hideNonInstructionTabs on viewProperties passed to the lab view', () => {
     renderStep();
     expect(screen.getByText('hide tabs: true')).toBeInTheDocument();
+  });
+
+  it('suppresses the tutor welcome on a pathway level and on the project', () => {
+    renderStep();
+    expect(screen.getByText('no welcome: true')).toBeInTheDocument();
+    renderStep({...makeLevelStep(), id: 'project', project: true});
+    expect(screen.getAllByText('no welcome: true')).toHaveLength(2);
   });
 
   it('spotlights the instructions on a step with no progress', () => {

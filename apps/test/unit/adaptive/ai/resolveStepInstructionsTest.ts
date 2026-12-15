@@ -1,17 +1,26 @@
+import {isAdaptiveAiAvailable} from '@cdo/apps/adaptive/ai/access';
 import {generate, moderateOutput} from '@cdo/apps/adaptive/ai/generate';
 import {
   INSTRUCTIONS_PROMPT_VERSION,
   buildInstructionsPrompt,
 } from '@cdo/apps/adaptive/ai/instructionsPrompt';
 import {resolveStepInstructions} from '@cdo/apps/adaptive/ai/resolveStepInstructions';
+import {sendAiStaticFallbackUsed} from '@cdo/apps/adaptive/metricsHelpers';
 import {generateInputsHash} from '@cdo/apps/adaptive/progress/model';
 import {Checkpoint, LevelStep, Pathway} from '@cdo/apps/adaptive/types';
 import {AichatContext} from '@cdo/apps/aichat/types';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
+jest.mock('@cdo/apps/adaptive/ai/access', () => ({
+  isAdaptiveAiAvailable: jest.fn(() => true),
+}));
 jest.mock('@cdo/apps/adaptive/ai/generate', () => ({
   generate: jest.fn(),
   moderateOutput: jest.fn(async () => 'ok'),
+}));
+jest.mock('@cdo/apps/adaptive/metricsHelpers', () => ({
+  ...jest.requireActual('@cdo/apps/adaptive/metricsHelpers'),
+  sendAiStaticFallbackUsed: jest.fn(),
 }));
 const mockLogWarning = jest.fn();
 jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
@@ -22,6 +31,7 @@ jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
     }),
   },
 }));
+const mockAvailable = isAdaptiveAiAvailable as jest.Mock;
 const mockGenerate = generate as jest.Mock;
 const mockModerateOutput = moderateOutput as jest.Mock;
 
@@ -88,7 +98,10 @@ const resolve = (
 };
 
 describe('resolveStepInstructions', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockAvailable.mockReturnValue(true);
+  });
 
   it('returns the authored text for a step without a prompt, without generating', async () => {
     const {result} = resolve({
@@ -99,8 +112,38 @@ describe('resolveStepInstructions', () => {
     expect(mockGenerate).not.toHaveBeenCalled();
   });
 
+  it('returns the authored text, and counts the fallback, while the shell makes no AI calls', async () => {
+    mockAvailable.mockReturnValue(false);
+    expect(await resolve().result).toBe('Authored.');
+    expect(mockGenerate).not.toHaveBeenCalled();
+    expect(sendAiStaticFallbackUsed).toHaveBeenCalledWith(
+      'instructions',
+      'aiUnavailable',
+      checkpoint,
+      step
+    );
+  });
+
   it('returns the authored text while the project is still loading', async () => {
     const {result} = resolve({sources: undefined});
+
+    expect(await result).toBe('Authored.');
+    expect(mockGenerate).not.toHaveBeenCalled();
+  });
+
+  it("shows a viewed student's saved instructions, stale or not, without generating", async () => {
+    const {result, saveGeneratedInstructions} = resolve({
+      isReadonly: true,
+      generatedInstructions: {instructions: 'Theirs.', inputsHash: 'old'},
+    });
+
+    expect(await result).toBe('Theirs.');
+    expect(mockGenerate).not.toHaveBeenCalled();
+    expect(saveGeneratedInstructions).not.toHaveBeenCalled();
+  });
+
+  it('shows the authored text to a teacher viewing a student with none saved, without generating', async () => {
+    const {result} = resolve({isReadonly: true});
 
     expect(await result).toBe('Authored.');
     expect(mockGenerate).not.toHaveBeenCalled();
