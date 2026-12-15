@@ -131,6 +131,18 @@ export const stepsAwayEnhancement = huntRow({
   property: 'world_set_TurnMoves_StepsAwayFromProperty',
 });
 
+export const letsThroughEnhancement = huntRow({
+  id: 'lets-through',
+  name: 'Lets somebody through',
+  description:
+    'Makes this actor fill its square for everything except one kind of actor: water a crate can be pushed into and the player cannot walk on. Who may enter is a line in its file, and “is entered by” says when something does.',
+  brings: ['Lets Through', 'Fills a Tile', 'a line saying who'],
+  label: 'Letting through',
+  rules: ['Grid'],
+  traits: ['Grid#LetsThroughTrait'],
+  property: 'world_set_Grid_LetsThroughProperty',
+});
+
 const STRIKES = 'Turn Moves#StrikesWhatItBumpsTrait';
 
 export const gridStrikesEnhancement: Enhancement = {

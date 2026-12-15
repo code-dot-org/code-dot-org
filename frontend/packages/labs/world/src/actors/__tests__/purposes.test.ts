@@ -90,6 +90,7 @@ describe('what the shelves hold is for', () => {
       'fills-a-tile': 'game',
       'can-be-pushed': 'game',
       'grid-slides': 'game',
+      'lets-through': 'game',
       'grid-strikes': 'game',
       'steps-toward': 'game',
       'steps-away': 'game',

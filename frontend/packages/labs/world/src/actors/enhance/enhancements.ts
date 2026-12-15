@@ -102,6 +102,7 @@ import {
   gridSlidesEnhancement,
   gridStrikesEnhancement,
   gridWandersEnhancement,
+  letsThroughEnhancement,
   stepsAwayEnhancement,
   stepsTowardEnhancement,
 } from './gridMoves';
@@ -326,6 +327,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
       gridControlsEnhancement,
       fillsATileEnhancement,
       canBePushedEnhancement,
+      letsThroughEnhancement,
       gridSlidesEnhancement,
       climbArrowsEnhancement,
       // …and what it climbs (`ladder`).

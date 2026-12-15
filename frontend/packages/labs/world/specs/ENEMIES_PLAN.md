@@ -128,6 +128,19 @@ BUILT.
   is not raised; nothing is there to name. A pushed crate is asked with
   its own traits. Grid needs Boundaries for this. An actor with neither
   trait steps out of the scene.
+- **Lets Through** (BUILT), Grid's, `lets-through`. A filled square open
+  to the actors its `lets through` names. The step asks for whoever is
+  moving, so a crate pushed at it goes in though its pusher could not.
+  What cannot be pushed is found first: a crate resting on such a square
+  is not a way onto it, and cannot be pushed off from a side its pusher
+  may not stand on. It names one kind from the card.
+- **Marks a Tile** (BUILT), Grid's. `is entered by ⟨what⟩` is raised on
+  a marker for each square a step lands on, a slide's included. Lets
+  Through requires it. No starter ability gives it alone yet; a goal
+  square would.
+- **`something fills ⟨across⟩ ⟨down⟩ squares over?`**, Grid's, is the
+  square test as one block, asked of the mover. It leaves what it found
+  in the mover's read-only `in the way`.
 - **Steps Away** (BUILT), Turn Moves', `steps-away`. Each turn it steps
   a square further from an actor, along the axis it is already further
   on. It does not try the other axis when that way is shut.

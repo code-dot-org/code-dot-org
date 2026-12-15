@@ -295,6 +295,14 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'grid',
   },
   {
+    id: 'lets-through',
+    sentence: 'Lets through',
+    told: whom => `Lets ${whom} through`,
+    question: 'Lets whom through?',
+    about: 'It fills its square for everything except one kind of actor.',
+    demo: 'grid',
+  },
+  {
     id: 'grid-slides',
     sentence: 'Slides until something stops it',
     about: 'Each step carries on in a straight line, like on ice.',

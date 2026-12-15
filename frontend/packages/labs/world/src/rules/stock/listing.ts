@@ -230,7 +230,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   grid: {
     name: 'Grid',
-    version: 'cd1746b7',
+    version: 'bf027515',
     requires: ['bounds'],
   },
   carry: {

@@ -24,13 +24,27 @@ const COLLECTING: readonly Given[] = [
   [GEM, 'can-be-collected'],
 ];
 
-const started = async (given: readonly Given[] = COLLECTING) => {
-  const files = projectFiles(
+const MAIN = 'screens/main.screen';
+
+const started = async (
+  given: readonly Given[] = COLLECTING,
+  blocks?: (files: Record<string, string>) => unknown[],
+) => {
+  const bare = projectFiles(
     given.reduce<typeof COLLECTOR_SOURCE>(
       (now, [who, verb, answer]) => withStarterVerb(now, who, verb, answer),
       COLLECTOR_SOURCE,
     ),
   );
+  const files = blocks
+    ? {
+        ...bare,
+        [MAIN]: JSON.stringify({
+          ...JSON.parse(bare[MAIN]),
+          blocks: {blocks: {languageVersion: 0, blocks: blocks(bare)}},
+        }),
+      }
+    : bare;
   const {world} = await compileProject(files);
   world.tick(1 / 60);
   const of = (path: string) => {
@@ -43,7 +57,7 @@ const started = async (given: readonly Given[] = COLLECTING) => {
   for (const wall of walls) {
     wall.set(PositionProperty, {x: -900, y: -900} as never);
   }
-  return {world, hero, gems, walls};
+  return {world, hero, gems, walls, wallsNow: () => of('actors/wall')};
 };
 
 const frame = (world: World, keys: string[] = []) => {
@@ -225,5 +239,73 @@ describe('the edge of the scene', () => {
     expect(hero.get(DrawnOffsetProperty).x).toBe(0);
     run(world, 30);
     expect(hero.get(PositionProperty).x).toBe(rest);
+  });
+});
+
+describe('a square that lets one kind through', () => {
+  const given: readonly Given[] = [
+    [HERO, 'grid-controls'],
+    [GEM, 'can-be-pushed'],
+    [WALL, 'lets-through', 'actors/gem'],
+  ];
+
+  it('takes a pushed crate, and refuses the one pushing', async () => {
+    const {world, hero, gems, walls} = await started(given);
+    const [gem, ...rest] = gems();
+    for (const other of rest) {
+      put(other, -900, 900);
+    }
+    put(hero, 320, 320);
+    put(gem, 320 + TILE, 320);
+    put(walls[0], 320 + 2 * TILE, 320);
+    frame(world, ['right arrow']);
+    run(world, 20);
+    expect(gem.get(PositionProperty).x).toBe(320 + 2 * TILE);
+    expect(hero.get(PositionProperty).x).toBe(320 + TILE);
+
+    frame(world, ['right arrow']);
+    run(world, 20);
+    expect(hero.get(PositionProperty).x).toBe(320 + TILE);
+    expect(gem.get(PositionProperty).x).toBe(320 + 2 * TILE);
+  });
+
+  it('refuses a step straight onto it', async () => {
+    const {world, hero, gems, walls} = await started(given);
+    for (const gem of gems()) {
+      put(gem, -900, 900);
+    }
+    put(hero, 320, 320);
+    put(walls[0], 320 + TILE, 320);
+    frame(world, ['right arrow']);
+    run(world, 20);
+    expect(hero.get(PositionProperty).x).toBe(320);
+  });
+
+  it('says what entered it', async () => {
+    const {world, hero, gems, walls, wallsNow} = await started(given, now => [
+      {
+        type: 'world_on_Grid_IsEnteredByEvent',
+        fields: {SUBJECT: refFor(now, 'actors/wall')},
+        next: {
+          block: {
+            type: 'world_remove_actor',
+            inputs: {ACTOR: {block: {type: 'world_subject_actor'}}},
+          },
+        },
+      },
+    ]);
+    const [gem, ...rest] = gems();
+    for (const other of rest) {
+      put(other, -900, 900);
+    }
+    const count = wallsNow().length;
+    put(hero, 320, 320);
+    put(gem, 320 + TILE, 320);
+    put(walls[0], 320 + 2 * TILE, 320);
+    frame(world, ['right arrow']);
+    run(world, 6);
+    expect(wallsNow().length).toBe(count);
+    run(world, 20);
+    expect(wallsNow().length).toBe(count - 1);
   });
 });

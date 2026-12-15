@@ -17,8 +17,10 @@ import {
   doc,
   filter,
   firstActor,
+  forEach,
   give,
   hasTrait,
+  isIn,
   lessThan,
   minus,
   moreThan,
@@ -190,6 +192,37 @@ const slider = rule
 slider.uses(rule.traitRef('Steps on the Grid'));
 const SlidesOnTheGrid = rule.traitRef('Slides on the Grid');
 
+/**
+ * A square that says when something lands on it.
+ *
+ * Fills nothing by itself: a mark on the floor, a pit, a pressure plate.
+ */
+const marker = rule
+  .trait('Marks a Tile')
+  .describe('Says when something steps onto its square.');
+
+/** `when ⟨Pit⟩ is entered by ⟨what⟩` — once for each square a step lands on. */
+const entered = marker.event(['is entered by', param('what', 'actor')], {
+  simple: true,
+});
+const MarksATile = rule.traitRef('Marks a Tile');
+
+/**
+ * A filled square that is open to one kind of actor.
+ *
+ * Asked of whoever is moving, so a crate pushed at water goes in though the
+ * actor pushing it could not.
+ */
+const sieve = rule
+  .trait('Lets Through')
+  .describe('Fills its square for everything except the actors it names.');
+sieve.uses(FillsATile);
+sieve.uses(MarksATile);
+const LetsThrough = rule.traitRef('Lets Through');
+
+/** Who may step onto it. Empty until something says. */
+const letsThrough = sieve.actor('lets through');
+
 /** `when ⟨Player⟩ finishes a step` — raised on arrival, where it comes to rest. */
 const arrives = mover.event(['finishes a step']);
 
@@ -239,33 +272,68 @@ const moveTo = (who, where) =>
 const oneOver = (from, by) =>
   vectorPlus(from, vectorTimes(by, tileSize.of(thisActor())));
 
+const seen = rule.local('seen', 'Actor');
+
+/** What `fills` last found in this actor's way: a local does not outlive the block. */
+const inTheWay = mover.actor('in the way', {readonly: true});
+
 /**
- * The actor filling the square at `where`, if any.
- *
- * A JS helper rather than a block: it is used three times inside one step, and
- * a project never needs to ask it — what a project wants to know is whether it
- * may step, which the step itself answers by refusing.
+ * `something fills ⟨1⟩ ⟨0⟩ squares over?` — whether a step that way is shut
+ * to this actor, by something on that square or stepping onto it.
  *
  * WITHIN HALF A TILE counts as the same square. Positions are floats and a
  * step lands on its target exactly, but an actor placed by hand in the scene
  * editor is only as square as the person who dragged it.
  */
-const fillerAt = where => {
-  const near = point => atMost(vectorLength(vectorMinus(point, where)), half());
-  return firstActor(
-    filter(found, {
-      from: allWithTrait(FillsATile),
-      where: either(
+const fills = mover.block({
+  returns: 'boolean',
+  description:
+    'Whether something fills the square that many across and down from this actor, counting only what does not let this actor through.',
+  say: [
+    'something fills',
+    param('across', 'number'),
+    param('down', 'number'),
+    'squares over?',
+  ],
+  body: ({across, down}) => {
+    const where = () =>
+      oneOver(posOf(thisActor()), vector(across.get(), down.get()));
+    const near = point =>
+      atMost(vectorLength(vectorMinus(point, where())), half());
+    const there = () =>
+      either(
         near(posOf(found.get())),
         // The square a filler is crossing to is taken from the step's start.
         both(
           hasTrait(found.get(), StepsOnTheGrid),
           both(stepping.of(found.get()), near(target.of(found.get()))),
         ),
+      );
+    const stops = () =>
+      not(
+        both(
+          hasTrait(found.get(), LetsThrough),
+          isIn(thisActor(), letsThrough.of(found.get())),
+        ),
+      );
+    const blocking = extra =>
+      firstActor(
+        filter(found, {
+          from: allWithTrait(FillsATile),
+          where: both(extra, both(stops(), there())),
+        }),
+      );
+    return [
+      note(
+        'What cannot be pushed first: a crate over water is not a way onto the water.',
       ),
-    }),
-  );
-};
+      seen.let(blocking(not(hasTrait(found.get(), CanBePushed)))),
+      when([[not(anyOf(seen.get())), [seen.let(blocking(yes()))]]]),
+      when([[anyOf(seen.get()), [inTheWay.set(thisActor(), seen.get())]]]),
+      give(anyOf(seen.get())),
+    ];
+  },
+});
 
 /**
  * `step ⟨1⟩ ⟨0⟩ leaves the scene?` — whether that step would cross an edge
@@ -306,7 +374,6 @@ const leavesTheScene = mover.block({
 // ── Stepping ─────────────────────────────────────────────────────────────────
 
 const into = rule.local('into', 'Actor');
-const beyond = rule.local('beyond', 'Actor');
 
 /** Book a step: where it ends, and when. */
 const begin = (who, by) => [
@@ -348,7 +415,6 @@ export const stepBy = mover.block({
         [
           not(stepping.of(thisActor())),
           [
-            into.let(fillerAt(oneOver(posOf(thisActor()), by()))),
             when([
               [
                 leavesTheScene(
@@ -361,27 +427,37 @@ export const stepBy = mover.block({
                 ],
               ],
               [
-                not(anyOf(into.get())),
+                not(
+                  fills({across: across.get(), down: down.get()}, thisActor()),
+                ),
                 [note('Nothing in the way.'), ...begin(thisActor(), by())],
               ],
               [
-                both(
-                  hasTrait(into.get(), CanBePushed),
-                  not(stepping.of(into.get())),
-                ),
+                yes(),
                 [
-                  doc(
-                    'A crate. It goes only if the square past it is free — the test a project writes wrong by hand, and the difference between Sokoban and crates eating crates.',
+                  into.let(firstActor(inTheWay.of(thisActor()))),
+                  note(
+                    'A crate goes only if the square past it is free to IT: the difference between Sokoban and crates eating crates.',
                   ),
-                  beyond.let(fillerAt(oneOver(posOf(into.get()), by()))),
                   when([
                     [
                       both(
-                        not(anyOf(beyond.get())),
-                        not(
-                          leavesTheScene(
-                            {across: across.get(), down: down.get()},
-                            into.get(),
+                        both(
+                          hasTrait(into.get(), CanBePushed),
+                          not(stepping.of(into.get())),
+                        ),
+                        both(
+                          not(
+                            fills(
+                              {across: across.get(), down: down.get()},
+                              into.get(),
+                            ),
+                          ),
+                          not(
+                            leavesTheScene(
+                              {across: across.get(), down: down.get()},
+                              into.get(),
+                            ),
                           ),
                         ),
                       ),
@@ -395,13 +471,6 @@ export const stepBy = mover.block({
                       ],
                     ],
                   ]),
-                ],
-              ],
-              [
-                yes(),
-                [
-                  blocked({}, thisActor()),
-                  bumps({what: into.get()}, thisActor()),
                 ],
               ],
             ]),
@@ -435,6 +504,7 @@ named('right', 1, 0);
 // ── Crossing ─────────────────────────────────────────────────────────────────
 
 const remaining = rule.local('remaining', 'Number');
+const mark = rule.local('mark', 'Actor');
 const gone = rule.local('gone', 'Number');
 
 mover.step('cross the square', 'move', [
@@ -452,6 +522,18 @@ mover.step('cross the square', 'move', [
               ),
               moveTo(thisActor(), target.of(thisActor())),
               setDrawnOffset(thisActor(), n(0), n(0)),
+              forEach(mark, {
+                from: filter(mark, {
+                  from: allWithTrait(MarksATile),
+                  where: atMost(
+                    vectorLength(
+                      vectorMinus(posOf(mark.get()), posOf(thisActor())),
+                    ),
+                    half(),
+                  ),
+                }),
+                body: [entered({what: thisActor()}, mark.get())],
+              }),
               when([
                 [
                   both(
@@ -460,13 +542,12 @@ mover.step('cross the square', 'move', [
                       moreThan(vectorLength(heading.of(thisActor())), n(0)),
                       both(
                         not(
-                          anyOf(
-                            fillerAt(
-                              oneOver(
-                                posOf(thisActor()),
-                                heading.of(thisActor()),
-                              ),
-                            ),
+                          fills(
+                            {
+                              across: axisOf('x', heading.of(thisActor())),
+                              down: axisOf('y', heading.of(thisActor())),
+                            },
+                            thisActor(),
                           ),
                         ),
                         not(
