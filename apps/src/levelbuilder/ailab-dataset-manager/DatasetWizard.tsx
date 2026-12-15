@@ -1,6 +1,6 @@
 import Alert from '@code-dot-org/component-library/alert';
 import {Button, Typography} from '@mui/material';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useId, useRef, useState} from 'react';
 
 import {
   type CsvResult,
@@ -9,10 +9,12 @@ import {
   MIN_CSV_COLUMNS,
   MIN_CSV_ROWS,
   parseCsvFile,
+  parseCsvText,
 } from '@cdo/apps/ailab/engine';
 
 import ColumnFields from './ColumnFields';
-import {type CsvTable, readCsvTable} from './csvTable';
+import CsvEditor, {type RenamedColumn} from './CsvEditor';
+import {csvFromTable, type CsvTable, readCsvTable} from './csvTable';
 import {fetchSavedDataset} from './datasetApi';
 import DatasetDetailsFields, {
   type ExistingDataset,
@@ -21,6 +23,7 @@ import {
   type DatasetDraft,
   draftFromCsv,
   draftFromSaved,
+  renameDraftColumn,
   type SavedDataset,
   withRows,
 } from './datasetDraft';
@@ -43,6 +46,7 @@ interface Upload {
   rows: DataRow[];
   removedRowsCount: number;
   draft: DatasetDraft;
+  editError?: DatasetError;
 }
 
 type CsvReadError = DatasetError | 'duplicateColumns';
@@ -91,6 +95,34 @@ async function readSavedDataset(dataset: SavedDataset): Promise<Upload> {
   };
 }
 
+const renameKey = (row: DataRow, from: string, to: string): DataRow =>
+  Object.fromEntries(
+    Object.entries(row).map(([key, value]) => [key === from ? to : key, value])
+  );
+
+// An invalid edit keeps the old rows, so they take the new name too.
+const withRenamedColumn = (upload: Upload, {from, to}: RenamedColumn) => ({
+  ...upload,
+  rows: upload.rows.map(row => renameKey(row, from, to)),
+  draft: renameDraftColumn(upload.draft, from, to),
+});
+
+function editedUpload(upload: Upload, table: CsvTable): Upload {
+  const text = csvFromTable(table);
+  const file = new File([text], upload.file.name, {type: 'text/csv'});
+  const csv = parseCsvText(text);
+  if (!csv.ok) {
+    return {...upload, file, table, editError: csv.reason};
+  }
+  return {
+    file,
+    table,
+    rows: csv.rows,
+    removedRowsCount: csv.removedRowsCount,
+    draft: withRows(upload.draft, csv.rows),
+  };
+}
+
 const WizardSection: React.FunctionComponent<{
   title: string;
   children: React.ReactNode;
@@ -115,7 +147,9 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   const [uploadError, setUploadError] = useState<string>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [savingMakesCopy, setSavingMakesCopy] = useState(isBundled);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const editorId = useId();
 
   useEffect(() => {
     if (savedDataset) {
@@ -151,6 +185,14 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   };
 
   const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});
+
+  const editTable = (table: CsvTable, renamedColumn?: RenamedColumn) =>
+    setUpload(
+      editedUpload(
+        renamedColumn ? withRenamedColumn(upload!, renamedColumn) : upload!,
+        table
+      )
+    );
 
   const addSavedDataset = ({id, name}: DatasetDraft) => {
     setDatasets(known => [
@@ -211,6 +253,17 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
               {upload ? 'Upload a different CSV' : 'Upload a CSV'}
             </Button>
             {upload && (
+              <Button
+                variant="text"
+                color="secondary"
+                aria-expanded={isEditorOpen}
+                aria-controls={editorId}
+                onClick={() => setIsEditorOpen(!isEditorOpen)}
+              >
+                {isEditorOpen ? 'Close CSV editor' : 'Edit CSV'}
+              </Button>
+            )}
+            {upload && (
               <Typography variant="body3">
                 {upload.file.name}.{' '}
                 {savedDataset
@@ -239,7 +292,17 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             className={styles.alert}
           />
         )}
-        {upload && upload.removedRowsCount > 0 && (
+        {upload?.editError && (
+          <Alert
+            type="danger"
+            size="s"
+            text={`${
+              PARSE_ERRORS[upload.editError]
+            } Fix the CSV to save the dataset.`}
+            className={styles.alert}
+          />
+        )}
+        {upload && !upload.editError && upload.removedRowsCount > 0 && (
           <Alert
             type="warning"
             size="s"
@@ -249,6 +312,9 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             )} with empty cells. The row count leaves them out.`}
             className={styles.alert}
           />
+        )}
+        {upload && isEditorOpen && (
+          <CsvEditor id={editorId} table={upload.table} onChange={editTable} />
         )}
       </WizardSection>
 
@@ -275,6 +341,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             <SaveDataset
               csv={upload.file}
               draft={upload.draft}
+              isCsvValid={!upload.editError}
               onSaved={addSavedDataset}
             />
           </WizardSection>

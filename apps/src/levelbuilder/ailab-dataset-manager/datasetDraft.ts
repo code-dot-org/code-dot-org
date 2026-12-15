@@ -147,6 +147,22 @@ export function setColumnType(
   return withoutInvalidLabel(changed, rows);
 }
 
+export function renameDraftColumn(
+  draft: DatasetDraft,
+  from: string,
+  to: string
+): DatasetDraft {
+  const renamed = (column?: string) => (column === from ? to : column);
+  return {
+    ...draft,
+    defaultLabelColumn: renamed(draft.defaultLabelColumn),
+    defaultIdColumn: renamed(draft.defaultIdColumn),
+    columns: draft.columns.map(column =>
+      column.id === from ? {...column, id: to} : column
+    ),
+  };
+}
+
 export function withRows(draft: DatasetDraft, rows: DataRow[]): DatasetDraft {
   const oldColumns = new Map(draft.columns.map(column => [column.id, column]));
   const columns = columnsFromRows(rows).map(column => {

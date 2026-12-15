@@ -62,7 +62,10 @@ describe('SaveDataset', () => {
     ).toBeInTheDocument();
   });
 
-  it('drops the result once the draft changes', async () => {
+  it.each([
+    ['draft', {draft: {...DRAFT, name: 'Steps'}}],
+    ['CSV', {csv: new File(['ID,Steps'], 'fitness.csv')}],
+  ])('drops the result once the %s changes', async (_, change) => {
     jest.mocked(saveDataset).mockResolvedValue([]);
     const {rerender} = render(
       <SaveDataset csv={CSV} draft={DRAFT} onSaved={jest.fn()} />
@@ -71,11 +74,7 @@ describe('SaveDataset', () => {
     await screen.findByText(SAVED);
 
     rerender(
-      <SaveDataset
-        csv={CSV}
-        draft={{...DRAFT, name: 'Steps'}}
-        onSaved={jest.fn()}
-      />
+      <SaveDataset csv={CSV} draft={DRAFT} onSaved={jest.fn()} {...change} />
     );
 
     expect(screen.queryByText(SAVED)).not.toBeInTheDocument();

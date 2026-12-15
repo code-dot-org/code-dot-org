@@ -10,10 +10,12 @@ import styles from './save-dataset.module.scss';
 interface SaveDatasetProps {
   csv: File;
   draft: DatasetDraft;
+  isCsvValid?: boolean;
   onSaved: (draft: DatasetDraft) => void;
 }
 
 interface SaveResult {
+  csv: File;
   draft: DatasetDraft;
   problems: string[];
 }
@@ -21,16 +23,18 @@ interface SaveResult {
 const SaveDataset: React.FunctionComponent<SaveDatasetProps> = ({
   csv,
   draft,
+  isCsvValid = true,
   onSaved,
 }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [result, setResult] = useState<SaveResult>();
-  const problems = result?.draft === draft ? result.problems : undefined;
+  const problems =
+    result?.csv === csv && result.draft === draft ? result.problems : undefined;
 
   const save = async () => {
     setIsSaving(true);
     const saveProblems = await saveDataset(csv, draft);
-    setResult({draft, problems: saveProblems});
+    setResult({csv, draft, problems: saveProblems});
     setIsSaving(false);
     if (saveProblems.length === 0) {
       onSaved(draft);
@@ -42,7 +46,7 @@ const SaveDataset: React.FunctionComponent<SaveDatasetProps> = ({
       <Button
         variant="contained"
         onClick={save}
-        disabled={isSaving || !isReadyToSave(draft)}
+        disabled={isSaving || !isCsvValid || !isReadyToSave(draft)}
       >
         Save dataset
       </Button>

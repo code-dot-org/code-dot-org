@@ -73,6 +73,23 @@ const textField = (label: string) =>
 const shownMetadata = () =>
   JSON.parse(screen.getByText(/"fields":/).textContent!);
 
+const saveButton = () => screen.getByRole('button', {name: 'Save dataset'});
+
+const editField = (name: string, value: string) => {
+  fireEvent.change(screen.getByRole('textbox', {name}), {target: {value}});
+  fireEvent.blur(screen.getByRole('textbox', {name}));
+};
+
+const openEditor = async () =>
+  fireEvent.click(await screen.findByRole('button', {name: 'Edit CSV'}));
+
+const readText = (file: File) =>
+  new Promise<string>(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsText(file);
+  });
+
 describe('DatasetWizard', () => {
   afterEach(() => jest.restoreAllMocks());
 
@@ -236,6 +253,111 @@ describe('DatasetWizard', () => {
     expect(
       screen.getByText(/This ID belongs to the dataset "Fitness"/)
     ).toBeInTheDocument();
+  });
+
+  describe('the CSV editor', () => {
+    it('opens and closes without changing the file that gets saved', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      const file = renderWizard()(PETS_CSV, 'pets.csv');
+      const toggle = await screen.findByRole('button', {name: 'Edit CSV'});
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(toggle);
+
+      expect(toggle).toHaveAccessibleName('Close CSV editor');
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(
+        document.getElementById(toggle.getAttribute('aria-controls')!)
+      ).toContainElement(screen.getByRole('table', {name: 'CSV editor'}));
+
+      fireEvent.click(toggle);
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(
+        screen.queryByRole('table', {name: 'CSV editor'})
+      ).not.toBeInTheDocument();
+      fireEvent.click(saveButton());
+      await screen.findByText(/The dataset is saved/);
+      expect(saveDataset).toHaveBeenCalledWith(file, expect.anything());
+    });
+
+    it('saves the edited CSV and keeps the values typed in the form', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      renderWizard()(FITNESS_CSV, 'fitness.csv');
+      fireEvent.change(await screen.findByRole('textbox', {name: /^Source/}), {
+        target: {value: 'A class survey'},
+      });
+      await openEditor();
+
+      editField('Steps, row 3', '5000');
+
+      expect(
+        screen.getByText('This CSV has 4 rows and 4 columns.')
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/AI Lab drops/)).not.toBeInTheDocument();
+      expect(textField('Source')).toHaveValue('A class survey');
+
+      fireEvent.click(saveButton());
+      await screen.findByText(/The dataset is saved/);
+      const [csv, draft] = jest.mocked(saveDataset).mock.calls[0];
+      expect(csv.name).toBe('fitness.csv');
+      expect(await readText(csv)).toBe(
+        FITNESS_CSV.replace('A3,,', 'A3,5000,').replaceAll('\n', '\r\n')
+      );
+      expect(draft).toMatchObject({rowCount: 4, source: 'A class survey'});
+    });
+
+    it("keeps a renamed column's type, description and role", async () => {
+      renderWizard()(PETS_CSV, 'pets.csv');
+      fireEvent.change(
+        await screen.findByRole('combobox', {name: 'Type of Legs'}),
+        {target: {value: 'categorical'}}
+      );
+      editField('Description of Legs', 'Number of legs');
+      await openEditor();
+
+      editField('Name of column 1', 'Animal');
+      editField('Name of column 2', 'Limbs');
+
+      expect(shownMetadata()).toMatchObject({
+        defaultIdColumn: 'Animal',
+        defaultLabelColumn: 'Limbs',
+        fields: [
+          {id: 'Animal', type: 'categorical'},
+          {id: 'Limbs', type: 'categorical', description: 'Number of legs'},
+        ],
+      });
+    });
+
+    it('disables Save until an invalid CSV is fixed, keeping a rename made meanwhile', async () => {
+      renderWizard()(PETS_CSV, 'pets.csv');
+      await openEditor();
+      editField('Description of Legs', 'Number of legs');
+
+      fireEvent.click(screen.getByRole('button', {name: 'Delete row 2'}));
+      editField('Name of column 2', 'Limbs');
+
+      expect(
+        screen.getByText(
+          'The CSV needs at least 2 rows with no empty cells. Fix the CSV to save the dataset.'
+        )
+      ).toBeInTheDocument();
+      expect(saveButton()).toBeDisabled();
+      expect(
+        screen.getByRole('textbox', {name: 'Description of Limbs'})
+      ).toHaveValue('Number of legs');
+
+      fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
+      editField('Pet, row 2', 'Nemo');
+      editField('Limbs, row 2', '0');
+
+      expect(screen.queryByText(/Fix the CSV/)).not.toBeInTheDocument();
+      expect(saveButton()).toBeEnabled();
+      expect(shownMetadata()).toMatchObject({
+        defaultLabelColumn: 'Limbs',
+        fields: [{id: 'Pet'}, {id: 'Limbs', description: 'Number of legs'}],
+      });
+    });
   });
 
   describe('editing a saved dataset', () => {
