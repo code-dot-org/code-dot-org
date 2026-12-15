@@ -527,14 +527,19 @@ class Level < ApplicationRecord
   # allowing them to be modified by the seed task. The throw halts a destroy and
   # is harmless during validation. See dashboard/config/PARTITIONS.md.
   def non_production_levels_are_immutable_on_levelbuilder
-    return unless rack_env?(:levelbuilder) && CDO.running_web_application?
-    return if [name, name_was].none? {|n| Level.ui_test_partition_name?(n) || Level.standalone_partition_name?(n)}
+    return unless immutable_on_levelbuilder?
     errors.add(
       :base,
       'UI test and standalone project levels cannot be changed on levelbuilder; ' \
         'they are maintained by engineers.'
     )
     throw :abort
+  end
+
+  # Standalone levels cannot be modified on levelbuilder.
+  def immutable_on_levelbuilder?
+    return false unless rack_env?(:levelbuilder) && CDO.running_web_application?
+    [name, name_was].any? {|n| Level.ui_test_partition_name?(n) || Level.standalone_partition_name?(n)}
   end
 
   def name_matches_at_most_one_partition
@@ -1047,6 +1052,7 @@ class Level < ApplicationRecord
     properties_camelized["exemplarSettings"] = localized_exemplar_settings if get_exemplar_settings
     properties_camelized["panels"] = localized_panels if properties_camelized["panels"]
     properties_camelized["longInstructions"] = (get_localized_property("long_instructions") || long_instructions) if properties_camelized["longInstructions"]
+    properties_camelized["longInstructionsUntranslated"] = true if untranslated?("long_instructions")
     properties_camelized[:showExemplarLink] = script_level && try(:exemplar_sources).present? && current_user&.verified_instructor?
     is_verified_instructor = current_user&.verified_instructor? || current_user&.permission?(UserPermission::LEVELBUILDER)
     if is_verified_instructor || try(:exemplar_settings)
@@ -1231,5 +1237,22 @@ class Level < ApplicationRecord
       str = matchdata.captures.first
     end
     str
+  end
+
+  # Read-aloud speaks untranslated text with an English voice, not the page language's.
+  # Compares the raw translation: localized_blockly_in_text rewrites embedded block XML.
+  private def untranslated?(property)
+    original = try(property)
+    return false unless should_localize? && original.present?
+    translation = unescape_codeblocks(get_localized_property(property))
+    translation.nil? || translation == original
+  end
+
+  # Unescapes the backticks used to format codeblocks in the given text.
+  # @param text [String] the text to unescape.
+  # @return [String] the text with unescaped backticks. If the text is nil or empty, it will be returned as is.
+  private def unescape_codeblocks(text)
+    return text if text.blank?
+    text.gsub('\\`', '`')
   end
 end

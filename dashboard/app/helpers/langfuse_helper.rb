@@ -9,6 +9,10 @@ module LangfuseHelper
     wrap_response(ta_client.fetch_prompt(prompt_name, label: label))
   end
 
+  def self.fetch_adaptive_prompt(prompt_name, label: nil, timeout: nil)
+    wrap_response(adaptive_client.fetch_prompt(prompt_name, label: label, timeout: timeout))
+  end
+
   def self.tutor_add_dataset_item(dataset_item)
     wrap_response(tutor_client.add_dataset_item(dataset_item))
   end
@@ -64,7 +68,7 @@ module LangfuseHelper
   # Traces a generation in the Adaptive Learning shell. The actual request is made
   # by the browser over AI Gateway. This is a stopgap until Langfuse traces are handled
   # by the gateway directly.
-  def self.trace_adaptive_generation(trace_id:, trace_name:, user_id:, model:, input:, output:, outcome:, error_message:, usage:, metadata:, start_time:, end_time:, session_id: nil)
+  def self.trace_adaptive_generation(trace_id:, trace_name:, user_id:, model:, input:, output:, outcome:, error_message:, usage:, metadata:, start_time:, end_time:, session_id: nil, prompt_name: nil, prompt_version: nil)
     adaptive_client.create_trace_and_generation(
       trace_id: trace_id,
       trace_name: trace_name,
@@ -81,6 +85,8 @@ module LangfuseHelper
       status_message: error_message,
       start_time: start_time,
       end_time: end_time,
+      prompt_name: prompt_name,
+      prompt_version: prompt_version,
     )
   rescue => exception
     Rails.logger.warn("LangfuseHelper.trace_adaptive_generation failed: #{exception.message}")

@@ -1,0 +1,52 @@
+name 'self-paced-DataMakesAI-L1-CLTs'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Concepts in Data Makes AI
+
+Data Makes AI is built around four big ideas. Students come back to each one again and again, from the first lesson to the project. You don't need to master them now. Just get a feel for what they are, because you'll see them throughout the unit.
+
+<div style="width:100%; border-radius:10px; overflow:hidden; margin:20px 0;">
+  <iframe src="https://atrejo-code.github.io/AID_26-27/unit-2/data-makes-ai-concepts.html" title="Flip cards: the four concepts in Data Makes AI" width="100%" height="300" style="border:none;"></iframe>
+</div>
+
+## Open-Response Questions
+
+Throughout the unit, students answer open-response questions, each aligned with one of these four concepts. These are skills students build over the whole unit, Early answers will often be short or incomplete, and that's expected. What matters is that students' thinking grows throughout.
+
+Here's one students see near the end of Lesson 8. It's aligned with Algorithm Tracing:
+
+<div style="position: relative; max-width: 820px; margin: 24px auto; font-size: 16px; background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 10px; box-shadow: 0 8px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.06); overflow: hidden;">
+  <div style="background-color: #F1F2F4; border-bottom: 1px solid #D3D6DA; padding: 10px 20px;">
+    <p style="margin: 0; font-size: 14px; color: #4C42CF; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;">Student View · Lesson 8: Testing and Tracing Predictions</p>
+  </div>
+  <div style="padding: 24px 28px;">
+    <p style="margin: 0 0 16px 0; font-size: 32px; line-height: 1.2; font-weight: 700; color: #4C42CF;">Check Your Understanding</p>
+    <p style="margin: 0 0 20px 0; padding: 18px 20px; background-color: #E8E5EF; border-radius: 10px;">Give an example of how a prediction in a decision tree model might be incorrect based on the data that it is trained on.</p>
+    <div aria-hidden="true" style="height: 200px; border: 1px solid #C5C5C5; border-radius: 4px; padding: 6px 8px; color: #8A8A8A; font-size: 14px;">Write your answer here</div>
+    <div aria-hidden="true" style="margin-top: 10px;">
+      <span style="display: inline-block; background-color: #4C42CF; color: #FFFFFF; font-size: 16px; font-weight: 500; padding: 10px 20px; border-radius: 4px;">Submit</span>
+    </div>
+  </div>
+</div>
+
+A student who's still building this skill might write, "The model got it wrong because it made a mistake." A student further along might write, "If the training data only had pictures wolves in the snow, the model could think a husky that's in the snow is a wolf."
+
+### **Reading Your Students' Responses**
+
+These responses are one of the best windows you have into how students are thinking, so make sure you read them.
+
+* **During class**: Pull up every response at once to see where the class is and spark discussion. You can hide student names, and pin strong examples to talk through together.
+* **After class**: Read through the responses to gauge how the lesson went and decide what to revisit before you move on.
+  
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 20px; margin: 24px 0px; font-size: 16px;">
+  <p style="margin: 0;"><strong>How to see all responses at once</strong></p>
+  <ol style="margin: 8px 0 0 0; padding-left: 22px;">
+    <li>Open the open-response level.</li>
+    <li>In the Teacher Panel on the right, choose your class section.</li>
+    <li>Click <strong>View Student Responses</strong> at the top of the instructions.</li>
+  </ol>
+  <p style="margin: 10px 0 0 0;"><a href="https://support.code.org/hc/en-us/articles/14544890300301-Can-I-see-a-summary-of-all-my-students-responses-for-question-based-levels" target="_blank" rel="noopener noreferrer" style="color: #1F1976; font-weight: 600;">Read the full help article &rarr;</a></p>
+</div>
+MARKDOWN

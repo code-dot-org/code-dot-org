@@ -1,0 +1,143 @@
+name 'pl-aif-y2-u3-s6-facilitation'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Preparing Data
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> you introduce the data scientist career connection and tell the Lost Expedition story. Students then look at a page of the recovered records and discuss what's wrong with them</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Restoring the archive:</strong> in groups of three or four, students study three logbooks and try to find the site with the most artifacts. Each student completes their own activity guide</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Restoration plan:</strong> you define data cleaning, and groups write a rule that fixes each problem. You share an example plan that students will implement in Python</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Restoring the archive in code:</strong> in Level 1, students combine the three logbooks. You then teach <code style="font-size: 14px;">continue</code> with a predict-the-output slide. In Levels 2 to 4, they skip lost data, standardize site names, and complete a Check Your Understanding</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">5</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Wrap up:</strong> the class decides where the expedition's discovery was and how far to trust that answer. Students then answer the Question of the Day in their unit guide</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Totaling One Logbook
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Trusts a Single Logbook</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Adds up Logbook 1, declares River Gate the winner, and stops.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Checks the Other Logbooks</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Notices that the other two logbooks disagree and asks which one to trust.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Language to borrow:</strong></p></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Do the other two logbooks agree with you?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "How many different sites do you see across all three books?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> Some groups get stuck converting the temperatures. Point out that the question only asks about artifacts, so the temperatures can stay as they are.</p></div>
+</div>
+
+## Watch for: Stains Treated as Zero
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Fills the Gaps</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Counts the water-stained entries as zero, or guesses numbers from nearby rows.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Leaves Lost Data Out</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Says the stained entries can't be counted, and skips them instead of inventing a number.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Language to borrow:</strong></p></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Does a stain mean nothing was found there?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Can you trust a number you made up?"</div>
+</div>
+
+## Watch for: Rules Too Vague to Code
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Writes "Fix the Names"</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">A rule a computer couldn't follow, or a plan that stops after one problem.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Names Which Spelling Wins</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"Change Sun Temple and sun temple to Temple of the Sun," with one rule for each problem on the board.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Language to borrow:</strong></p></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which spelling wins? What happens to the others?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Look back at the list on the board. Did you cover every problem?"</div>
+</div>
+
+## Watch for: Missing a Variant in Code
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Fixes Only Some Spellings</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Fixes "Causeway" but not "broken causeway," so one site's counts stay low.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Scans Every Name for a Site</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Lists every spelling they see for each site and checks that their code covers all of them.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Language to borrow:</strong></p></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Look carefully at every name given to this site. Which ones does your code cover?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> If a student isn't sure how to check for missing data, remind them they can compare the value to the empty string, as in <code style="font-size: 14px;">data == ""</code>.</p></div>
+</div>
+
+## Moments Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "What's wrong with these records?":</strong> students name concrete problems they can see. Aim for three: it isn't clear which logbook to trust, one logbook is missing data, and sites have different names. Write them on the board so you can refer back to them all lesson.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Which site did your group pick, and what problems did you run into?":</strong> the goal is to emphasize the problems with the evidence as given. Strong responses name a site but recognize the limits of the data. Once students see their evidence needs cleaning up, move on.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Where was the expedition's discovery? How do you know you can trust that answer?":</strong> the class should converge on Temple of the Sun with 59 artifacts, and strong answers point to the cleaning strategies students just coded. Even stronger answers argue the data is no more trustworthy than before, because students made choices about how to clean it. Use that to say that data cleaning happens under uncertainty, and that the work is to make reasonable decisions while naming the limits.</div>
+</div>
+
+## Assessment: Cleaning Data in Python
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 3 of the lesson:</strong> use it to check that students understand all three cleaning strategies, which are combining files, skipping data, and standardizing data, and can implement them in Python. Strong programs are technically correct and easy to read.</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_11_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 11 lesson plan: Preparing Data</a></p>
+  </div>
+</div>
+MARKDOWN

@@ -16,8 +16,11 @@ import {
   FreeResponseQuestion,
   MultipleChoiceDiagnosticQuestion,
   QuestionsStep as QuestionsStepContent,
+  ScaleQuestion as ScaleQuestionContent,
 } from '../../types';
 import {usePathwayContext} from '../PathwayContext';
+
+import ScaleQuestion, {scaleStartValue} from './ScaleQuestion';
 
 import styles from './stepPlayer.module.scss';
 
@@ -66,6 +69,16 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     return restored;
   });
 
+  // Scale value per question: the saved answer, else the authored start.
+  const [scaleAnswers, setScaleAnswers] = useState(() => {
+    const restored: {[questionId: number]: number | undefined} = {};
+    for (const q of questions) {
+      if (q.type !== 'scale') continue;
+      restored[q.id] = answers[q.id]?.at(-1)?.value ?? scaleStartValue(q);
+    }
+    return restored;
+  });
+
   const selectedChoiceId =
     question?.type === 'MultipleChoiceQuestion'
       ? selectedChoiceIds[question.id] ?? null
@@ -80,6 +93,9 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     question?.type === 'freeResponse'
       ? freeResponseTexts[question.id] ?? ''
       : '';
+
+  const scaleValue =
+    question?.type === 'scale' ? scaleAnswers[question.id] : undefined;
 
   const [feedback, setFeedback] = useState<'correct' | 'incorrect'>();
 
@@ -159,6 +175,10 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
       if (!freeResponseText.trim()) return;
       onSaveAnswers(question.id, [{answerId: '', text: freeResponseText}]);
       advance();
+    } else if (question.type === 'scale') {
+      if (scaleValue === undefined) return;
+      onSaveAnswers(question.id, [{answerId: '', value: scaleValue}]);
+      advance();
     }
   };
 
@@ -168,6 +188,8 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
     ? !selectedChoiceId || (isOtherPicked && !otherText.trim())
     : question?.type === 'freeResponse'
     ? !freeResponseText.trim()
+    : question?.type === 'scale'
+    ? scaleValue === undefined
     : true;
 
   const questionLabel =
@@ -176,8 +198,26 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
       : undefined;
 
   const renderQuestion = (
-    q: MultipleChoiceDiagnosticQuestion | FreeResponseQuestion
+    q:
+      | MultipleChoiceDiagnosticQuestion
+      | FreeResponseQuestion
+      | ScaleQuestionContent
   ) => {
+    if (q.type === 'scale') {
+      return (
+        <ScaleQuestion
+          key={q.id}
+          headingRef={questionHeadingRef}
+          question={q}
+          questionLabel={questionLabel}
+          value={scaleAnswers[q.id]}
+          disabled={isReadonly}
+          onChange={value =>
+            setScaleAnswers(prev => ({...prev, [q.id]: value}))
+          }
+        />
+      );
+    }
     if (q.type === 'MultipleChoiceQuestion') {
       return (
         <MultiChoiceQuestionContainer
@@ -251,10 +291,7 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
           <MuiTypography variant="body2">{step.description}</MuiTypography>
         )}
       </div>
-      {question &&
-        renderQuestion(
-          question as MultipleChoiceDiagnosticQuestion | FreeResponseQuestion
-        )}
+      {question && renderQuestion(question)}
       <div className={styles.questionsActions}>
         {index > 0 && (
           <MuiButton
