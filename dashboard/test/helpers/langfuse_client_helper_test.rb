@@ -191,6 +191,17 @@ class LangfuseClientHelperTest < ActiveSupport::TestCase
     refute attributes_of(generation).key?('langfuse.observation.status_message')
   end
 
+  test 'fetch_prompt passes a label and timeout only when given' do
+    HTTParty.expects(:get).with do |url, options|
+      url.end_with?('/v2/prompts/adaptive%2Fstep-instructions') &&
+        options[:query] == {label: 'staging'} && options[:timeout] == 3
+    end
+    @client.fetch_prompt('adaptive/step-instructions', label: 'staging', timeout: 3)
+
+    HTTParty.expects(:get).with {|_url, options| options[:query] == {} && !options.key?(:timeout)}
+    @client.fetch_prompt('adaptive/step-instructions')
+  end
+
   test 'export swallows transport failures' do
     HTTParty.stubs(:post).raises(Net::ReadTimeout)
     Rails.logger.expects(:warn).with(regexp_matches(/Langfuse OTLP export error/))

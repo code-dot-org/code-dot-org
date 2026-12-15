@@ -1,0 +1,25 @@
+name 'self-paced-DataMakesAI-L1-Opening'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Introduction to Data Makes AI
+
+This first professional learning section gives you the big picture of the unit before you dig into individual lessons: how it's built, who your students become in it, and what to have ready before you start.
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin: 20px 0px;">
+  <div style="flex: 1 1 320px; min-width: 0;">
+    <p><strong>In this section, you will:</strong></p>
+    <ul>
+      <li>Describe how Data Makes AI is structured, and how its lessons move from unplugged activities to AI Studio.</li>
+      <li>Explain the data scientist role students take on, and how the career spotlights connect it to real teams.</li>
+      <li>See how the unit introduces vocabulary, and take a first look at AI Studio.</li>
+      <li>Identify the four concepts the unit assesses, and preview the final project.</li>
+      <li>Plan the materials you'll need to prepare.</li>
+    </ul>
+  </div>
+  <img src="https://images.code.org/af9175ad1fc75a37be1bcb784bd12b35-HS40.png" alt="" style="flex: 0 1 280px; min-width: 0; width: 280px; height: auto; border-radius: 10px;">
+</div>
+
+**Suggested time for this section:** 30 minutes
+MARKDOWN

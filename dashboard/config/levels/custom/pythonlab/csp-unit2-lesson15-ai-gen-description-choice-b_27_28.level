@@ -1,0 +1,59 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:48:54.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Rideshare Fares",
+    "long_instructions": "##Do This:\r\n\r\n1. Without attaching your flowchart, write the AI Tutor a plain-language description of the scenario — what inputs it needs and what it should output.\r\n2. Ask the AI Tutor to write Python code from your description.\r\n3. Run the AI's code with the same three test inputs from Levels 2 and 3 and record what it prints for each.\r\n4. Decide whether you'd accept or reject the AI's code, and explain why.",
+    "thumbnail_url": "https://images.code.org/af42e3f89beed3147bc2cf9507693250-ride-hailing.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "buildPython",
+        "explainCode"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Rideshare Fares — AI-generated from your description\n\n",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "bubble_choice_description": "Describe your rideshare fare scenario to the AI Tutor in your own words and test the code it generates against your three scenarios.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import contextlib\nimport io\nfrom unittest import TestCase\nfrom unittest.mock import patch\n\n\ndef make_keyword_input(answers):\n    \"\"\"Returns an input() replacement that answers based on keywords\n    found in the prompt text, rather than call order -- this way the\n    test still works correctly whether a program asks questions in a\n    different order or rewords the prompts, as long as the prompt still\n    contains a recognizable keyword.\"\"\"\n    def _input(prompt=\"\"):\n        prompt_lower = prompt.lower()\n        for keyword, answer in answers.items():\n            if keyword in prompt_lower:\n                return answer\n        raise AssertionError(\n            f\"input() was called with a prompt we didn't recognize: \\\"{prompt}\\\". \"\n            f\"Expected it to mention one of: {list(answers.keys())}.\"\n        )\n    return _input\n\n\nclass TestRideshareFare(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n\n    def _run(self, answers):\n        namespace = {}\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=make_keyword_input(answers)), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), namespace)\n        return stdout.getvalue()\n\n    def _assert_fare(self, answers, expected_fare, description):\n        try:\n            output = self._run(answers)\n        except Exception as e:\n            self.fail(f\"{description}: program raised an error: {e}\")\n        self.assertIn(\n            str(expected_fare),\n            output,\n            f\"{description}: expected a fare of ${expected_fare}, but got: {output.strip()}\"\n        )\n\n    def test_peak_short_distance(self):\n        \"\"\"Peak time, short distance -> $6\"\"\"\n        self._assert_fare(\n            {\"peak\": \"yes\", \"distance\": \"short\", \"surge\": \"no\"},\n            6,\n            \"Peak time, short distance\"\n        )\n\n    def test_peak_medium_distance_with_surge(self):\n        \"\"\"Peak time, medium distance, surge pricing active -> $16\"\"\"\n        self._assert_fare(\n            {\"peak\": \"yes\", \"distance\": \"medium\", \"surge\": \"yes\"},\n            16,\n            \"Peak time, medium distance, surge pricing active\"\n        )\n\n    def test_not_peak_long_distance(self):\n        \"\"\"Not peak time, long distance -> $18\"\"\"\n        self._assert_fare(\n            {\"peak\": \"no\", \"distance\": \"long\", \"surge\": \"no\"},\n            18,\n            \"Not peak time, long distance\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T21:48:54.124+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-ai-gen-description-choice-a_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-ai-gen-description-choice-a_27_28\"},{\"changed_at\":\"2026-12-01 21:49:15 +0000\",\"changed\":[\"display_name\",\"thumbnail_url\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:49:25 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:49:33 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:49:41 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:53:39 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:56:12 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:56:18 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

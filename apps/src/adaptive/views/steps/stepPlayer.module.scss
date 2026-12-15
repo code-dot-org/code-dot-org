@@ -129,6 +129,90 @@
   }
 }
 
+// Scale question
+
+// The slider's thumb is 16px wide; its centre travels between these insets.
+$scale-thumb-half: 8px;
+
+.scaleField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: -0.5rem;
+
+  // Nested to outrank the library's `.slider { width: 300px }`.
+  .scaleSlider {
+    width: 100%;
+    padding-block: 0.5rem;
+  }
+
+  // No thumb until the student chooses, so focus shows on the track.
+  .scaleUnset {
+    input[type='range']::-webkit-slider-thumb {
+      opacity: 0;
+    }
+
+    input[type='range']::-moz-range-thumb {
+      opacity: 0;
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--border-focused-primary);
+      outline-offset: 2px;
+      border-radius: var(--shape-sm);
+    }
+  }
+}
+
+.scaleTrack {
+  position: relative;
+}
+
+.scaleTicks {
+  position: relative;
+  height: 8px;
+}
+
+.scaleTick {
+  position: absolute;
+
+  $travel: calc(100% - 2 * #{$scale-thumb-half});
+
+  inset-inline-start: calc(#{$scale-thumb-half} + #{$travel} * var(--scale-fraction));
+  width: 2px;
+  height: 8px;
+  margin-inline-start: -1px;
+  background: var(--borders-neutral-solid);
+}
+
+.scaleNumbers {
+  position: relative;
+  height: 1.5rem;
+}
+
+.scaleNumber {
+  position: absolute;
+
+  $travel: calc(100% - 2 * #{$scale-thumb-half});
+
+  inset-inline-start: calc(#{$scale-thumb-half} + #{$travel} * var(--scale-fraction));
+  transform: translateX(-50%);
+}
+
+[dir='rtl'] .scaleNumber {
+  transform: translateX(50%);
+}
+
+.scaleEndLabels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  > :last-child {
+    text-align: end;
+  }
+}
+
 // Level step
 
 .levelStep {

@@ -1,0 +1,14 @@
+{
+  "category": "AI",
+  "config": {
+    "func": "addConstraint",
+    "blockText": "add constraint {RULE}",
+    "args": [
+      {
+        "name": "RULE",
+        "type": "String"
+      }
+    ],
+    "style": "default"
+  }
+}

@@ -30,9 +30,6 @@ import {
   initializeAiCustomizations,
 } from '@cdo/apps/aichatLab/redux';
 import ChatWarningModal from '@cdo/apps/aiComponentLibrary/warningModal/ChatWarningModal';
-import {queryParams} from '@cdo/apps/code-studio/utils';
-import FlowLab from '@cdo/apps/flowlab/views/flow/FlowLab';
-import {PERMISSIONS} from '@cdo/apps/lab2/constants';
 import {useLevelActivityMetrics} from '@cdo/apps/lab2/hooks/useLevelActivityMetrics';
 import useThemeSetting from '@cdo/apps/lab2/hooks/useThemeSetting';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
@@ -104,10 +101,6 @@ const AichatView: React.FunctionComponent<LabProps<AichatLevelProperties>> = ({
   );
 
   const logLevelActivity = useLevelActivityMetrics(levelProperties);
-
-  const isLevelbuilder = useAppSelector(state =>
-    state.lab.permissions?.includes(PERMISSIONS.LEVELBUILDER)
-  );
 
   const hasSetInitialCustomizations = useAppSelector(
     state => state.aichatLab.hasSetInitialCustomizations
@@ -343,10 +336,6 @@ const AichatView: React.FunctionComponent<LabProps<AichatLevelProperties>> = ({
         : [],
     };
   }, [modelParameters.selectedModelId, levelAichatSettings?.multimodalEnabled]);
-
-  if (queryParams('show-flow-lab') === 'true' && isLevelbuilder) {
-    return <FlowLab />;
-  }
 
   return (
     <LevelPropertiesContext.Provider value={levelProperties}>
