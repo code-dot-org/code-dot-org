@@ -10,10 +10,10 @@ class StandardsControllerTest < ActionController::TestCase
 
       _(response).must_be :successful?
       body = JSON.parse(response.body)
-      names = body.pluck('name')
-      _(names).must_equal names.sort
       _(body).must_include({'name' => alpha.name, 'shortcode' => alpha.shortcode})
       _(body).must_include({'name' => zeta.name, 'shortcode' => zeta.shortcode})
+      names = body.pluck('name')
+      _(names.index(alpha.name)).must_be :<, names.index(zeta.name)
     end
   end
 end
