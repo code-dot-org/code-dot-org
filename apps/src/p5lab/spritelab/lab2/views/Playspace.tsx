@@ -380,11 +380,10 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
       }
       const coords = coordsFromEvent(e);
       if (coords) {
-        dispatch(updateLocation(coords) as unknown as AnyAction);
         setHoverCoords(coords);
       }
     },
-    [picking, coordsFromEvent, dispatch]
+    [picking, coordsFromEvent]
   );
 
   const handlePointerLeave = useCallback(() => {
