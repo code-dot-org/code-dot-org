@@ -1,0 +1,55 @@
+name 'pl-aif-y2-u3-s4-project-at-a-glance'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>The Analyze a Dataset Project</h1>
+
+<p>In Lesson 6, your students stop following a recipe. They pick a dataset, write their own questions, and use Python to answer them, over two 45-minute days. Your job shifts from teaching a skill to coaching open-ended work, so this section walks the project the way your students will meet it.</p>
+
+<h2>Five Datasets, One Choice</h2>
+
+<p>Each student picks one organization to help. Every dataset is a CSV file of entries, and each entry has properties that students can ask questions about.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>properties:</strong> the pieces of information a dataset records about each entry, like the columns in a spreadsheet.</p>
+</div>
+</div>
+
+<div style="overflow-x: auto; margin: 16px 0;">
+  <div role="table" aria-label="The five Lesson 6 datasets and what each one tracks" style="min-width: 420px; border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Organization</div>
+        <div role="columnheader" style="flex: 2; padding: 8px 10px;">What its data tracks</div>
+      </div>
+    </div>
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Airline</div><div role="cell" style="flex: 2; padding: 8px 10px;">Flights, aircraft, passengers, weather, and delays</div></div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Farm</div><div role="cell" style="flex: 1; padding: 8px 10px; flex: 2;">Crops, soil, weather, fertilizer, pests, and yield</div></div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Boba shop</div><div role="cell" style="flex: 2; padding: 8px 10px;">Orders, drinks, prices, prep times, and customer ratings</div></div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Bike share program</div><div role="cell" style="flex: 2; padding: 8px 10px;">Rides, streets, weather, distance, and ride duration</div></div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Sustainability office</div><div role="cell" style="flex: 2; padding: 8px 10px;">Air quality sensors, traffic, tree cover, and temperature</div></div>
+    </div>
+  </div>
+</div>
+
+<h2>What Students Turn In</h2>
+
+<p>Students produce four things: questions the data can answer, Python code that computes results, a written interpretation of the output, and a reflection on how programming helped. You'll read the rubric that scores all four in a few levels.</p>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> This is the first lesson where nothing is scaffolded step by step. The starter code only opens the file. Expect some students to stall at a nearly blank editor, and plan to coach them toward one question at a time.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_6_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 6 lesson plan: Analyze a Dataset Project</a></p>
+</div>
+</div>
+
+
+MARKDOWN

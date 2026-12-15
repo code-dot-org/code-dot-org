@@ -28,12 +28,14 @@ export type CheckpointStatusMap = {[checkpointId: string]: CheckpointStatus};
 /**
  * One submitted answer. isCorrect is absent for a survey question; text is
  * set for a free response question and for a typed answer to a multiple
- * choice question, whose answerId is then OTHER_CHOICE_ID.
+ * choice question, whose answerId is then OTHER_CHOICE_ID; value is set for
+ * a scale question.
  */
 export interface Answer {
   answerId: string;
   isCorrect?: boolean;
   text?: string;
+  value?: number;
 }
 
 /** Submitted answers per question, oldest first; the last is current. */
@@ -45,6 +47,8 @@ export interface GeneratedContent {
   inputsHash: string;
   /** The Langfuse trace it was generated under. */
   traceId?: string;
+  /** Hash of the uncompiled template; absent on instructions saved before it was kept. */
+  templateHash?: string;
 }
 
 /**

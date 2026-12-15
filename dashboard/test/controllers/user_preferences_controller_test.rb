@@ -153,7 +153,7 @@ class UserPreferencesControllerTest < ActionController::TestCase
 
   test 'returns conflict and keeps the stored section_order when another request holds the row lock' do
     preference = UserPreference.create!(user_id: @user.id, section_order: [3, 2, 1])
-    UserPreference.any_instance.stubs(:lock!).raises(lock_nowait_error)
+    UserPreference.any_instance.stubs(:with_lock_nowait).raises(LockNowait::RowLocked)
 
     patch :update, params: {section_order: [1, 2, 3]}, as: :json
 
@@ -249,13 +249,5 @@ class UserPreferencesControllerTest < ActionController::TestCase
     get :editor_settings
 
     assert_response :not_found
-  end
-
-  # Ruby sets an exception's cause only when raising it.
-  private def lock_nowait_error
-    mysql_error = Mysql2::Error.new('lock held', nil, UserPreferencesController::ER_LOCK_NOWAIT)
-    raise ActiveRecord::StatementInvalid, 'NOWAIT', cause: mysql_error
-  rescue ActiveRecord::StatementInvalid => exception
-    exception
   end
 end

@@ -1,0 +1,37 @@
+name 'pl-aif-y2-u3-l7-facilitation'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating: The Question Data Can't Answer
+
+The rubric's "Limited" tier for Posing Questions describes this exactly: the student chooses a research question that can't be answered, or survey questions that don't relate to it. The project still moves forward. It just can't produce a plot that says anything.
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 8px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: An Ambiguous Question</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"How many sports do you play?" Classmates disagree about what counts, so the numbers aren't comparable.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 8px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: A Question Everyone Answers the Same Way</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"How many school sports teams are you on this year?" Everyone can answer with a single number, and the number means the same thing to everyone.</div>
+  </div>
+</div>
+
+On Day 1, circulate while students write their research and survey questions. Look for variables that aren't numbers, topics that are too private, and questions that classmates could read two ways. This usually isn't a coding problem. It's a planning problem, and it's much easier to fix before data collection than after.
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;">
+    <strong>&#128161; Language to borrow:</strong>
+  </div>
+  <div style="font-size: 16px; color: #222222; margin-bottom: 8px;">&bull; "Could a classmate answer this with one number?"</div>
+  <div style="font-size: 16px; color: #222222; margin-bottom: 8px;">&bull; "If two people read this question, would they count the same things?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Is this something your classmates would be comfortable answering?"</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 8px; padding: 16px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;">
+    <strong>&#8505; Catch it early:</strong> this is why the Day 1 circulate moment matters. The rubric also scores a true limitation of the analysis, but the guide's reflection prompts only ask for a hypothesis, so coach students to name one limitation themselves.
+  </div>
+</div>
+MARKDOWN

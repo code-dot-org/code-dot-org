@@ -67,12 +67,14 @@ const BASE_STATE: QuizBuilderQuestionsState = {
   error: null,
   errorQuestionId: null,
   hasUnsavedLayout: false,
+  bankRefreshKey: 0,
   addPage: jest.fn(),
   movePage: jest.fn(),
   deletePage: jest.fn(),
   moveQuestion: jest.fn(),
   moveQuestionToPage: jest.fn(),
   addPendingQuestion: jest.fn(),
+  addBankQuestion: jest.fn(),
   saveQuestion: jest.fn(),
   removeQuestion: jest.fn(),
   saveQuiz: jest.fn(),
@@ -104,11 +106,26 @@ const withConfig = (fields: Partial<QuizConfigurationData>) => ({
   savedConfig: {...CONFIG, ...fields},
 });
 
+// Calls the mocked hook on each render, as useQuizBuilderView does.
+function WorkspaceWithHook(
+  props: Omit<
+    React.ComponentProps<typeof QuizBuilderWorkspace>,
+    'questionsState'
+  >
+) {
+  return (
+    <QuizBuilderWorkspace
+      questionsState={useQuizBuilderQuestions(42)}
+      {...props}
+    />
+  );
+}
+
 function renderWorkspace(
   stateOverrides: Omit<Partial<QuizBuilderQuestionsState>, 'questions'> & {
     questions?: PlacedQuestion[];
   } = {},
-  propOverrides: Partial<React.ComponentProps<typeof QuizBuilderWorkspace>> = {}
+  propOverrides: Partial<React.ComponentProps<typeof WorkspaceWithHook>> = {}
 ) {
   // pages defaults to the questions grouped by their page, as the hook does.
   const questions = stateOverrides.questions ?? [];
@@ -117,9 +134,8 @@ function renderWorkspace(
     pages: groupByPage(questions),
     ...stateOverrides,
   });
-  return render(
-    <QuizBuilderWorkspace
-      levelId={42}
+  const workspace = (
+    <WorkspaceWithHook
       quizTitle="AI Foundations Certification Exam"
       config={CONFIG}
       savedConfig={CONFIG}
@@ -128,6 +144,11 @@ function renderWorkspace(
       {...propOverrides}
     />
   );
+  const result = render(workspace);
+  // Stands in for the re-render a real hook state change causes. A new
+  // element, since React skips re-rendering an identical one.
+  const rerenderWithHook = () => result.rerender(React.cloneElement(workspace));
+  return {...result, rerenderWithHook};
 }
 
 describe('QuizBuilderWorkspace', () => {
@@ -160,11 +181,6 @@ describe('QuizBuilderWorkspace', () => {
   it('hides the intro screen card when the intro screen is off', () => {
     renderWorkspace({}, withConfig({showIntroScreen: false}));
     expect(screen.queryByText('Intro Screen')).not.toBeInTheDocument();
-  });
-
-  it('fetches questions for the given level', () => {
-    renderWorkspace();
-    expect(mockUseQuizBuilderQuestions).toHaveBeenCalledWith(42);
   });
 
   it('shows a loading message while questions load', () => {
@@ -248,9 +264,13 @@ describe('QuizBuilderWorkspace', () => {
       });
       return -1;
     });
-    renderWorkspace({questions: [question()], addPendingQuestion});
+    const {rerenderWithHook} = renderWorkspace({
+      questions: [question()],
+      addPendingQuestion,
+    });
 
     createFromDropdown(0, 'Multiple choice');
+    rerenderWithHook();
     expect(screen.getByRole('tab', {name: 'Question'})).toBeInTheDocument();
   });
 
@@ -590,7 +610,7 @@ describe('QuizBuilderWorkspace', () => {
         menuOf(3).getByRole('button', {name: 'Remove from quiz'})
       );
 
-      expect(removeQuestion).toHaveBeenCalledWith(3, {permanently: true});
+      expect(removeQuestion).toHaveBeenCalledWith(3, {permanently: false});
     });
   });
 
