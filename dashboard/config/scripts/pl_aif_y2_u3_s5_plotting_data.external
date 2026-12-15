@@ -1,0 +1,17 @@
+name 'pl-aif-y2-u3-s5-plotting-data'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>See How Plotting Works</h1>
+
+<p>Your students watch this short video in Lesson 7. It walks through the matplotlib code for a scatter plot and a bar chart. Watch it the way they will, then explore the same code line by line in the next level.</p>
+
+<div style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; margin: 16px 0 8px 0;">
+  <iframe src="https://www.youtube-nocookie.com/embed/8QFlikCoBPw" title="Plotting Data" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+<div style="font-size: 16px; color: #222222;">
+  <p>Video: Plotting Data, from the CodeAI curriculum</p>
+</div>
+MARKDOWN

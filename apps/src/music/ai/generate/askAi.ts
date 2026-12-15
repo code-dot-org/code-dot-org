@@ -19,9 +19,9 @@ export default async function askAi(message: string) {
     timestamp: Date.now(),
   };
 
-  // Use FLoW_LAB to receive longer timeouts for internal use.
+  // Use EXPERIMENTAL to receive longer timeouts for internal use.
   const aichatContext: AichatContext = {
-    clientType: AiChatClientTypes.FLOW_LAB,
+    clientType: AiChatClientTypes.EXPERIMENTAL,
     currentLevelId: null,
     scriptId: null,
     channelId: undefined,

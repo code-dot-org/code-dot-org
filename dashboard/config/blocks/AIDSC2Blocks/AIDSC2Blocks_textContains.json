@@ -1,0 +1,20 @@
+{
+  "category": "Text",
+  "config": {
+    "func": "textContains",
+    "blockText": "{TEXT} contains {PART}",
+    "args": [
+      {
+        "name": "TEXT",
+        "type": "String"
+      },
+      {
+        "name": "PART",
+        "type": "String"
+      }
+    ],
+    "returnType": "Boolean",
+    "inline": true,
+    "style": "text_blocks"
+  }
+}

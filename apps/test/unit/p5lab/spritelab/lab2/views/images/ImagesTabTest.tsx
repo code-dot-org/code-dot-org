@@ -5,11 +5,14 @@ import {CHARACTER_STRIP_POSES} from '@cdo/apps/p5lab/spritelab/lab2/characterAni
 import ImagesTab from '@cdo/apps/p5lab/spritelab/lab2/views/images/ImagesTab';
 import type {SentenceSceneParts} from '@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene';
 
-const sendEvent = jest.fn();
-jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
-  __esModule: true,
-  default: {sendEvent: (...args: unknown[]) => sendEvent(...args)},
-}));
+const reportUploadFailure = jest.fn();
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure',
+  () => ({
+    __esModule: true,
+    default: (...args: unknown[]) => reportUploadFailure(...args),
+  })
+);
 
 // The scene is stood in for: a button that lands a picture of the kind it
 // was given, so the tab's own moves can be watched.
@@ -90,7 +93,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           mode: generating ? 'generating' : 'edit',
           busy: generating,
           complete: false,
-          panelRef: {current: null},
+          panelRef: jest.fn(),
           frame: generating ? <span>spinner</span> : null,
           frameFilled: false,
           behindTheScenes: null,
@@ -101,6 +104,7 @@ jest.mock('@cdo/apps/p5lab/spritelab/lab2/views/sentence/SentenceScene', () => {
           error: null,
           tip: null,
           rating: {
+            ref: jest.fn(),
             offered: false,
             required: false,
             verdict: null,
@@ -1010,6 +1014,7 @@ describe('ImagesTab', () => {
       frameFilled: true,
       frame: <span>scene copy</span>,
       rating: {
+        ref: jest.fn(),
         offered: true,
         required: false,
         verdict: null,
@@ -1038,6 +1043,7 @@ describe('ImagesTab', () => {
 
   it('holds Edit this image until a required rating has been given', () => {
     const rating = {
+      ref: jest.fn(),
       offered: true,
       required: true,
       verdict: null,
@@ -1498,15 +1504,14 @@ describe('ImagesTab', () => {
       fireEvent.click(
         screen.getByRole('menuitem', {name: 'Upload a character'})
       );
-      sendEvent.mockClear();
+      reportUploadFailure.mockClear();
       await pickFile(container, pngFile('Huge.png', 6 * 1024 * 1024));
       expect(acceptUploaded).not.toHaveBeenCalled();
       expect(screen.getByRole('alert').textContent).toMatch(/too big/);
-      expect(sendEvent).toHaveBeenCalledWith(
-        'hoai2026-image-upload-failed',
-        {picture: 'uploaded', reason: 'tooBig'},
-        true
-      );
+      expect(reportUploadFailure).toHaveBeenCalledWith({
+        picture: 'uploaded',
+        reason: 'tooBig',
+      });
     });
 
     it('refuses a file of a kind that cannot be used', async () => {
@@ -1663,7 +1668,7 @@ describe('ImagesTab', () => {
       moderate.mockResolvedValue('flagged');
       acceptUploaded.mockRejectedValue(new Error('no'));
       await pickCharacter();
-      sendEvent.mockClear();
+      reportUploadFailure.mockClear();
       await act(async () => {
         fireEvent.click(screen.getByRole('button', {name: /^accept$/i}));
       });
@@ -1671,11 +1676,11 @@ describe('ImagesTab', () => {
       expect(screen.getByRole('alert').textContent).toMatch(
         /couldn't be added/
       );
-      expect(sendEvent).toHaveBeenCalledWith(
-        'hoai2026-image-upload-failed',
-        {picture: 'uploaded', reason: 'failed', detail: 'no'},
-        true
-      );
+      expect(reportUploadFailure).toHaveBeenCalledWith({
+        picture: 'uploaded',
+        reason: 'failed',
+        error: new Error('no'),
+      });
       expect(httpPost).not.toHaveBeenCalledWith(
         '/v3/channels/c1/abuse/image',
         expect.anything(),
