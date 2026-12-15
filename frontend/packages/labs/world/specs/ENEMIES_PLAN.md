@@ -120,8 +120,14 @@ BUILT.
 - **Slides on the Grid** (BUILT), Grid's, `grid-slides`. On arrival a
   slider begins another step the same way while the next square is free,
   pushing nothing. `finishes a step` is raised where it comes to rest,
-  so one slide is one turn. OPEN: with nothing in the way it leaves the
-  scene; nothing stops a step at the scene's edge.
+  so one slide is one turn.
+- **The scene's edge refuses a step** (BUILT) to an actor with Stays
+  Across or Stays Down, Boundaries' traits, on the axis each names. The
+  step is refused as a wall refuses it: `is blocked` is raised, no turn
+  is spent, and a slide stops on the last square inside. `bumps into`
+  is not raised; nothing is there to name. A pushed crate is asked with
+  its own traits. Grid needs Boundaries for this. An actor with neither
+  trait steps out of the scene.
 - **Steps Away** (BUILT), Turn Moves', `steps-away`. Each turn it steps
   a square further from an actor, along the axis it is already further
   on. It does not try the other axis when that way is shut.

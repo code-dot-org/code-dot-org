@@ -1,3 +1,4 @@
+import {StaysAcross, StaysDown} from './bounds.mjs';
 import {
   Appearance,
   position,
@@ -28,6 +29,7 @@ import {
   note,
   over,
   param,
+  sceneSize,
   thisActor,
   time,
   times,
@@ -100,6 +102,8 @@ Tile**, and anything shovable **Can Be Pushed**.`,
 // sidebar) is a project this does not have to argue with. The default is the
 // scene editor's, so an actor placed on the grid steps along it.`,
 });
+// For its two traits: a step asks whether its actor stays in the scene.
+rule.uses('Boundaries');
 
 // ── The three kinds of thing on a board ──────────────────────────────────────
 
@@ -263,6 +267,42 @@ const fillerAt = where => {
   );
 };
 
+/**
+ * `step ⟨1⟩ ⟨0⟩ leaves the scene?` — whether that step would cross an edge
+ * this actor stays inside of.
+ *
+ * Boundaries' own traits, asked before the step: its pull back to the edge
+ * comes after one, which would spend the turn and never say `is blocked`.
+ */
+const leavesTheScene = mover.block({
+  returns: 'boolean',
+  description:
+    'Whether stepping that many squares across and down would take this actor past an edge of the scene it stays inside of.',
+  say: [
+    'step',
+    param('across', 'number'),
+    param('down', 'number'),
+    'leaves the scene?',
+  ],
+  body: ({across, down}) => {
+    const where = () =>
+      oneOver(posOf(thisActor()), vector(across.get(), down.get()));
+    const past = which =>
+      either(
+        lessThan(axisOf(which, where()), n(0)),
+        moreThan(axisOf(which, where()), axisOf(which, sceneSize())),
+      );
+    return [
+      give(
+        either(
+          both(hasTrait(thisActor(), StaysAcross), past('x')),
+          both(hasTrait(thisActor(), StaysDown), past('y')),
+        ),
+      ),
+    ];
+  },
+});
+
 // ── Stepping ─────────────────────────────────────────────────────────────────
 
 const into = rule.local('into', 'Actor');
@@ -311,6 +351,16 @@ export const stepBy = mover.block({
             into.let(fillerAt(oneOver(posOf(thisActor()), by()))),
             when([
               [
+                leavesTheScene(
+                  {across: across.get(), down: down.get()},
+                  thisActor(),
+                ),
+                [
+                  note('The edge of the scene, to something that stays in it.'),
+                  blocked({}, thisActor()),
+                ],
+              ],
+              [
                 not(anyOf(into.get())),
                 [note('Nothing in the way.'), ...begin(thisActor(), by())],
               ],
@@ -326,7 +376,15 @@ export const stepBy = mover.block({
                   beyond.let(fillerAt(oneOver(posOf(into.get()), by()))),
                   when([
                     [
-                      not(anyOf(beyond.get())),
+                      both(
+                        not(anyOf(beyond.get())),
+                        not(
+                          leavesTheScene(
+                            {across: across.get(), down: down.get()},
+                            into.get(),
+                          ),
+                        ),
+                      ),
                       [...begin(into.get(), by()), ...begin(thisActor(), by())],
                     ],
                     [
@@ -400,13 +458,24 @@ mover.step('cross the square', 'move', [
                     hasTrait(thisActor(), SlidesOnTheGrid),
                     both(
                       moreThan(vectorLength(heading.of(thisActor())), n(0)),
-                      not(
-                        anyOf(
-                          fillerAt(
-                            oneOver(
-                              posOf(thisActor()),
-                              heading.of(thisActor()),
+                      both(
+                        not(
+                          anyOf(
+                            fillerAt(
+                              oneOver(
+                                posOf(thisActor()),
+                                heading.of(thisActor()),
+                              ),
                             ),
+                          ),
+                        ),
+                        not(
+                          leavesTheScene(
+                            {
+                              across: axisOf('x', heading.of(thisActor())),
+                              down: axisOf('y', heading.of(thisActor())),
+                            },
+                            thisActor(),
                           ),
                         ),
                       ),

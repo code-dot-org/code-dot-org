@@ -409,6 +409,12 @@ const SPEC: ProjectSpec = {
       contents: referenceToStock('grid'),
       folderId: 'rules',
     },
+    'rule-bounds': {
+      name: 'bounds.rule',
+      language: 'rule',
+      contents: referenceToStock('bounds'),
+      folderId: 'rules',
+    },
     'rule-input': {
       name: 'input.rule',
       language: 'rule',

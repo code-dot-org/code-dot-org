@@ -184,3 +184,46 @@ describe('stepping away', () => {
     expect(gem.get(PositionProperty).x).toBe(320 + 3 * TILE);
   });
 });
+
+describe('the edge of the scene', () => {
+  it('refuses a step to what stays inside, and lets the rest out', async () => {
+    const inside = await started([
+      [HERO, 'grid-controls'],
+      [HERO, 'stays-inside'],
+    ]);
+    put(inside.hero, TILE / 2, 320);
+    frame(inside.world, ['left arrow']);
+    run(inside.world, 20);
+    expect(inside.hero.get(PositionProperty).x).toBe(TILE / 2);
+    expect(inside.hero.get(DrawnOffsetProperty).x).toBe(0);
+
+    const free = await started([[HERO, 'grid-controls']]);
+    put(free.hero, TILE / 2, 320);
+    frame(free.world, ['left arrow']);
+    run(free.world, 20);
+    expect(free.hero.get(PositionProperty).x).toBe(-TILE / 2);
+  });
+
+  it('stops a slide on the last square inside', async () => {
+    const {world, hero, gems} = await started([
+      [HERO, 'grid-controls'],
+      [HERO, 'grid-slides'],
+      [HERO, 'stays-inside'],
+    ]);
+    for (const gem of gems()) {
+      put(gem, -900, 900);
+    }
+    put(hero, TILE / 2, 400);
+    const width = (
+      world as unknown as {sceneBounds(): {x: number}}
+    ).sceneBounds().x;
+    frame(world, ['right arrow']);
+    run(world, 600);
+    const rest = hero.get(PositionProperty).x;
+    expect(rest).toBeGreaterThan(width - TILE);
+    expect(rest).toBeLessThanOrEqual(width);
+    expect(hero.get(DrawnOffsetProperty).x).toBe(0);
+    run(world, 30);
+    expect(hero.get(PositionProperty).x).toBe(rest);
+  });
+});

@@ -227,6 +227,8 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   'rules/steering': steeringRule,
   'rules/path': pathRule,
   'rules/patrol': patrolRule,
+  // Before Grid, which asks about its two traits.
+  'rules/bounds': boundsRule,
   'rules/grid': gridRule,
   'rules/carry': carryRule,
   'rules/collect': collectRule,
@@ -237,7 +239,6 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   'rules/drag': dragRule,
   'rules/expires': expiresRule,
   'rules/wrap': wrapRule,
-  'rules/bounds': boundsRule,
   'rules/zaps': zapsRule,
   'rules/arrows': arrowsRule,
   // After Input: its arrow-key trait needs one.
