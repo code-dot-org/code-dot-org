@@ -11,6 +11,7 @@ import React, {
 import {AnyAction} from 'redux';
 
 import {
+  cancelLocationSelection,
   isPickingLocation,
   selectLocation,
   updateLocation,
@@ -314,9 +315,16 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
   const dispatch = useAppDispatch();
   // The location-picker block puts us in "selecting" mode; while active, the
   // playspace captures clicks and reports game coordinates back to the block.
-  const picking = useAppSelector(state =>
+  const pickerOpen = useAppSelector(state =>
     isPickingLocation(state.locationPicker)
   );
+  // The preview is the only place the picker can be open.
+  const picking = pickerOpen && mode === 'preview';
+  useEffect(() => {
+    if (pickerOpen && mode !== 'preview') {
+      dispatch(cancelLocationSelection() as unknown as AnyAction);
+    }
+  }, [pickerOpen, mode, dispatch]);
 
   // Hover ghost while picking: preview the sprite at the hovered location,
   // costume from the selected block's dropdown (the user just clicked its
