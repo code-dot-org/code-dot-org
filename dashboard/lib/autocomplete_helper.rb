@@ -1,6 +1,6 @@
 class AutocompleteHelper
   # The minimum word length.
-  MIN_WORD_LENGTH = 3
+  MIN_WORD_LENGTH = SharedConstants::AUTOCOMPLETE_MIN_WORD_LENGTH
 
   # The lower bound limit value.
   MIN_LIMIT = 1
