@@ -11,6 +11,7 @@ import Playspace, {
   playLayout,
   playLayoutClearOf,
   playPlacement,
+  PlayspaceMode,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/Playspace';
 
 let mockPicking = false;
@@ -192,8 +193,8 @@ function renderPreview() {
     boxEl,
     capture,
     onPreviewClick,
-    redraw: () =>
-      rerender(<Playspace mode="preview" onPreviewClick={onPreviewClick} />),
+    redraw: (mode: PlayspaceMode = 'preview') =>
+      rerender(<Playspace mode={mode} onPreviewClick={onPreviewClick} />),
   };
 }
 
@@ -336,5 +337,20 @@ describe('picking a location by drag', () => {
     expect(mockDispatch).not.toHaveBeenCalled();
     // Given back, so the next hover off the box clears the ghost again.
     expect(capture.releasePointerCapture).toHaveBeenCalledWith(7);
+  });
+
+  // Otherwise the pick stays armed over the running game, swallowing its
+  // first click and rewriting the block's coordinates from it.
+  it('abandons an open pick when the stage leaves the preview', () => {
+    const {boxEl, redraw} = renderPreview();
+    mockDispatch.mockClear();
+    redraw('play');
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: CANCEL_LOCATION_SELECTION,
+    });
+    mockDispatch.mockClear();
+    fireEvent.pointerDown(boxEl, {pointerId: 7, clientX: 10, clientY: 10});
+    fireEvent.pointerUp(boxEl, {pointerId: 7, clientX: 120, clientY: 300});
+    expect(mockDispatch).not.toHaveBeenCalled();
   });
 });
