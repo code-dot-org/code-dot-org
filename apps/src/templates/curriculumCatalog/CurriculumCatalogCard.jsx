@@ -199,8 +199,6 @@ const CustomizableCurriculumCatalogCard = ({
   recommendedSimilarCurriculum,
   recommendedStretchCurriculum,
   wide,
-  isRecommendedCard,
-  onRecommendedAssignClick,
   aiChatToolsDependency,
   ...props
 }) => {
@@ -352,8 +350,7 @@ const CustomizableCurriculumCatalogCard = ({
                 style.buttonsContainer,
                 isEnglish
                   ? style.buttonsContainer_english
-                  : style.buttonsContainer_notEnglish,
-                isRecommendedCard && style.buttonsContainer_recommended
+                  : style.buttonsContainer_notEnglish
               )}
             >
               {onQuickViewClick && (
@@ -374,33 +371,27 @@ const CustomizableCurriculumCatalogCard = ({
               )}
               {isTeacherOrSignedOut && (
                 <>
-                  {!isRecommendedCard && (
-                    <MuiButton
-                      variant="outlined"
-                      color="secondary"
-                      size="medium"
-                      className={classNames(
-                        style.teacherAndSignedOutLearnMoreButton,
-                        isEnglish && style.buttonFlex
-                      )}
-                      aria-label={i18n.learnMoreDescription({
-                        course_name: courseDisplayName,
-                      })}
-                      href={pathToCourse}
-                    >
-                      {i18n.learnMore()}
-                    </MuiButton>
-                  )}
+                  <MuiButton
+                    variant="outlined"
+                    color="secondary"
+                    size="medium"
+                    className={classNames(
+                      style.teacherAndSignedOutLearnMoreButton,
+                      isEnglish && style.buttonFlex
+                    )}
+                    aria-label={i18n.learnMoreDescription({
+                      course_name: courseDisplayName,
+                    })}
+                    href={pathToCourse}
+                  >
+                    {i18n.learnMore()}
+                  </MuiButton>
                   <MuiButton
                     variant="contained"
                     color="primary"
                     size="medium"
                     className={classNames(isEnglish && style.buttonFlex)}
-                    onClick={
-                      isRecommendedCard
-                        ? () => onRecommendedAssignClick?.()
-                        : () => handleClickAssign('top-card')
-                    }
+                    onClick={() => handleClickAssign('top-card')}
                     aria-label={assignButtonDescription}
                     type="button"
                   >
@@ -507,10 +498,6 @@ CustomizableCurriculumCatalogCard.propTypes = {
   recommendedSimilarCurriculum: PropTypes.object,
   recommendedStretchCurriculum: PropTypes.object,
   wide: PropTypes.bool,
-  // Section creation's variant: Assign is the only action, and its click goes
-  // to onRecommendedAssignClick instead of the catalog's choose-sections dialog.
-  isRecommendedCard: PropTypes.bool,
-  onRecommendedAssignClick: PropTypes.func,
 };
 
 export default connect(
