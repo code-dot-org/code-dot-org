@@ -1,5 +1,6 @@
 import {levelConfigFromFlat} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/fromFlat';
 import {levelTabs} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/levelTabs';
+import {parseLevelConfig} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/schema';
 import {LevelMode, tabsForMode} from '@cdo/apps/p5lab/spritelab/lab2/levelMode';
 
 const converted = (levelMode?: LevelMode, more = {}) =>
@@ -86,6 +87,18 @@ describe('levelConfigFromFlat', () => {
       noProject: true,
     });
     expect(config.noProject).toBe(true);
+  });
+
+  it("keeps a pinned scene's program as the starting scene's source", () => {
+    const source = {blocks: {languageVersion: 0, blocks: []}};
+    const {config} = levelConfigFromFlat({
+      levelMode: {kind: 'code'},
+      pinnedScene: {id: 'scene-1', name: 'Scene 1', source},
+    });
+    expect(config.scenes?.starting).toEqual([
+      {id: 'scene-1', name: 'Scene 1', source},
+    ]);
+    expect(parseLevelConfig(config).problems).toEqual([]);
   });
 
   it('lets the student change scenes on a level with no mode that pins one', () => {

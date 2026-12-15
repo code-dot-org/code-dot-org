@@ -3,13 +3,8 @@
 // from this description.
 //
 // A level that sets nothing is plain Sprite Lab: a Code tab and the game.
-// Every other feature is a group the level adds when it wants that
-// feature, and the group's settings only exist inside it. A level that
-// adds `world` lets the student build worlds, and only then has a World
-// palette to set.
-//
-// Imports the lab's own modules for their types only, so it can load on a
-// page without the lab.
+// A feature is a group the level adds, and the group's settings exist only
+// inside it.
 
 import {z} from 'zod';
 
@@ -70,7 +65,7 @@ const blockType = z
   .min(1, 'Required.')
   .meta({placeholder: 'block type'});
 
-// Blockly's own serialized forms: they are edited as JSON.
+// Blockly's own serialized forms, which this schema does not describe.
 const blockState = z
   .custom<AddBlock>(
     value => !!value && typeof value === 'object' && 'type' in value
@@ -81,8 +76,6 @@ const workspace = z
     value => !!value && typeof value === 'object' && !Array.isArray(value)
   )
   .meta({widget: 'json'});
-
-// ---- Images --------------------------------------------------------------
 
 const madeImage = z
   .strictObject({
@@ -197,8 +190,6 @@ const images = z.strictObject({
     }),
 });
 
-// ---- World ---------------------------------------------------------------
-
 const world = z.strictObject({
   palette: roles.optional().meta({
     title: 'Palette roles',
@@ -211,8 +202,6 @@ const world = z.strictObject({
       'For each of these roles, the last square showing it cannot be erased until another is placed.',
   }),
 });
-
-// ---- Scenes --------------------------------------------------------------
 
 const premadeWorld = z.strictObject({
   pattern: z.array(z.string()).min(1, 'Add at least one row.').meta({
@@ -240,7 +229,7 @@ const scene = z.strictObject({
     placeholder: 'Scene 1',
     description: 'What the student sees, when the level creates the scene.',
   }),
-  code: workspace.optional().meta({
+  source: workspace.optional().meta({
     title: 'Starting code',
     description: "The scene's code when the level creates it.",
   }),
@@ -287,8 +276,6 @@ const scenes = z
       });
     }
   });
-
-// ---- Code scaffolding ----------------------------------------------------
 
 const attachShadow = z
   .strictObject({
@@ -366,8 +353,6 @@ const blocks = z.strictObject({
         'The role each image dropdown starts on, by image kind (sprite, background, block) or by block type.',
     }),
 });
-
-// ---- Checklist -----------------------------------------------------------
 
 const check = z.discriminatedUnion('kind', [
   z
@@ -469,8 +454,6 @@ void sameChecks;
 
 const objectives = checklistSchema(check);
 
-// ---- Callouts ------------------------------------------------------------
-
 const calloutSpot = {
   target: z.enum(CALLOUT_TARGETS).meta({title: 'Points at'}),
   scene: z.string().optional().meta({
@@ -517,8 +500,6 @@ const callout = z.strictObject({
     .optional()
     .meta({title: 'Shown when', feature: 'Only show it at certain times'}),
 });
-
-// ---- The level -----------------------------------------------------------
 
 /** The format this schema describes. A level_config saved without a version
     is read as this one. */

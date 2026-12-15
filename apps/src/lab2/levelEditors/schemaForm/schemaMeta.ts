@@ -1,19 +1,17 @@
-// What a schema can tell a form built from it, beyond zod's own `title`
-// and `description`. Import this module from a schema that uses it.
+// Keys a schema can set with .meta(), beyond zod's own `title` and
+// `description`. Import this module from a schema that uses them.
 
 declare module 'zod' {
   interface GlobalMeta {
-    /** Label of the switch that turns an optional group on. */
+    /** Names an optional group as a feature a level turns on. */
     feature?: string;
-    /** Names a control to use in place of the one the type would get. */
+    /** The kind of editor the value wants, when its type does not say. */
     widget?: string;
     placeholder?: string;
-    /** What the lab does when the setting is not set. */
+    /** The value the lab uses when the setting is not set. */
     defaultValue?: unknown;
-    /** For a reference: a dotted path to where its choices are. */
+    /** For a reference: a dotted path to the values it may name. */
     options?: string;
-    /** For a map: a dotted path to the choices for its keys. */
-    keyOptions?: string;
   }
 }
 

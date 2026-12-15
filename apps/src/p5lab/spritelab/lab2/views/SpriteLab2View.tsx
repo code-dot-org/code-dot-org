@@ -654,17 +654,17 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const pinnedSceneSource = useMemo(
     () =>
       isLevelEditMode
-        ? pinnedScene?.code
-        : localizeLevelText(pinnedScene?.code),
-    [pinnedScene?.code]
+        ? pinnedScene?.source
+        : localizeLevelText(pinnedScene?.source),
+    [pinnedScene?.source]
   );
   const extraScene = useMemo(
     () =>
-      isLevelEditMode || !levelExtraScene?.code
+      isLevelEditMode || !levelExtraScene?.source
         ? levelExtraScene
         : {
             ...levelExtraScene,
-            code: localizeLevelText(levelExtraScene.code),
+            source: localizeLevelText(levelExtraScene.source),
           },
     [levelExtraScene]
   );
@@ -697,7 +697,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               {
                 id: extraScene.id,
                 name: extraScene.name,
-                source: extraScene.code,
+                source: extraScene.source,
               },
             ]
           : []),
@@ -759,12 +759,12 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // the preview column is or would be.
   const paneWidthPx = previewColumnWidth || DEFAULT_PANE_WIDTH;
   const clearOfPane = {right: paneWidthPx};
-  // The view stays mounted from level to level, so the level's id is a
-  // dependency too.
   const instructionsStartCollapsed = !!config.instructions?.startCollapsed;
   const instructionsCollapsed = useAppSelector(
     state => state.lab2View.isStandaloneCollapsed
   );
+  // The view stays mounted from level to level, so this also runs when the
+  // level's id changes.
   useEffect(() => {
     dispatch(setIsStandaloneCollapsed(instructionsStartCollapsed));
     // Another lab's view may follow in the same page.
@@ -1082,9 +1082,9 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const imageRoleDefaults = config.blocks?.dropdownsStartOn;
   const paletteRoles = config.world?.palette;
   // The palette's starting selection. On a level about one kind of image:
-  // the image made on this level (its role) first, then the image
-  // dropdownsStartOn names for that role, else the newest image of the
-  // kind (orderedKeys is newest-first, since Sprite Lab prepends new
+  // the image made on this level (in makes.role) first, then an image in
+  // the role dropdownsStartOn gives for that kind, else the newest image of
+  // the kind (orderedKeys is newest-first, since Sprite Lab prepends new
   // animations). On a world level with palette roles and no kind: the first
   // image of the first role, so the role the level lists first is what the
   // student places first.
@@ -1956,8 +1956,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const worldKeeps = useMemo(
     () =>
       new Map(
-        // The property is edited as JSON, so it may not be a list.
-        (Array.isArray(worldKeepsRoles) ? worldKeepsRoles : []).flatMap(role =>
+        (worldKeepsRoles ?? []).flatMap(role =>
           imagesNamedInRole(animationList, role).map(
             (name): [string, string] => [name, role]
           )

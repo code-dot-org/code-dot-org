@@ -1,5 +1,3 @@
-// Converts a level's older properties (FlatProperties) to a level_config.
-
 import type {LevelMode} from '../levelMode';
 import type {SpriteLab2LevelProperties} from '../types';
 
@@ -90,8 +88,7 @@ export function levelConfigFromFlat(properties: FlatProperties): {
     .filter(([key]) => !MODE_KEYS.has(key))
     .map(([key, value]) => `level_mode.${key}: ${JSON.stringify(value)}`);
 
-  // With the older properties, free play shows every tab and a level with no
-  // mode shows Code and Images. Both let the student change scenes.
+  // Free play and a level with no mode both let the student change scenes.
   const open = !mode?.kind || mode.kind === 'freeplay';
   const parts = new Set<ProjectPart>();
   if (mode?.kind === 'freeplay') {
@@ -191,7 +188,7 @@ export function levelConfigFromFlat(properties: FlatProperties): {
       onlySet({
         id: pinned.id,
         name: pinned.name,
-        code: pinned.source,
+        source: pinned.source,
         world: pattern && {
           pattern,
           ...onlySet({roles: properties.worldStartRoles}),
@@ -204,7 +201,7 @@ export function levelConfigFromFlat(properties: FlatProperties): {
         onlySet({
           id: extra.id,
           name: extra.name,
-          code: extra.source,
+          source: extra.source,
           world: extraPattern && {
             pattern: extraPattern,
             ...onlySet({roles: extra.worldStartRoles}),
@@ -264,8 +261,7 @@ export function levelConfigFromFlat(properties: FlatProperties): {
   return {config: orderedConfig(config), dropped};
 }
 
-// The groups in the order the schema lists them, so a level file reads the
-// same way from level to level.
+// The groups in the order the schema lists them.
 const ORDER: (keyof LevelConfig)[] = [
   'version',
   'focus',
