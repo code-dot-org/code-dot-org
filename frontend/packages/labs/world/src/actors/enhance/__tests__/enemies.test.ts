@@ -36,12 +36,12 @@ describe('an enemy’s rows', () => {
     // What a stomp means is the game's: no health, and no line removing it.
     const stomped = canBeStompedEnhancement.apply(project(), COIN);
     const actor = coin(stomped);
-    expect(actor).toContain('Collisions#CanBeStompedTrait');
+    expect(actor).toContain('Stomping#CanBeStompedTrait');
     expect(actor).not.toContain('Health');
     expect(actor).not.toContain('world_remove_actor');
 
     const stomper = stompsEnhancement.apply(project(), COIN);
-    expect(coin(stomper)).toContain('Collisions#StompsTrait');
+    expect(coin(stomper)).toContain('Stomping#StompsTrait');
   });
 
   it('leaves what it is told behind, and is told again in place', () => {

@@ -43,7 +43,7 @@ describe('giving a kind what another expects', () => {
   });
 
   it.each([
-    ['Collisions#CanBeStompedTrait', 'can-be-stomped'],
+    ['Stomping#CanBeStompedTrait', 'can-be-stomped'],
     ['Climbing#CanBeClimbedTrait', 'is-a-ladder'],
     ['Health#DealsDamageTrait', 'deals-damage'],
     ['Switches#IsASwitchTrait', 'is-a-switch'],
@@ -71,7 +71,7 @@ describe('giving a kind what another expects', () => {
     ],
     ['Teleport#IsATeleportPadTrait', ['teleport-pad', 'portal', 'rune-pad']],
     ['Switches#IsASwitchTrait', ['lever', 'plate', 'stone-plate']],
-    ['Collisions#CanBeStompedTrait', ['slime', 'beetle']],
+    ['Stomping#CanBeStompedTrait', ['slime', 'beetle']],
   ])('names the stock actors that wear %s as they come', (trait, ids) => {
     expect(stockActorsWearing(trait).map(actor => actor.id)).toEqual(ids);
   });

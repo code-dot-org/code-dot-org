@@ -563,7 +563,8 @@ export const TILES: readonly Tile[] = [
     requires: ['logic/if'],
     unlocks: [
       {kind: 'rule', id: 'collisions'},
-      // Two things to stomp on. On a level with quests, a quest's to give.
+      // Two things to stomp on, and stomping. On a level with quests, a quest's to give.
+      {kind: 'rule', id: 'stomping'},
       {kind: 'actor', id: 'slime'},
       {kind: 'actor', id: 'beetle'},
       {kind: 'asset', id: 'slime'},

@@ -27,10 +27,10 @@ export const gateActor = wearing('Gate', GATE_SPRITE, [
   'Collisions#CanCollideTrait',
 ]);
 export const slimeActor = wearing('Slime', SLIME_SPRITE, [
-  'Collisions#CanBeStompedTrait',
+  'Stomping#CanBeStompedTrait',
 ]);
 export const beetleActor = wearing('Beetle', BEETLE_SPRITE, [
-  'Collisions#CanBeStompedTrait',
+  'Stomping#CanBeStompedTrait',
 ]);
 export const stonePlateActor = wearing('Stone Plate', STONE_PLATE_SPRITE, [
   'Switches#IsASwitchTrait',

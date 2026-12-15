@@ -1,5 +1,5 @@
 import {position, setPosition} from './builtins.mjs';
-import {CanCollide, contacts, isStomping} from './collisions.mjs';
+import {CanCollide, contacts} from './collisions.mjs';
 import {
   add,
   anyOf,
@@ -13,16 +13,19 @@ import {
   forEach,
   give,
   hasTrait,
+  isIn,
   lessThan,
   minus,
   moduleFor,
   moreThan,
   n,
   not,
+  noActors,
   note,
   over,
   param,
   pick,
+  pushActor,
   thisActor,
   time,
   times,
@@ -292,6 +295,27 @@ export const staySafe = hurtable.block({
   ],
 });
 
+/**
+ * What this is not hurt by on its next check for contact damage, whatever
+ * else is true. Emptied by that check, so a rule that spares must spare again
+ * on every frame it means to: Stomping does so for as long as a stomper is on
+ * top of what it stomped, and Health knows nothing of why.
+ */
+const spared = hurtable.actors('spared this frame', {readonly: true});
+const kept = rule.local('kept', 'Actor');
+
+export const spare = hurtable.block({
+  returns: 'none',
+  description:
+    'Is not hurt by touching this one, the next time touching is checked. Asked again each frame, it lasts.',
+  say: ['is spared from', param('spareFrom', 'actor'), 'this frame'],
+  body: ({spareFrom}) => [
+    kept.let(spared.of(thisActor())),
+    pushActor(kept, spareFrom.get()),
+    spared.set(thisActor(), kept.get()),
+  ],
+});
+
 const source = rule.local('source', 'Actor');
 
 /**
@@ -319,8 +343,7 @@ hurtable.step('take contact damage', 'react', [
       from: contacts.of(thisActor()),
       where: both(
         hasTrait(source.get(), DealsDamage),
-        // Stomping a dangerous thing is not being hurt by it (`rules/collisions`).
-        not(isStomping(thisActor(), source.get())),
+        not(isIn(source.get(), spared.of(thisActor()))),
       ),
     }),
     body: [
@@ -393,6 +416,8 @@ hurtable.step('take contact damage', 'react', [
       ]),
     ],
   }),
+  note('Spared for this check only: whoever spares must spare again.'),
+  spared.set(thisActor(), noActors()),
 ]);
 
 /**

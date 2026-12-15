@@ -60,8 +60,6 @@ describe('a rule’s simple members', () => {
         .filter(type => type.startsWith('world_set_'))
         .sort(),
     ).toEqual([
-      'world_set_Collisions_SpringinessProperty',
-      'world_set_Collisions_StompBounceProperty',
       'world_set_Gravity_AmountOfGravityProperty',
       'world_set_Gravity_GravityScaleProperty',
       'world_set_Jumping_JumpStrengthProperty',
@@ -95,6 +93,26 @@ describe('a rule’s simple members', () => {
       item => typeOf(item) === 'world_do_Jumping_MakeJumpAction',
     ) as {inputs: Record<string, {shadow: {type: string}}>};
     expect(jump.inputs.VALUE.shadow.type).toBe('world_subject_actor');
+  });
+
+  it('belong to a trait only while something wears it', () => {
+    const rules = projectRuleMetas(
+      projectFiles(importRules(EMPTY_APP_PROJECT, ['Stomping'])),
+    );
+    const none = simpleBlocksOf(rules, new Set());
+    expect(none.when.map(typeOf)).not.toContain(
+      'world_on_Stomping_StompsEvent',
+    );
+    expect(none.change).toEqual([]);
+
+    const stomper = simpleBlocksOf(rules, new Set(['Stomping#StompsTrait']));
+    expect(stomper.when.map(typeOf)).toContain('world_on_Stomping_StompsEvent');
+    expect(stomper.when.map(typeOf)).not.toContain(
+      'world_on_Stomping_IsStompedByEvent',
+    );
+    const changes = stomper.change.map(typeOf);
+    expect(changes).toContain('world_set_Stomping_StompBounceProperty');
+    expect(changes).not.toContain('world_set_Stomping_SpringinessProperty');
   });
 
   it('join a starter level’s drawers after their own, once each', () => {

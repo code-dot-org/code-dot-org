@@ -80,7 +80,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   collisions: {
     name: 'Collisions',
-    version: 'aeefb631',
+    version: '40ecc8aa',
     requires: ['motion'],
   },
   gravity: {
@@ -165,8 +165,13 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   health: {
     name: 'Health',
-    version: '86143753',
+    version: '29afabb1',
     requires: ['collisions'],
+  },
+  stomping: {
+    name: 'Stomping',
+    version: '6610eb41',
+    requires: ['collisions', 'health'],
   },
   steering: {
     name: 'Steering',
@@ -304,6 +309,7 @@ export const STOCK_LOADERS: Readonly<Record<string, () => Promise<string>>> = {
   bounds: () => import('./bounds').then(loaded => loaded.boundsRule),
   collect: () => import('./collect').then(loaded => loaded.collectRule),
   health: () => import('./health').then(loaded => loaded.healthRule),
+  stomping: () => import('./stomping').then(loaded => loaded.stompingRule),
   steering: () => import('./steering').then(loaded => loaded.steeringRule),
   path: () => import('./path').then(loaded => loaded.pathRule),
   time: () => import('./time').then(loaded => loaded.timeRule),

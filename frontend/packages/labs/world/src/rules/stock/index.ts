@@ -85,7 +85,7 @@ const SHELF: ReadonlyArray<Omit<StockRule, 'contents'>> = [
     ability: 'Notices Collisions',
     description:
       'Works out which actors are touching which, once a tick, and writes each one down. Says nothing about what to do about it.',
-    provides: ['Can Collide', 'Stomps', 'Can Be Stomped'],
+    provides: ['Can Collide'],
   },
   {
     id: 'isSolid',
@@ -131,6 +131,15 @@ const SHELF: ReadonlyArray<Omit<StockRule, 'contents'>> = [
     description:
       'Lets actors be damaged and run out. One ability says what can be damaged and the other says what damages it, so a spike, an energy ball and a patrolling crawler are dangerous without knowing who to. Contact damage is spaced by a mercy time, and running out raises an event rather than removing anything — what running out means is the game\u2019s to say.',
     provides: ['Has Health', 'Deals Damage'],
+  },
+  {
+    id: 'stomping',
+    name: 'Stomping',
+    for: 'game',
+    ability: 'Has Stomping',
+    description:
+      'Lets something come down on top of something else and both be told so, and sends the stomper back up. What a stomp means is the game\u2019s to say; a stomper on top of something dangerous is spared its damage.',
+    provides: ['Stomps', 'Can Be Stomped'],
   },
   {
     id: 'steering',

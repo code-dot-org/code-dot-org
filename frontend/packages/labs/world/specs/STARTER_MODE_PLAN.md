@@ -852,7 +852,12 @@ scene` and `this is the last scene?` go by the same order: the game
      after their own: events under When, actions and settings under Do,
      questions and a simple true-or-false property under Control. A
      socket that takes an actor starts on `subject actor`; a worded
-     setting starts on its default's word. - A card verb names a setting by rule and property (`settingsFrom`);
+     setting starts on its default's word. A trait's own member is
+     offered only while some actor in the project wears the trait
+     (`requires` included); the rule's own members whenever it is held.
+     BUILT, 2026-12-15: a rule brought in for one trait offered every
+     other trait's blocks, so a game that only collected offered
+     `stomps`. - A card verb names a setting by rule and property (`settingsFrom`);
      its words, its default and its setter are read from the project's
      copy of the rule. A project without the rule offers no list. - Marked: Gravity's `starts falling`, `stops falling`, `is on the
 ground?`, `falling`, `invert gravity`, and `gravity scale` (slow 0.5,

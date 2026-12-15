@@ -43,6 +43,7 @@ import {setEditingActor} from '../blockly/editingRule';
 import {type EventChoice} from '../blockly/eventChoices';
 import type {FileKind} from '../blockly/fileKind';
 import {eventsNarrowerFor, eventsUnheardBy} from '../blockly/kindEvents';
+import {projectKindTraits} from '../blockly/kindTraits';
 import {localizeBlocks, localizeToolbox} from '../blockly/localizeBlocks';
 import {
   MisplacedBlocksPlugin,
@@ -79,6 +80,16 @@ const plugins = [
   DesignSystemToolboxPlugin,
 ];
 
+/** Every trait some actor in the project wears, `requires` included. */
+const wornInProject = (files: Readonly<Record<string, string>>): Set<string> =>
+  new Set(
+    Object.entries(projectKindTraits(files))
+      // By path only: the table also keys each kind by its ref.
+      .filter(([key]) =>
+        Object.prototype.hasOwnProperty.call(files, `${key}.actor`),
+      )
+      .flatMap(([, traits]) => traits),
+  );
 export interface PlacementScriptEditorProps {
   /** What the header says this is: the placement's name and kind, or the scene. */
   title: string;
@@ -193,7 +204,12 @@ export const PlacementScriptEditor = ({
         ? withoutLoneLeads(
             onlyBlocks(
               palette.toolbox,
-              withAnyKind(withSimpleBlocks(drawers, simpleBlocksOf(rules))),
+              withAnyKind(
+                withSimpleBlocks(
+                  drawers,
+                  simpleBlocksOf(rules, wornInProject(files)),
+                ),
+              ),
             ) as ToolboxCategory[],
           )
         : withAddRules(

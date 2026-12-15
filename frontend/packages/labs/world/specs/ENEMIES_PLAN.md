@@ -42,7 +42,9 @@ BUILT.
   holds the place just past its leading edge and just under its feet, and
   turns by its `turn by` when none does. Turning now needs Gravity. On the
   card: Walks its platform (`turns-at-ledges`).
-- **Stomps** and **Can Be Stomped**, in Collisions: a pair, as Collects
+- **Stomps** and **Can Be Stomped**, in Stomping, a rule of their own
+  since 2026-12-15 so that a game that only collects does not carry them:
+  a pair, as Collects
   and Can Be Collected are, so that a crate falling on an enemy is a stomp
   only if the crate is given Stomps. When something that stomps arrives
   on a thing that can be stomped, its feet above that thing's middle, the
@@ -60,9 +62,13 @@ BUILT.
     weight; a springy thing sends a stomper higher. No bounce is no push
     at all. A general weight was considered and left out, as more than a
     starter level should have to explain.
-  - **Health knows one thing about it**: contact damage leaves alone
-    whoever is stomping the dangerous thing, and still hurts whoever walks
-    into its side.
+  - **Health knows nothing of it** (since 2026-12-15). Health keeps on
+    each actor with health what it is `spared this frame`, filled by
+    `is spared from ⟨source⟩ this frame` and emptied by its own damage
+    check. Stomping's step, in `settle` before Health's in `react`,
+    spares a stomper from what it is on top of, on every frame it stays
+    there; walked into from the side, the thing still hurts. A shield or
+    a learner's code spares the same way. Stomping requires Health.
   - On the card: Stomps (`stomps`, Bounce) and Can be stomped
     (`can-be-stomped`, Springy). Both events are simple blocks.
 - **Hops**, in Jumping, requiring Jumps: jumps on a beat of its own,
@@ -208,6 +214,5 @@ BUILT.
 - Noticing as a trait of its own (step 3).
 - Drops when you pass under, and charges when you line up: both want a
   line of sight, which nothing here measures yet.
-- A rule demo for stomping; its rows borrow Health's picture.
 - The stock library outside the bundle: BUILT since, for rules
   (STOCK_LOADING.md).

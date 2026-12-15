@@ -68,8 +68,8 @@ export const canBeStompedEnhancement = traitRow({
   description:
     'Tells this actor when something that stomps lands on top of it, and sends the stomper back up. That is all it does: what a stomp means is a handler on “is stomped by” — take damage, get angry, be removed. Landed on, it does not hurt the stomper even if it hurts what touches it; walked into from the side, it does.',
   brings: ['Can Be Stomped'],
-  rules: ['Collisions'],
-  trait: 'Collisions#CanBeStompedTrait',
+  rules: ['Stomping'],
+  trait: 'Stomping#CanBeStompedTrait',
 });
 
 export const stompsEnhancement = traitRow({
@@ -78,8 +78,8 @@ export const stompsEnhancement = traitRow({
   description:
     'Lets this actor stomp: landing on top of something that can be stomped tells them both and bounces this one back up. How high is a block in its file.',
   brings: ['Stomps'],
-  rules: ['Collisions'],
-  trait: 'Collisions#StompsTrait',
+  rules: ['Stomping'],
+  trait: 'Stomping#StompsTrait',
 });
 
 export const wandersEnhancement = traitRow({

@@ -36,9 +36,6 @@ describe('rules/collisions.rule', () => {
     expect(meta.ability).toBe('Notices Collisions');
     expect(meta.traits.map(trait => trait.ref.exportName)).toEqual([
       'CanCollideTrait',
-      // A way of touching, said as a pair (specs/ENEMIES_PLAN.md).
-      'StompsTrait',
-      'CanBeStompedTrait',
     ]);
     expect(meta.queries.map(query => query.ref.exportName)).toEqual([
       'CollisionSizeOfQuery',
@@ -123,8 +120,7 @@ describe('rules/collisions.rule', () => {
     const emits = source.split('world_emit_').length - 1;
     const loops = source.split('world_for_each').length - 1;
 
-    // …and two more for a stomp, one to each side of it.
-    expect(emits).toBe(4);
+    expect(emits).toBe(2);
     // Four loops: two to work out the sets, two to announce them one at a time.
     expect(loops).toBeGreaterThanOrEqual(4);
   });

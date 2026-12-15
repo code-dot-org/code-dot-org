@@ -44,6 +44,7 @@ import {solidDemo} from './solid';
 import {spawnerDemo} from './spawner';
 import {speechDemo} from './speech';
 import {steeringDemo} from './steering';
+import {stompingDemo} from './stomping';
 import {surfacesDemo} from './surfaces';
 import {switchesDemo} from './switches';
 import {tabNavigationDemo} from './tabNavigation';
@@ -64,6 +65,7 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   collect: collectDemo,
   inventory: inventoryDemo,
   health: healthDemo,
+  stomping: stompingDemo,
   steering: steeringDemo,
   path: pathDemo,
   patrol: patrolDemo,

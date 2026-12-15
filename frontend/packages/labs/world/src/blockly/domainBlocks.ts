@@ -208,6 +208,7 @@ import type {
   RuleMeta,
 } from './ruleMeta';
 import {
+  memberValue,
   refFromValue,
   refModule,
   registerMemberBlockType,
@@ -11010,7 +11011,16 @@ const SUBJECT = {shadow: {type: 'world_subject_actor'}};
  * and questions under Ask. A socket that takes an actor starts on `subject actor`;
  * a setter's value starts on its words, where it has them.
  */
-export function simpleBlocksOf(rules: readonly RuleMeta[]): {
+export function simpleBlocksOf(
+  rules: readonly RuleMeta[],
+  /**
+   * The traits some actor in the project wears, as `Rule#Trait`. Given, a
+   * trait's own member is offered only when one of them is worn, so a rule
+   * brought in for one trait does not offer another's blocks. The rule's own
+   * members are offered whenever it is in play.
+   */
+  worn?: ReadonlySet<string>,
+): {
   when: DrawerItem[];
   do: DrawerItem[];
   change: DrawerItem[];
@@ -11025,13 +11035,23 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
   const item = (type: string, inputs: Record<string, object>): DrawerItem =>
     Object.keys(inputs).length ? {kind: 'block', type, inputs} : type;
   for (const rule of rules) {
+    const traitOf = new Map(
+      rule.traits.map(trait => [trait.id, memberValue(trait.ref)]),
+    );
+    const offered = (member: {scope: MemberScope; ownerTraitId?: string}) => {
+      if (!worn || member.scope !== 'actor' || !member.ownerTraitId) {
+        return true;
+      }
+      const trait = traitOf.get(member.ownerTraitId);
+      return !trait || worn.has(trait);
+    };
     for (const event of rule.events) {
-      if (event.simple) {
+      if (event.simple && offered(event)) {
         when.push(eventBlockType(event));
       }
     }
     for (const action of rule.actions) {
-      if (!action.simple) {
+      if (!action.simple || !offered(action)) {
         continue;
       }
       const sockets = Object.fromEntries(
@@ -11047,7 +11067,7 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
       );
     }
     for (const property of rule.properties) {
-      if (!property.simple) {
+      if (!property.simple || !offered(property)) {
         continue;
       }
       if (isSettable(property)) {
@@ -11077,7 +11097,7 @@ export function simpleBlocksOf(rules: readonly RuleMeta[]): {
       }
     }
     for (const query of rule.queries) {
-      if (query.simple && query.ref.exportName !== '') {
+      if (query.simple && query.ref.exportName !== '' && offered(query)) {
         // A place is not a question: it goes where `move to` is.
         (query.returns === 'vector' ? doing : ask).push(
           item(queryBlockType(memberKey(query.ref)), subjectOf(query.scope)),

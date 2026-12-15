@@ -43,6 +43,7 @@ export {solidRule} from './solid';
 export {spawnerRule} from './spawner';
 export {speechRule} from './speech';
 export {steeringRule} from './steering';
+export {stompingRule} from './stomping';
 export {surfacesRule} from './surfaces';
 export {switchesRule} from './switches';
 export {tabNavigationRule} from './tabNavigation';

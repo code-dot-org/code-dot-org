@@ -68,7 +68,7 @@ describe('Squash', () => {
     ],
     now => [
       {
-        type: 'world_on_Collisions_IsStompedByEvent',
+        type: 'world_on_Stomping_IsStompedByEvent',
         fields: {SUBJECT: refFor(now, 'actors/gem')},
         next: {block: {type: 'world_remove_actor', inputs: {ACTOR: subject}}},
       },

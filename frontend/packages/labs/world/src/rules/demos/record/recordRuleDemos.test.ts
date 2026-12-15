@@ -20,11 +20,11 @@ import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 
+import {WORLD_SPACE_ID} from '../../../engine';
 import {
   ALL_STOCK_SOURCES,
   compileStockRules,
 } from '../../__tests__/support/compileStockRules';
-import {WORLD_SPACE_ID} from '../../../engine';
 import {RULE_DEMOS} from '../index';
 import {
   DEMO_BACKGROUND,

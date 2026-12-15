@@ -72,6 +72,7 @@ import {
   solidRule,
   spawnerRule,
   steeringRule,
+  stompingRule,
   surfacesRule,
   turningRule,
   flappingRule,
@@ -236,6 +237,8 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   'rules/collect': collectRule,
   'rules/inventory': inventoryRule,
   'rules/health': healthRule,
+  // After Health, whose sparing it asks for.
+  'rules/stomping': stompingRule,
   'rules/time': timeRule,
   'rules/spawner': spawnerRule,
   'rules/drag': dragRule,

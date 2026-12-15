@@ -457,6 +457,7 @@ describe('Health', () => {
         rule('rules/motion'),
         rule('rules/collisions'),
         rule('rules/health'),
+        rule('rules/stomping'),
       ])
       .instantiate();
     const sized = (builder: ActorBuilder) =>
@@ -466,7 +467,7 @@ describe('Health', () => {
         .useTraits([
           of('rules/health', 'DealsDamageTrait'),
           of('rules/health', 'HasHealthTrait'),
-          of('rules/collisions', 'CanBeStompedTrait'),
+          of('rules/stomping', 'CanBeStompedTrait'),
         ])
         .set(PositionProperty, at(100, 100)),
     ).instantiate('blob');
@@ -475,17 +476,17 @@ describe('Health', () => {
         .useTraits([
           of('rules/health', 'HasHealthTrait'),
           of('rules/motion', 'CanMoveTrait'),
-          ...(stomps ? [of('rules/collisions', 'StompsTrait')] : []),
+          ...(stomps ? [of('rules/stomping', 'StompsTrait')] : []),
         ])
         .set(PositionProperty, playerAt),
     ).instantiate('player');
     world.addActor(blob);
     world.addActor(player);
     const said: string[] = [];
-    blob.on(of('rules/collisions', 'IsStompedByEvent'), () =>
+    blob.on(of('rules/stomping', 'IsStompedByEvent'), () =>
       said.push('stomped'),
     );
-    player.on(of('rules/collisions', 'StompsEvent'), () => said.push('stomps'));
+    player.on(of('rules/stomping', 'StompsEvent'), () => said.push('stomps'));
     const healthOf = (one: unknown) =>
       (one as {get(p: unknown): number}).get(
         of('rules/health', 'HealthProperty'),
@@ -513,7 +514,7 @@ describe('Health', () => {
       const {world, blob, player} = stompRoom(at(100, 74), true);
       const set = (one: unknown, name: string, value: number) =>
         (one as {set(p: unknown, v: unknown): void}).set(
-          of('rules/collisions', name),
+          of('rules/stomping', name),
           value,
         );
       if (settings.bounce !== undefined) {

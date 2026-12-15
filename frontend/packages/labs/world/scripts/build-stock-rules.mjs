@@ -50,6 +50,7 @@ const RULES = [
   'bounds',
   'collect',
   'health',
+  'stomping',
   'steering',
   'path',
   'time',

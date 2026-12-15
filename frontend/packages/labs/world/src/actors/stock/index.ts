@@ -525,7 +525,7 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     name: 'Slime',
     description:
       'Something to stomp on. It does nothing more until you give it more on its card.',
-    requires: ['Collisions'],
+    requires: ['Stomping'],
     sprites: [SLIME_SPRITE],
     contents: slimeActor,
   },
@@ -535,7 +535,7 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     name: 'Beetle',
     description:
       'Something else to stomp on. It does nothing more until you give it more on its card.',
-    requires: ['Collisions'],
+    requires: ['Stomping'],
     sprites: [BEETLE_SPRITE],
     contents: beetleActor,
   },

@@ -137,7 +137,7 @@ describe('what the references stand for', () => {
   });
 
   it('has a library that no longer sets a ceiling on a project', () => {
-    // 49 rules. This used to be "the reason the ceiling rises every time a
+    // 50 rules. This used to be "the reason the ceiling rises every time a
     // rule is added", because a project copied from it. It does not any more:
     // what a project holds is one line per rule. And the bundle no longer
     // carries their contents either: each is loaded when a project wants it
@@ -145,7 +145,7 @@ describe('what the references stand for', () => {
     // weighs, since a count nobody updates is a count nobody reads.
     const shelf = STOCK_RULES.map(rule => bytes(rule.contents));
 
-    expect(shelf).toHaveLength(49);
+    expect(shelf).toHaveLength(50);
     // Raised from 3.25 MB in December 2026 for the action and jump keys and
     // the enemy traits (specs/ENEMIES_PLAN.md), which came to 3.46 MB, and
     // from 3.6 MB for sliding, striking and stepping away, at 3.67 MB, and
