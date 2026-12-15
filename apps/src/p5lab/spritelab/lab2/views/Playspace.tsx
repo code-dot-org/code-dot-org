@@ -39,6 +39,10 @@ const SHORT_HELP = 'Arrow keys move. Press H for help.';
 const LOG_LENGTH = 5;
 // Focus arriving this soon after play starts is Run handing it to the game.
 const PLAY_FOCUS_MS = 1000;
+// A pick's own trailing click arrives within a frame of pointerup; a touch's
+// synthesized click lags further behind. A click this soon after a pick
+// belongs to the pick, not to click-to-play.
+const CLICK_AFTER_PICK_MS = 350;
 
 // The engine's p5 canvas is a fixed 400x400 (p5lab APP_WIDTH/HEIGHT); we scale
 // it with a CSS transform to fit either the corner preview or the centered
@@ -391,17 +395,21 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     setHoverCoords(null);
   }, []);
 
+  // When the last pick finished. selectLocation leaves picking mode before
+  // the browser fires the gesture's trailing click, so the click is
+  // recognized by its timing rather than by a flag some later event has to
+  // clear: a flag left armed would eat the next real click-to-play.
+  const pickedAtRef = useRef(0);
+
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
       if (!picking) {
         return;
       }
-      // Don't let the pick's click reach Blockly as a deselect. The swallow
-      // is armed via a ref: selectLocation exits picking mode before the
-      // browser fires the trailing click event.
+      // Don't let the pick's click reach Blockly as a deselect.
       e.stopPropagation();
       e.preventDefault();
-      swallowNextClickRef.current = true;
+      pickedAtRef.current = Date.now();
       const coords = coordsFromEvent(e);
       if (coords) {
         // Update first so the block's live value matches the click point, then
@@ -413,20 +421,34 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
     [picking, coordsFromEvent, dispatch]
   );
 
-  // Swallow the whole gesture while picking: pointerdown (focus/selection
-  // side effects) and the browser-synthesized click after pointerup.
-  const swallowNextClickRef = useRef(false);
-  const swallowWhilePicking = useCallback(
-    (e: React.PointerEvent | React.MouseEvent) => {
-      if (picking || swallowNextClickRef.current) {
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      // A pick's press carries focus and selection side effects that belong
+      // to neither the game nor Blockly.
+      if (picking) {
         e.stopPropagation();
         e.preventDefault();
-        if (e.type === 'click') {
-          swallowNextClickRef.current = false;
-        }
       }
     },
     [picking]
+  );
+
+  // Click-to-play lives on the box itself, not on a layer above the canvas:
+  // picking mode ends mid-gesture, and a layer mounted on `!picking` would
+  // reappear in time to catch the pick's own trailing click.
+  const clickToPlay = mode === 'preview' && !!onPreviewClick;
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (picking || Date.now() - pickedAtRef.current < CLICK_AFTER_PICK_MS) {
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
+      if (clickToPlay) {
+        onPreviewClick?.();
+      }
+    },
+    [picking, clickToPlay, onPreviewClick]
   );
 
   // Animate the move/scale only between the two visible placements (Code
@@ -613,10 +635,24 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
         // regardless of focus, but focus needs somewhere harmless to rest
         // after the tab-bar buttons (a focused button turns Space into its
         // activator). role="application" also makes screen readers pass
-        // keystrokes through to the game.
-        role={mode === 'play' ? 'application' : undefined}
-        aria-label={mode === 'play' ? 'Game playspace' : undefined}
-        tabIndex={mode === 'play' ? 0 : undefined}
+        // keystrokes through to the game. In preview the same box is the
+        // click-to-play button, except while it is picking a location.
+        role={
+          mode === 'play'
+            ? 'application'
+            : clickToPlay && !picking
+            ? 'button'
+            : undefined
+        }
+        aria-label={
+          mode === 'play'
+            ? 'Game playspace'
+            : clickToPlay && !picking
+            ? 'Run this scene'
+            : undefined
+        }
+        title={clickToPlay && !picking ? 'Run this scene' : undefined}
+        tabIndex={mode === 'play' || (clickToPlay && !picking) ? 0 : undefined}
         onFocus={
           mode === 'play'
             ? () => {
@@ -630,20 +666,25 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
         }
         // On the box, not the window, so H is a shortcut only while the game
         // has focus (WCAG 2.1.4).
-        onKeyDown={
-          mode === 'play'
-            ? e => {
-                if (
-                  e.key.toLowerCase() === 'h' &&
-                  !e.ctrlKey &&
-                  !e.metaKey &&
-                  !e.altKey
-                ) {
-                  addToLog(FULL_HELP);
-                }
-              }
-            : undefined
-        }
+        onKeyDown={e => {
+          if (mode === 'play') {
+            if (
+              e.key.toLowerCase() === 'h' &&
+              !e.ctrlKey &&
+              !e.metaKey &&
+              !e.altKey
+            ) {
+              addToLog(FULL_HELP);
+            }
+          } else if (
+            clickToPlay &&
+            !picking &&
+            (e.key === 'Enter' || e.key === ' ')
+          ) {
+            e.preventDefault();
+            onPreviewClick?.();
+          }
+        }}
         style={{
           transform,
           // Fade in on appearance (first measurement or hidden -> visible);
@@ -656,17 +697,19 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
           transition: slide
             ? `transform ${SLIDE_MS}ms ease, opacity ${FADE_MS}ms ease-in`
             : `opacity ${FADE_MS}ms ease-in`,
-          // Interactive in Play, and while picking a location (so the preview
-          // can be clicked even on the Code tab).
-          pointerEvents: mode === 'play' || picking ? 'auto' : 'none',
-          cursor: picking ? 'crosshair' : undefined,
+          // Interactive in Play, as the click-to-play button in preview, and
+          // while picking a location (so the preview can be clicked even on
+          // the Code tab).
+          pointerEvents:
+            mode === 'play' || picking || clickToPlay ? 'auto' : 'none',
+          cursor: picking ? 'crosshair' : clickToPlay ? 'pointer' : undefined,
         }}
-        onPointerDown={swallowWhilePicking}
+        onPointerDown={handlePointerDown}
         onMouseDown={mode === 'play' ? keepFocusOffAfterMousePress : undefined}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerLeave}
-        onClick={swallowWhilePicking}
+        onClick={handleClick}
       >
         {/* The id is hardcoded in P5Wrapper.startExecution. */}
         <div
@@ -674,24 +717,11 @@ const Playspace: React.FunctionComponent<PlayspaceProps> = ({
           id="divGameLab"
           className={moduleStyles.playspaceCanvas}
         />
-        {/* Click-to-play: a transparent catcher over the live preview so a
-            click opens Play on this scene. Only in preview and never while
-            picking a location; the game canvas stays non-interactive beneath. */}
-        {mode === 'preview' && !picking && onPreviewClick && (
-          <div
-            className={moduleStyles.previewClickCatch}
-            role="button"
-            tabIndex={0}
-            title="Run this scene"
-            aria-label="Run this scene"
-            onClick={onPreviewClick}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onPreviewClick();
-              }
-            }}
-          />
+        {/* What click-to-play looks like under the pointer: the veil and its
+            glyph only draw, so mounting or unmounting it cannot take a click
+            from the box beneath. */}
+        {clickToPlay && !picking && (
+          <div className={moduleStyles.previewVeil} />
         )}
         {/* Location-picker hover ghost: preview the sprite being placed at
             the hovered spot (box coordinates are canvas coordinates). */}

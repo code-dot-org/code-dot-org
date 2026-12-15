@@ -1,8 +1,34 @@
-import {
+import {fireEvent, render, screen} from '@testing-library/react';
+import React from 'react';
+
+import {LocationPickerMode} from '@cdo/apps/p5lab/spritelab/constants';
+import Playspace, {
   playLayout,
   playLayoutClearOf,
   playPlacement,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/Playspace';
+
+let mockPicking = false;
+const mockDispatch = jest.fn();
+jest.mock('@cdo/apps/util/reduxHooks', () => ({
+  useAppSelector: (select: (state: unknown) => unknown) =>
+    select({
+      locationPicker: {
+        mode: mockPicking
+          ? LocationPickerMode.SELECTING
+          : LocationPickerMode.IDLE,
+      },
+      animationList: {orderedKeys: [], propsByKey: {}},
+    }),
+  useAppDispatch: () => mockDispatch,
+}));
+jest.mock('blockly/core', () => ({
+  common: {getSelected: () => null},
+  BlockSvg: class {},
+}));
+jest.mock('@cdo/apps/p5lab/spritelab/lab2/imageTrim', () => ({
+  getImageThumbnail: () => null,
+}));
 
 // Playspace's canvas is 400px square, and its margin around the box is 12px.
 const CANVAS = 400;
@@ -106,5 +132,106 @@ describe('playLayoutClearOf', () => {
     expect(playLayoutClearOf(null, stage, 90, CROSS)).toEqual(
       playLayout(stage, 90, CROSS)
     );
+  });
+});
+
+describe('click-to-play and the location picker', () => {
+  beforeAll(() => {
+    // jsdom has no PointerEvent: without it fireEvent's pointer events carry
+    // no button or coordinates.
+    (
+      window as unknown as {PointerEvent: unknown}
+    ).PointerEvent = class extends MouseEvent {
+      pointerId: number;
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 0;
+      }
+    };
+  });
+
+  beforeEach(() => {
+    mockPicking = false;
+    mockDispatch.mockClear();
+  });
+
+  function renderPreview() {
+    const onPreviewClick = jest.fn();
+    const {container, rerender} = render(
+      <Playspace mode="preview" onPreviewClick={onPreviewClick} />
+    );
+    // While the picker is active the box carries no role, so neither it nor
+    // the canvas it holds can be reached by an accessible query.
+    const find = (selector: string) => {
+      // eslint-disable-next-line no-restricted-properties
+      return container.querySelector(selector) as HTMLElement;
+    };
+    const boxEl = find('.playspaceBox');
+    const canvas = find('#divGameLab');
+    // jsdom lays nothing out: the canvas is given its intrinsic 400px square.
+    jest.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: CANVAS,
+      height: CANVAS,
+      right: CANVAS,
+      bottom: CANVAS,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    Object.defineProperty(canvas, 'offsetWidth', {value: CANVAS});
+    Object.defineProperty(canvas, 'offsetHeight', {value: CANVAS});
+    return {
+      boxEl,
+      onPreviewClick,
+      redraw: () =>
+        rerender(<Playspace mode="preview" onPreviewClick={onPreviewClick} />),
+    };
+  }
+
+  it('runs the scene when the preview is clicked', () => {
+    const {boxEl, onPreviewClick} = renderPreview();
+    expect(screen.getByRole('button', {name: 'Run this scene'})).toBe(boxEl);
+    fireEvent.click(boxEl);
+    expect(onPreviewClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('picks a location instead of running, while picking', () => {
+    mockPicking = true;
+    const {boxEl, onPreviewClick} = renderPreview();
+    expect(screen.queryByRole('button', {name: 'Run this scene'})).toBeNull();
+    fireEvent.pointerUp(boxEl, {clientX: 100, clientY: 300});
+    fireEvent.click(boxEl);
+    expect(onPreviewClick).not.toHaveBeenCalled();
+    expect(mockDispatch).toHaveBeenCalled();
+  });
+
+  // The pick leaves picking mode on pointerup, so its own trailing click
+  // arrives with click-to-play already live again.
+  it('does not run the scene on the click that finished a pick', () => {
+    mockPicking = true;
+    const {boxEl, onPreviewClick, redraw} = renderPreview();
+    fireEvent.pointerUp(boxEl, {clientX: 100, clientY: 300});
+    mockPicking = false;
+    redraw();
+    fireEvent.click(boxEl);
+    expect(onPreviewClick).not.toHaveBeenCalled();
+  });
+
+  it('runs the scene on the next click after a pick', () => {
+    jest.useFakeTimers();
+    try {
+      mockPicking = true;
+      const {boxEl, onPreviewClick, redraw} = renderPreview();
+      fireEvent.pointerUp(boxEl, {clientX: 100, clientY: 300});
+      mockPicking = false;
+      redraw();
+      jest.advanceTimersByTime(1000);
+      fireEvent.click(boxEl);
+      expect(onPreviewClick).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

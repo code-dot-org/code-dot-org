@@ -659,14 +659,16 @@ $arrow-gap: 6px;
   height: 400px;
 }
 
-// Click-to-play catcher over the live preview. Transparent until hover/focus,
-// when a faint veil + play glyph signal that clicking opens Play on this scene.
-// pointer-events: auto re-enables it over the otherwise-inert preview box.
-.previewClickCatch {
+// Click-to-play's appearance over the live preview: transparent until the
+// box is hovered or focused, when a faint veil and a play glyph signal that
+// clicking opens Play on this scene. The box takes the click, so this layer
+// never takes pointer events.
+.previewVeil {
   position: absolute;
   inset: 0;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
+  background: transparent;
+  transition: background 0.12s ease-in;
 
   &::after {
     content: '▶';
@@ -680,20 +682,14 @@ $arrow-gap: 6px;
     opacity: 0;
     transition: opacity 0.12s ease-in;
   }
+}
 
-  &:hover,
-  &:focus-visible {
-    background: color-mix(in srgb, var(--neutral-base-true-black) 28%, transparent);
-  }
+.playspaceBox:hover .previewVeil,
+.playspaceBox:focus-visible .previewVeil {
+  background: color-mix(in srgb, var(--neutral-base-true-black) 28%, transparent);
 
-  &:hover::after,
-  &:focus-visible::after {
+  &::after {
     opacity: 1;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--border-focused-primary);
-    outline-offset: -2px;
   }
 }
 
