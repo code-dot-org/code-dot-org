@@ -18,6 +18,17 @@
 #   DRY_RUN=false bin/oneoff/rehost_datablock_images.rb    # upload and write
 #
 # A dry run downloads each image to check it but uploads and writes nothing.
+#
+# Where this machine cannot write to the bucket, stage the files and upload
+# them from one that can:
+#
+#   STAGE_DIR=tmp/rehost_stage bin/oneoff/rehost_datablock_images.rb
+#   aws s3 cp tmp/rehost_stage s3://images.code.org/ --recursive --acl public-read
+#   DRY_RUN=false bin/oneoff/rehost_datablock_images.rb
+#
+# Staging writes each file under the key it will have in the bucket and records
+# its URL in MAP_FILE.  The last run checks that every recorded URL is served
+# before it rewrites any dataset.
 # Uploads are recorded in MAP_FILE, so a rerun reuses them.  REPORT_FILE gets
 # one CSV row per distinct URL and column; SKIPPED_FILE the URLs that could not
 # be rehosted, for curriculum to replace by hand.
@@ -30,7 +41,9 @@ require 'mini_magick'
 require 'net/http'
 require 'uri'
 
-DRY_RUN = ENV['DRY_RUN'] != 'false'
+STAGE_DIR = ENV.fetch('STAGE_DIR', nil).presence&.then {|dir| File.expand_path(dir)}
+DRY_RUN = ENV['DRY_RUN'] != 'false' && !STAGE_DIR
+WRITES_DATASETS = !DRY_RUN && !STAGE_DIR
 DATASET = ENV['DATASET'].presence
 THREADS = (ENV['THREADS'].presence || 8).to_i
 MAP_FILE = ENV['MAP_FILE'].presence || Rails.root.join('tmp', 'datablock_image_rehost_map.json').to_s
@@ -43,6 +56,7 @@ MAX_BYTES = 10.megabytes
 # Longest side, in pixels, of the copy uploaded.  Smaller images are not enlarged.
 THUMBNAIL_SIZE = (ENV['THUMBNAIL_SIZE'].presence || 400).to_i
 RESIZABLE_TYPES = %w(image/jpeg image/png image/webp).freeze
+NEW_FILE_STATUSES = %w(uploaded staged).freeze
 MAX_REDIRECTS = 5
 MAX_RETRIES = 5
 # Wikimedia refuses generic browser User-Agents and rate-limits them.
@@ -201,12 +215,26 @@ def thumbnail(data, content_type)
   [image.to_blob, data].min_by(&:bytesize)
 end
 
-def rehost(url)
+def served?(url)
+  uri = URI.parse(url)
+  Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 20) do |http|
+    http.head(uri.request_uri).is_a?(Net::HTTPSuccess)
+  end
+rescue StandardError
+  false
+end
+
+# key: the bucket key already recorded for this URL, when restaging it.
+def rehost(url, key: nil)
   original, content_type = fetch(absolute(url.strip))
   data = thumbnail(original, content_type)
   sizes = {original_bytes: original.bytesize, bytes: data.bytesize}
   if DRY_RUN
     {status: 'would upload', new_url: "https://#{BUCKET}/DRY-RUN-#{upload_filename(absolute(url.strip), content_type)}"}.merge(sizes)
+  elsif STAGE_DIR
+    key ||= "#{SecureRandom.hex}-#{upload_filename(absolute(url.strip), content_type)}"
+    File.binwrite(File.join(STAGE_DIR, key), data)
+    {status: 'staged', new_url: "https://#{BUCKET}/#{key}"}.merge(sizes)
   else
     key = AWS::S3.upload_to_bucket(BUCKET, upload_filename(absolute(url.strip), content_type), data, acl: 'public-read', content_type: content_type)
     {status: 'uploaded', new_url: "https://#{BUCKET}/#{key}"}.merge(sizes)
@@ -222,7 +250,14 @@ def generate_csv(rows)
 end
 
 def main
-  puts DRY_RUN ? 'DRY RUN: nothing will be uploaded or written' : 'FULL RUN: uploading and writing files'
+  if DRY_RUN
+    puts 'DRY RUN: nothing will be uploaded or written'
+  elsif STAGE_DIR
+    puts "STAGING to #{STAGE_DIR}: nothing will be uploaded, no dataset written"
+  else
+    puts 'FULL RUN: uploading and writing files'
+  end
+  FileUtils.mkdir_p(STAGE_DIR) if STAGE_DIR
 
   uploaded = File.exist?(MAP_FILE) ? JSON.parse(File.read(MAP_FILE)) : {}
   datasets = IMAGE_COLUMNS.keys
@@ -266,12 +301,22 @@ def main
         nil
       end)
         cached = lock.synchronize {uploaded[url]}
-        result = cached ? {status: 'already uploaded', new_url: cached} : rehost(url)
+        result =
+          if !cached
+            rehost(url)
+          elsif STAGE_DIR && !File.exist?(File.join(STAGE_DIR, File.basename(cached))) && !served?(cached)
+            # Recorded by an earlier staging whose files never reached the bucket.
+            rehost(url, key: File.basename(cached))
+          elsif WRITES_DATASETS && !served?(cached)
+            {status: 'skipped', error: "not served yet: #{cached}", missing: true}
+          else
+            {status: STAGE_DIR ? 'already staged or uploaded' : 'already uploaded', new_url: cached}
+          end
         lock.synchronize do
           # Every later upload would be refused the same way.
           queue.clear if result[:access_denied]
           results[url] = result
-          if result[:status] == 'uploaded'
+          if NEW_FILE_STATUSES.include?(result[:status])
             uploaded[url] = result[:new_url]
             File.write(MAP_FILE, JSON.pretty_generate(uploaded))
           end
@@ -284,6 +329,10 @@ def main
   workers.each(&:join)
   denied = results.values.find {|r| r[:access_denied]}
   abort "No write access to #{BUCKET}; nothing was uploaded or written.\n#{denied[:error]}" if denied
+  missing = results.values.select {|r| r[:missing]}
+  if missing.any?
+    abort "#{missing.size} recorded images are not on #{BUCKET} yet, so no dataset was written. Upload the staged files, then run again. First: #{missing.first[:error]}"
+  end
 
   files_changed = 0
   parsed.each do |name, dataset|
@@ -326,9 +375,9 @@ def main
 
     new_text = JSON.pretty_generate({table_name: dataset[:json]['table_name'], csv: new_csv})
     new_text += "\n" if dataset[:text].end_with?("\n")
-    File.write(dataset[:path], new_text) unless DRY_RUN
+    File.write(dataset[:path], new_text) if WRITES_DATASETS
     files_changed += 1
-    puts "#{DRY_RUN ? 'Would update' : 'Updated'}: #{name} (#{mapping.size} URLs)"
+    puts "#{WRITES_DATASETS ? 'Updated' : 'Would update'}: #{name} (#{mapping.size} URLs)"
   end
 
   CSV.open(REPORT_FILE, 'w') do |csv|
@@ -354,11 +403,15 @@ def main
   puts "Distinct URLs: #{results.size}"
   results.values.group_by {|r| r[:status]}.transform_values(&:size).sort.each {|status, count| puts "  #{status}: #{count}"}
   puts "Bytes: #{results.values.sum {|r| r[:bytes].to_i}} (#{results.values.sum {|r| r[:original_bytes].to_i}} before thumbnailing)"
-  puts "Files #{DRY_RUN ? 'to update' : 'updated'}: #{files_changed}"
+  puts "Files #{WRITES_DATASETS ? 'updated' : 'to update'}: #{files_changed}"
   puts "Report: #{REPORT_FILE}"
   puts "Skipped: #{SKIPPED_FILE}"
   puts "Upload map: #{MAP_FILE}" unless DRY_RUN
-  puts((DRY_RUN || files_changed.zero?) ? 'NO FILES WERE WRITTEN' : 'FILES WERE WRITTEN')
+  if STAGE_DIR
+    puts "Staged files: #{STAGE_DIR}"
+    puts "Next, from a machine that can write to the bucket:\n  aws s3 cp #{STAGE_DIR} s3://#{BUCKET}/ --recursive --acl public-read"
+  end
+  puts((WRITES_DATASETS && files_changed.positive?) ? 'DATASET FILES WERE WRITTEN' : 'NO DATASET FILES WERE WRITTEN')
 end
 
 main
