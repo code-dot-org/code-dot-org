@@ -127,13 +127,18 @@ const COMMON_BLOCKS_BY_CATEGORY: {[category: string]: string[]} = {
 
 /**
  * Returns the complete toolbox definition for the given shared blocks and mode.
- * Filters out any shared blocks that are not supported by Sprite Lab in lab2.
+ * Leaves out the curated pool's blocks that Sprite Lab 2 does not support;
+ * other pools are offered in full.
  */
 export function getCompleteToolboxDefinition(
   sharedBlocksByCategory: {[category: string]: string[]},
+  poolByType: {[type: string]: string},
   forToolboxEditing: boolean
 ): ToolboxInfo {
-  const supportedShared = filterToSupportedSharedBlocks(sharedBlocksByCategory);
+  const supportedShared = filterToSupportedSharedBlocks(
+    sharedBlocksByCategory,
+    poolByType
+  );
   const merged: {[category: string]: string[]} = {
     ...(forToolboxEditing
       ? {Categories: [BLOCK_TYPES.category, BLOCK_TYPES.categoryDynamic]}
