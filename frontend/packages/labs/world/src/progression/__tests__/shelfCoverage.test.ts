@@ -80,6 +80,7 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_move_to_place',
     'world_location_of',
     'world_create_actor',
+    'world_show_hint',
     'world_layer_of',
   ],
   // Withheld whole: a world's cameras are made in the scene editor, so the

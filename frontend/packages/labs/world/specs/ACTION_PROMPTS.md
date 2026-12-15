@@ -57,6 +57,27 @@ game card it is the ability "Hides button prompts", offered once
 something uses the action key. Hidden, the gamepad still glows; it is
 outside the game.
 
+## Hints
+
+BUILT, 2026-12-15. `show ⟨Key⟩ over ⟨Door⟩` draws a kind's picture in the
+prompt's box, over an actor, for two seconds (`World.showHint`). Unlike an
+offer it is a learner's block, run once by a handler, so it lasts rather
+than being said every frame; showing it again keeps it up. It appears at
+once, fading in and out over a quarter second: a hint answers something the
+player did, a bump into a locked door, and a wait would read as no answer.
+
+The picture is the kind's own, from one unplaced actor of it made once
+(`World.sampleOf`), so a key in a bag still has a picture. The block imports
+the kind for the same reason. A hint over an actor with a prompt sits above
+the prompt. In the simple lab it is in the Do drawer, and a locked door is
+
+    when ⟨bumped⟩ is bumped by ⟨what bumped it⟩
+      if ⟨what bumped it⟩ has a ⟨Key⟩?
+        ⟨what bumped it⟩ spends a ⟨Key⟩
+        remove ⟨bumped⟩
+      else
+        show ⟨Key⟩ over ⟨bumped⟩
+
 ## Not done
 
 - The jump key gets no prompt; jumping is always available.

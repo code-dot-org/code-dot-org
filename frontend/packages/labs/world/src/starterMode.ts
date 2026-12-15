@@ -117,6 +117,11 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_create_actor',
       {
         kind: 'block',
+        type: 'world_show_hint',
+        inputs: {ON: {shadow: {type: 'world_subject_actor'}}},
+      },
+      {
+        kind: 'block',
         type: 'world_move_to_place',
         inputs: {
           ACTOR: {shadow: {type: 'world_subject_actor'}},

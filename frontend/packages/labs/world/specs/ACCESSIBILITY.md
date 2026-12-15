@@ -1202,3 +1202,15 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   the drawer's name, which is still what a screen reader says.
 - **Gap: not checked** that no screen reader speaks the glyph's private-use
   character.
+
+## Hints over actors (2026-12-15)
+
+- **Gap: drawn in the game only.** `show ⟨Key⟩ over ⟨Door⟩` puts a picture
+  in a bubble over the door, and nothing is said: a screen reader hears no
+  "Door needs a Key". It wants the spoken form the button prompts also
+  lack (specs/ACTION_PROMPTS.md), said when a hint appears.
+- **Gap: a picture alone.** A learner who cannot tell the Key's picture
+  from another's has no name beside it. The kind's name, under the
+  picture or for a screen reader, is the fix.
+- **The fade is short** (a quarter second in and out) and not yet held
+  steady under reduced motion.

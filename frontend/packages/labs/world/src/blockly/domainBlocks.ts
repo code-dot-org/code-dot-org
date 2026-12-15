@@ -6372,7 +6372,7 @@ const worldMoveTo = defineBlock({
   previousStatement: true,
   nextStatement: true,
   extensions: [actorInputExtension, worldContextExtension],
-  style: 'behavior_blocks',
+  style: 'default',
   tooltip:
     'Move an actor to where another actor is, and onto its layer, with ' +
     'everything it carries.',
@@ -6430,7 +6430,7 @@ const worldMoveToPlace = defineBlock({
   previousStatement: true,
   nextStatement: true,
   extensions: [actorInputExtension, valueShadowExtension],
-  style: 'behavior_blocks',
+  style: 'default',
   tooltip:
     'Move an actor so its middle is at a place: the location of another ' +
     'actor, or an x and a y.',
@@ -7585,7 +7585,7 @@ const worldCreateActor = defineBlock({
   previousStatement: true,
   nextStatement: true,
   extensions: [actorImportOptionsExtension, actorImportFieldExtension],
-  style: 'behavior_blocks',
+  style: 'sprite_blocks',
   tooltip:
     'Make a new actor in the middle of the scene. Drag “created actor” out ' +
     'to move it or change it in the blocks inside.',
@@ -7613,6 +7613,46 @@ const worldCreateActor = defineBlock({
         `${binding}.set(WorldLab.PositionProperty, world.sceneBounds().scale(0.5));\n` +
         `${body}}\n`
       );
+    },
+  },
+});
+
+/**
+ * `show ⟨Key⟩ over ⟨Door⟩` — a kind's picture in a bubble above an actor for
+ * a couple of seconds, drawn as a button prompt is: what a locked door needs,
+ * say. Imports the kind, so it shows whether or not one is in the scene.
+ */
+const worldShowHint = defineBlock({
+  type: 'world_show_hint',
+  message0: 'show %1 over %2',
+  args0: [
+    {type: 'field_dropdown', name: 'ACTOR', options: actorFieldOptions},
+    {type: 'input_value', name: 'ON', check: 'Actor'},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  extensions: [actorImportOptionsExtension, actorImportFieldExtension],
+  style: 'default',
+  tooltip:
+    'Show a picture of this kind over an actor for a couple of seconds: ' +
+    'what a locked door needs, say. Showing it again keeps it up.',
+  generator: {
+    javascript(block, generator) {
+      const kind = block.getFieldValue('ACTOR');
+      const on = generator.valueToCode(block, 'ON', Order.NONE);
+      if (!kind || !on) {
+        return '';
+      }
+      addImport(
+        generator,
+        `mod:${kind}`,
+        `import ${importVar(kind)} from ${str(kind)};`,
+      );
+      return `${asMine(
+        generator,
+        `world.showHint(${on}, ${str(kind)}, ${importVar(kind)})`,
+      )};\n`;
     },
   },
 });
@@ -10884,6 +10924,7 @@ export const DOMAIN_BLOCKS = [
   worldMoveToPlace,
   worldLocationOf,
   worldCreateActor,
+  worldShowHint,
   worldLayer,
   worldLayerOf,
   worldSceneName,
@@ -11315,6 +11356,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       'world_location_of',
       // A new actor, named for the blocks inside, in the middle of the scene.
       'world_create_actor',
+      // A kind's picture over an actor: what a locked door needs.
+      'world_show_hint',
       'world_layer_of',
       'world_pause_game',
       'world_resume_game',

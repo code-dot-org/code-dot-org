@@ -37,6 +37,7 @@ import type {
   Actor,
   AppliedEffectSpec,
   BackdropState,
+  FrameState,
   RenderState,
   World,
 } from 'world-lab';
@@ -166,6 +167,55 @@ function cellFrame(
     texture.add(name, 0, cell.x, cell.y, cell.width, cell.height);
   }
   return name;
+}
+
+/** World units a hint's picture is fitted into (`World.showHint`). */
+const HINT_PICTURE = 14;
+
+/**
+ * A kind's picture in a bubble, for a hint: the button prompt's box, holding
+ * a picture rather than a key. A kind whose picture is not loaded shows its
+ * name instead, so the hint still says something.
+ */
+function makeHint(
+  scene: Phaser.Scene,
+  kind: string,
+  frame: FrameState | undefined,
+): Phaser.GameObjects.Container {
+  const parts: Phaser.GameObjects.GameObject[] = [];
+  let width = HINT_PICTURE + 6;
+  const height = HINT_PICTURE + 6;
+  if (frame && scene.textures.exists(frame.sprite)) {
+    const image = scene.add.image(
+      0,
+      0,
+      frame.sprite,
+      frame.cell ? cellFrame(scene, frame.sprite, frame.cell) : undefined,
+    );
+    image.setScale(HINT_PICTURE / Math.max(image.width, image.height, 1));
+    parts.push(image);
+  } else {
+    const text = scene.add
+      .text(0, 0, kind.split('/').pop() ?? kind, {
+        fontFamily: 'sans-serif',
+        fontStyle: 'bold',
+        fontSize: `${8 * RENDER_SCALE}px`,
+        color: '#ffffff',
+      })
+      .setOrigin(0.5)
+      .setScale(1 / RENDER_SCALE);
+    width = Math.max(width, text.width / RENDER_SCALE + 8);
+    parts.push(text);
+  }
+  const box = scene.add.graphics();
+  box.fillStyle(0x1b2433, 0.92);
+  box.fillRoundedRect(-width / 2, -height / 2, width, height, 4);
+  box.lineStyle(1, 0xffffff, 0.9);
+  box.strokeRoundedRect(-width / 2, -height / 2, width, height, 4);
+  const hint = scene.add.container(0, 0, [box, ...parts]);
+  hint.setData('kind', kind);
+  hint.setData('height', height);
+  return hint;
 }
 
 /**
@@ -352,6 +402,8 @@ export class PhaserBinding {
     /** The button prompts shown, by what each is over (`actionPrompts`). */
     const prompts = actionPromptTimer<Actor>();
     const promptObjects = new Map<Actor, Phaser.GameObjects.Container>();
+    /** The hints shown, by what each is over (`World.showHint`). */
+    const hintObjects = new Map<Actor, Phaser.GameObjects.Container>();
     /** Seconds since the last frame, for the prompts' timing. */
     let frameSeconds = 0;
     let offering = false;
@@ -1821,6 +1873,40 @@ export class PhaserBinding {
           prompt.setPosition(at.x, at.y - height / 2 - PROMPT_GAP - 7);
           prompt.setAlpha(opacity);
         }
+      }
+
+      // The hints, over the prompts where an actor has both.
+      for (const [actor, hint] of [...hintObjects]) {
+        const state = stateOf.get(actor);
+        if (!state?.hint || hint.getData('kind') !== state.hint.kind) {
+          hint.destroy();
+          hintObjects.delete(actor);
+        }
+      }
+      for (const state of snapshot) {
+        if (!state.hint) {
+          continue;
+        }
+        let hint = hintObjects.get(state.actor);
+        if (!hint) {
+          hint = makeHint(scene, state.hint.kind, state.hint.frame);
+          hint.setDepth(PROMPT_DEPTH);
+          hintObjects.set(state.actor, hint);
+        }
+        const object = objects.get(state.actor) as {displayHeight?: number};
+        const height = Math.abs(object?.displayHeight ?? ACTOR_SIZE);
+        const above = promptObjects.has(state.actor) ? 18 : 0;
+        const at = state.parent ? state.local! : state;
+        into(hostFor(state), hint, true);
+        hint.setPosition(
+          at.x,
+          at.y -
+            height / 2 -
+            PROMPT_GAP -
+            above -
+            (hint.getData('height') as number) / 2,
+        );
+        hint.setAlpha(state.hint.opacity);
       }
 
       // The space cameras LAST, once every group is where this frame put

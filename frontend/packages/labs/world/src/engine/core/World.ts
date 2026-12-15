@@ -129,6 +129,11 @@ const whilePaused = (step: Step): boolean =>
  * Structural rather than the class itself: `ActorBuilder` imports the engine
  * core, so naming it here would close a cycle for the sake of one type.
  */
+/** Seconds a hint stays up (`World.showHint`). */
+export const HINT_SECONDS = 2;
+/** Seconds a hint takes to fade in, and again to fade out. */
+const HINT_FADE = 0.25;
+
 export interface ActorTemplate {
   readonly id: string;
   instantiate(id?: string, type?: string): Actor;
@@ -630,6 +635,11 @@ export interface RenderState {
   space?: string;
   /** The current appearance frame to draw; absent means draw a plain rectangle. */
   frame?: FrameState;
+  /**
+   * A kind's picture shown over this actor, and how solid it is now
+   * (`World.showHint`). Absent when none is showing.
+   */
+  hint?: {kind: string; frame?: FrameState; opacity: number};
   /**
    * Where the actor's own picture is drawn against its transform: moved,
    * scaled and turned on top of it, as an animation leaves it
@@ -1413,6 +1423,10 @@ export class World {
   private readonly queuedSounds: SoundCue[] = [];
   /** What the action key would act on this frame, and for whom. */
   private offers: ActionOffer[] = [];
+  /** Pictures of kinds shown over actors, until a moment (`showHint`). */
+  private hints: {on: Actor; kind: string; from: number; until: number}[] = [];
+  /** One unplaced actor per kind, for its picture (`showHint`). */
+  private readonly kindSamples = new Map<string, Actor | null>();
   /** What has run, by the thing and then by the kinds it ran on. */
   private readonly runs = new Map<Ran, Map<string, RunCount>>();
   private runsVersion = 0;
@@ -5287,6 +5301,56 @@ export class World {
   }
 
   /**
+   * Show a kind's picture over an actor for a few seconds — `show ⟨Key⟩ over
+   * ⟨Door⟩`. Showing the same one again keeps it up rather than starting it
+   * over, so a handler that runs each frame does not make it flicker.
+   */
+  showHint(
+    on: Actor,
+    kind: string,
+    template?: ActorTemplate,
+    seconds = HINT_SECONDS,
+  ): void {
+    if (!on || !kind) {
+      return;
+    }
+    if (template && !this.kindSamples.has(kind)) {
+      this.kindSamples.set(kind, this.sampleFrom(template, kind));
+    }
+    const now = this.time();
+    const until = now + Math.max(0, seconds);
+    const showing = this.hints.find(
+      hint => hint.on === on && hint.kind === kind && hint.until > now,
+    );
+    if (showing) {
+      showing.until = Math.max(showing.until, until);
+      return;
+    }
+    this.hints = this.hints.filter(hint => hint.on !== on);
+    this.hints.push({on, kind, from: now, until});
+  }
+
+  /** An unplaced actor of a kind, made once, whose picture a hint shows. */
+  private sampleOf(kind: string): Actor | undefined {
+    if (!this.kindSamples.has(kind)) {
+      const template = this.types.get(kind);
+      this.kindSamples.set(
+        kind,
+        template ? this.sampleFrom(template, kind) : null,
+      );
+    }
+    return this.kindSamples.get(kind) ?? undefined;
+  }
+
+  private sampleFrom(template: ActorTemplate, kind: string): Actor | null {
+    try {
+      return template.instantiate(undefined, kind);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * Play a track, replacing whatever was playing — `set music to ⟨theme⟩`.
    *
    * `undefined` is silence and is how it stops, so there is one method and not
@@ -5808,6 +5872,33 @@ export class World {
       return undefined;
     };
 
+    const now = this.time();
+    this.hints = this.hints.filter(
+      hint => hint.until > now && this.actorList.includes(hint.on),
+    );
+    const hintFor = (actor: Actor): Pick<RenderState, 'hint'> => {
+      const hint = this.hints.find(one => one.on === actor);
+      if (!hint) {
+        return {};
+      }
+      const sample = this.sampleOf(hint.kind);
+      const opacity = Math.max(
+        0,
+        Math.min(
+          1,
+          (now - hint.from) / HINT_FADE,
+          (hint.until - now) / HINT_FADE,
+        ),
+      );
+      return {
+        hint: {
+          kind: hint.kind,
+          ...(sample ? {frame: frameFor(sample)} : {}),
+          opacity,
+        },
+      };
+    };
+
     /**
      * Run one actor's kind's drawing routine, if it has one.
      *
@@ -5925,6 +6016,7 @@ export class World {
             ? actor.get(opacityProp)
             : 1,
         frame: frameFor(actor),
+        ...hintFor(actor),
         ...drawnFor(actor),
         drawing: drawingFor(actor),
         effects: actor.effects(),
