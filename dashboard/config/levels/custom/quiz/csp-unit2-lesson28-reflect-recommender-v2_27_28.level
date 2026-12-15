@@ -1,0 +1,32 @@
+<Quiz>
+  <config><![CDATA[{
+  "game_id": 76,
+  "created_at": "2026-12-04T06:12:53.000Z",
+  "level_num": "custom",
+  "user_id": 19378,
+  "properties": {
+    "display_name": "Final Reflection",
+    "purpose": "check_for_understanding",
+    "allow_multiple_attempts": true,
+    "show_questions_after_submit": true
+  },
+  "published": true,
+  "placements": [
+    {
+      "page": 1,
+      "position": 1,
+      "question_key": "f53ed1c9-2a20-4896-ba5b-f4722710fd50"
+    },
+    {
+      "page": 1,
+      "position": 2,
+      "question_key": "fac74a00-2994-4b99-ab7b-9fc9b63b3089"
+    },
+    {
+      "page": 1,
+      "position": 3,
+      "question_key": "2943ac92-0d96-41ce-b399-ec5883a8aa4c"
+    }
+  ]
+}]]></config>
+</Quiz>

@@ -1,0 +1,24 @@
+<FreeResponse>
+  <config><![CDATA[{
+  "game_id": 52,
+  "created_at": "2026-12-09T15:55:33.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "title": "Predict: Make It Talk",
+    "long_instructions": "Goal: Predict what this program will do before you run it.\r\n\r\n1. Read the code in the workspace.\r\n2. In the box, write what you think will happen when you click **Run**.\r\n3. Click **Run**.\r\n4. Compare what happened with your prediction.",
+    "stay_on_level_after_submit": "false",
+    "submittable": "false",
+    "allow_multiple_attempts": "false",
+    "height": "100",
+    "placeholder": "I think the robot will…",
+    "allow_user_uploads": "false",
+    "peer_reviewable": "false",
+    "optional": "false",
+    "skip_dialog": true,
+    "skip_sound": true
+  },
+  "published": true
+}]]></config>
+</FreeResponse>

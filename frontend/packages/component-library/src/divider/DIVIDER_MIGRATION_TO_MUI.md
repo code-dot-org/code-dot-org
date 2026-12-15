@@ -81,8 +81,8 @@ The consumer PR also banned `@code-dot-org/component-library/divider` in
 
 ## Parity
 
-- Storybook: the MUI stories under DesignSystem / Divider / MuiDivider assert
-  the token color in their play functions.
+- Storybook: the MUI stories under DesignSystem / Divider assert the token
+  color in their play functions.
 - Apps: the Quiz Lab results page
   (`/s/allthethings/lessons/52/levels/11`), captured before and after at
   1280px and 400px. See the consumer PR.
@@ -120,3 +120,6 @@ exports `./divider` or `./divider/index.css`. Nothing in this repo imported
 them: both consumers had moved to `@mui/material` in #76703. The
 `apps/.eslintrc.js` ban on the entry point is removed, since an import of it
 now fails to resolve. With no deferred changes, the migration is complete.
+A follow-up renamed the MUI story and test to `Divider.story.tsx` and
+`Divider.test.tsx` (stories under DesignSystem / Divider), as the Chips and
+Accordion step 4 did, and dropped the legacy prop map from the README.

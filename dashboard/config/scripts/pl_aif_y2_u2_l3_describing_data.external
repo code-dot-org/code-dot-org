@@ -9,9 +9,89 @@ Lesson 3 opens with real data: 80 adults were surveyed on their favorite music g
 
 ## Sample graph
 
-<img src="https://images.code.org/44d1b99553c2d99a56582d59f2929743-image-1793812231739.png" alt="graph of number of students who like different music genres" width="650px" style="display: block; margin-left: auto; margin-right: auto;border-radius:10px; ">
+<div style="max-width: 700px; margin: 0 auto; padding: 24px 16px; background: #fff; font-family: Arial, sans-serif;">
+
+  <div role="img" aria-label="Bar chart of students’ music preferences. Approximate counts: Hip-hop 5.5, Pop 8.5, K-pop 3, Rock 4.5, Alternative 1, R and B 2.5, Latin 3, EDM 3, Country 4.5, and Afrobeats 3." style="position: relative; height: 340px; margin-left: 70px; margin-right: 12px;">
+
+<!-- Vertical axis title -->
+<div style="position: absolute; left: -65px; top: 120px; transform: translate(-50%, -50%) rotate(-90deg); font-size: 14pt; font-weight: bold; color: #8550ad; white-space: nowrap;">
+  Number of Students
+</div>
+
+ <!-- Plot area -->
+   <div style="position: absolute; inset: 10px 0 110px 0; border-left: 1px solid #666; border-bottom: 1px solid #666;">
+
+  <!-- Gridlines and axis values -->
+   <div style="position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid #ddd;">
+        <span style="position: absolute; right: 100%; padding-right: 10px; transform: translateY(-50%); font-size: 14pt;">0</span>
+      </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 16.667%; border-top: 1px solid #f0f0f0;"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 33.333%; border-top: 1px solid #d5d5d5;">
+        <span style="position: absolute; right: 100%; padding-right: 10px; transform: translateY(-50%); font-size: 14pt;">10</span>
+      </div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 50%; border-top: 1px solid #f0f0f0;"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 66.667%; border-top: 1px solid #d5d5d5;">
+        <span style="position: absolute; right: 100%; padding-right: 10px; transform: translateY(-50%); font-size: 14pt;">20</span>
+      </div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 83.333%; border-top: 1px solid #f0f0f0;"></div>
+
+   <div style="position: absolute; left: 0; right: 0; bottom: 100%; border-top: 1px solid #d5d5d5;">
+        <span style="position: absolute; right: 100%; padding-right: 10px; transform: translateY(-50%); font-size: 14pt;">30</span>
+      </div>
+
+   <!-- Bars and genre labels -->    <div style="position: absolute; inset: 0 5px; display: flex; align-items: flex-end; gap: 6px;">
+<div style="position: relative; flex: 1; height: 18.333%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">Hip-hop</span>
+        </div>
+    <div style="position: relative; flex: 1; height: 28.333%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">Pop</span>
+        </div>
+     <div style="position: relative; flex: 1; height: 10%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">K-pop</span>
+        </div>      <div style="position: relative; flex: 1; height: 15%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">Rock</span>
+        </div>
+      <div style="position: relative; flex: 1; height: 3.333%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">Alternative</span>
+        </div>
+      <div style="position: relative; flex: 1; height: 8.333%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">R&amp;B</span>
+        </div>
+        <div style="position: relative; flex: 1; height: 10%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">Latin</span>
+        </div>
+      <div style="position: relative; flex: 1; height: 10%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">EDM</span>
+        </div>
+     <div style="position: relative; flex: 1; height: 15%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">Country</span>
+        </div>
+
+   <div style="position: relative; flex: 1; height: 10%; background: #b83d2d;">
+          <span style="position: absolute; top: 100%; right: 50%; margin-top: 12px; transform: rotate(-32deg); transform-origin: right top; white-space: nowrap; font-size: 14pt;">Afrobeats</span>
+        </div>
+
+   </div>
+  </div>
+
+  <!-- Horizontal axis title -->
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 14pt; font-weight: bold; color: #8550ad;">
+      Music Genres
+    </div>
+
+  </div>
+</div>
 
 ---
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 14pt; color: #222222; line-height: 1.5;">
+    <strong>&#128161; Teacher tip: Check the math, keep the context.</strong>
+    As students interpret each graph, check that they can explain what the axes represent, read the scale, and connect a value to its meaning. Ask, “What does this number tell us about the people or artists in this dataset?” If students struggle, briefly model reading one bar or point, then have them explain another in their own words.
+  </div>
+</div>
+
 ## Lesson Vocabulary
 
 Four terms carry this lesson, click each card to see its definition:

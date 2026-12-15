@@ -1,0 +1,92 @@
+name 'self-paced-DataMakesAI-L1-ModuleRoadmap'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Module Overview
+
+## What's Included in This Module?
+
+This module has six professional learning sections. The first one, where you are now, gives you the big picture of the unit. The other five follow the unit's lessons in order, so you can complete each one right before you teach those lessons.
+
+<div style="margin: 20px 0px;">
+
+  <div style="display: flex; gap: 16px;">
+    <div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 44px;">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #4C42CF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: bold;">1</div>
+      <div style="flex: 1; width: 2px; min-height: 16px; background-color: #ACA8EA;"></div>
+    </div>
+    <div style="flex: 1; min-width: 0; padding-bottom: 20px;">
+      <div style="background-color: #E4E2F8; border-radius: 10px; padding: 12px 16px;">
+        <div style="font-size: 14px;"><strong>You're here!</strong> · Unit Overview</div>
+        <p><strong>Introduction to Data Makes AI</strong></p>
+        <p>Get the big picture of the unit: what it's about, how it's built, the role students take on, and how to get ready to teach it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px;">
+    <div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 44px;">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #FFFFFF; border: 2px solid #4C42CF; color: #4C42CF; display: flex; align-items: center; justify-content: center; font-weight: bold; box-sizing: border-box;">2</div>
+      <div style="flex: 1; width: 2px; min-height: 16px; background-color: #ACA8EA;"></div>
+    </div>
+    <div style="flex: 1; min-width: 0; padding: 0px 16px 20px 16px;">
+      <div style="font-size: 14px;">Lessons 1 to 3</div>
+      <p><strong>How Does the Model Decide?</strong></p>
+      <p>Learn how a model makes decisions by trying the same hands-on activities your students do. Practice helping students move from "the AI is broken" to asking what in the data led to the result.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px;">
+    <div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 44px;">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #FFFFFF; border: 2px solid #4C42CF; color: #4C42CF; display: flex; align-items: center; justify-content: center; font-weight: bold; box-sizing: border-box;">3</div>
+      <div style="flex: 1; width: 2px; min-height: 16px; background-color: #ACA8EA;"></div>
+    </div>
+    <div style="flex: 1; min-width: 0; padding: 0px 16px 20px 16px;">
+      <div style="font-size: 14px;">Lessons 4 to 6</div>
+      <p><strong>Data Choices Shape Models</strong></p>
+      <p>See how the examples a model learns from shape what it predicts, and why a model is only as good as its data. Try it yourself in AI Studio.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px;">
+    <div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 44px;">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #FFFFFF; border: 2px solid #4C42CF; color: #4C42CF; display: flex; align-items: center; justify-content: center; font-weight: bold; box-sizing: border-box;">4</div>
+      <div style="flex: 1; width: 2px; min-height: 16px; background-color: #ACA8EA;"></div>
+    </div>
+    <div style="flex: 1; min-width: 0; padding: 0px 16px 20px 16px;">
+      <div style="font-size: 14px;">Lessons 7 to 9</div>
+      <p><strong>Train, Test, Trace, and Iterate</strong></p>
+      <p>Build and test a model in AI Studio, follow a wrong answer back to the data that caused it, and try a fix. Meet the film industry teams featured in the unit's career videos.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px;">
+    <div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 44px;">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #FFFFFF; border: 2px solid #4C42CF; color: #4C42CF; display: flex; align-items: center; justify-content: center; font-weight: bold; box-sizing: border-box;">5</div>
+      <div style="flex: 1; width: 2px; min-height: 16px; background-color: #ACA8EA;"></div>
+    </div>
+    <div style="flex: 1; min-width: 0; padding: 0px 16px 20px 16px;">
+      <div style="font-size: 14px;">Lessons 10 and 11</div>
+      <p><strong>Accuracy and Fairness</strong></p>
+      <p>Learn why a model can be right most of the time and still be unfair to some people, and how students investigate who a model leaves out.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px;">
+    <div style="display: flex; flex-direction: column; align-items: center; flex: 0 0 44px;">
+      <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #FFFFFF; border: 2px solid #4C42CF; color: #4C42CF; display: flex; align-items: center; justify-content: center; font-weight: bold; box-sizing: border-box;">6</div>
+    </div>
+    <div style="flex: 1; min-width: 0; padding: 0px 16px 0px 16px;">
+      <div style="font-size: 14px;">Lessons 12 to 15</div>
+      <p><strong>The Data Makes AI Project</strong></p>
+      <p>Explore the final project, where students build and check a model of their own. Learn how to support students along the way and how to score their work.</p>
+    </div>
+  </div>
+
+</div>
+
+<hr aria-hidden="true" style="border: none; border-top: 1px solid #4C42CF; height: 0; margin: 24px 0px;">
+
+Take as much or as little of this module as you need, and come back to it anytime as you plan. You can share feedback on the module in its last level.
+MARKDOWN

@@ -6,8 +6,10 @@ markdown <<MARKDOWN
 ## Reading the Lab Code
 
 <div style="line-height: 2;">
-  <div style="font-size: 16px; line-height: 1.5;">Your students' Python lab uses four things they haven't met in a lesson: an import from a file the course wrote, the <code style="font-size: 16px; line-height: 1; padding: 0 4px;">abs</code> function, models written as functions, and functions passed into other functions. Step through a similar program here so none of it catches you off guard.</div>
+  <div style="font-size: 16px; line-height: 1.5;">The Python lab program includes four things: an import from a helper file, the <code style="font-size: 16px; line-height: 1; padding: 0 4px;">abs</code> function, models written as functions, and functions passed into other functions. Step through a similar program here so none of it catches you off guard.</div>
 </div>
+
+---
 
 <div style="width:100%; border-radius:10px; overflow:hidden; margin:20px 0;">
   <iframe
@@ -19,6 +21,8 @@ markdown <<MARKDOWN
     title="Code walkthrough: the import line, the loss function, abs, model functions, and passing functions into visualize_model">
   </iframe>
 </div>
+
+---
 
 <div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 18px; margin: 16px 0;">
   <div style="font-size: 16px; color: #06338D; line-height: 2;">

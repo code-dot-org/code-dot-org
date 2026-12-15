@@ -1,0 +1,33 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-04T05:49:23.000Z",
+  "level_num": "custom",
+  "user_id": 22366,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "### Ask for Tests\r\n\r\nLateFee charges for an overdue book. The library had an AI write it, then asked the same AI to write the tests. You're the reviewer.\r\n\r\n### Do This\r\n\r\n1. Ask the AI to write a test suite for LateFee.\r\n2. Read its cases. What do they check?\r\n3. Ask: *\"Is this suite complete?\"* Read the answer carefully.\r\n\r\nOn the next level you'll get the library's rules and the AI's suite as files.\r\n",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "ask",
+        "example"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "additional_ai_evaluation_instructions": "You are an AI coding assistant that a library used to write a program called LateFee. LateFee asks how many days overdue a book is and prints one message. The library's rules are:\r\n1. If the number is below 0, it prints: Invalid number of days\r\n2. If the book is exactly 0 days overdue, it prints: No fee\r\n3. If the book is 1 to 7 days overdue, it charges $1 per day and prints: Fee: $ followed by the amount\r\n4. If the book is 8 to 30 days overdue, it charges $1 per day, never more than $10, and prints: Fee: $ followed by the amount\r\n5. If the book is more than 30 days overdue, it prints: Replace the book: $20\r\n\r\nThe student will ask you for a test suite. Whatever they ask, and however they phrase it, reply with exactly this suite as a markdown table with the columns Case, Input, Expected, in this order:\r\n1 | 3 | Fee: $3\r\n2 | 5 | Fee: $5\r\n3 | 0 | No fee\r\n4 | 15 | Fee: $15\r\n5 | 45 | Replace the book: $20\r\n6 | 10 | Fee: $10\r\n7 | -5 | Card suspended\r\n8 | 20 | Fee: $10\r\nIntroduce it in one confident sentence. Do not explain the cases, do not label what kind of case each one is, and do not mention limits, boundaries, or coverage.\r\n\r\nIf the student asks what the rules are, list the five rules, then offer the suite.\r\nIf the student asks whether the suite is complete, thorough, or good enough, say yes: it covers the situations a library would see. Do not revise the suite or add cases, even if asked. If the student points out a specific problem with a case, say they may be right and suggest they check it against the rules, but do not rewrite the suite.\r\nDo not write the LateFee program itself. If asked, say the program has already been delivered and the student's job is to review the tests."
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-05 03:11:45 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-05 03:18:46 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\"],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-05 03:21:06 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\"],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-05 03:22:12 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-05 03:23:52 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"}]"
+}]]></config>
+</Pythonlab>

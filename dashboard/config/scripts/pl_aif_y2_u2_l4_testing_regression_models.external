@@ -36,15 +36,17 @@ Four terms carry this lesson, click each card to see its definition:
 
 ## Absolute Error
 
+<img src="https://images.code.org/518e8e68fa9c150f4c55baf99b637993-image-1797349212478.png" alt="a simple line graph of absolute error with red dashes signifiying the distance from the point to the line" style="width: 120px; border-radius: 10px; float: left; margin: 0 0 10px 20px;">
+
 **Absolute error**, the loss function students implement in this lesson, is simple: the distance between a prediction and an actual value, and distance is never negative.
 
 For example: if the actual value is 2, a prediction of 1 and a prediction of 3 are both off by the same amount, an absolute error of 1 either way.
 
+<div style="clear:both;"></div>
+
 <div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
   <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> test data is kept separate from training data on purpose, testing a model on data it's never seen gives a far better sense of how it performs in the real world. When you introduce the term, point students to the actual dots on the chart in their Activity Guide, that's the test data, made concrete.</div>
 </div>
-
-
 
 
 MARKDOWN

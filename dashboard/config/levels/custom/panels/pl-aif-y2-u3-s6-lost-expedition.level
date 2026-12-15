@@ -1,0 +1,48 @@
+<Panels>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 73,
+  "created_at": "2026-12-08T16:55:17.000Z",
+  "level_num": "custom",
+  "user_id": 18605,
+  "properties": {
+    "encrypted": "false",
+    "panels": [
+      {
+        "text": "## The Lost Expedition \n\nIn Lesson 11, your students become data archaeologists restoring the records of a lost expedition.\n\nClick through four steps to see what they do: \n- meet the expedition\n- study three messy logbooks\n- name what's wrong, and write a rule to fix each problem. \n\nYou'll code those rules in the next levels.",
+        "imageUrl": "https://images.code.org/5e1ba014ac9432b1d2426468c8f71897-image-1796749463232.png",
+        "key": "sp-pl-DS-pythonLab_tour-62a7ff61-8b6a-4901-8cb3-26fcd990f873",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## A Team Disappears \n\nIn 1937, the Kramer Expedition set out to survey a chain of ancient sites and was never heard from again. Their field logbooks have just been recovered. \n\nYour students act as **data scientists**, this lesson's career connection. Data scientists often say most of their time goes to getting messy data into shape, not to fancy analysis.",
+        "imageUrl": "https://images.code.org/29e09f91d57d588fabc67d08c19dde9b-image-1796749548814.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-9a9988b1-4da1-4b15-a854-a6527e5728f5",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## The Logbooks, One Question\n\nThree team members each kept a logbook:\n-the expedition lead\n- the surveyor\n- a junior recorder. \n\nYour students try to answer one question: *at which site did the expedition find the most artifacts?*\n\nGroups get about 5 minutes. Many will total one logbook and declare a winner.",
+        "imageUrl": "https://images.code.org/131084df9e22816831d38e7e792f2944-image-1796749657679.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-89603119-a691-4c0f-879c-c13c51fed4c2",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## What's Wrong With These Records\n\nStudents name concrete problems and you list them on the board to refer back to. Aim for three.\n- First, with three logbooks, it isn't clear which to trust. \n- Second, entries are missing because of water damage. \n- Third, the same site is written several ways, like \"Sun Temple\" and \"sun temple.\" \n\nThe temperatures don't match across logbooks, but the question only asks about artifacts, so students can leave them alone.",
+        "imageUrl": "https://images.code.org/aced6f4f2c2abc5a7ad9a1afcd6b7647-image-1796749755556.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-ab2bed11-2339-40e4-8591-c186aeb1746c",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## A Rule for Every Problem\n\n**Data cleaning** means fixing or removing incorrect, incomplete, or inconsistent values so a dataset can be analyzed. \n\nYour students write a rule for each problem:\n-  combine the logbooks into one source\n- don't count the missing data\n- standardize the site names. \n\nPlain English is fine, but a computer has to be able to follow it. Watch for vague rules like \"fix the names\" and rules that quietly invent data.\n\n Next, students turn these rules into Python.",
+        "imageUrl": "https://images.code.org/762e552ce6760c94024edea337ee1c63-image-1796749871460.png",
+        "key": "pl-aif-y2-u2-l7-rubric-panel-4b714273-b641-4997-b01a-3fd082636139",
+        "layout": "text-bottom-right"
+      }
+    ],
+    "name_suffix": "_2024",
+    "offer_browser_tts": "false",
+    "use_links": "false"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-08T16:55:17.319+00:00\",\"changed\":[\"cloned from \\\"pl-aif-y2-u3-s4-project-steps\\\"\"],\"cloned_from\":\"pl-aif-y2-u3-s4-project-steps\"},{\"changed_at\":\"2026-12-08 17:11:42 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"}]"
+}]]></config>
+</Panels>
