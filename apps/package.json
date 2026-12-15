@@ -318,7 +318,7 @@
     "intro.js": "^7.2.0",
     "intro.js-react": "^1.0.0",
     "isolate-react": "^2.3.0",
-    "jquery": "1.12.1",
+    "jquery": "3.5.0",
     "jquery-mask-plugin": "^1.14.16",
     "jquery-simulate": "^1.0.2",
     "jquery-ui": "^1.12.1",
