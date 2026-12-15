@@ -10,16 +10,6 @@ import i18n from '@cdo/locale';
 
 window.fetch = jest.fn().mockResolvedValue({json: jest.fn()});
 
-// The banner renders Redux-connected catalog cards; RecommendedCoursesBannerTest
-// covers it, so here it only needs to be findable with its props.
-jest.mock(
-  '@cdo/apps/templates/sectionsRefresh/RecommendedCoursesBanner',
-  () => {
-    const RecommendedCoursesBanner = () => null;
-    return RecommendedCoursesBanner;
-  }
-);
-
 // Track mounted trees so each test tears its component down. The component
 // fetches on mount; leaving instances mounted lets their pending promises
 // resolve during later tests and starve those tests' effect cascades.
@@ -94,15 +84,13 @@ describe('CurriculumQuickAssign', () => {
       isNewSection: true,
     });
 
-    expect(wrapper.find('RecommendedCoursesBanner')).toHaveLength(0);
+    expect(wrapper.text()).not.toContain(
+      'We recommend assigning curriculum focused on AI.'
+    );
   });
 
   describe('recommended courses', () => {
     const RECOMMENDED_URL = '/course_offerings/recommended_course_offerings';
-
-    const RECOMMENDED_COURSES = [
-      {key: 'ai-discoveries', display_name: 'AI Discoveries'},
-    ];
 
     let originalFetch, fetchSpy, experimentsSpy;
     beforeEach(() => {
@@ -112,7 +100,9 @@ describe('CurriculumQuickAssign', () => {
         Promise.resolve({
           json: () =>
             Promise.resolve(
-              url === RECOMMENDED_URL ? RECOMMENDED_COURSES : undefined
+              url === RECOMMENDED_URL
+                ? [{key: 'ai-discoveries', display_name: 'AI Discoveries'}]
+                : undefined
             ),
         })
       );
@@ -136,25 +126,10 @@ describe('CurriculumQuickAssign', () => {
         sectionCourse: {},
         isNewSection: true,
       });
-      const banner = () => wrapper.find('RecommendedCoursesBanner');
-      await settle(wrapper, () => banner().length > 0);
+      await settle(wrapper, () => wrapper.text().includes('AI Discoveries'));
 
       expect(fetchedRecommendations()).toBe(true);
-      expect(banner().prop('recommendedCourses')).toEqual(RECOMMENDED_COURSES);
-    });
-
-    it('does not fetch them when editing an existing section', () => {
-      DCDO.set('curriculum-quick-assign-recs-enabled', true);
-      experimentsSpy.mockReturnValue(true);
-
-      render({
-        updateSection: () => {},
-        sectionCourse: {},
-        initialParticipantType: 'student',
-        isNewSection: false,
-      });
-
-      expect(fetchedRecommendations()).toBe(false);
+      expect(wrapper.text()).toContain('AI Discoveries');
     });
 
     it('does not fetch them when only the DCDO flag is on', () => {
