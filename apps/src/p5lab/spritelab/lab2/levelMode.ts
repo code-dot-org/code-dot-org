@@ -1,4 +1,6 @@
-// level_mode, one of the older properties that levelConfigOf converts.
+// Temporary: the type and helpers of level_mode, one of the older
+// properties. Delete with levelConfig/fromFlat.ts and the level mode editor
+// (lab2/levelEditors/spritelabMode), keeping DEFAULT_IMAGE_STYLE.
 
 import {ImageSource} from './ai/images/imageCache';
 import {ImageStyle, ImageSubject, ImageType} from './ai/images/types';

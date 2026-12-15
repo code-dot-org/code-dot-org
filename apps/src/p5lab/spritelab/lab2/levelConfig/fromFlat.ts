@@ -1,3 +1,7 @@
+// Temporary: builds a level_config from a level's older properties, for a
+// level without a valid one. Delete this file once every level has a valid
+// level_config.
+
 import type {LevelMode} from '../levelMode';
 import type {SpriteLab2LevelProperties} from '../types';
 

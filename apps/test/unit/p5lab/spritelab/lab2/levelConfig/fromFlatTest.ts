@@ -1,3 +1,5 @@
+// Temporary: delete with levelConfig/fromFlat.ts.
+
 import {levelConfigFromFlat} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/fromFlat';
 import {levelTabs} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/levelTabs';
 import {parseLevelConfig} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/schema';

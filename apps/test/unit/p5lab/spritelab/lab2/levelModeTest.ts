@@ -1,3 +1,5 @@
+// Temporary: delete with levelMode.ts.
+
 import {LevelMode, tabsForMode} from '@cdo/apps/p5lab/spritelab/lab2/levelMode';
 
 describe('tabsForMode', () => {
