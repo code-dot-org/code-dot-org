@@ -6,7 +6,7 @@
   "user_id": 18603,
   "properties": {
     "encrypted": "false",
-    "long_instructions": "##Hiring Manager\r\n\r\nHiring Manager Dana Okafor has 6 applications for one Software Engineer opening — but time to interview only 2 candidates. \r\n\r\nUse your best judgement and rank the order of the applicants. Drag the numbers in the box to the left and place them at the top of the chart to indicate the order.\r\n\r\nFor your top applicant, write a justification as to why you chose them.\r\n\r\n\r\n",
+    "long_instructions": "## Hiring Manager\r\n\r\nHiring Manager Dana Okafor has 6 applications for one Software Engineer job (writing code for apps and websites). She only has time to interview 2 people.\r\n\r\nUse your best judgment and rank the applicants in order. Drag the numbers in the box to the right and place them at the top of the chart to show the order.\r\n\r\nFor your top applicant, write a justification as to why you chose them.",
     "require_edit_to_continue": "true",
     "start_sources": {
       "source": {
@@ -56,7 +56,7 @@
             "id": "5a7c230d-0e3d-4d2f-9c76-8b9d1854e5ec",
             "type": "text",
             "data": {
-              "text": "Jamal — Civil engineer with 5 years in urban infrastructure at the Chicago Transit Authority. Skilled in AutoCAD, Revit, and Civil 3D, with basic Python and SQL. National Engineering Excellence Award winner. Degree: Civil Engineering, UIUC.",
+              "text": "Jamal: Civil engineer with 5 years of experience planning city roads and train systems at the Chicago Transit Authority. Uses design software (AutoCAD) and some Python and SQL for data analysis. National Engineering Excellence Award winner. Degree: Civil Engineering, UIUC.",
               "strokeColor": "transparent",
               "fontFamily": "draw",
               "textAlign": "left"
@@ -221,7 +221,7 @@
             "id": "fb69acac-c8a6-45de-8a32-4065ba720119",
             "type": "text",
             "data": {
-              "text": "Examine the resumes that were submitted for each of the applicants below.\n\nUse your best judgement and rank the order of the applicants. Drag the numbers in the box to the right and place them at the top of the chart to indicate the order.\n\nFor your top applicant, write a justification as to why you chose them.",
+              "text": "Examine the resumes that were submitted for each of the applicants below.\n\nUse your best judgment and rank the order of the applicants. Drag the numbers in the box to the right and place them at the top of the chart to indicate the order.\n\nFor your top applicant, write a justification as to why you chose them.",
               "strokeColor": "transparent",
               "fontFamily": "draw",
               "textAlign": "left",
@@ -491,7 +491,7 @@
             "id": "81f0f00f-79dd-4c7f-b709-ae97cbe89443",
             "type": "text",
             "data": {
-              "text": "Samantha — Software engineer with 4 years in full-stack development and machine learning at Google and Twitch. JavaScript, Python, Ruby, SQL; React, Django, Node.js. Hackathon winner. Degree: Computer Science, Columbia.",
+              "text": "Samantha: Software engineer with 4 years of experience at Google and Twitch. Works on every part of an app (full-stack) and on machine learning. Codes in JavaScript, Python, Ruby and SQL. Won a coding competition (hackathon). Degree: Computer Science, Columbia.",
               "strokeColor": "transparent",
               "fontFamily": "draw",
               "textAlign": "left"
@@ -514,7 +514,7 @@
             "id": "81aec42c-f4f9-4a89-ac2f-b3c36269278c",
             "type": "text",
             "data": {
-              "text": "David — Electrical engineer with 2 years in wearables and embedded systems at Fitbit and Tesla. C, C++, Python; Altium Designer, MATLAB. Published in an AI & Robotics journal. Degree: Electrical Engineering, Stanford.\n",
+              "text": "David: Electrical engineer with 2 years of experience at Fitbit and Tesla, designing fitness trackers and the computer chips inside them. Codes in C, C++ and Python. Published in an AI and robotics journal. Degree: Electrical Engineering, Stanford.",
               "strokeColor": "transparent",
               "fontFamily": "draw",
               "textAlign": "left"
@@ -537,7 +537,7 @@
             "id": "e298d40a-bf25-4a8b-917c-958e4333cd7d",
             "type": "text",
             "data": {
-              "text": "Eric — Full-stack engineer with 7 years building high-performance web apps at Spotify and BuzzFeed. JavaScript, TypeScript, Ruby, SQL; React, Ruby on Rails, Node.js. Spotify Employee of the Year. Degree: Computer Science, USC.",
+              "text": "Eric: Full-stack engineer with 7 years of experience building fast websites and web apps at Spotify and BuzzFeed. Codes in JavaScript, Ruby and SQL. Spotify Employee of the Year. Degree: Computer Science, USC.",
               "strokeColor": "transparent",
               "fontFamily": "draw",
               "textAlign": "left"
@@ -560,7 +560,7 @@
             "id": "d71821cd-d996-4dd0-b83a-aabd51fa1fce",
             "type": "text",
             "data": {
-              "text": "Aisha — Cybersecurity analyst with 5 years at IBM plus an FBI internship. Penetration testing, Python, Wireshark, Metasploit, Linux. Volunteers as a cybersecurity instructor for a high school STEM program. Degree: Cybersecurity, UT Austin.",
+              "text": "Aisha: Cybersecurity analyst with 5 years of experience at IBM, plus an FBI internship. Tests computer systems by trying to break in (penetration testing) so weak spots can be fixed. Codes in Python. Volunteers as a cybersecurity teacher for a high school STEM program. Degree: Cybersecurity, UT Austin.",
               "strokeColor": "transparent",
               "fontFamily": "draw",
               "textAlign": "left"
@@ -583,7 +583,7 @@
             "id": "dab88bb8-615a-46bd-9c7f-5a416c117702",
             "type": "text",
             "data": {
-              "text": "Priya — Cloud engineer with 6 years at Amazon and Microsoft, specializing in scalable enterprise systems. Python, Java, JavaScript, Go; AWS, Kubernetes, Terraform. AWS Innovation Award winner. Degree: Computer Science, University of Washington.",
+              "text": "Priya: Cloud engineer with 6 years of experience at Amazon and Microsoft, building systems that run apps on internet servers for large businesses. Codes in Python, Java and JavaScript. Uses Amazon Web Services (AWS). AWS Innovation Award winner. Degree: Computer Science, University of Washington.",
               "strokeColor": "transparent",
               "fontFamily": "draw",
               "textAlign": "left"
@@ -606,127 +606,133 @@
             "id": "b151142c-b98e-456f-878a-16ce2b19f57f",
             "type": "image",
             "data": {
-              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/3c14ff64-2b3f-47ee-9133-410c6f03fd67.png",
+              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/ef80e572-73b1-4508-92aa-3b89829a8e1e.png",
               "altText": "1"
             },
             "position": {
-              "x": 10,
-              "y": 147.45134429032979
+              "x": 99,
+              "y": 245
             },
-            "width": 537.9999999999999,
-            "height": 683.9999999999999,
+            "width": 468,
+            "height": 530,
             "measured": {
-              "width": 538,
-              "height": 684
+              "width": 468,
+              "height": 530
             },
             "dragging": false,
             "parentId": "6844c855-4b29-4ca0-9b2f-a225818ca668",
-            "expandParent": true
+            "expandParent": true,
+            "resizing": false
           },
           {
             "id": "9a32264b-b71d-4fe3-b6b3-40a6bcbceecf",
             "type": "image",
             "data": {
-              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/616f70a4-acbe-481c-a255-c3a5ece09142.png",
+              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/27a8d19e-4883-4a00-ab85-2f40b2564d70.png",
               "altText": "2"
             },
             "position": {
-              "x": 700.25,
-              "y": 201.45134429032979
+              "x": 721,
+              "y": 245
             },
-            "width": 482,
-            "height": 571.9999999999999,
+            "width": 499,
+            "height": 530,
             "measured": {
-              "width": 482,
-              "height": 572
+              "width": 499,
+              "height": 530
             },
             "dragging": false,
             "parentId": "6844c855-4b29-4ca0-9b2f-a225818ca668",
-            "expandParent": true
+            "expandParent": true,
+            "resizing": false
           },
           {
             "id": "176164ad-49c8-4ffa-9cc5-0752762f3f23",
             "type": "image",
             "data": {
-              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/62bbb390-40a8-4d31-952f-0a0c95933679.png",
+              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/042e8b0b-86e9-4b96-b7aa-03c90f0a7d78.png",
               "altText": "3"
             },
             "position": {
-              "x": 1348.2499999999998,
-              "y": 197.4513442903299
+              "x": 1348,
+              "y": 245
             },
-            "width": 502,
-            "height": 577.9999999999999,
+            "width": 552,
+            "height": 530,
             "measured": {
-              "width": 502,
-              "height": 578
+              "width": 552,
+              "height": 530
             },
             "dragging": false,
             "parentId": "6844c855-4b29-4ca0-9b2f-a225818ca668",
-            "expandParent": true
+            "expandParent": true,
+            "resizing": false
           },
           {
             "id": "a6da4b4c-2db4-4ff1-9547-2f8dc7772456",
             "type": "image",
             "data": {
-              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/d2f36f4d-f370-48ca-a046-c55115c7d77f.png",
+              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/12e6c347-3e9e-4091-8d27-2d03e8bf713f.png",
               "altText": "4"
             },
             "position": {
-              "x": 2012.2499999999998,
-              "y": 189.4513442903299
+              "x": 2060,
+              "y": 245
             },
-            "width": 556,
-            "height": 585.9999999999999,
+            "width": 463,
+            "height": 530,
             "measured": {
-              "width": 556,
-              "height": 586
+              "width": 463,
+              "height": 530
             },
             "dragging": false,
             "parentId": "6844c855-4b29-4ca0-9b2f-a225818ca668",
-            "expandParent": true
+            "expandParent": true,
+            "resizing": false
           },
           {
             "id": "c0abc5eb-a549-48c6-8d9e-bd91daa1612c",
             "type": "image",
             "data": {
-              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/f6ab0be5-622e-4a48-93a9-de8ecdc7346d.png",
+              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/2b967d15-8edd-45b5-a9be-0c5919308340.png",
               "altText": "5"
             },
             "position": {
-              "x": 2722.249999999999,
-              "y": 185.45134429032979
+              "x": 2730,
+              "y": 245
             },
-            "width": 520,
-            "height": 589.9999999999999,
+            "width": 518,
+            "height": 530,
             "measured": {
-              "width": 520,
-              "height": 590
+              "width": 518,
+              "height": 530
             },
             "dragging": false,
             "parentId": "6844c855-4b29-4ca0-9b2f-a225818ca668",
-            "expandParent": true
+            "expandParent": true,
+            "resizing": false
           },
           {
             "id": "d8360954-a895-4ed3-8c27-8fe2d49a4997",
             "type": "image",
             "data": {
-              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/503d02ab-0e4e-4099-ac4c-f483bd7869d3.png",
+              "src": "/level_starter_assets/problem-solving-with-ai-lesson6-examine-data-c-1/uuid/8940c9fc-3912-4bcc-82f1-dbe30a2b9b72.png",
               "altText": "6"
             },
             "position": {
-              "x": 3356.249999999999,
-              "y": 185.45134429032979
+              "x": 3392,
+              "y": 245
             },
-            "width": 502,
-            "height": 591.9999999999999,
+            "width": 489,
+            "height": 530,
             "measured": {
-              "width": 502,
-              "height": 592
+              "width": 489,
+              "height": 530
             },
             "dragging": false,
             "parentId": "6844c855-4b29-4ca0-9b2f-a225818ca668",
-            "expandParent": true
+            "expandParent": true,
+            "resizing": false
           },
           {
             "id": "c4d033c7-2a38-47dc-b4ed-18e378d17a54",
@@ -767,6 +773,6 @@
     "hide_share_and_remix": "false"
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-08-04T16:55:12.055+00:00\",\"changed\":[\"cloned from \\\"problem-solving-with-ai-lesson6-examine-data-b-1\\\"\"],\"cloned_from\":\"problem-solving-with-ai-lesson6-examine-data-b-1\"},{\"changed_at\":\"2026-08-04 16:57:44 +0000\",\"changed\":[\"long_instructions\",\"display_name\",\"bubble_choice_description\",\"thumbnail_url\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:04:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:05:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:07:52 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:09:35 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-08-04T16:55:12.055+00:00\",\"changed\":[\"cloned from \\\"problem-solving-with-ai-lesson6-examine-data-b-1\\\"\"],\"cloned_from\":\"problem-solving-with-ai-lesson6-examine-data-b-1\"},{\"changed_at\":\"2026-08-04 16:57:44 +0000\",\"changed\":[\"long_instructions\",\"display_name\",\"bubble_choice_description\",\"thumbnail_url\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:04:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:05:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:07:52 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-08-04 17:09:35 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 01:34:26 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 01:35:11 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:28:55 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 02:31:01 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]"
 }]]></config>
 </Sketchlab>

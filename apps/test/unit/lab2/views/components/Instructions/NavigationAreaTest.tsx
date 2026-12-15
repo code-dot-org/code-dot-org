@@ -6,6 +6,7 @@ import {Provider} from 'react-redux';
 import {Store} from 'redux';
 
 import lab, {setValidationState} from '@cdo/apps/lab2/lab2Redux';
+import lab2I18n from '@cdo/apps/lab2/locale';
 import continueOrFinishLesson from '@cdo/apps/lab2/progress/continueOrFinishLesson';
 import lab2Project, {
   setViewingAiTutorVersion,
@@ -224,8 +225,8 @@ describe('NavigationArea', () => {
       );
     });
 
-    it("follows the host's gate instead of the level's rules", () => {
-      // Validation unsatisfied would disable Continue without a host.
+    it("replaces the level's gate with the host's when the host gives one", () => {
+      // Validation unsatisfied would disable Continue on the level's own.
       store.dispatch(
         setValidationState({
           hasConditions: true,
@@ -251,6 +252,70 @@ describe('NavigationArea', () => {
       expect(button).toHaveAttribute('data-tooltip', 'Check your work first');
     });
 
+    it("leaves the level's gate in place when the host gives none", () => {
+      const {unmount} = renderWithHost(
+        {label: 'Next step', onContinue: jest.fn()},
+        {objectivesDone: false}
+      );
+      const blocked = screen.getByRole('button');
+      expect(blocked).toHaveAttribute('data-disabled', 'true');
+      expect(blocked).toHaveAttribute(
+        'data-tooltip',
+        lab2I18n.toContinueObjectives()
+      );
+      unmount();
+
+      renderWithHost(
+        {label: 'Next step', onContinue: jest.fn()},
+        {objectivesDone: true}
+      );
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'false'
+      );
+    });
+
+    it("relaxes the edit rule on the host's word, not the lesson's record", () => {
+      // The lesson's record names the host's level, so it is ignored.
+      mockGetCurrentLevel.mockReturnValue({
+        id: '1',
+        levelNumber: 1,
+        status: LevelStatus.perfect,
+      });
+      const props = {
+        levelProperties: makeLevelProperties({requireEditToContinue: true}),
+        hasEdited: false,
+      };
+      const {unmount} = renderWithHost({onContinue: jest.fn()}, props);
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'true'
+      );
+      unmount();
+
+      renderWithHost({completedBefore: true, onContinue: jest.fn()}, props);
+      expect(screen.getByRole('button')).toHaveAttribute(
+        'data-disabled',
+        'false'
+      );
+    });
+
+    it("takes the host's word on whether a level follows", () => {
+      // The lesson says a level follows; the host says this is the end.
+      const {unmount} = renderWithHost({hasNextLevel: false});
+      expect(screen.getByRole('button')).toHaveTextContent(commonI18n.finish());
+      unmount();
+
+      mockGetNextLevel.mockReturnValue(undefined);
+      renderWithHost({hasNextLevel: true}, {objectivesDone: false});
+      const button = screen.getByRole('button');
+      expect(button).toHaveTextContent(commonI18n.continue());
+      expect(button).toHaveAttribute(
+        'data-tooltip',
+        lab2I18n.toContinueObjectives()
+      );
+    });
+
     it("shows the host's end icon, or the lesson's own without one", () => {
       const {unmount} = renderWithHost({
         enabled: true,
@@ -273,6 +338,14 @@ describe('NavigationArea', () => {
 
       expect(hostContinue).toHaveBeenCalledTimes(1);
       expect(continueOrFinishLesson).not.toHaveBeenCalled();
+    });
+
+    it('continues the lesson when the host gives no action', () => {
+      renderWithHost({label: 'Onward'});
+
+      fireEvent.click(screen.getByRole('button'));
+
+      expect(continueOrFinishLesson).toHaveBeenCalledTimes(1);
     });
 
     it('leaves a submittable level to its Submit button', () => {

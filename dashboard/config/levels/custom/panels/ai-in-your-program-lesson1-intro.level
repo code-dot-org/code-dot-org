@@ -1,0 +1,35 @@
+<Panels>
+  <config><![CDATA[{
+  "game_id": 73,
+  "created_at": "2026-12-09T21:11:12.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "offer_browser_tts": "false",
+    "use_links": "false",
+    "panels": [
+      {
+        "key": "intro-1",
+        "text": "###What's behind the door?\n\nEvery character here was made with code.",
+        "imageUrl": "https://images.code.org/ddc80f6bd172dc50285112ffeb33cc48-L1-intro-1.png",
+        "layout": "text-top-center"
+      },
+      {
+        "key": "intro-2",
+        "text": "###A character needs a picture.\n\nYou choose words that describe it. An AI model generates the picture.",
+        "imageUrl": "https://images.code.org/b6c778e879bf41ea8973baa2d4c16db2-L1-intro-2.png",
+        "layout": "text-top-center"
+      },
+      {
+        "key": "intro-3",
+        "text": "###Today, find out:\n\n- How to give a character a **picture**\n- How to make it **talk**\n- Where a character's **words** come from",
+        "imageUrl": "https://images.code.org/3d3a8a99a95ac99a7783f96944965c04-L1-intro-3.png",
+        "layout": "text-top-center"
+      }
+    ]
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-09 21:11:22 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 22:48:12 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:02:43 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]"
+}]]></config>
+</Panels>

@@ -45,6 +45,9 @@ function problemsIn({id, rowCount}: StoredEntry): string[] {
   if (metadata.name !== id) {
     problems.push(`${id}: the metadata name is "${metadata.name}"`);
   }
+  if (metadata.card?.constructor !== Object) {
+    problems.push(`${id}: the metadata card is not an object`);
+  }
   return problems;
 }
 

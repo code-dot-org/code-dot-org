@@ -6,6 +6,7 @@ class ProjectCommitsControllerTest < ActionController::TestCase
     sign_in student
 
     @controller.expects(:get_storage_id_and_project_id).with("abcdef").returns([123, 654])
+    @controller.expects(:user_id_for_storage_id).with(123).returns(student.id)
     assert_creates(ProjectCommit) do
       post :create, params: {storage_id: 'abcdef', version_id: 'fghj', comment: 'This is a comment'}
     end
@@ -14,12 +15,26 @@ class ProjectCommitsControllerTest < ActionController::TestCase
     assert_equal 'This is a comment', project_commit.comment
   end
 
+  test "cannot create project commit on another user's project" do
+    owner = create(:student)
+    viewer = create(:student)
+    sign_in viewer
+
+    @controller.expects(:get_storage_id_and_project_id).with("abcdef").returns([123, 654])
+    @controller.expects(:user_id_for_storage_id).with(123).returns(owner.id)
+    assert_does_not_create(ProjectCommit) do
+      post :create, params: {storage_id: 'abcdef', version_id: 'fghj', comment: 'Not my project'}
+    end
+    assert_response :forbidden
+  end
+
   test "duplicate project commit submission preserves original comment" do
     student = create(:student)
     sign_in student
 
     # Create the first commit.
     @controller.expects(:get_storage_id_and_project_id).with("abcdef").returns([123, 654]).twice
+    @controller.expects(:user_id_for_storage_id).with(123).returns(student.id).twice
     post :create, params: {storage_id: 'abcdef', version_id: 'version123', comment: 'Original comment'}
 
     # Verify it was created.
@@ -45,6 +60,7 @@ class ProjectCommitsControllerTest < ActionController::TestCase
 
     # Create the first commit.
     @controller.expects(:get_storage_id_and_project_id).with("abcdef").returns([123, 654]).twice
+    @controller.expects(:user_id_for_storage_id).with(123).returns(student.id).twice
     post :create, params: {storage_id: 'abcdef', version_id: 'version456', comment: 'First comment'}
 
     # Attempt to create a duplicate - expect Honeybadger notification

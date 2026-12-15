@@ -1,0 +1,28 @@
+<FreeResponse>
+  <config><![CDATA[{
+  "game_id": 52,
+  "created_at": "2026-12-03T22:56:38.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "title": "Check for Understanding",
+    "long_instructions": "## Check for Understanding\r\n\r\nGoal: Explain which code makes each sprite talk.\r\n\r\n<img src=\"https://images.code.org/bda1a8c8b8738d9fe1a9f7e6151b2f99-L1-check-for-understanding-code.png\" alt=\"Code for two sprites. When the dog is clicked, it says Hello!. When the penguin is clicked, ask AI asks for one name for a new pet. When AI answer is answered, the penguin says AI answer.\" width=\"440\">\r\n\r\nA student made this program. They clicked each sprite several times.\r\n- The dog said \"Hello!\" every time.\r\n- The penguin said a pet name. The name can change from one try to the next: \"Max,\" then \"Pickles,\" then \"Captain Fluff.\"\r\n\r\n**Which code causes what?** Explain where each sprite's words come from and what starts each sprite talking.\r\n\r\nStuck? Start with: \"The dog says Hello because… The penguin says new names because… Each sprite starts talking when…\"",
+    "stay_on_level_after_submit": "false",
+    "submittable": "false",
+    "allow_multiple_attempts": "false",
+    "height": "150",
+    "encrypted_solution": "xpxXZYgTUJpkBIXACechyNrohbbAwxlSiyAp5EvAR9sFwaWUdd/BQq5gWb0i\n4HSCw3P+ftg7ZCczpr8m9Zv48MH2+V/xChfIEFAkhUALwczdvjdLqjGFSMwK\nZ9Ifm5WUeWXtscGU18hqrU2l1luRGCjqxxiDaLasx9N7If5mmDlbIBhkA95X\nvs8sRhk8p0BhJt5r8qF9zGOSul6Bm4mWqch/LTc/IxM39DYSmiqxvfqAhqCz\n3ToWchQrgVCqypn9iS2Jb2ga5mSLHSTYquFhllCtwKrwCxYzXp+lb06P0pB1\nw0wYCPUxKV9f1SmsEOE88kbUYH6zMR6LwiMhDUxz5YGTxUy7xxG/ID4v3SPI\njfaLUBNSQOskMK6EZI1AZxYs/Ahtb3df+NsUPXkQgUoHsJhBbyVSfqn1MKGx\nwvzwgpJLbNk9u2yYSeyJXNM/nu3eFIh6c/3mKf1C8wNBqqzeCWZGA3hZLD/P\njoSNQv4SJFYy+DpmKy4nwDgVVogZpq5U+7+H9b75/H6YbYt+3Q7aBo5whZCt\nPPBWUrCIz+Vegu0xjyXYdXbreGi+eATYuL/Li0x8MkQVsHvKRIMbqnMJ2oYL\nRSK3EasKQapHTGTp6LTqB/MJGtSjMBYRWtlDJnhLAyggok77jCeZ7BlE6v/7\npogRFwZ8bOKXjTSGCoPlF5tM3NqO6Bcxj4HhH0adauhFJKdfnRd5q/nlU6nf\nY50niGKjW6ZFwPxylhGffEBEnLfYo0cpBbQIEyli0lsn3itjFvsuQHEpyJLM\nMlS4HE96p+NXN16T2ShpQNino3R5x42A0A8g5bbUL/NZ+UvbwwEjQQ5rbA6q\n3mRqpAaZamMq9zuCe1gIJuxM6de7R0w+ntojUZxclNG+Ui9cR1NUBPDLFE+7\nYkTcnAGhHdnFm3614IQBOwEj9dllCfIMMpg1kbBtSD/iCpV4kyPv0eTdi66H\nlcS19K4+1IfNyU/yuNuJnij+xxhzcyGZhljZzwIXXPM=\n",
+    "allow_user_uploads": "false",
+    "peer_reviewable": "false",
+    "optional": "false",
+    "skip_dialog": true,
+    "skip_sound": true,
+    "solution": "**Strong response:** \"The dog says Hello! because its say block has the words a programmer typed. The penguin says new names because the ask AI block sends words to an AI model, and the model generates a name. Both sprites start talking when they're clicked.\"\n\n**Rubric (C1, 0–3)**\n- 0: No source, or \"the computer\" for both.\n- 1: Names \"the AI\" or \"the internet\" for the new words, without naming a block or the typed words.\n- 2: Names the say block (typed words) for the dog and the ask AI block or an AI model for the penguin.\n- 3: As in 2, and says what starts both sprites talking (the click, an event) or why the penguin's words change: the ask AI block sends words to an AI model, and the name can change from one try to the next."
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-04 12:55:28 +0000\",\"changed\":[\"long_instructions\",\"encrypted_solution\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 18:54:49 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 04:08:10 +0000\",\"changed\":[\"title\",\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 04:11:11 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 04:11:23 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 04:11:44 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 04:11:59 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 04:12:05 +0000\",\"changed\":[\"encrypted_solution\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 04:13:45 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 20:59:45 +0000\",\"changed\":[\"solution\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+</FreeResponse>

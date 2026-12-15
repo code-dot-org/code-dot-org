@@ -13,7 +13,7 @@ They learn to read and describe data, build both regression and classification m
   <h2>Students will:</h2>
   <ul style="list-style-type: disc; padding-left: 20px; font-size: 16px;">
     <li>Explain what machine learning is and how it differs from logic-based AI, then use probability to reason about uncertainty.</li><br>
-    <li>Read and interpret data, categorical vs. numerical, correlation, outliers, to decide whether a problem calls for regression or classification.</li><br>
+    <li>Read and interpret data, understand the differences between categorical and numerical data, calculate correlations, and identify outliers.</li><br>
     <li>Build and test both regression and classification models, using loss, accuracy, recall, and precision to judge what makes one model better than another.</li><br>
     <li>Evaluate how biased or representative data, and feature selection, shape what a model can actually learn.</li><br>
     <li>Evaluate the real-world fairness, safety, and accountability of a machine learning model, then build and test one of their own in the unit's capstone project.</li>
