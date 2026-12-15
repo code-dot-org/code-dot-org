@@ -293,10 +293,10 @@ export const lostBall = () =>
 const WALL_ACTOR = actorDocument({
   name: 'Wall',
   sprite: 'wall.png',
-  traits: ['Solid Bodies#SolidTrait'],
+  traits: ['Solid#SolidTrait'],
   values: [
     {
-      setter: 'world_set_SolidBodies_BouncinessProperty',
+      setter: 'world_set_Solid_BouncinessProperty',
       type: 'number',
       value: 1,
     },
@@ -310,10 +310,10 @@ const WALL_ACTOR = actorDocument({
 const BRICK_ACTOR = actorDocument({
   name: 'Brick',
   sprite: 'box.png',
-  traits: ['Solid Bodies#SolidTrait', 'Collection#CanBeCollectedTrait'],
+  traits: ['Solid#SolidTrait', 'Collection#CanBeCollectedTrait'],
   values: [
     {
-      setter: 'world_set_SolidBodies_BouncinessProperty',
+      setter: 'world_set_Solid_BouncinessProperty',
       type: 'number',
       value: 1,
     },
@@ -328,12 +328,12 @@ const PADDLE_ACTOR = actorDocument({
     'Arrow Keys#MovesAcrossTrait',
     'Input#TakesKeyboardInputTrait',
     // Solid, so the ball comes off it rather than through it.
-    'Solid Bodies#SolidTrait',
+    'Solid#SolidTrait',
   ],
   values: [
     // The surface's dial again: without it the ball dies on the paddle.
     {
-      setter: 'world_set_SolidBodies_BouncinessProperty',
+      setter: 'world_set_Solid_BouncinessProperty',
       type: 'number',
       value: 1,
     },
@@ -489,6 +489,12 @@ export const BREAKOUT_SUPPORT_FILES: ProjectSpec['files'] = {
     name: 'solid.rule',
     language: 'rule',
     contents: referenceToStock('solid'),
+    folderId: 'rules',
+  },
+  isSolidRuleFile: {
+    name: 'isSolid.rule',
+    language: 'rule',
+    contents: referenceToStock('isSolid'),
     folderId: 'rules',
   },
   collectRuleFile: {

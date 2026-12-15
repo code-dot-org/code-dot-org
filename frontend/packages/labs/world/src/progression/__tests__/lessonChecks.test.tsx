@@ -1416,7 +1416,7 @@ describe('the collision lesson’s check', () => {
 
   it('accepts one stopped by a Wall that says it is solid', async () => {
     const solved = editing(lesson.source, GAME, contents =>
-      electing(contents, 'Solid Bodies#SolidTrait', 'Wall'),
+      electing(contents, 'Solid#SolidTrait', 'Wall'),
     );
     const {passes, result} = await check('logic/collision', solved);
     expect(result.error).toBeUndefined();
@@ -3412,7 +3412,7 @@ describe('the bounce lesson’s check', () => {
     editing(lesson.source, GAME, contents => {
       const workspace = JSON.parse(contents) as {blocks: {blocks: Row[]}};
       under(actorIn(workspace, 'Wall'), {
-        type: 'world_set_SolidBodies_BouncinessProperty',
+        type: 'world_set_Solid_BouncinessProperty',
         inputs: {
           ACTOR: {block: {type: 'world_this_actor'}},
           VALUE: {shadow: {type: 'math_number', fields: {NUM: amount}}},
@@ -4291,7 +4291,7 @@ describe('the grid lesson’s check', () => {
       if (walls) {
         under(actorIn(workspace, 'Wall'), {
           type: 'world_use_trait',
-          fields: {TRAIT: 'Grid#FillsATileTrait'},
+          fields: {TRAIT: 'Solid#SolidTrait'},
         });
       }
       // A hat per arrow, each asking the rule for one step.

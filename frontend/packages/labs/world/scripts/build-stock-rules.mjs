@@ -44,6 +44,7 @@ const RULES = [
   'teleport',
   'switches',
   'digging',
+  'isSolid',
   'solid',
   'wrap',
   'bounds',

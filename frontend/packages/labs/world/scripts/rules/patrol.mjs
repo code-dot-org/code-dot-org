@@ -82,6 +82,8 @@ yours to set.`,
 // knows about either.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 
 /**
  * One direction's worth of patrol.

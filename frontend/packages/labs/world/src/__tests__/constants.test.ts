@@ -104,7 +104,7 @@ describe('the starter project', () => {
     // forever, no "Solid" and it is held up by nothing.
     const ground = starterFile('ground').contents;
     expect(ground).toContain('Gravity#ActsAsGroundTrait');
-    expect(ground).toContain('Solid Bodies#SolidTrait');
+    expect(ground).toContain('Solid#SolidTrait');
   });
 
   it('wires collecting across all four of the places it takes', () => {

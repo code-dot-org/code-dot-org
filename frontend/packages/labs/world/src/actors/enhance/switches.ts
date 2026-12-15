@@ -30,7 +30,7 @@ import {
 const SWITCH = 'Switches#IsASwitchTrait';
 const WALL = 'Switches#IsASwitchedWallTrait';
 const FLIPS = 'Switches#FlipsSwitchesTrait';
-const SOLID = 'Solid Bodies#SolidTrait';
+const SOLID = 'Solid#SolidTrait';
 const BY_KEY = 'world_set_Switches_WorkedByAKeyProperty';
 
 const BY_KEY_VALUE: ActorValue = {setter: BY_KEY, type: 'boolean', value: true};

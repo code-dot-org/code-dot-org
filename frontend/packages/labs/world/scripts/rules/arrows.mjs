@@ -60,6 +60,8 @@ anywhere.`,
 // to be split the first time anybody wanted a slow climb.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 
 const across = rule
   .trait('Moves Across')

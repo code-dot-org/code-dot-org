@@ -1962,7 +1962,7 @@ const jetpack: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
       ],
       handlers: [
@@ -2054,7 +2054,7 @@ const ladders: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         {
           id: 'ledge',
@@ -2180,7 +2180,7 @@ const surfaces: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         // The three below are the SAME actor as Ground, three times, with
         // three pictures — which is the lesson standing still: a floor that
@@ -2189,19 +2189,19 @@ const surfaces: WorldScenario = {
           id: 'belt',
           name: 'Belt',
           sprite: 'conveyor.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         {
           id: 'sludge',
           name: 'Sludge',
           sprite: 'sludge.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         {
           id: 'ice',
           name: 'Ice',
           sprite: 'ice.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
       ],
     }),
@@ -2303,7 +2303,7 @@ const pads: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         // TWO PADS, BOTH REAL, AND NO TWO ON A CHANNEL. Everything about them
         // works: they are pads, the Hero uses pads, the key is wired. What is
@@ -2390,7 +2390,7 @@ these two are different colors.
 const switchedWall = (color: string): ActorSpec => ({
   id: 'wall',
   name: 'Wall',
-  traits: ['Switches#IsASwitchedWallTrait', 'Solid Bodies#SolidTrait'],
+  traits: ['Switches#IsASwitchedWallTrait', 'Solid#SolidTrait'],
   values: [
     {
       setter: 'world_set_Channels_ChannelProperty',
@@ -2461,7 +2461,7 @@ const walls: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         // A REAL SWITCH, already wired, already pressed every time you walk
         // over it. What it is not is on the same channel as the wall.
@@ -2597,7 +2597,7 @@ const digging: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         // ORDINARY FLOOR, so far. Solid, holds you up, and has never heard of
         // a shovel.
@@ -2605,7 +2605,7 @@ const digging: WorldScenario = {
           id: 'soil',
           name: 'Soil',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
       ],
     }),
@@ -2689,7 +2689,7 @@ const enemies: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         {
           id: 'ball',
@@ -2813,7 +2813,7 @@ const hunter: WorldScenario = {
           // through the upper floor to reach you. Solid gives the room walls,
           // so the only way up is the hole the ladder is in.
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         {
           id: 'ladder',
@@ -2835,7 +2835,7 @@ const hunter: WorldScenario = {
           sprite: 'robot.png',
           traits: [
             'Gravity#AffectedByGravityTrait',
-            'Solid Bodies#SolidTrait',
+            'Solid#SolidTrait',
             'Climbing#ClimbsTrait',
             // The scene's edge stops it, which is a robot that got nowhere,
             // which is a moment to decide something. Two rules that have
@@ -2954,7 +2954,7 @@ const flier: WorldScenario = {
           id: 'ground',
           name: 'Ground',
           sprite: 'ground.png',
-          traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
         },
         {
           id: 'bat',
@@ -3123,14 +3123,14 @@ const hazards: WorldScenario = {
             'Collisions#CanCollideTrait',
             // Solid, so walking into the Spike is LEANING on it rather than
             // passing through it.
-            'Solid Bodies#SolidTrait',
+            'Solid#SolidTrait',
           ],
         },
         {
           id: 'spike',
           name: 'Spike',
           sprite: 'spike.png',
-          traits: ['Collisions#CanCollideTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Collisions#CanCollideTrait', 'Solid#SolidTrait'],
         },
         {
           id: 'ground',
@@ -3316,14 +3316,14 @@ const bounce: WorldScenario = {
           traits: [
             'Physics#CanMoveTrait',
             'Collisions#CanCollideTrait',
-            'Solid Bodies#SolidTrait',
+            'Solid#SolidTrait',
           ],
         },
         {
           id: 'wall',
           name: 'Wall',
           sprite: 'ground.png',
-          traits: ['Collisions#CanCollideTrait', 'Solid Bodies#SolidTrait'],
+          traits: ['Collisions#CanCollideTrait', 'Solid#SolidTrait'],
         },
       ],
     }),
@@ -4573,7 +4573,7 @@ idea from moving.
    ⟨this actor⟩**, and the same for the other three.
 3. Run it. One tile per press, and it lands on the square rather than between
    two.
-4. Give the Wall **Fills a Tile** and walk into one. Nothing
+4. Give the Wall **Solid** and walk into one. Nothing
    happens — a step into an occupied tile is not a step that fails halfway, it
    is a step that never starts.
 `.trim(),
@@ -4611,13 +4611,13 @@ const push: WorldScenario = {
           id: 'crate',
           name: 'Crate',
           sprite: 'box.png',
-          traits: ['Grid#FillsATileTrait'],
+          traits: ['Solid#SolidTrait'],
         },
         {
           id: 'wall',
           name: 'Wall',
           sprite: 'ground.png',
-          traits: ['Grid#FillsATileTrait'],
+          traits: ['Solid#SolidTrait'],
         },
       ],
       handlers: [
@@ -5303,7 +5303,7 @@ const movingGround: WorldScenario = {
           traits: [
             'Patrol#PatrolsAcrossTrait',
             'Gravity#ActsAsGroundTrait',
-            'Solid Bodies#SolidTrait',
+            'Solid#SolidTrait',
             'Collisions#CanCollideTrait',
           ],
         },
@@ -5387,7 +5387,7 @@ const goal: WorldScenario = {
           name: 'Crate',
           sprite: 'box.png',
           traits: [
-            'Grid#FillsATileTrait',
+            'Solid#SolidTrait',
             'Grid#CanBePushedTrait',
             'Collisions#CanCollideTrait',
           ],
@@ -5416,7 +5416,7 @@ const goal: WorldScenario = {
           id: 'wall',
           name: 'Wall',
           sprite: 'ground.png',
-          traits: ['Grid#FillsATileTrait'],
+          traits: ['Solid#SolidTrait'],
         },
       ],
       handlers: [
@@ -5621,7 +5621,7 @@ const keys: WorldScenario = {
           id: 'door',
           name: 'Door',
           sprite: 'door.png',
-          traits: ['Solid Bodies#SolidTrait'],
+          traits: ['Solid#SolidTrait', 'Collisions#CanCollideTrait'],
         },
       ],
     }),
@@ -6061,7 +6061,7 @@ const turns: WorldScenario = {
           id: 'wall',
           name: 'Wall',
           sprite: 'ground.png',
-          traits: ['Grid#FillsATileTrait'],
+          traits: ['Solid#SolidTrait'],
         },
       ],
       handlers: [
@@ -6136,7 +6136,7 @@ const undo: WorldScenario = {
           id: 'crate',
           name: 'Crate',
           sprite: 'box.png',
-          traits: ['Grid#FillsATileTrait', 'Grid#CanBePushedTrait'],
+          traits: ['Solid#SolidTrait', 'Grid#CanBePushedTrait'],
         },
         {
           // Paint on the floor: where the Crate is meant to end up, and
@@ -6149,7 +6149,7 @@ const undo: WorldScenario = {
           id: 'wall',
           name: 'Wall',
           sprite: 'ground.png',
-          traits: ['Grid#FillsATileTrait'],
+          traits: ['Solid#SolidTrait'],
         },
       ],
       handlers: [

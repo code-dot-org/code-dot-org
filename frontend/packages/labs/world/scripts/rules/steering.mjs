@@ -84,6 +84,8 @@ a room with walls, Path is the smarter cousin.`,
 // in this rule, and once it landed the block was four lines.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 rule.uses('Collisions');
 
 const chases = rule

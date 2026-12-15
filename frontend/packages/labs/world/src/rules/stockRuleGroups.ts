@@ -12,7 +12,7 @@
 // group by saying which lesson teaches it — which it already has to say, or a
 // gated lab could never unlock it.
 //
-// TWO RULES ARE NOT OFFERED AT ALL. See `BASE_RULES` below: a base does nothing
+// THREE RULES ARE NOT OFFERED AT ALL. See `BASE_RULES` below: a base does nothing
 // on its own and arrives with whatever needs it, so a tile for one is a tile
 // nobody has a reason to press.
 //
@@ -51,7 +51,11 @@ import {stockRuleRows, stockRuleTree} from './stockRuleTree';
  * pictures — which reads as a dialog that failed to load rather than as a
  * library with two special cases in it.
  */
-export const BASE_RULES: readonly string[] = ['collisions', 'camera'];
+export const BASE_RULES: readonly string[] = [
+  'collisions',
+  'camera',
+  'isSolid',
+];
 
 /** One heading of the shelf, and what is under it. */
 export interface RuleGroup {

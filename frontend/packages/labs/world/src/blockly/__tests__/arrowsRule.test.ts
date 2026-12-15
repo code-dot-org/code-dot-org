@@ -49,11 +49,11 @@ describe('rules/arrows.rule', () => {
     ]);
   });
 
-  it('needs an actor that can move, and nothing else', () => {
+  it('needs an actor that can move, and walls to stop at', () => {
     // Not the keyboard RULE: reading which keys are held is the World's job
     // (`key … is down`), so walking works in a project that never imported the
     // rule that raises key events.
-    expect(meta.requires).toEqual(['Physics']);
+    expect(meta.requires).toEqual(['Physics', 'Solid Bodies']);
     for (const trait of meta.traits) {
       expect(trait.requires).toEqual(['Physics#CanMoveTrait']);
     }

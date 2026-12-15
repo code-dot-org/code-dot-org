@@ -19,7 +19,7 @@ import {
   thisActor,
   when,
 } from './dsl.mjs';
-import {FillsATile, StepsOnTheGrid, stepBy, tileSize} from './grid.mjs';
+import {Solid, StepsOnTheGrid, stepBy, tileSize} from './grid.mjs';
 import {HasHealth, takeDamage} from './health.mjs';
 import {endTheTurn} from './turns.mjs';
 
@@ -57,7 +57,7 @@ const stepsToward = rule
   .describe('Each turn, steps one square closer to an actor.');
 stepsToward.uses(StepsOnTheGrid);
 // Takes up its square: what it reaches it bumps into, and is bumped into.
-stepsToward.uses(FillsATile);
+stepsToward.uses(Solid);
 stepsToward.uses(TAKES_A_TURN);
 
 /** Who to close on. Empty until something says. */
@@ -108,7 +108,7 @@ const stepsAway = rule
   .trait('Steps Away')
   .describe('Each turn, steps one square further from an actor.');
 stepsAway.uses(StepsOnTheGrid);
-stepsAway.uses(FillsATile);
+stepsAway.uses(Solid);
 stepsAway.uses(TAKES_A_TURN);
 
 /** Who to get away from. Empty until something says. */
@@ -190,7 +190,7 @@ const wandersGrid = rule
   .describe('Each turn, steps one square any way it can.');
 wandersGrid.uses(StepsOnTheGrid);
 // Takes up its square: what it reaches it bumps into, and is bumped into.
-wandersGrid.uses(FillsATile);
+wandersGrid.uses(Solid);
 wandersGrid.uses(TAKES_A_TURN);
 
 const whichWay = rule.local('whichWay', 'Number');
@@ -222,7 +222,7 @@ const beat = rule
   .describe('Each turn, steps along its beat, turning back when blocked.');
 beat.uses(StepsOnTheGrid);
 // Takes up its square: what it reaches it bumps into, and is bumped into.
-beat.uses(FillsATile);
+beat.uses(Solid);
 beat.uses(TAKES_A_TURN);
 
 /** Which way the beat runs, in squares a turn: across 1 is to the right. */

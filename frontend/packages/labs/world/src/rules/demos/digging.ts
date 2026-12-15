@@ -50,7 +50,7 @@ export const diggingDemo: RuleDemo = {
         .useTraits([
           of('rules/digging', 'CanBeDugTrait'),
           of('rules/gravity', 'ActsAsGroundTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, new Vector(column * 32 + 16, 80))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))

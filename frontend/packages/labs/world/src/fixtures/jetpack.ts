@@ -900,7 +900,7 @@ const diggableLedgeActor = (name: string, sprite: string) =>
     sprite: sprite,
     traits: [
       'Gravity#ActsAsGroundTrait',
-      'Solid Bodies#SolidTrait',
+      'Solid#SolidTrait',
       'Digging#CanBeDugTrait',
     ],
     values: [
@@ -1003,7 +1003,7 @@ const tileActor = (name: string, sprite: string) =>
       // Ground" alone is a one-way platform you rise through, which
       // is not what a wall is (`rules/gravity`).
       'Gravity#ActsAsGroundTrait',
-      'Solid Bodies#SolidTrait',
+      'Solid#SolidTrait',
     ],
   });
 
@@ -1018,7 +1018,7 @@ const actingTile = (name: string, sprite: string, trait: string) =>
   actorDocument({
     name: name,
     sprite: sprite,
-    traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait', trait],
+    traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait', trait],
   });
 
 /**
@@ -1144,7 +1144,7 @@ const switchedWallActor = (name: string, color: string) =>
     traits: [
       'Switches#IsASwitchedWallTrait',
       'Gravity#ActsAsGroundTrait',
-      'Solid Bodies#SolidTrait',
+      'Solid#SolidTrait',
     ],
     values: [
       {
@@ -2004,6 +2004,12 @@ export const JETPACK_SPEC: ProjectSpec = {
       name: 'solid.rule',
       language: 'rule',
       contents: referenceToStock('solid'),
+      folderId: 'rules',
+    },
+    isSolidRuleFile: {
+      name: 'isSolid.rule',
+      language: 'rule',
+      contents: referenceToStock('isSolid'),
       folderId: 'rules',
     },
     gravityRuleFile: {

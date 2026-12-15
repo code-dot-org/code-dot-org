@@ -569,6 +569,7 @@ export const TILES: readonly Tile[] = [
       {kind: 'asset', id: 'slime'},
       {kind: 'asset', id: 'beetle'},
       {kind: 'rule', id: 'solid'},
+      {kind: 'rule', id: 'isSolid'},
     ],
     check: {
       kind: 'outcome',
@@ -2089,9 +2090,7 @@ export const TILES: readonly Tile[] = [
       'A property on a surface decides what a collision does to a speed.',
     task: 'A ball that stops dead at the wall. Find the bounciness where it never slows down.',
     requires: ['motion/force', 'logic/collision'],
-    unlocks: [
-      {kind: 'block', type: 'world_set_SolidBodies_BouncinessProperty'},
-    ],
+    unlocks: [{kind: 'block', type: 'world_set_Solid_BouncinessProperty'}],
     check: {
       kind: 'outcome',
       says: 'The Ball is moving as fast at the end of a long run as it was at the start.',
@@ -2368,7 +2367,7 @@ export const TILES: readonly Tile[] = [
       kind: 'outcome',
       says: 'The Crate is two tiles further along than it started, and the Player is where it was.',
       falsePass:
-        'Taking `Fills a Tile` off the Crate, which also lets the Player through — and walks straight over it, leaving the Crate where it was. The check reads the CRATE, so a Player that passed through has moved nothing.',
+        'Taking `Solid` off the Crate, which also lets the Player through — and walks straight over it, leaving the Crate where it was. The check reads the CRATE, so a Player that passed through has moved nothing.',
       run: {
         probes: {
           player: {kind: 'positions', of: 'Player'},

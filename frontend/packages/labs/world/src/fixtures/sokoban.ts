@@ -7,8 +7,8 @@
 //
 // It is three actors and no logic:
 //
-//   Wall   Fills a Tile                                      — you cannot enter
-//   Crate  Fills a Tile + Steps on the Grid + Can Be Pushed   — you push it
+//   Wall   Solid                                      — you cannot enter
+//   Crate  Solid + Steps on the Grid + Can Be Pushed   — you push it
 //   Player Steps on the Grid + Takes Keyboard Input           — you are it
 //
 // THE PUSHING IS NOT WRITTEN HERE. Look for it and there is nothing: the four
@@ -254,13 +254,13 @@ const PLAYER_ACTOR = actorDocument({
 const WALL_ACTOR = actorDocument({
   name: 'Wall',
   sprite: 'wall.png',
-  traits: ['Grid#FillsATileTrait'],
+  traits: ['Solid#SolidTrait'],
 });
 
 /**
  * A crate: all three traits, and the reason there are three.
  *
- * It blocks you (Fills a Tile), it moves (Steps on the Grid), and it gives way
+ * It blocks you (Solid), it moves (Steps on the Grid), and it gives way
  * (Can Be Pushed). Take any one away and it stops being a crate — a thing that
  * blocks but cannot move is a wall, and one that moves but does not block is
  * scenery.
@@ -270,7 +270,7 @@ const CRATE_ACTOR = actorDocument({
   sprite: 'box.png',
   traits: [
     'Grid#StepsOnTheGridTrait',
-    'Grid#FillsATileTrait',
+    'Solid#SolidTrait',
     'Grid#CanBePushedTrait',
   ],
   drawing: {
@@ -407,6 +407,12 @@ const SPEC: ProjectSpec = {
       name: 'grid.rule',
       language: 'rule',
       contents: referenceToStock('grid'),
+      folderId: 'rules',
+    },
+    'rule-isSolid': {
+      name: 'isSolid.rule',
+      language: 'rule',
+      contents: referenceToStock('isSolid'),
       folderId: 'rules',
     },
     'rule-bounds': {

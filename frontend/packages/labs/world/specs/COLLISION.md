@@ -33,6 +33,17 @@ ordered after `resolve`.
   push-out and stops the velocity. Today's behavior, in a file that can be
   opened, replaced, or left out. It does not notice collisions; it decides what
   a solid body does about one.
+- **`Solid`** (BUILT, `rules/isSolid.rule`) — the mark both responses read: the
+  `Solid` trait, its surface numbers (`bounciness`, `friction`, `drag`) and the
+  event `⟨solid⟩ is bumped by ⟨what⟩`. No steps and no dependencies, so a
+  turn-based game has walls without Collisions or Physics. Grid refuses a step
+  onto a solid square and raises it; Solid Bodies raises it as a push begins,
+  remembering on the solid which bodies it pushed last frame (`pressed by`,
+  `pressed by before`) so a body held against a wall is told once. A solid is
+  not touched unless it also has Can Collide; the stock Door and Gate have both.
+  Since a wall no longer brings Solid Bodies, the rules that move a body by a
+  speed require it (Arrow Keys, Drag, Drive, Flapping, Path, Patrol, Steering,
+  Surfaces, Turning; Gravity already did).
 
 Gravity then reads contacts instead of re-deriving landing, and a project that
 wants bouncing writes a rule beside `Solid Bodies` rather than inside it.
@@ -114,8 +125,10 @@ in one place and leaves each responder walking a short list.
 
 ## What response looks like
 
-`Solid Bodies` walks each movable actor's contacts and pushes out — and this is
-where the jump-stick is fixed, because the axis decision moves with it:
+`Solid Bodies` finds the solids overlapping each movable actor and pushes out.
+It asked Collisions' contacts for them until Solid had a rule of its own; it now
+searches near the mover itself, so a wall need not collide. This is where the
+jump-stick is fixed, because the axis decision moves with it:
 
 resolve X against every contact using the previous Y, then resolve Y at the
 corrected X. Rising along a wall, the X pass pushes the actor clear and zeroes

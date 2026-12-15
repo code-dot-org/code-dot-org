@@ -57,7 +57,7 @@ export const gridDemo: RuleDemo = {
     // wall should be.
     world.addActor(
       new ActorBuilder({id: 'wall', name: 'wall'})
-        .useTraits([of('rules/grid', 'FillsATileTrait')])
+        .useTraits([of('rules/isSolid', 'SolidTrait')])
         .set(PositionProperty, new Vector(at(5), ROW))
         .instantiate('wall'),
     );

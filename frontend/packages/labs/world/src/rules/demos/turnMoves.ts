@@ -28,7 +28,7 @@ export const turnMovesDemo: RuleDemo = {
       world.addActor(actor);
       return actor;
     };
-    const fills = of('rules/grid', 'FillsATileTrait');
+    const fills = of('rules/isSolid', 'SolidTrait');
     const onGrid = (actor: {set(p: never, v: never): void}) =>
       actor.set(of('rules/grid', 'TileSizeProperty'), TILE as never);
 

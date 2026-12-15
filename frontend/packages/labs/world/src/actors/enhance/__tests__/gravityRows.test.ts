@@ -95,7 +95,7 @@ describe('holding things up', () => {
     const actor = at(after, 'actors/label.actor')!;
 
     expect(actor).toContain('Gravity#ActsAsGroundTrait');
-    expect(actor).toContain('Solid Bodies#SolidTrait');
+    expect(actor).toContain('Solid#SolidTrait');
     expect(at(after, 'rules/gravity.rule')).toBeTruthy();
     expect(at(after, 'rules/solid.rule')).toBeTruthy();
   });

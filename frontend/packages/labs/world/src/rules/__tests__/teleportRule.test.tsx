@@ -66,7 +66,7 @@ const stage = (falls: boolean, farLayer?: string) => {
         .useTraits([
           of('rules/gravity', 'ActsAsGroundTrait'),
           of('rules/collisions', 'CanCollideTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, at)
         .instantiate(id),

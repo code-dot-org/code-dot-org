@@ -106,6 +106,25 @@ describe('Gravity', () => {
   });
 });
 
+describe('Solid Bodies', () => {
+  it('says the wall was bumped once, however long the mover presses on it', () => {
+    const demo = RULE_DEMOS.solid;
+    const {world, cast} = demo.build(modules);
+    const mover = cast.mover as {set(p: unknown, v: unknown): void};
+    const wall = cast.wall as {on(event: unknown, then: () => void): void};
+    let heard = 0;
+    wall.on(of('rules/isSolid', 'IsBumpedByEvent'), () => {
+      heard++;
+    });
+    for (let tick = 0; tick < 4 * 60; tick++) {
+      // Held against it, as an arrow key would: pushed out every frame.
+      mover.set(of('rules/motion', 'VelocityProperty'), at(0.9, 0));
+      world.tick(1 / 60);
+    }
+    expect(heard).toBe(1);
+  });
+});
+
 describe('Steering', () => {
   it('closes the distance and stops where it was told to', () => {
     // The regression. `distance from ⟨a⟩ to ⟨b⟩` took `actor to chase`, which
@@ -835,7 +854,7 @@ describe('a ledge, and which way you may pass it', () => {
     );
 
   it('is landed on from above whether or not it is solid', () => {
-    for (const also of [[], [of('rules/solid', 'SolidTrait')]]) {
+    for (const also of [[], [of('rules/isSolid', 'SolidTrait')]]) {
       const world = stage(also);
       const dropper = hero(world, new Vector(100, 40), 0);
 
@@ -868,7 +887,7 @@ describe('a ledge, and which way you may pass it', () => {
     // `Acts as Ground`'s question and being stopped is `Solid`'s, and they
     // are separate on purpose — a one-way platform holds you up without being
     // solid at all. A ghost that also fell would want `ignores ground` too.
-    const world = stage([of('rules/solid', 'SolidTrait')]);
+    const world = stage([of('rules/isSolid', 'SolidTrait')]);
     const ghost = new ActorBuilder({id: 'ghost', name: 'ghost'})
       .useTraits([
         of('rules/collisions', 'CanCollideTrait'),
@@ -905,7 +924,7 @@ describe('a ledge, and which way you may pass it', () => {
     // say it is the contact, not one flag per rule. A trait cannot be taken
     // away at runtime either: a wall a switch removed is the same actor,
     // simply not in the way this moment.
-    const world = stage([of('rules/solid', 'SolidTrait')]);
+    const world = stage([of('rules/isSolid', 'SolidTrait')]);
     const dropper = hero(world, new Vector(100, 40), 0);
     const ledge = [...(world as unknown as {actors: Iterable<unknown>}).actors]
       .map(one => one as {id: string; set(p: unknown, v: unknown): void})
@@ -922,7 +941,7 @@ describe('a ledge, and which way you may pass it', () => {
   it('has no contacts of its own while it does, not just none of theirs', () => {
     // The one-sided version of this is a wall a player walks through while
     // the wall goes on insisting it is being stood on.
-    const world = stage([of('rules/solid', 'SolidTrait')]);
+    const world = stage([of('rules/isSolid', 'SolidTrait')]);
     // Dropped on to it and left to settle, so that it is genuinely standing
     // there rather than merely placed near it.
     hero(world, new Vector(100, 40), 0);
@@ -948,7 +967,7 @@ describe('a ledge, and which way you may pass it', () => {
   });
 
   it('stops a body rising into it once it is solid too', () => {
-    const world = stage([of('rules/solid', 'SolidTrait')]);
+    const world = stage([of('rules/isSolid', 'SolidTrait')]);
     const jumper = hero(world, new Vector(100, 160), -4);
 
     run(world, 0.5);
@@ -972,7 +991,7 @@ describe('Path', () => {
     for (let y = 0; y <= 160; y += 32) {
       world.addActor(
         new ActorBuilder({id: `wall${y}`, name: 'wall'})
-          .useTraits([of('rules/solid', 'SolidTrait')])
+          .useTraits([of('rules/isSolid', 'SolidTrait')])
           .set(PositionProperty, new Vector(160, y))
           .instantiate(`wall${y}`),
       );
@@ -1046,7 +1065,7 @@ describe('Path', () => {
     ]) {
       world.addActor(
         new ActorBuilder({id: `box${x}_${y}`, name: 'box'})
-          .useTraits([of('rules/solid', 'SolidTrait')])
+          .useTraits([of('rules/isSolid', 'SolidTrait')])
           .set(PositionProperty, new Vector(x, y))
           .instantiate(`box${x}_${y}`),
       );
@@ -2294,7 +2313,7 @@ describe('Carrying', () => {
       .useTraits([
         of('rules/motion', 'CanMoveTrait'),
         of('rules/collisions', 'CanCollideTrait'),
-        of('rules/solid', 'SolidTrait'),
+        of('rules/isSolid', 'SolidTrait'),
         of('rules/gravity', 'ActsAsGroundTrait'),
         of('rules/patrol', 'PatrolsAcrossTrait'),
         of('rules/carry', 'CarriesTrait'),
@@ -3558,7 +3577,7 @@ describe('Turning', () => {
       const one = new ActorBuilder({id, name: id})
         .useTraits([
           of('rules/gravity', 'ActsAsGroundTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, at(x, y))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(w, h))
@@ -3613,7 +3632,7 @@ describe('Turning', () => {
         new ActorBuilder({id: `tile${x}`, name: 'tile'})
           .useTraits([
             of('rules/gravity', 'ActsAsGroundTrait'),
-            of('rules/solid', 'SolidTrait'),
+            of('rules/isSolid', 'SolidTrait'),
           ])
           .set(PositionProperty, at(x, 300))
           .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
@@ -3924,7 +3943,7 @@ describe('Prowling', () => {
       const one = new ActorBuilder({id, name: id})
         .useTraits([
           of('rules/gravity', 'ActsAsGroundTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, at(x, 120))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(16, 200))
@@ -3986,7 +4005,7 @@ describe('Prowling', () => {
     const slab = new ActorBuilder({id: 'slab', name: 'slab'})
       .useTraits([
         of('rules/gravity', 'ActsAsGroundTrait'),
-        of('rules/solid', 'SolidTrait'),
+        of('rules/isSolid', 'SolidTrait'),
       ])
       .set(PositionProperty, at(200, 208))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(400, 16))
@@ -4335,7 +4354,7 @@ describe('Teleport', () => {
       const tile = new ActorBuilder({id: `f${column}`, name: 'Ground'})
         .useTraits([
           of('rules/gravity', 'ActsAsGroundTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, at(column * 32 + 16, 304))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
@@ -4544,7 +4563,7 @@ describe('Switches', () => {
       const one = new ActorBuilder({id: `wall${index}`, name: 'Wall'})
         .useTraits([
           of('rules/switches', 'IsASwitchedWallTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, at(300 + index * 100, 200))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
@@ -4825,7 +4844,7 @@ describe('Hops', () => {
       new ActorBuilder({id: 'floor', name: 'floor'})
         .useTraits([
           of('rules/gravity', 'ActsAsGroundTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, at(200, 300))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(400, 32))
@@ -4912,7 +4931,7 @@ describe('Turn Moves', () => {
     };
     return {world, put, turn};
   };
-  const FILLS: [string, string] = ['rules/grid', 'FillsATileTrait'];
+  const FILLS: [string, string] = ['rules/isSolid', 'SolidTrait'];
   const cell = (one: unknown) =>
     (one as {get(p: unknown): Vector}).get(PositionProperty);
 
@@ -5008,7 +5027,7 @@ describe('Digging', () => {
         .useTraits([
           of('rules/digging', 'CanBeDugTrait'),
           of('rules/gravity', 'ActsAsGroundTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, at(column * 32 + 16, 200))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
@@ -5134,7 +5153,7 @@ describe('Digging’s line-up with what it dug', () => {
       .useTraits([
         of('rules/digging', 'CanBeDugTrait'),
         of('rules/gravity', 'ActsAsGroundTrait'),
-        of('rules/solid', 'SolidTrait'),
+        of('rules/isSolid', 'SolidTrait'),
       ])
       .set(PositionProperty, at(200, 200))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
@@ -5249,7 +5268,7 @@ describe('slipping round a corner', () => {
       .instantiate();
     for (const [index, x] of [168, 232].entries()) {
       const block = new ActorBuilder({id: `w${index}`, name: 'block'})
-        .useTraits([of('rules/solid', 'SolidTrait')])
+        .useTraits([of('rules/isSolid', 'SolidTrait')])
         .set(PositionProperty, at(x, 200))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))
         .instantiate(`w${index}`);
@@ -5428,7 +5447,7 @@ describe('where a body was', () => {
     const wall = new ActorBuilder({id: 'wall', name: 'wall'})
       .useTraits([
         of('rules/collisions', 'CanCollideTrait'),
-        of('rules/solid', 'SolidTrait'),
+        of('rules/isSolid', 'SolidTrait'),
       ])
       .set(PositionProperty, at(200, 200))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(32, 32))

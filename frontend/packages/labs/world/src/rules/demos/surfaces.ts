@@ -66,7 +66,7 @@ export const surfacesDemo: RuleDemo = {
     world.addActor(
       new ActorBuilder({id: 'wall', name: 'wall'})
         .useTraits([
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
           of('rules/collisions', 'CanCollideTrait'),
         ])
         .set(PositionProperty, new Vector(188, 72))

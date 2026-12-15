@@ -18,8 +18,8 @@ were specific to each kind of game.
 - Flapping: flutters toward somebody, then glides at where they were.
 - Zaps and Spawner: something sent on a cooldown, or on a quickening beat.
 - Health: Has Health, Deals Damage. Expires.
-- Turns and Grid: Takes a Turn; Steps on the Grid, Fills a Tile, Can Be
-  Pushed.
+- Turns and Grid: Takes a Turn; Steps on the Grid, Can Be Pushed; Solid, from
+  its own rule (specs/COLLISION.md), which is what a step cannot enter.
 
 ## Steps
 
@@ -177,7 +177,7 @@ BUILT.
 - **The card could not make a turn-based game at all**, so it gains the
   player's side too: Moves a square at a time (`grid-controls`: the four
   arrow keys, its square, and a line ending the turn on each step
-  finished), Fills its square (`fills-a-tile`, a wall on a grid) and Can
+  finished), Fills its square (`fills-a-tile`: Solid, a wall on a grid) and Can
   be pushed (`can-be-pushed`); and the enemy's: Steps toward ⟨whom⟩
   (`steps-toward`), Wanders a square at a time (`grid-wanders`) and Paces
   a square at a time (`grid-beat`).

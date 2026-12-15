@@ -23,6 +23,6 @@ export const GROUND_SPRITE = 'ground';
 
 export const groundActor = actorDocument({
   name: 'Ground',
-  traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+  traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
   sprite: `${GROUND_SPRITE}.png`,
 });

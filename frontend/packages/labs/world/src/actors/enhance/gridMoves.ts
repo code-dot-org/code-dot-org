@@ -20,7 +20,7 @@ import {
 
 const STEPS = 'Grid#StepsOnTheGridTrait';
 /** Takes up its square, so it is bumped into rather than stepped through. */
-const FILLS = 'Grid#FillsATileTrait';
+const FILLS = 'Solid#SolidTrait';
 const KEYBOARD = 'Input#TakesKeyboardInputTrait';
 const PRESSES = 'world_on_Input_PressesEvent';
 const FINISHES = 'world_on_Grid_FinishesAStepEvent';
@@ -65,7 +65,7 @@ export const gridControlsEnhancement: Enhancement = {
     'Gives this actor a turn-based control scheme: each arrow key steps it one whole square, where the way is clear, and each step it finishes ends the turn, so everything that takes turns then takes one. The keys and the turn are blocks in its file.',
   brings: [
     'Steps on the Grid',
-    'Fills a Tile',
+    'Solid',
     'Reads the Keyboard',
     'Takes Turns',
     'four keys, and a line ending the turn',
@@ -90,7 +90,7 @@ export const gridControlsEnhancement: Enhancement = {
       return hasRoot(next, endsItsTurn) ? next : addRoot(next, endsTurn());
     });
   },
-  // Its own way, since Fills a Tile is also a row of its own, and taking
+  // Its own way, since Solid is also a row of its own, and taking
   // this one away by what the others do not write would leave the square.
   remove(source: MultiFileSource, target: EnhanceTarget) {
     const ours = new Set([STEPS, FILLS, KEYBOARD]);
@@ -112,7 +112,7 @@ export const stepsTowardEnhancement = huntRow({
   name: 'Steps toward somebody',
   description:
     'Sets this actor closing on another one a square at a time: each turn it steps one square nearer, the longer way first. It takes up its square, so what it reaches it bumps into rather than walks through, and what a bump means is a handler on “bumps into”.',
-  brings: ['Steps Toward', 'Fills a Tile', 'a line saying who'],
+  brings: ['Steps Toward', 'Solid', 'a line saying who'],
   label: 'Stepping toward',
   rules: ['Turn Moves'],
   traits: ['Turn Moves#StepsTowardTrait'],
@@ -124,7 +124,7 @@ export const stepsAwayEnhancement = huntRow({
   name: 'Steps away from somebody',
   description:
     'Sets this actor getting away from another one a square at a time: each turn it steps one square further off, straight on the way it is already furthest. It takes up its square, so a wall or a corner stops it.',
-  brings: ['Steps Away', 'Fills a Tile', 'a line saying who'],
+  brings: ['Steps Away', 'Solid', 'a line saying who'],
   label: 'Stepping away from',
   rules: ['Turn Moves'],
   traits: ['Turn Moves#StepsAwayTrait'],
@@ -136,7 +136,7 @@ export const letsThroughEnhancement = huntRow({
   name: 'Lets somebody through',
   description:
     'Makes this actor fill its square for everything except one kind of actor: water a crate can be pushed into and the player cannot walk on. Who may enter is a line in its file, and “is entered by” says when something does.',
-  brings: ['Lets Through', 'Fills a Tile', 'a line saying who'],
+  brings: ['Lets Through', 'Solid', 'a line saying who'],
   label: 'Letting through',
   rules: ['Grid'],
   traits: ['Grid#LetsThroughTrait'],
@@ -185,7 +185,7 @@ const turnRow = (spec: {
   subject: 'actor',
   name: spec.name,
   description: spec.description,
-  brings: [spec.brings, 'Fills a Tile'],
+  brings: [spec.brings, 'Solid'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     return wears(actorAt(source, target), spec.trait);
   },
@@ -242,7 +242,7 @@ export const fillsATileEnhancement = gridRow({
   description:
     'Makes this actor take up a whole square of the grid, so nothing can step into it: a wall, in a game that moves a square at a time. Something stepping at it bumps into it.',
   traits: [FILLS],
-  brings: ['Fills a Tile'],
+  brings: ['Solid'],
 });
 
 export const gridSlidesEnhancement = gridRow({
@@ -260,5 +260,5 @@ export const canBePushedEnhancement = gridRow({
   description:
     'Makes this actor a crate: stepped into, it slides one square along, if the square past it is free. Two in a row do not move.',
   traits: ['Grid#CanBePushedTrait'],
-  brings: ['Fills a Tile', 'Can Be Pushed'],
+  brings: ['Solid', 'Can Be Pushed'],
 });

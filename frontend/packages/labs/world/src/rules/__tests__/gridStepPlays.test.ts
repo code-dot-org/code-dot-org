@@ -3,6 +3,7 @@
 import {describe, expect, it, vi} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
+import {editActor} from '../../actors/enhance/actorPatch';
 import {PositionProperty, type Actor, type World} from '../../engine';
 import {keyName} from '../../engine/core/keys';
 import {DrawnOffsetProperty} from '../../engine/rules/animation';
@@ -350,19 +351,28 @@ describe('a goal square', () => {
     const spoke = vi
       .spyOn(console, 'log')
       .mockImplementation(line => said.push(String(line)));
-    const {world, hero, gems, walls} = await started(given, () => [
-      {
-        type: 'world_on_Grid_AllGoalsAreCoveredEvent',
-        next: {
-          block: {
-            type: 'world_print',
-            inputs: {
-              VALUE: {shadow: {type: 'text', fields: {TEXT: 'Solved!'}}},
+    const {world, hero, gems, walls} = await started(
+      given,
+      () => [
+        {
+          type: 'world_on_Grid_AllGoalsAreCoveredEvent',
+          next: {
+            block: {
+              type: 'world_print',
+              inputs: {
+                VALUE: {shadow: {type: 'text', fields: {TEXT: 'Solved!'}}},
+              },
             },
           },
         },
-      },
-    ]);
+      ],
+      // The fixture's Wall is a solid floor; a goal is walked onto.
+      source =>
+        editActor(source, WALL, data => ({
+          ...data,
+          traits: (data.traits ?? []).filter(one => one !== 'Solid#SolidTrait'),
+        })),
+    );
     const [first, second, ...rest] = gems();
     for (const other of [first, ...rest]) {
       put(other, -900, 900);
@@ -491,5 +501,41 @@ describe('creating an actor', () => {
       middle.x + TILE,
     ]);
     expect(made[0].get(PositionProperty).y).toBe(middle.y);
+  });
+});
+
+describe('a solid square', () => {
+  it('refuses the step, and is bumped by the one refused', async () => {
+    const said: string[] = [];
+    const spoke = vi
+      .spyOn(console, 'log')
+      .mockImplementation(line => said.push(String(line)));
+    const {world, hero, gems, walls} = await started(
+      [[HERO, 'grid-controls']],
+      now => [
+        {
+          type: 'world_on_Solid_IsBumpedByEvent',
+          fields: {SUBJECT: refFor(now, 'actors/wall')},
+          next: {
+            block: {
+              type: 'world_print',
+              inputs: {
+                VALUE: {shadow: {type: 'text', fields: {TEXT: 'Bumped!'}}},
+              },
+            },
+          },
+        },
+      ],
+    );
+    for (const gem of gems()) {
+      put(gem, -900, 900);
+    }
+    put(hero, 320, 320);
+    put(walls[0], 320 + TILE, 320);
+    frame(world, ['right arrow']);
+    run(world, 20);
+    expect(hero.get(PositionProperty).x).toBe(320);
+    expect(said.filter(line => line === 'Bumped!')).toHaveLength(1);
+    spoke.mockRestore();
   });
 });

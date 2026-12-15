@@ -357,6 +357,18 @@ export const METEORS_SUPPORT_FILES: ProjectSpec['files'] = {
     contents: referenceToStock('collisions'),
     folderId: 'rules',
   },
+  solidRuleFile: {
+    name: 'solid.rule',
+    language: 'rule',
+    contents: referenceToStock('solid'),
+    folderId: 'rules',
+  },
+  isSolidRuleFile: {
+    name: 'isSolid.rule',
+    language: 'rule',
+    contents: referenceToStock('isSolid'),
+    folderId: 'rules',
+  },
   wrapRuleFile: {
     name: 'wrap.rule',
     language: 'rule',

@@ -339,7 +339,7 @@ describe('renaming a rule', () => {
     const {source: next} = renameThing(source, source.files.r, 'Heavy Air');
     const actor = JSON.parse(next.files.a.contents) as ActorData;
 
-    // The trait carries the rule's name AS WRITTEN — `Solid Bodies#SolidTrait`
+    // The trait carries the rule's name AS WRITTEN — `Solid#SolidTrait`
     // is how every shipped file says one — while the block type carries the
     // slug, which is the same name with the spaces taken out.
     expect(actor.traits).toEqual(['Heavy Air#AffectedByGravityTrait']);

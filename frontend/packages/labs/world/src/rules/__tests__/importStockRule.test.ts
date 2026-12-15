@@ -104,7 +104,13 @@ describe('importStockRule', () => {
       Object.values(source.files)
         .map(f => f.name)
         .sort(),
-    ).toEqual(['collisions.rule', 'gravity.rule', 'motion.rule', 'solid.rule']);
+    ).toEqual([
+      'collisions.rule',
+      'gravity.rule',
+      'isSolid.rule',
+      'motion.rule',
+      'solid.rule',
+    ]);
   });
 
   it('counts a same-stem file of ANY extension as already there', () => {
@@ -163,6 +169,7 @@ describe('importing what a rule needs', () => {
     expect(rulePaths(source)).toEqual([
       'rules/collisions',
       'rules/gravity',
+      'rules/isSolid',
       'rules/motion',
       'rules/solid',
     ]);
@@ -207,6 +214,7 @@ describe('importing what a rule needs', () => {
     expect(rulePaths(second.source)).toEqual([
       'rules/collisions',
       'rules/gravity',
+      'rules/isSolid',
       'rules/motion',
       'rules/solid',
     ]);
@@ -224,6 +232,7 @@ describe('importing what a rule needs', () => {
     expect(stockRequirements(gravity).map(r => r.id)).toEqual([
       'motion',
       'collisions',
+      'isSolid',
       'solid',
     ]);
     expect(stockRequirements(stockRule('motion')!)).toEqual([]);

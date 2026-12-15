@@ -30,7 +30,7 @@ export const pathDemo: RuleDemo = {
     for (const y of WALL_ROWS) {
       world.addActor(
         new ActorBuilder({id: `wall${y}`, name: 'wall'})
-          .useTraits([of('rules/solid', 'SolidTrait')])
+          .useTraits([of('rules/isSolid', 'SolidTrait')])
           .set(PositionProperty, new Vector(WALL_X, y))
           .instantiate(`wall${y}`),
       );

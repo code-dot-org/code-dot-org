@@ -1,35 +1,60 @@
 import {position, setPosition} from './builtins.mjs';
-import {CanCollide, collisionSizeOf, contacts} from './collisions.mjs';
+import {
+  CanCollide,
+  collisionSizeOf,
+  isTouching,
+  passable,
+} from './collisions.mjs';
 import {
   absolute,
   add,
+  allWithTrait,
+  anyOf,
   atMost,
   axisOf,
   both,
   defineRule,
   doc,
+  either,
+  equals,
+  extremeActor,
   filter,
   forEach,
   frameTime,
   give,
   hasTrait,
+  isIn,
   keptBetween,
   minus,
   moduleFor,
   moreThan,
   n,
   negated,
+  noActors,
   not,
   note,
+  over,
   param,
   pick,
   power,
+  pushActor,
   times,
   vector,
+  vectorLength,
   vectorOver,
   vectorPlus,
   when,
+  withTraitNear,
 } from './dsl.mjs';
+import {
+  Solid,
+  bounciness,
+  bumpedBy,
+  drag,
+  friction,
+  pressedBefore,
+  pressedBy,
+} from './isSolid.mjs';
 import {
   CanMove,
   cornerReach,
@@ -43,18 +68,18 @@ const rule = defineRule({
   ability: 'Has Solid Bodies',
   purpose: `**Solid Bodies** stops a moving actor ending up inside a solid one.
 
-Collisions notices a touch; this does something about it. A body that has moved
-into a wall is pushed back out along whichever way it came, so a player walks
-along a floor instead of through it.
+A body that has moved into a wall is pushed back out along whichever way it came,
+so a player walks along a floor instead of through it. The wall hears \`is bumped
+by\` as the body arrives.
 
 Give walls, floors and anything else impassable **Solid**. Movers need **Can
-Move** and **Can Collide**.`,
+Move** and **Can Collide**; the wall needs neither.`,
   header: `// "Has Solid Bodies" — a moving body cannot end up inside a solid one.
 //
-// It runs in \`settle\`, after Collisions has worked out who is touching whom
-// and before anything reacts to where things ended up. Noticing a contact and
-// doing something about it are two rules on purpose: this one only pushes
-// apart, and gravity's landing reads the result.
+// It runs in \`settle\`, after movement and before anything reacts to where
+// things ended up. It finds the solids near each mover itself rather than
+// through Collisions' contacts, so a wall costs nothing unless something moves
+// near it, and need not collide to be solid.
 //
 // ONE AXIS AT A TIME, sideways first. Doing both at once is what used to make a
 // jump stick to a wall: a body moving up against a wall overlaps it on both
@@ -67,19 +92,10 @@ Move** and **Can Collide**.`,
 });
 rule.uses('Physics');
 rule.uses('Collisions');
+rule.uses('Solid');
 
 /** How hard friction can hold, in speed per second — the world's own dial. */
 const gripStrength = rule.number('grip strength', 9);
-
-const solidTrait = rule
-  .trait('Solid')
-  .describe('Cannot pass through another solid thing, nor be passed through.');
-solidTrait.uses(CanCollide);
-const bounciness = solidTrait.number('bounciness', 0);
-const friction = solidTrait.number('friction', 0);
-const drag = solidTrait.number('drag', 0);
-
-export const Solid = rule.traitRef('Solid');
 
 /**
  * A 0..1 dial, clamped — these three are meaningless outside that range.
@@ -117,6 +133,8 @@ const reach = rule.local('reach', 'Vector');
 const was = rule.local('was', 'Vector');
 /** How deep into a solid body this one is, across — see `Slips Round Corners`. */
 const into = rule.local('into', 'Number');
+/** A solid's record of pushes, being added to. */
+const held = rule.local('held', 'Actor');
 
 // ── The pieces both passes are built from ───────────────────────────────────
 // Each of these appears three or four times across the two push-out blocks. In
@@ -185,6 +203,19 @@ const overlappedBefore = (which, solid) =>
     n(0),
   );
 
+/** What a push adds to the solid's record, and `is bumped by` if it is new. */
+const sayBumped = (body, solid) => [
+  when([
+    [
+      not(isIn(body.get(), pressedBefore.of(solid.get()))),
+      [bumpedBy({what: body.get()}, solid.get())],
+    ],
+  ]),
+  held.let(pressedBy.of(solid.get())),
+  pushActor(held, body.get()),
+  pressedBy.set(solid.get(), held.get()),
+];
+
 /** The two lines every pass opens with. */
 const measure = (body, solid) => [
   note('How far apart the two middles must be for the boxes to just touch.'),
@@ -229,6 +260,7 @@ const pushOutSideways = rule.block({
       [
         both(overlapsNow('x', body, solid), overlappedBefore('y', solid)),
         [
+          ...sayBumped(body, solid),
           note('Put it back against the face it came in through, and stop it.'),
           when(
             [
@@ -344,6 +376,7 @@ const pushOutUpOrDown = rule.block({
               ],
             ],
             [
+              ...sayBumped(body, solid),
               note(
                 'Put it back against the face it came in through, and stop it.',
               ),
@@ -392,52 +425,111 @@ const pushOutUpOrDown = rule.block({
 const mover = rule.local('mover', 'Actor');
 const solid = rule.local('solid', 'Actor');
 
-rule.step('resolve', 'settle', [
-  doc(
-    'Everything this actor is touching was worked out by Contacts. Push out sideways FIRST, then up and down — one axis at a time. Doing both at once is what used to make a jump stick to a wall.',
-  ),
-  forEach(mover, {
-    from: filter(mover, {
-      where: both(
-        both(hasTrait(mover.get(), CanMove), hasTrait(mover.get(), CanCollide)),
+/** How far the biggest solid reaches from its middle, worked out each frame. */
+const solidReach = rule.local('solid reach', 'Number');
+const widest = rule.local('widest', 'Actor');
+
+/** Half the diagonal of an actor's box. */
+const halfDiagonal = who =>
+  over(vectorLength(collisionSizeOf({sizeActor: who})), n(2));
+
+/** The solids overlapping this mover now, found near it rather than walked. */
+const solidsOn = () =>
+  filter(solid, {
+    from: withTraitNear(
+      Solid,
+      add(halfDiagonal(mover.get()), solidReach.get()),
+      vector(position.x(mover.get()), position.y(mover.get())),
+    ),
+    where: both(
+      both(
+        not(equals(solid.get(), mover.get())),
+        not(both(hasTrait(solid.get(), CanCollide), passable.of(solid.get()))),
+      ),
+      isTouching({a: mover.get(), b: solid.get()}),
+    ),
+  });
+
+/** The bodies this rule moves: they can move, collide, and do not pass through. */
+const movers = () =>
+  filter(mover, {
+    from: allWithTrait(CanMove),
+    where: both(
+      hasTrait(mover.get(), CanCollide),
+      both(
+        not(passable.of(mover.get())),
         // A GHOST IS A FACT ABOUT THE GHOST, so the flag is the mover's and
         // is read only here — a body that ignores walls still touches, still
-        // damages, still collects and still gets landed on. `passes through
-        // things` is the other way of not being stopped and it is the wrong
-        // one for this: it takes a body out of every contact, and something
-        // that walks through walls to reach you still has to reach you.
+        // damages, still collects and still gets landed on.
         not(ignoresWalls.of(mover.get())),
       ),
-    }),
-    body: [
-      forEach(solid, {
-        from: filter(solid, {
-          from: contacts.of(mover.get()),
-          where: hasTrait(solid.get(), Solid),
-        }),
-        body: [
-          pushOutSideways({
-            body: mover.get(),
-            solid: solid.get(),
-            frame: frameTime(),
+    ),
+  });
+
+rule.step('resolve', 'settle', [
+  doc(
+    'Nothing solid, or nothing moving, is nothing to do: a board of walls with no bodies on it costs one look.',
+  ),
+  when([
+    [
+      both(anyOf(allWithTrait(Solid)), anyOf(movers())),
+      [
+        solidReach.let(
+          halfDiagonal(
+            extremeActor(widest, {
+              from: allWithTrait(Solid),
+              end: 'most',
+              key: halfDiagonal(widest.get()),
+            }),
+          ),
+        ),
+        note(
+          'Last frame’s pushes become the record this frame is told apart from.',
+        ),
+        forEach(solid, {
+          from: filter(solid, {
+            from: allWithTrait(Solid),
+            where: either(
+              anyOf(pressedBy.of(solid.get())),
+              anyOf(pressedBefore.of(solid.get())),
+            ),
           }),
-        ],
-      }),
-      forEach(solid, {
-        from: filter(solid, {
-          from: contacts.of(mover.get()),
-          where: hasTrait(solid.get(), Solid),
+          body: [
+            pressedBefore.set(solid.get(), pressedBy.of(solid.get())),
+            pressedBy.set(solid.get(), noActors()),
+          ],
         }),
-        body: [
-          pushOutUpOrDown({
-            body: mover.get(),
-            solid: solid.get(),
-            frame: frameTime(),
-          }),
-        ],
-      }),
+        doc(
+          'Push out sideways FIRST, then up and down — one axis at a time. Doing both at once is what used to make a jump stick to a wall.',
+        ),
+        forEach(mover, {
+          from: movers(),
+          body: [
+            forEach(solid, {
+              from: solidsOn(),
+              body: [
+                pushOutSideways({
+                  body: mover.get(),
+                  solid: solid.get(),
+                  frame: frameTime(),
+                }),
+              ],
+            }),
+            forEach(solid, {
+              from: solidsOn(),
+              body: [
+                pushOutUpOrDown({
+                  body: mover.get(),
+                  solid: solid.get(),
+                  frame: frameTime(),
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
     ],
-  }),
+  ]),
 ]);
 
 export default () => moduleFor(rule, 'solid');

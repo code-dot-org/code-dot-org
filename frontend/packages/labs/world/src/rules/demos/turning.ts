@@ -33,7 +33,7 @@ export const turningDemo: RuleDemo = {
       world.addActor(
         new ActorBuilder({id, name: 'wall'})
           .useTraits([
-            of('rules/solid', 'SolidTrait'),
+            of('rules/isSolid', 'SolidTrait'),
             of('rules/collisions', 'CanCollideTrait'),
           ])
           .set(PositionProperty, new Vector(x, 64))

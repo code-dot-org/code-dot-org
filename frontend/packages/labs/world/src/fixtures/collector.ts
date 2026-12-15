@@ -116,7 +116,7 @@ export const COLLECTOR_SPEC: ProjectSpec = {
         name: 'Wall',
         for: 'game',
         sprite: 'wall.png',
-        traits: ['Gravity#ActsAsGroundTrait', 'Solid Bodies#SolidTrait'],
+        traits: ['Gravity#ActsAsGroundTrait', 'Solid#SolidTrait'],
       }),
     ),
     ...starterSprites(['player', 'gem', 'bat', 'wall']),

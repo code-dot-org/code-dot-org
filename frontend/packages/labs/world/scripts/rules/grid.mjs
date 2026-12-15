@@ -46,6 +46,7 @@ import {
   withTraitNear,
   yes,
 } from './dsl.mjs';
+import {Solid, bumpedBy} from './isSolid.mjs';
 
 const rule = defineRule({
   name: 'Grid',
@@ -56,8 +57,9 @@ Every other kind of movement here is continuous — a speed, applied every frame
 That is right for a platformer and wrong for Sokoban, Pac-Man, Snake or
 anything on a board, where a thing is *on* a square rather than between two.
 
-Give the mover **Steps on the Grid**, anything occupying a square **Fills a
-Tile**, and anything shovable **Can Be Pushed**.`,
+Give the mover **Steps on the Grid**, anything occupying a square **Solid**, and
+anything shovable **Can Be Pushed**. A solid thing a step is refused by hears
+\`is bumped by\`.`,
   header: `// "Moves on a Grid" — a world of whole tiles instead of pixels.
 //
 // Every other way of moving in this library is CONTINUOUS: Physics gives an
@@ -81,7 +83,8 @@ Tile**, and anything shovable **Can Be Pushed**.`,
 // THREE TRAITS, because a board has three kinds of thing on it:
 //
 //   Steps on the Grid  — a thing that moves a square at a time. The player.
-//   Fills a Tile       — a thing a step cannot enter. A wall.
+//   Solid              — a thing a step cannot enter. A wall. Solid's rule
+//                        owns it, so a real-time wall is a grid wall too.
 //   Can Be Pushed      — a wall that gives way. A crate.
 //
 // A wall is the second alone; a crate is all three, because a crate blocks you
@@ -109,20 +112,12 @@ Tile**, and anything shovable **Can Be Pushed**.`,
 });
 // For its two traits: a step asks whether its actor stays in the scene.
 rule.uses('Boundaries');
+rule.uses('Solid');
 
 // ── The three kinds of thing on a board ──────────────────────────────────────
 
-/**
- * A thing a step cannot enter.
- *
- * No properties: filling a tile is a fact about a thing, not a setting. A wall
- * is an actor that has this and nothing else, which is as small as a wall
- * should be.
- */
-rule
-  .trait('Fills a Tile')
-  .describe('Takes up a whole square, so nothing can step into it.');
-export const FillsATile = rule.traitRef('Fills a Tile');
+// A thing a step cannot enter is Solid, the same mark a real-time wall wears.
+export {Solid};
 
 const mover = rule
   .trait('Steps on the Grid')
@@ -175,7 +170,7 @@ const arriveAt = mover.number('step ends at', 0, {readonly: true});
 const pushable = rule
   .trait('Can Be Pushed')
   .describe('Slides a square along when something steps into it.');
-pushable.uses(FillsATile);
+pushable.uses(Solid);
 pushable.uses(rule.traitRef('Steps on the Grid'));
 export const CanBePushed = rule.traitRef('Can Be Pushed');
 export const StepsOnTheGrid = rule.traitRef('Steps on the Grid');
@@ -218,8 +213,8 @@ const MarksATile = rule.traitRef('Marks a Tile');
  */
 const sieve = rule
   .trait('Lets Through')
-  .describe('Fills its square for everything except the actors it names.');
-sieve.uses(FillsATile);
+  .describe('Solid to everything except the actors it names.');
+sieve.uses(Solid);
 sieve.uses(MarksATile);
 const LetsThrough = rule.traitRef('Lets Through');
 
@@ -482,7 +477,7 @@ const fills = mover.block({
     const blocking = extra =>
       firstActor(
         filter(found, {
-          from: allWithTrait(FillsATile),
+          from: allWithTrait(Solid),
           where: both(extra, both(stops(), there())),
         }),
       );
@@ -631,6 +626,7 @@ export const stepBy = mover.block({
                       [
                         blocked({}, thisActor()),
                         bumps({what: into.get()}, thisActor()),
+                        bumpedBy({what: thisActor()}, into.get()),
                       ],
                     ],
                   ]),

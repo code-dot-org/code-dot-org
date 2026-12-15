@@ -28,7 +28,7 @@ describe('a turn-based game’s rows', () => {
     const actor = coin(moved);
 
     expect(actor).toContain('Grid#StepsOnTheGridTrait');
-    expect(actor).toContain('Grid#FillsATileTrait');
+    expect(actor).toContain('Solid#SolidTrait');
     for (const way of ['Up', 'Down', 'Left', 'Right']) {
       expect(actor).toContain(`world_do_Grid_Step${way}Action`);
     }
@@ -56,7 +56,7 @@ describe('a turn-based game’s rows', () => {
     );
     expect(coin(hunter)).toContain('Turn Moves#StepsTowardTrait');
     expect(coin(hunter)).toContain('world_set_TurnMoves_StepsTowardProperty');
-    expect(coin(hunter)).not.toContain('Grid#FillsATileTrait');
+    expect(coin(hunter)).not.toContain('Solid#SolidTrait');
     expect(fileIdAt(hunter, 'rules/turnMoves.rule')).toBeTruthy();
     expect(fileIdAt(hunter, 'rules/grid.rule')).toBeTruthy();
 

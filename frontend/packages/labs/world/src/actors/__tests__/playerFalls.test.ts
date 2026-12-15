@@ -131,7 +131,7 @@ describe('an imported Ground, with no Player to bring Gravity', () => {
     const gravity = modules['rules/gravity'] as unknown as {
       ActsAsGroundTrait: unknown;
     };
-    const solid = modules['rules/solid'] as unknown as {SolidTrait: unknown};
+    const solid = modules['rules/isSolid'] as unknown as {SolidTrait: unknown};
     const tile = [...world.actors][0];
 
     expect(tile.has(gravity.ActsAsGroundTrait as never)).toBe(true);

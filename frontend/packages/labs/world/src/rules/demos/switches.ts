@@ -43,7 +43,7 @@ export const switchesDemo: RuleDemo = {
       const wall = new ActorBuilder({id: `wall${index}`, name: 'wall'})
         .useTraits([
           of('rules/switches', 'IsASwitchedWallTrait'),
-          of('rules/solid', 'SolidTrait'),
+          of('rules/isSolid', 'SolidTrait'),
         ])
         .set(PositionProperty, new Vector(112 + index * 48, 64))
         .set(of('rules/collisions', 'SizeProperty'), new Vector(20, 64))

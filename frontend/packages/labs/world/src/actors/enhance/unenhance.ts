@@ -131,6 +131,12 @@ const noteWritten = (
   }
 };
 
+/** Whether everything `part` writes is something `whole` writes too. */
+const within = (part: Written, whole: Written) =>
+  (Object.keys(part) as (keyof Written)[]).every(key =>
+    [...part[key]].every(one => whole[key].has(one)),
+  );
+
 /** What is in `all` and not in `kept`. */
 const less = (all: Set<string>, kept: Set<string>) =>
   new Set([...all].filter(one => !kept.has(one)));
@@ -162,7 +168,12 @@ export const withoutEnhancement = (
   const kept = nothing();
   for (const other of enhancementsFor(target)) {
     if (other.id !== id && hasEnhancement(source, target, other)) {
-      noteWritten(kept, other, source, target);
+      // One wholly inside this one is indistinguishable from part of it.
+      const its = nothing();
+      noteWritten(its, other, source, target);
+      if (!within(its, written)) {
+        noteWritten(kept, other, source, target);
+      }
     }
   }
   const gone = {

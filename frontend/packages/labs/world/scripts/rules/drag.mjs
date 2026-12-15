@@ -63,6 +63,8 @@ Give anything **Slows Down** and set how strongly.`,
 // of its own.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 
 const slowed = rule
   .trait('Slows Down')

@@ -50,7 +50,7 @@ export const prowlingDemo: RuleDemo = {
         new ActorBuilder({id, name: 'wall'})
           .useTraits([
             of('rules/gravity', 'ActsAsGroundTrait'),
-            of('rules/solid', 'SolidTrait'),
+            of('rules/isSolid', 'SolidTrait'),
           ])
           .set(PositionProperty, new Vector(x, 64))
           .set(of('rules/collisions', 'SizeProperty'), new Vector(8, 128))

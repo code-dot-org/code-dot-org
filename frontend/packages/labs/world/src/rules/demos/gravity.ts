@@ -24,7 +24,7 @@ export const gravityDemo: RuleDemo = {
     const ground = new ActorBuilder({id: 'ground', name: 'ground'})
       .useTraits([
         of('rules/gravity', 'ActsAsGroundTrait'),
-        of('rules/solid', 'SolidTrait'),
+        of('rules/isSolid', 'SolidTrait'),
       ])
       .set(PositionProperty, new Vector(96, 112))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(150, 16))

@@ -88,13 +88,22 @@ const SHELF: ReadonlyArray<Omit<StockRule, 'contents'>> = [
     provides: ['Can Collide', 'Stomps', 'Can Be Stomped'],
   },
   {
+    id: 'isSolid',
+    name: 'Solid',
+    for: 'game',
+    ability: 'Is Solid',
+    description:
+      'Marks a thing nothing passes through: a wall, a floor, a door. The rules that move things read it, and say when they bump into it.',
+    provides: ['Solid'],
+  },
+  {
     id: 'solid',
     name: 'Solid Bodies',
     for: 'game',
     ability: 'Has Solid Bodies',
     description:
       'Stops moving actors passing through solid ones, pushing them out at the face they entered.',
-    provides: ['Solid'],
+    provides: [],
   },
   {
     id: 'collect',
@@ -268,8 +277,8 @@ const SHELF: ReadonlyArray<Omit<StockRule, 'contents'>> = [
     for: 'game',
     ability: 'Moves on a Grid',
     description:
-      'Moves an actor one whole square at a time instead of by a speed, refusing a step it cannot finish. Walls block a step and crates are pushed by one, which is the whole of a board game.',
-    provides: ['Steps on the Grid', 'Fills a Tile', 'Can Be Pushed'],
+      'Moves an actor one whole square at a time instead of by a speed, refusing a step it cannot finish. Solid things block a step and crates are pushed by one, which is the whole of a board game.',
+    provides: ['Steps on the Grid', 'Can Be Pushed'],
   },
   {
     id: 'history',

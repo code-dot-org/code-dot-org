@@ -64,6 +64,8 @@ slow down.`,
 // nothing else's. Zero leaves the ship exactly as it was.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 
 const driven = rule
   .trait('Driven by Arrow Keys')

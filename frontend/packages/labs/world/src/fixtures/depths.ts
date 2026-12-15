@@ -328,6 +328,7 @@ export const DEPTHS_SPEC: ProjectSpec = {
     },
     motionRuleFile: rule('motion'),
     collisionsRuleFile: rule('collisions'),
+    isSolidRuleFile: rule('isSolid'),
     solidRuleFile: rule('solid'),
     gravityRuleFile: rule('gravity'),
     jumpRuleFile: rule('jump'),

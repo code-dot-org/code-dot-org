@@ -9,7 +9,7 @@ import {ActorBuilder, PositionProperty, Vector} from '../../engine';
 import {demoWorld, type RuleDemo, type RuleModules} from './types';
 
 export const solidDemo: RuleDemo = {
-  rules: ['rules/motion', 'rules/collisions', 'rules/solid'],
+  rules: ['rules/motion', 'rules/collisions', 'rules/isSolid', 'rules/solid'],
   seconds: 2,
   build(modules: RuleModules) {
     const of = (path: string, name: string) => modules[path][name] as never;
@@ -17,7 +17,8 @@ export const solidDemo: RuleDemo = {
     const mover = new ActorBuilder({id: 'mover', name: 'mover'})
       .useTraits([
         of('rules/motion', 'CanMoveTrait'),
-        of('rules/solid', 'SolidTrait'),
+        of('rules/collisions', 'CanCollideTrait'),
+        of('rules/isSolid', 'SolidTrait'),
       ])
       .set(PositionProperty, new Vector(20, 64))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(16, 16))
@@ -25,7 +26,11 @@ export const solidDemo: RuleDemo = {
       .instantiate('mover');
     world.addActor(mover);
     const wall = new ActorBuilder({id: 'wall', name: 'wall'})
-      .useTraits([of('rules/solid', 'SolidTrait')])
+      // Colliding only for the box it sets: a wall is solid without it.
+      .useTraits([
+        of('rules/isSolid', 'SolidTrait'),
+        of('rules/collisions', 'CanCollideTrait'),
+      ])
       .set(PositionProperty, new Vector(150, 64))
       .set(of('rules/collisions', 'SizeProperty'), new Vector(16, 80))
       .instantiate('wall');

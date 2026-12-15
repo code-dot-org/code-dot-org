@@ -23,7 +23,8 @@ export const silverKeyActor = wearing('Silver Key', SILVER_KEY_SPRITE, [
   'Inventory#CanBeCarriedTrait',
 ]);
 export const gateActor = wearing('Gate', GATE_SPRITE, [
-  'Solid Bodies#SolidTrait',
+  'Solid#SolidTrait',
+  'Collisions#CanCollideTrait',
 ]);
 export const slimeActor = wearing('Slime', SLIME_SPRITE, [
   'Collisions#CanBeStompedTrait',

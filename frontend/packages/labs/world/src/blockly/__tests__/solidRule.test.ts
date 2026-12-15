@@ -1,10 +1,8 @@
 // The default project's `rules/solid.rule` — impenetrability, in blocks.
 //
-// The RESPONDING half: what measures overlap is `rules/collisions.rule` now
-// (specs/COLLISION.md), and this reads what that wrote. What is left here is
-// the Solid trait, the geometry of pushing one body out of another, and the
-// step that walks the movers — ordered after `find`, so it acts on contacts
-// that are this tick's.
+// The RESPONDING half: the Solid mark is `rules/isSolid.rule`'s, so a grid game
+// has walls without this. What is here is the geometry of pushing one body out
+// of another, and the step that finds the solids near each mover.
 
 import {describe, expect, it} from 'vitest';
 
@@ -32,23 +30,21 @@ describe('rules/solid.rule', () => {
     expect(source).not.toContain('world-lab');
   });
 
-  it('declares only the trait that says "you cannot pass"', () => {
-    // A Solid blocks every side; being able to collide at all is Contacts'
-    // (every actor with a box has that, whether or not anything pushes it), and
-    // gravity's "Acts as Ground" is a surface you may pass up through. A tile
-    // carries several of these, and they were never the same thing.
+  it('declares no trait: the mark it reads is Solid’s', () => {
     expect(meta.name).toBe('Solid Bodies');
     expect(meta.ability).toBe('Has Solid Bodies');
-    expect(meta.traits.map(trait => trait.ref.exportName)).toEqual([
-      'SolidTrait',
-    ]);
-    expect(meta.traits[0].requires).toEqual(['Collisions#CanCollideTrait']);
+    expect(meta.traits).toEqual([]);
   });
 
-  it('is written against Contacts, and says so', () => {
-    expect(meta.requires).toEqual(['Physics', 'Collisions']);
+  it('is written against Collisions and Solid, and says so', () => {
+    expect(meta.requires).toEqual(['Physics', 'Collisions', 'Solid']);
     expect(module_).toContain('from "rules/collisions"');
-    expect(module_).not.toContain('rules/solid');
+    expect(module_).toContain('from "rules/isSolid"');
+    expect(module_).not.toContain('"rules/solid"');
+  });
+
+  it('says the solid was bumped as a body arrives', () => {
+    expect(source).toContain('world_emit_Solid_IsBumpedByEvent');
   });
 
   it('resolves one pair at a time, one axis at a time', () => {
@@ -95,12 +91,15 @@ describe('rules/solid.rule', () => {
 
   it('takes the response as numbers on the solid, defaulting to a dead stop', () => {
     // The trampoline is bouncy and the ice is slippery — properties of the
-    // SOLID, not of whatever hits it (specs/COLLISION.md). They sit on this
-    // rule's own trait, so every solid has them and the push actions need no
-    // "if it has trait" guard; and 0 and 0 are what the rule did before there
-    // were numbers for it.
-    const numbers = meta.properties.filter(
-      property => property.ownerTraitId === 'Solid',
+    // SOLID, not of whatever hits it (specs/COLLISION.md), so they sit on the
+    // Solid trait itself and every solid has them.
+    const solid = parseRuleMeta(
+      'rules/isSolid',
+      resolveRuleContents(starterFile('isSolidRule').contents),
+    )!;
+    // Beside them, read-only, Solid Bodies' record of whom it pushed.
+    const numbers = solid.properties.filter(
+      property => property.ownerTraitId === 'Solid' && !property.readonly,
     );
 
     expect(numbers.map(property => property.id)).toEqual([
@@ -195,7 +194,7 @@ describe('rules/solid.rule', () => {
         inputs?: Record<string, {block?: {fields?: {VAR?: {name?: string}}}}>;
       };
       if (
-        /^world_get_SolidBodies_(Bounciness|Friction|Drag)Property$/.test(
+        /^world_get_Solid_(Bounciness|Friction|Drag)Property$/.test(
           block.type ?? '',
         )
       ) {
@@ -211,10 +210,7 @@ describe('rules/solid.rule', () => {
     expect(new Set(readsFrom)).toEqual(new Set(['solid']));
   });
 
-  it('runs on contacts that are this tick’s', () => {
-    // The per-tick chain: velocity → move → find who is touching → push them
-    // apart → land. Anchoring on `find` rather than on `reposition` is what
-    // stops the two from being unordered relative to each other.
+  it('runs after movement, before anything reacts', () => {
     const [step] = meta.steps;
     expect(step.id).toBe('resolve');
     expect(step.order.kind).toBe('phase');

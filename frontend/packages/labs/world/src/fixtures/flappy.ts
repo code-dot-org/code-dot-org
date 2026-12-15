@@ -406,6 +406,12 @@ export const FLAPPY_SUPPORT_FILES: ProjectSpec['files'] = {
     contents: referenceToStock('solid'),
     folderId: 'rules',
   },
+  isSolidRuleFile: {
+    name: 'isSolid.rule',
+    language: 'rule',
+    contents: referenceToStock('isSolid'),
+    folderId: 'rules',
+  },
   gravityRuleFile: {
     name: 'gravity.rule',
     language: 'rule',

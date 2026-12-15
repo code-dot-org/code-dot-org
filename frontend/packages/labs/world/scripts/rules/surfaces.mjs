@@ -110,6 +110,8 @@ notice them **Stands on Surfaces**.`,
 // where to PUT a lander; this only has to decide whose opinion to take.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 rule.uses('Collisions');
 
 // ── The three floors ─────────────────────────────────────────────────────────

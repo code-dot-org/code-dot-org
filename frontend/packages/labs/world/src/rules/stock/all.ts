@@ -38,6 +38,7 @@ export {patrolRule} from './patrol';
 export {prowlingRule} from './prowling';
 export {scoreRule} from './score';
 export {skyRule} from './sky';
+export {isSolidRule} from './isSolid';
 export {solidRule} from './solid';
 export {spawnerRule} from './spawner';
 export {speechRule} from './speech';

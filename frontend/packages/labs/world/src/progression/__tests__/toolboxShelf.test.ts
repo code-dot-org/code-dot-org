@@ -430,10 +430,8 @@ describe('the earned set', () => {
         .filter(u => u.kind === 'block')
         .map(u => (u as {type: string}).type),
     );
-    expect(named).toContain('world_set_SolidBodies_BouncinessProperty');
-    expect(EARNED_BLOCKS.has('world_set_SolidBodies_BouncinessProperty')).toBe(
-      false,
-    );
+    expect(named).toContain('world_set_Solid_BouncinessProperty');
+    expect(EARNED_BLOCKS.has('world_set_Solid_BouncinessProperty')).toBe(false);
   });
 });
 

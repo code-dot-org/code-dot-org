@@ -145,7 +145,14 @@ export const collisionSizeOf = rule.block({
       doc(
         'How big is this actor for bumping into things? First choice: the size you set on the actor yourself.',
       ),
-      working.let(vector(box.x(sizeActor.get()), box.y(sizeActor.get()))),
+      note('A solid wall need not collide, and then has no size of its own.'),
+      working.let(vector(n(0), n(0))),
+      when([
+        [
+          hasTrait(sizeActor.get(), CanCollide),
+          [working.set(vector(box.x(sizeActor.get()), box.y(sizeActor.get())))],
+        ],
+      ]),
       note('If you left it at 0, use the size of the picture instead.'),
       when([
         [

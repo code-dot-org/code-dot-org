@@ -35,18 +35,18 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   arrows: {
     name: 'Arrow Keys',
-    version: 'fc321a95',
-    requires: ['motion'],
+    version: 'b2d68a54',
+    requires: ['motion', 'solid'],
   },
   drive: {
     name: 'Arrow Drive',
-    version: 'c04d6623',
-    requires: ['motion'],
+    version: '544f1522',
+    requires: ['motion', 'solid'],
   },
   drag: {
     name: 'Drag',
-    version: 'b322f55a',
-    requires: ['motion'],
+    version: 'a7c7fa15',
+    requires: ['motion', 'solid'],
   },
   kart: {
     name: 'Kart Drive',
@@ -80,7 +80,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   collisions: {
     name: 'Collisions',
-    version: 'ee29922b',
+    version: 'aeefb631',
     requires: ['motion'],
   },
   gravity: {
@@ -105,13 +105,13 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   surfaces: {
     name: 'Surfaces',
-    version: 'a8a740c1',
-    requires: ['motion', 'collisions'],
+    version: 'ab93c90e',
+    requires: ['motion', 'solid', 'collisions'],
   },
   turning: {
     name: 'Turning',
-    version: '83940d68',
-    requires: ['motion', 'collisions', 'gravity'],
+    version: 'd5ea4879',
+    requires: ['motion', 'solid', 'collisions', 'gravity'],
   },
   prowling: {
     name: 'Prowling',
@@ -120,8 +120,8 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   flapping: {
     name: 'Flapping',
-    version: '6ea1b379',
-    requires: ['motion', 'collisions'],
+    version: '6061dbec',
+    requires: ['motion', 'solid', 'collisions'],
   },
   teleport: {
     name: 'Teleport',
@@ -138,10 +138,15 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
     version: 'cc4cc44e',
     requires: ['collisions'],
   },
+  isSolid: {
+    name: 'Solid',
+    version: '8166eb6f',
+    requires: [],
+  },
   solid: {
     name: 'Solid Bodies',
-    version: '637e7b66',
-    requires: ['motion', 'collisions'],
+    version: '1e502d00',
+    requires: ['motion', 'collisions', 'isSolid'],
   },
   wrap: {
     name: 'Screen Wrap',
@@ -165,13 +170,13 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   steering: {
     name: 'Steering',
-    version: 'e5139251',
-    requires: ['motion', 'collisions'],
+    version: '28ce6c4e',
+    requires: ['motion', 'solid', 'collisions'],
   },
   path: {
     name: 'Path',
-    version: '7a9400e5',
-    requires: ['motion'],
+    version: '35fed2e8',
+    requires: ['motion', 'solid'],
   },
   time: {
     name: 'Time',
@@ -190,8 +195,8 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   patrol: {
     name: 'Patrol',
-    version: 'b40aeaa1',
-    requires: ['motion'],
+    version: '0e42b99c',
+    requires: ['motion', 'solid'],
   },
   conversation: {
     name: 'Conversation',
@@ -230,8 +235,8 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   grid: {
     name: 'Grid',
-    version: '4f15b168',
-    requires: ['bounds'],
+    version: 'f127577e',
+    requires: ['bounds', 'isSolid'],
   },
   carry: {
     name: 'Carrying',
@@ -255,7 +260,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   turnMoves: {
     name: 'Turn Moves',
-    version: '9bcfb287',
+    version: 'a075f7c3',
     requires: ['grid', 'turns', 'health'],
   },
   inventory: {
@@ -293,6 +298,7 @@ export const STOCK_LOADERS: Readonly<Record<string, () => Promise<string>>> = {
   teleport: () => import('./teleport').then(loaded => loaded.teleportRule),
   switches: () => import('./switches').then(loaded => loaded.switchesRule),
   digging: () => import('./digging').then(loaded => loaded.diggingRule),
+  isSolid: () => import('./isSolid').then(loaded => loaded.isSolidRule),
   solid: () => import('./solid').then(loaded => loaded.solidRule),
   wrap: () => import('./wrap').then(loaded => loaded.wrapRule),
   bounds: () => import('./bounds').then(loaded => loaded.boundsRule),

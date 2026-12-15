@@ -926,6 +926,8 @@ export const KART_SPEC: ProjectSpec = {
     },
     motionRuleFile: rule('motion'),
     collisionsRuleFile: rule('collisions'),
+    solidRuleFile: rule('solid'),
+    isSolidRuleFile: rule('isSolid'),
     driveRuleFile: rule('drive'),
     // The project's own, not the library's: it is Perspective's other half.
     floorRuleFile: {

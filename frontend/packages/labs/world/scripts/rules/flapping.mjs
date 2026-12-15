@@ -85,6 +85,8 @@ Give an actor **Flaps and Glides**, and set how hard and how often it beats.`,
 // JETPACK.md asks a bat to do at a wall, and it is had by electing nothing.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 rule.uses('Collisions');
 
 const flaps = rule

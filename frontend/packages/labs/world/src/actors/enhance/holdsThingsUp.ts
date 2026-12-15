@@ -27,7 +27,7 @@ import type {Enhancement, EnhanceTarget} from './enhancements';
 import {electTraits, wears} from './patch';
 
 const GROUND = 'Gravity#ActsAsGroundTrait';
-const SOLID = 'Solid Bodies#SolidTrait';
+const SOLID = 'Solid#SolidTrait';
 const TRAITS = [GROUND, SOLID];
 
 export const holdsThingsUpEnhancement: Enhancement = {

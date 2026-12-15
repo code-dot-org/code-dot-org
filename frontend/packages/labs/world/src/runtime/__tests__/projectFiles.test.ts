@@ -30,6 +30,7 @@ describe('projectFiles', () => {
       'rules/gravity.rule',
       'rules/health.rule',
       'rules/input.rule',
+      'rules/isSolid.rule',
       'rules/jump.rule',
       'rules/motion.rule',
       'rules/patrol.rule',

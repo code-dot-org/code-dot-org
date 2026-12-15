@@ -111,6 +111,8 @@ Give an actor **Turns When It Hits Something**.`,
 // only one drawing could explain.`,
 });
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 rule.uses('Collisions');
 rule.uses('Gravity');
 

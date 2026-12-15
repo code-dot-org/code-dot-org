@@ -405,7 +405,7 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     name: 'Ground',
     description:
       'A tile that holds things up and cannot be walked through. The other half of the Platformer Player \u2014 gravity with nothing to land on is a long fall.',
-    requires: ['Gravity', 'Solid Bodies'],
+    requires: ['Gravity', 'Solid'],
     sprites: [GROUND_SPRITE],
     contents: groundActor,
   },
@@ -464,8 +464,8 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     for: 'game',
     name: 'Door',
     description:
-      'A wall that looks like a door. Nothing walks through it until your code takes it away — when somebody with a Key touches it, say.',
-    requires: ['Solid Bodies'],
+      'A wall that looks like a door. Nothing walks through it until your code takes it away — when somebody with a Key bumps into it, say.',
+    requires: ['Collisions', 'Solid'],
     sprites: [DOOR_SPRITE],
     contents: doorActor,
   },
@@ -515,7 +515,7 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     name: 'Gate',
     description:
       'An iron gate. Nothing walks through it until your code takes it away, as with a Door.',
-    requires: ['Solid Bodies'],
+    requires: ['Collisions', 'Solid'],
     sprites: [GATE_SPRITE],
     contents: gateActor,
   },

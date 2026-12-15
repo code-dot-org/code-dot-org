@@ -92,6 +92,8 @@ you set, so it suits a tiled level and a room of scattered crates alike.`,
 });
 
 rule.uses('Physics');
+// Its bodies stop at walls; a wall alone no longer brings the push-out.
+rule.uses('Solid Bodies');
 
 const finder = rule
   .trait('Finds a Way')
@@ -288,7 +290,7 @@ finder.step('think', 'decide', [
                                 equals(
                                   countOf(
                                     withTraitNear(
-                                      'Solid Bodies#SolidTrait',
+                                      'Solid#SolidTrait',
                                       times(step.of(thisActor()), n(0.6)),
                                       square.get(),
                                     ),

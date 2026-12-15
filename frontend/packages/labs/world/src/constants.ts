@@ -939,6 +939,12 @@ export const STARTER_SPEC: ProjectSpec = {
       contents: referenceToStock('solid'),
       folderId: 'rules',
     },
+    isSolidRule: {
+      name: 'isSolid.rule',
+      language: 'rule',
+      contents: referenceToStock('isSolid'),
+      folderId: 'rules',
+    },
     healthRule: {
       name: 'health.rule',
       language: 'rule',

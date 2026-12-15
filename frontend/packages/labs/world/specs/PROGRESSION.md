@@ -476,7 +476,7 @@ any lesson.
 
 | Tile           | The lesson                                                                 | Unlocks                           | Check                                                                        |
 | -------------- | -------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
-| `puzzle/grid`  | A player that slides between the tiles and walks through the walls.        | Grid rule; `Fills a Tile`         | `[o]` four scripted presses land the player exactly four tiles on            |
+| `puzzle/grid`  | A player that slides between the tiles and walks through the walls.        | Grid rule; `Solid`                | `[o]` four scripted presses land the player exactly four tiles on            |
 | `puzzle/push`  | A crate that stops you dead. Change one word and push it.                  | `Can Be Pushed`                   | `[o]` a crate moves one tile and stops at a wall                             |
 | `puzzle/goal`  | Two crates, two marks, and a puzzle that can be solved and never finishes. | Goals rule                        | `[o]`+`[s]` the win fires on the second crate, and leaving a mark counts too |
 | `puzzle/turns` | An enemy on a timer, in a game where nothing else has a clock.             | Turns rule                        | `[o]` the Enemy takes one step per step the Player finished                  |
