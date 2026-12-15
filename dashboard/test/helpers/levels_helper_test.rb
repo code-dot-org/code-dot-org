@@ -563,6 +563,47 @@ class LevelsHelperTest < ActionView::TestCase
     assert_nil app_options[:level]['pairingChannelId']
   end
 
+  describe '#app_options' do
+    subject(:level_options) {app_options[:level]}
+
+    let(:driver) {create(:student)}
+    let(:navigator) {create(:student)}
+
+    before do
+      @level = create(:maze)
+      create_level_source_progress_for_pair @level, driver, navigator
+      sign_in navigator
+    end
+
+    context 'when the page is not publicly cached' do
+      before {@public_caching = false}
+
+      it 'includes pairing properties for a navigator on a non-channel-backed level' do
+        _(level_options['isNavigator']).must_equal true
+        _(level_options['pairingDriver']).must_equal driver.name
+        _(level_options['pairingAttempt']).wont_be_nil
+      end
+    end
+
+    context 'when the page is publicly cached' do
+      before {@public_caching = true}
+
+      it 'omits pairing properties for a navigator on a non-channel-backed level' do
+        _(level_options['isNavigator']).must_be_nil
+        _(level_options['pairingDriver']).must_be_nil
+      end
+    end
+  end
+
+  def create_level_source_progress_for_pair(level, driver, navigator)
+    level_source = create(:level_source, level: level)
+    driver_user_level = create(:user_level, user: driver, level: level, level_source: level_source)
+    navigator_user_level = create(:user_level, user: navigator, level: level, level_source: level_source)
+    create(:paired_user_level,
+      driver_user_level: driver_user_level, navigator_user_level: navigator_user_level
+    )
+  end
+
   def create_applab_progress_for_pair(level, driver, navigator)
     driver_user_level = create(:user_level, user: driver, level: level)
     navigator_user_level = create(:user_level, user: navigator, level: level)

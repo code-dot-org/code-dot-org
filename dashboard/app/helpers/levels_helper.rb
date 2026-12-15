@@ -329,7 +329,8 @@ module LevelsHelper
 
     if @user
       pairing_check_user = @user
-    elsif @level.channel_backed?
+    elsif @level.channel_backed? || !@public_caching
+      # Publicly cached pages get pairing properties from /api/user_app_options.
       pairing_check_user = current_user
     end
 
