@@ -1,4 +1,5 @@
 import Alert from '@code-dot-org/component-library/alert';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Button, Typography} from '@mui/material';
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 
@@ -145,6 +146,19 @@ const WizardSection: React.FunctionComponent<{
   </section>
 );
 
+const BackToListLink: React.FunctionComponent = () => (
+  <Button
+    variant="text"
+    color="secondary"
+    size="small"
+    href="/ailab_datasets"
+    startIcon={<FontAwesomeV6Icon iconName="arrow-left" />}
+    className={styles.backLink}
+  >
+    Back to AI Lab Datasets
+  </Button>
+);
+
 const SteadyWidthLabel: React.FunctionComponent<{
   label: string;
   alternateLabel: string;
@@ -253,6 +267,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   return (
     <div className={styles.wizard}>
       <header className={styles.header}>
+        <BackToListLink />
         <Typography component="h1" variant="h3">
           {savedDataset ? `Edit ${savedDataset.name}` : 'AI Lab dataset wizard'}
         </Typography>
@@ -398,6 +413,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
           </WizardSection>
         </>
       )}
+      <BackToListLink />
     </div>
   );
 };

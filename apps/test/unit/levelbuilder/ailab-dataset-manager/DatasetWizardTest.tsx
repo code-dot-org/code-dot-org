@@ -93,6 +93,17 @@ const readText = (file: File) =>
 describe('DatasetWizard', () => {
   afterEach(() => jest.restoreAllMocks());
 
+  it('links back to the dataset list at the top and bottom', () => {
+    renderWizard();
+    const links = screen.getAllByRole('link', {
+      name: 'Back to AI Lab Datasets',
+    });
+    expect(links).toHaveLength(2);
+    links.forEach(link =>
+      expect(link).toHaveAttribute('href', '/ailab_datasets')
+    );
+  });
+
   it('shows only the upload step before an upload', () => {
     renderWizard();
 
