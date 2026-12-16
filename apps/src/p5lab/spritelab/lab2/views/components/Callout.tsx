@@ -17,7 +17,10 @@ interface CalloutProps {
   /** Gap in px between the element's edge and the arrow. */
   offset?: number;
   /** Where the arrow goes while `selector` matches nothing. */
-  fallback?: {selector: string; direction?: CalloutDirection};
+  fallback?: {
+    selector: string | (() => Element | null);
+    direction?: CalloutDirection;
+  };
 }
 
 interface TargetRect {
@@ -102,7 +105,10 @@ const Callout: React.FunctionComponent<CalloutProps> = ({
       let aimed = direction;
       let rect = rectOf(element);
       if (!rect && fallbackSelector) {
-        element = document.querySelector(fallbackSelector);
+        element =
+          typeof fallbackSelector === 'string'
+            ? document.querySelector(fallbackSelector)
+            : fallbackSelector();
         aimed = fallbackDirection;
         rect = rectOf(element);
       }

@@ -4,6 +4,8 @@ import {
   calloutSelector,
   clickedCallout,
   LevelCallout,
+  resolveCallout,
+  usedBlockTypes,
 } from '@cdo/apps/p5lab/spritelab/lab2/callouts';
 
 const state = {done: new Set([0]), tab: 'Images' as const};
@@ -19,6 +21,39 @@ describe('callouts', () => {
     expect(calloutHolds(toCode, {...state, done: new Set()})).toBe(false);
     expect(calloutHolds(toCode, {...state, tab: 'Code'})).toBe(false);
     expect(calloutHolds({target: 'world-tab'}, state)).toBe(true);
+  });
+
+  it('holds while the named block is not in the code', () => {
+    const toBlock: LevelCallout = {
+      target: 'toolbox-block',
+      block: 'play_sound',
+      when: {blockNot: 'play_sound'},
+    };
+    expect(calloutHolds(toBlock, state)).toBe(true);
+    expect(
+      calloutHolds(toBlock, {...state, blocks: new Set(['other_block'])})
+    ).toBe(true);
+    expect(
+      calloutHolds(toBlock, {...state, blocks: new Set(['play_sound'])})
+    ).toBe(false);
+  });
+
+  it('collects the enabled block types in a scene source', () => {
+    expect(
+      usedBlockTypes({
+        blocks: {
+          blocks: [
+            {
+              type: 'when_run',
+              next: {block: {type: 'play_sound'}},
+              inputs: {A: {block: {type: 'number'}}},
+            },
+            {type: 'premade', disabledReasons: ['locked']},
+          ],
+        },
+      })
+    ).toEqual(new Set(['when_run', 'play_sound', 'number']));
+    expect(usedBlockTypes(undefined)).toEqual(new Set());
   });
 
   it('holds while the editor is not on the named scene', () => {
@@ -73,6 +108,65 @@ describe('callouts', () => {
     calloutSelector({target: 'scene-option'});
     expect(warn).toHaveBeenCalledWith('scene-option callout names no scene');
     warn.mockRestore();
+  });
+});
+
+describe('resolveCallout', () => {
+  it('resolves a chrome target to its selector, fallback included', () => {
+    expect(
+      resolveCallout(
+        {
+          target: 'scene-option',
+          scene: 'second-scene',
+          fallback: {target: 'scene-menu', direction: 'left'},
+        },
+        'Images'
+      )
+    ).toEqual({
+      selector: '#scene-option-second-scene',
+      direction: undefined,
+      fallback: {
+        selector: '#scene-dropdown-dropdown-button',
+        direction: 'left',
+      },
+    });
+  });
+
+  it('points a block callout at the Code tab while another tab is open', () => {
+    expect(
+      resolveCallout({target: 'toolbox-block', block: 'play_sound'}, 'Images')
+    ).toEqual({selector: '#editor-switch-code'});
+  });
+
+  it('looks a block up per poll on the Code tab, pointing left', () => {
+    for (const target of ['toolbox-block', 'workspace-block'] as const) {
+      const spot = resolveCallout({target, block: 'play_sound'}, 'Code');
+      expect(typeof spot.selector).toBe('function');
+      expect(spot.direction).toBe('left');
+      expect(spot.fallback).toBeUndefined();
+    }
+  });
+
+  it('warns of a block callout that names no block', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    resolveCallout({target: 'toolbox-block'}, 'Code');
+    expect(warn).toHaveBeenCalledWith('toolbox-block callout names no block');
+    warn.mockRestore();
+  });
+
+  it('resolves a block fallback with the same per-poll lookup', () => {
+    const callout: LevelCallout = {
+      target: 'workspace-block',
+      block: 'play_sound',
+      fallback: {target: 'toolbox-block', block: 'play_sound'},
+    };
+    const onCode = resolveCallout(callout, 'Code');
+    expect(typeof onCode.fallback?.selector).toBe('function');
+    expect(onCode.fallback?.direction).toBe('left');
+    // Off the Code tab the whole arrow is at the Code tab's button.
+    expect(resolveCallout(callout, 'Images')).toEqual({
+      selector: '#editor-switch-code',
+    });
   });
 });
 

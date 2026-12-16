@@ -86,7 +86,12 @@ import {refreshAnimationDropdownThumbnails} from '../blockly/imagePickerFields';
 import {localizeLevelText} from '../blockly/localizeLevelText';
 import {codeFromSavedScene} from '../blockly/savedSceneCode';
 import {withoutAiBlocks} from '../blockly/toolbox/aiBlocks';
-import {activeCallout, calloutSelector, clickedCallout} from '../callouts';
+import {
+  activeCallout,
+  clickedCallout,
+  resolveCallout,
+  usedBlockTypes,
+} from '../callouts';
 import defaultSources from '../defaultSources.json';
 import {categoriesForType, imageTypeFromCategories} from '../imageGallery';
 import {countImageOrigins, originOfImageInRole} from '../imageOrigin';
@@ -1060,12 +1065,22 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     completedBefore,
   });
 
-  // The callout arrow at a tab, shown while the level's condition holds.
+  // The callout arrow at a tab or block, shown while the level's condition
+  // holds.
+  const usedBlocks = useMemo(
+    () => usedBlockTypes(activeScene.source as WorkspaceSource | undefined),
+    [activeScene.source]
+  );
   const callout = activeCallout(levelProperties.callouts, {
     done: objectives.earned,
     tab: activeTab,
     scene: activeScene.id,
+    blocks: usedBlocks,
   });
+  const calloutSpot = useMemo(
+    () => callout && resolveCallout(callout, activeTab),
+    [callout, activeTab]
+  );
 
   // The arrow summoned by clicking marked text or a checklist item in the
   // instructions. It
@@ -2503,16 +2518,11 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
           }
         />
       )}
-      {callout && !clicked && !isLevelEditMode && (
+      {calloutSpot && !clicked && !isLevelEditMode && (
         <Callout
-          selector={calloutSelector(callout)}
-          direction={callout.direction}
-          fallback={
-            callout.fallback && {
-              selector: calloutSelector(callout.fallback),
-              direction: callout.fallback.direction,
-            }
-          }
+          selector={calloutSpot.selector}
+          direction={calloutSpot.direction}
+          fallback={calloutSpot.fallback}
         />
       )}
       {clicked && !isLevelEditMode && (
