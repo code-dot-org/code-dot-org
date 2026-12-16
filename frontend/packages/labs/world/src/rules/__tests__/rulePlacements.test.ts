@@ -171,6 +171,7 @@ describe('a trait of a stock rule', () => {
     const next = deleteTrait(data, 'Acts as Ground');
     expect(next.traits!.map(trait => trait.name)).toEqual([
       'Affected by Gravity',
+      'Stacks',
     ]);
   });
 

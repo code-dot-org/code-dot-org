@@ -52,6 +52,7 @@ describe('what the shelves hold is for', () => {
       'stays-down': 'game',
       falls: 'game',
       'holds-things-up': 'game',
+      'can-stack': 'game',
       carries: 'game',
       rides: 'game',
       slippery: 'game',

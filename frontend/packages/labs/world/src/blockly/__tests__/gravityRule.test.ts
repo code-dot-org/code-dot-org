@@ -48,6 +48,7 @@ describe('rules/gravity.rule', () => {
     expect(meta.traits.map(trait => trait.ref.exportName)).toEqual([
       'AffectedByGravityTrait',
       'ActsAsGroundTrait',
+      'StacksTrait',
     ]);
     // The two world properties say what they are OF: a block reading `set
     // amount of gravity to ⟨9⟩` needs no other context, where `set world
@@ -247,7 +248,7 @@ describe('rules/gravity.rule', () => {
   it('declares its traits, and its steps as theirs', () => {
     // Its steps are its traits', and each runs once for every actor that has
     // the trait, which is all gravity's ever did.
-    expect(data.traits).toHaveLength(2);
+    expect(data.traits).toHaveLength(3);
     expect(data.steps).toBeUndefined();
     expect(affected().steps?.length).toBeGreaterThan(0);
   });

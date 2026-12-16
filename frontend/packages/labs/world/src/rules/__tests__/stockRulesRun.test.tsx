@@ -117,6 +117,23 @@ describe('Gravity', () => {
   });
 });
 
+describe('Stacks', () => {
+  it('rests each on the one below, and lets what does not stack through', () => {
+    const {cast} = play(RULE_DEMOS.stacks);
+    const y = (who: unknown) =>
+      (who as {get(p: unknown): {x: number; y: number}}).get(PositionProperty);
+    const [first, second, third] = [cast.first, cast.second, cast.third].map(y);
+    // Each sitting on the one under it, one height apart, in one column.
+    const tall = second.y - first.y;
+    expect(tall).toBeLessThan(0);
+    expect(Math.abs(third.y - second.y - tall)).toBeLessThan(1);
+    expect(first.y).toBeLessThan(y(cast.ground).y);
+    expect([first.x, second.x, third.x]).toEqual([80, 80, 80]);
+    // The ball, which does not stack, fell through them to the floor.
+    expect(y(cast.ball).y).toBeCloseTo(first.y);
+  });
+});
+
 describe('Solid Bodies', () => {
   it('says the wall was bumped once, however long the mover presses on it', () => {
     const demo = RULE_DEMOS.solid;

@@ -7,6 +7,7 @@ import {
   atMost,
   axisOf,
   both,
+  either,
   defineRule,
   doc,
   filter,
@@ -14,6 +15,7 @@ import {
   frameTime,
   give,
   hasTrait,
+  pick,
   lessThan,
   minus,
   moduleFor,
@@ -159,13 +161,22 @@ const isRestingOn = rule.block({
           ),
         ),
         both(
-          // Above the surface last frame…
+          // Above the surface last frame… or, resting on another that
+          // stacks, just under it: the two both sank a little since, and
+          // only one has been put back yet.
           atMost(
             times(
               minus(positionBefore.y(faller.get()), restY.get()),
               sign.get(),
             ),
-            n(0),
+            pick(
+              both(
+                hasTrait(faller.get(), rule.traitRef('Stacks')),
+                hasTrait(ground.get(), rule.traitRef('Stacks')),
+              ),
+              n(2),
+              n(0),
+            ),
           ),
           // …and at or past it now.
           atLeast(
@@ -194,7 +205,13 @@ const landOnGround = rule.block({
     forEach(ground, {
       from: filter(ground, {
         from: contacts.of(faller.get()),
-        where: hasTrait(ground.get(), rule.traitRef('Acts as Ground')),
+        where: either(
+          hasTrait(ground.get(), rule.traitRef('Acts as Ground')),
+          both(
+            hasTrait(faller.get(), rule.traitRef('Stacks')),
+            hasTrait(ground.get(), rule.traitRef('Stacks')),
+          ),
+        ),
       }),
       body: [
         when([
@@ -318,6 +335,16 @@ affected.block({
 rule
   .trait('Acts as Ground')
   .describe('Can be stood on by things that fall.')
+  .uses(CanCollide);
+
+/**
+ * Ground only to others that stack: a coin comes to rest on a coin, and the
+ * player, who does not stack, passes through both. Only landing counts, so
+ * what stacks is never pushed sideways by its neighbors.
+ */
+rule
+  .trait('Stacks')
+  .describe('Comes to rest on anything else that stacks.')
   .uses(CanCollide);
 
 const resting = rule.local('resting', 'Boolean');

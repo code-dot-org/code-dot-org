@@ -44,6 +44,7 @@ import {scoreDemo} from './score';
 import {solidDemo} from './solid';
 import {spawnerDemo} from './spawner';
 import {speechDemo} from './speech';
+import {stacksDemo} from './stacks';
 import {steeringDemo} from './steering';
 import {stompingDemo} from './stomping';
 import {surfacesDemo} from './surfaces';
@@ -87,6 +88,7 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   mouse: mouseDemo,
   arrows: arrowsDemo,
   gravity: gravityDemo,
+  stacks: stacksDemo,
   jump: jumpDemo,
   jetpack: jetpackDemo,
   climb: climbDemo,

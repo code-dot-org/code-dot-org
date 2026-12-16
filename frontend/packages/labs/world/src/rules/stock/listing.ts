@@ -85,7 +85,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   gravity: {
     name: 'Gravity',
-    version: 'db11c6db',
+    version: '7afb6e23',
     requires: ['motion', 'collisions', 'solid'],
   },
   jump: {

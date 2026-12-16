@@ -429,6 +429,7 @@ describe('a rule’s trait', () => {
     await vi.waitFor(() =>
       expect(written().traits.map((one: {name: string}) => one.name)).toEqual([
         'Affected by Gravity',
+        'Stacks',
       ]),
     );
     expect(document.activeElement).toBe(definition('Gravity'));

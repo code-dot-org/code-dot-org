@@ -102,6 +102,7 @@ export const ABILITY_TAGS: Readonly<Record<string, AbilityTag>> = {
   'platformer-controls': {group: 'moving', suits: S},
   falls: {group: 'moving', suits: S},
   'holds-things-up': {group: 'moving', suits: S},
+  'can-stack': {group: 'moving', suits: S},
   collects: {group: 'things', suits: GAME_KINDS},
   'can-be-collected': {group: 'things', suits: GAME_KINDS},
   'goes-in-the-bag': {group: 'things', suits: GAME_KINDS},

@@ -74,6 +74,7 @@ import {
 } from './cameraAbilities';
 import {cameraFollowEnhancement} from './cameraFollow';
 import {canBeCollectedEnhancement} from './canBeCollected';
+import {canStackEnhancement} from './canStack';
 import {carriesEnhancement} from './carries';
 import {chasesEnhancement} from './chases';
 import {climbArrowsEnhancement} from './climbArrows';
@@ -361,6 +362,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
     members: [
       fallsEnhancement,
       holdsThingsUpEnhancement,
+      canStackEnhancement,
       // …and the same ability from both ends. Either can be the one being
       // made: a learner building the lift names who rides it, and one building
       // the player in a project that already has a lift takes the other row —

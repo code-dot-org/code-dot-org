@@ -444,6 +444,12 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'solid',
   },
   {
+    id: 'can-stack',
+    sentence: 'Can stack',
+    about: 'It rests on top of anything else that can stack.',
+    demo: 'stacks',
+  },
+  {
     id: 'collects',
     sentence: 'Collects things',
     about: 'It picks up what it touches that can be picked up.',
