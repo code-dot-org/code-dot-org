@@ -1,6 +1,7 @@
 import Alert from '@code-dot-org/component-library/alert';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Button, Typography} from '@mui/material';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 
 import {
   type CsvResult,
@@ -9,10 +10,12 @@ import {
   MIN_CSV_COLUMNS,
   MIN_CSV_ROWS,
   parseCsvFile,
+  parseCsvText,
 } from '@cdo/apps/ailab/engine';
 
 import ColumnFields from './ColumnFields';
-import {type CsvTable, readCsvTable} from './csvTable';
+import CsvEditor, {type RenamedColumn} from './CsvEditor';
+import {csvFromTable, type CsvTable, readCsvTable} from './csvTable';
 import {fetchSavedDataset} from './datasetApi';
 import DatasetDetailsFields, {
   type ExistingDataset,
@@ -21,7 +24,9 @@ import {
   type DatasetDraft,
   draftFromCsv,
   draftFromSaved,
+  renameDraftColumn,
   type SavedDataset,
+  withFormChanges,
   withRows,
 } from './datasetDraft';
 import MetadataPreview from './MetadataPreview';
@@ -43,6 +48,10 @@ interface Upload {
   rows: DataRow[];
   removedRowsCount: number;
   draft: DatasetDraft;
+  // The settings the levelbuilder chose. CSV edits adjust a copy to the rows,
+  // so undoing an edit brings back the column settings it cleared.
+  chosenDraft: DatasetDraft;
+  editError?: DatasetError;
 }
 
 type CsvReadError = DatasetError | 'duplicateColumns';
@@ -82,12 +91,46 @@ async function readSavedDataset(dataset: SavedDataset): Promise<Upload> {
   if (!csv.ok) {
     throw new Error(csv.reason);
   }
+  const draft = draftFromSaved(dataset, metadata, csv.rows);
   return {
     file,
     table: csv.table,
     rows: csv.rows,
     removedRowsCount: csv.removedRowsCount,
-    draft: draftFromSaved(dataset, metadata, csv.rows),
+    draft,
+    chosenDraft: draft,
+  };
+}
+
+const renameKey = (row: DataRow, from: string, to: string): DataRow =>
+  Object.fromEntries(
+    Object.entries(row)
+      .filter(([key]) => key !== to)
+      .map(([key, value]) => [key === from ? to : key, value])
+  );
+
+// An invalid edit keeps the old rows, so they take the new name too.
+const withRenamedColumn = (upload: Upload, {from, to}: RenamedColumn) => ({
+  ...upload,
+  rows: upload.rows.map(row => renameKey(row, from, to)),
+  draft: renameDraftColumn(upload.draft, from, to),
+  chosenDraft: renameDraftColumn(upload.chosenDraft, from, to),
+});
+
+function editedUpload(upload: Upload, table: CsvTable): Upload {
+  const text = csvFromTable(table);
+  const file = new File([text], upload.file.name, {type: 'text/csv'});
+  const csv = parseCsvText(text);
+  if (!csv.ok) {
+    return {...upload, file, table, editError: csv.reason};
+  }
+  return {
+    file,
+    table,
+    rows: csv.rows,
+    removedRowsCount: csv.removedRowsCount,
+    draft: withRows(upload.chosenDraft, csv.rows),
+    chosenDraft: upload.chosenDraft,
   };
 }
 
@@ -103,6 +146,40 @@ const WizardSection: React.FunctionComponent<{
   </section>
 );
 
+const BackToListLink: React.FunctionComponent = () => (
+  <Button
+    variant="text"
+    color="secondary"
+    size="small"
+    href="/ailab_datasets"
+    startIcon={<FontAwesomeV6Icon iconName="arrow-left" />}
+    className={styles.backLink}
+  >
+    Back to AI Lab Datasets
+  </Button>
+);
+
+const SteadyWidthLabel: React.FunctionComponent<{
+  label: string;
+  alternateLabel: string;
+  isAlternate: boolean;
+}> = ({label, alternateLabel, isAlternate}) => (
+  <span className={styles.steadyWidthLabel}>
+    <span
+      className={isAlternate ? styles.hiddenLabel : undefined}
+      aria-hidden={isAlternate}
+    >
+      {label}
+    </span>
+    <span
+      className={isAlternate ? undefined : styles.hiddenLabel}
+      aria-hidden={!isAlternate}
+    >
+      {alternateLabel}
+    </span>
+  </span>
+);
+
 const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   existingDatasets,
   maxCsvBytes,
@@ -115,7 +192,9 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   const [uploadError, setUploadError] = useState<string>();
   const [loadFailed, setLoadFailed] = useState(false);
   const [savingMakesCopy, setSavingMakesCopy] = useState(isBundled);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const editorId = useId();
 
   useEffect(() => {
     if (savedDataset) {
@@ -139,18 +218,38 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
       return;
     }
     setUploadError(undefined);
-    setUpload(current => ({
-      file,
-      table: csv.table,
-      rows: csv.rows,
-      removedRowsCount: csv.removedRowsCount,
-      draft: savedDataset
+    setUpload(current => {
+      const draft = savedDataset
         ? withRows(current!.draft, csv.rows)
-        : draftFromCsv(file.name, csv.rows),
-    }));
+        : draftFromCsv(file.name, csv.rows);
+      return {
+        file,
+        table: csv.table,
+        rows: csv.rows,
+        removedRowsCount: csv.removedRowsCount,
+        draft,
+        chosenDraft: draft,
+      };
+    });
   };
 
-  const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});
+  const setDraft = (draft: DatasetDraft) =>
+    setUpload({
+      ...upload!,
+      draft,
+      chosenDraft: withFormChanges(upload!.chosenDraft, upload!.draft, draft),
+    });
+
+  const editTable = useCallback(
+    (table: CsvTable, renamedColumn?: RenamedColumn) =>
+      setUpload(current =>
+        editedUpload(
+          renamedColumn ? withRenamedColumn(current!, renamedColumn) : current!,
+          table
+        )
+      ),
+    []
+  );
 
   const addSavedDataset = ({id, name}: DatasetDraft) => {
     setDatasets(known => [
@@ -168,6 +267,7 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
   return (
     <div className={styles.wizard}>
       <header className={styles.header}>
+        <BackToListLink />
         <Typography component="h1" variant="h3">
           {savedDataset ? `Edit ${savedDataset.name}` : 'AI Lab dataset wizard'}
         </Typography>
@@ -208,10 +308,29 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
               color="secondary"
               onClick={() => fileInputRef.current!.click()}
             >
-              {upload ? 'Upload a different CSV' : 'Upload a CSV'}
+              <SteadyWidthLabel
+                label="Upload a CSV"
+                alternateLabel="Upload a different CSV"
+                isAlternate={!!upload}
+              />
             </Button>
             {upload && (
-              <Typography variant="body3">
+              <Button
+                variant="outlined"
+                color="secondary"
+                aria-expanded={isEditorOpen}
+                aria-controls={editorId}
+                onClick={() => setIsEditorOpen(!isEditorOpen)}
+              >
+                <SteadyWidthLabel
+                  label="Edit CSV"
+                  alternateLabel="Close CSV editor"
+                  isAlternate={isEditorOpen}
+                />
+              </Button>
+            )}
+            {upload && (
+              <Typography variant="body3" className={styles.fileNote}>
                 {upload.file.name}.{' '}
                 {savedDataset
                   ? 'A new upload keeps the details, and the settings of the columns it still has.'
@@ -239,7 +358,17 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             className={styles.alert}
           />
         )}
-        {upload && upload.removedRowsCount > 0 && (
+        {upload?.editError && (
+          <Alert
+            type="danger"
+            size="s"
+            text={`${
+              PARSE_ERRORS[upload.editError]
+            } Fix the CSV to save the dataset.`}
+            className={styles.alert}
+          />
+        )}
+        {upload && !upload.editError && upload.removedRowsCount > 0 && (
           <Alert
             type="warning"
             size="s"
@@ -249,6 +378,9 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             )} with empty cells. The row count leaves them out.`}
             className={styles.alert}
           />
+        )}
+        {upload && isEditorOpen && (
+          <CsvEditor id={editorId} table={upload.table} onChange={editTable} />
         )}
       </WizardSection>
 
@@ -275,11 +407,13 @@ const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
             <SaveDataset
               csv={upload.file}
               draft={upload.draft}
+              isCsvValid={!upload.editError}
               onSaved={addSavedDataset}
             />
           </WizardSection>
         </>
       )}
+      <BackToListLink />
     </div>
   );
 };
