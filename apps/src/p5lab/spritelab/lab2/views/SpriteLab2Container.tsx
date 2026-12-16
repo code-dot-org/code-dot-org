@@ -26,6 +26,7 @@ import {
 } from '../blockly/setup';
 import defaultSources from '../defaultSources.json';
 import {unpackSources} from '../packedWorld';
+import {fromSaved, isStudentEdit} from '../savedProject';
 import type {SpriteLab2LevelProperties, Sources} from '../types';
 
 import SpriteLab2View from './SpriteLab2View';
@@ -53,18 +54,6 @@ function getToolboxEditSources(
   }
   return {source: toolboxToWorkspaceBlocks(definition)};
 }
-
-// Keys that are not considered student edits.
-const BOOKKEEPING_KEYS: ReadonlySet<keyof Sources> = new Set<keyof Sources>([
-  'chosenBlocks',
-  'freeplayIntroSeen',
-  'inRestrictedShareMode',
-  'teacherHasConfirmedUploadWarning',
-]);
-const isStudentEdit = (prev: Sources, next: Sources) =>
-  (Object.keys({...prev, ...next}) as (keyof Sources)[]).some(
-    key => !BOOKKEEPING_KEYS.has(key) && prev[key] !== next[key]
-  );
 
 const SpriteLab2Container: React.FunctionComponent<
   LabProps<SpriteLab2LevelProperties, Sources>
@@ -160,7 +149,7 @@ const SpriteLab2Container: React.FunctionComponent<
   // an updater builds on, so the rest of the lab only sees the grid.
   const currentSources = useMemo(() => {
     const sources = readOnlyLevel ? levelSources : storedForLoad;
-    return sources && unpackSources(sources);
+    return sources && unpackSources(fromSaved(sources));
   }, [readOnlyLevel, levelSources, storedForLoad]);
   const updateSources = useCallback<typeof updateStoredSources>(
     (next, forceSave) => {
@@ -168,7 +157,9 @@ const SpriteLab2Container: React.FunctionComponent<
         return;
       }
       updateStoredSources(
-        typeof next === 'function' ? prev => next(unpackSources(prev)) : next,
+        typeof next === 'function'
+          ? prev => next(unpackSources(fromSaved(prev)))
+          : next,
         forceSave
       );
     },
