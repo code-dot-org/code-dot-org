@@ -197,6 +197,12 @@ module.exports = {
             message:
               'DSCO Typography is deprecated. Use MUI Typography from @mui/material instead. From the apps directory (cd apps), run: npx jscodeshift -t ./tools/codemod/typography-to-mui.js "src" --parser=tsx --extensions=tsx,ts,jsx,js',
           },
+          {
+            name: '@code-dot-org/component-library/textField',
+            importNames: ['default', 'TextFieldProps'],
+            message:
+              "DSCO TextField is deprecated. Use import {MuiTextField as TextField} from '@code-dot-org/component-library/textField'. To move a file, run the codemod frontend/packages/component-library/codemods/textField-to-mui.ts.",
+          },
         ],
         patterns: [
           {

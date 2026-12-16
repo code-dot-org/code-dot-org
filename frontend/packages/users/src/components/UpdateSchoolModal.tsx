@@ -3,7 +3,7 @@ import {useEffect, useRef, useState} from 'react';
 
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {Field, FormError} from '@code-dot-org/component-library/form';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {useToast} from '@code-dot-org/component-library/toast';
 import {
   DashboardApiClient,

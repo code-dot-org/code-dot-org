@@ -1,6 +1,6 @@
 import Alert from '@code-dot-org/component-library/alert';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import {visuallyHidden} from '@mui/utils';
 import React, {useEffect, useState} from 'react';

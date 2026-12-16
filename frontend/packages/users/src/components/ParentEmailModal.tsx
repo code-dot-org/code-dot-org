@@ -5,7 +5,7 @@ import {z} from 'zod';
 import {FormError} from '@code-dot-org/component-library/form';
 import Link from '@code-dot-org/component-library/link';
 import RadioButton from '@code-dot-org/component-library/radioButton';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {useToast} from '@code-dot-org/component-library/toast';
 import {CodeStudioConfig as siteConfig} from '@code-dot-org/core';
 import {
