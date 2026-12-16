@@ -62,7 +62,7 @@ class TestEdgeAuthFunction < Minitest::Test
 
   def test_trusted_source_requires_an_exact_distribution_host_and_peer_address
     host = 'adhoc-example-studio.cdn-code.org'
-    key = "pilot/PILOT/#{host}/192.0.2.1"
+    key = "trusted-source/PILOT/#{host}/192.0.2.1"
     request = {headers: {'host' => {value: host}}}
     data = BOTH.merge(key => 'enabled')
     [false, true].each do |normalize|
@@ -73,6 +73,20 @@ class TestEdgeAuthFunction < Minitest::Test
     assert_status 503, run_one(request, store: {data: {key => 'enabled'}})
     assert_status 401, run_one(request, store: {data: data, failing: [key]})
     assert_forwarded run_one(request.merge(headers: request[:headers].merge(auth(CURRENT))), store: {data: data, failing: [key]})
+  end
+
+  def test_shared_studio_hosts_require_a_matching_source_entry
+    %w[test-studio.code.org staging-studio.code.org levelbuilder-studio.code.org studio.code.org adhoc-bugcrowd-studio.cdn-code.org].each do |host|
+      request = {headers: {'host' => {value: host}}}
+      key = "trusted-source/PILOT/#{host}/192.0.2.1"
+      result = run_one(request, store: {data: BOTH.merge(key => 'enabled')})
+      if %w[test-studio.code.org staging-studio.code.org levelbuilder-studio.code.org].include?(host)
+        assert_forwarded result
+      else
+        assert_status 401, result
+      end
+      assert_status 401, run_one(request)
+    end
   end
 
   def test_incorrect_credential_is_rejected

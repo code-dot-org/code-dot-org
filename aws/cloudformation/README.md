@@ -7,13 +7,13 @@ This directory contains CloudFormation stack templates, associated Custom Resour
 - `*.js, *.rb` (e.g., [`ami-manager.js`](ami-manager.js), [`count_asg.js`](count_asg.js), [`fast_snapshot_restore.rb`](fast_snapshot_restore.rb)) - Custom Resource Lambda function code.
 - `package.json`, `yarn.lock`, `test/*` -  Package definitions and test files related to Custom Resource Lambda functions.
 
-## Edge auth pilot
+## Edge Auth for nonproduction Studio
 
-One explicitly opted-in disposable Studio adhoc can require Basic Auth before the application login. Production, shared environments and the Bugcrowd adhoc are excluded. Ordinary stacks retain their previous CDN defaults. Opting in requires a CDN and persists the edge-auth option on the adhoc stack.
+Test, staging, Level Builder and developer adhocs can require Basic Auth before the application login. Enable environments individually after release approval. The initial check is on a temporary adhoc. Production and the designated Bugcrowd adhoc are excluded. Enabling the gate requires a CDN. The stack preserves the setting across subsequent deployments until explicitly changed.
 
 The shared functions read the current and previous credentials from the retained KeyValueStore. The infrastructure rotation tool manages those credentials. Both viewer-request variants apply the gate before cached content and retain language negotiation where configured. Missing or invalid credentials are challenged, and a failure validating the current store credential denies access.
 
-An approved CI or Sauce Connect source can skip the password on one pilot distribution. Each store entry uses the exact distribution ID, lowercase Studio adhoc hostname, and dedicated outbound address as CloudFront sees it. The key is `pilot/<distribution-id>/<hostname>/<address>` with literal value `enabled`. Delete the entry to revoke it. No source is provisioned by this change. Only the connection peer qualifies. Infrastructure must confirm the egress is exclusive to trusted jobs, isolated from outside pull requests and user-code execution. A missing entry falls back to the password challenge.
+An approved CI or Sauce Connect source can skip the password on one enabled distribution. Each store entry uses the exact distribution ID, lowercase supported Studio hostname, and dedicated outbound address as CloudFront sees it. The key is `trusted-source/<distribution-id>/<hostname>/<address>` with literal value `enabled`. Delete the entry to revoke it. No source is provisioned by this change. Only the connection peer qualifies. Infrastructure must confirm the egress is exclusive to trusted jobs, isolated from outside pull requests and user-code execution. A missing entry falls back to the password challenge.
 
 Before promotion, check the private origin route, browser login, cached responses, representative lab assets, Sauce tunnel loss and revocation. Keep public production curriculum assets available. See the [rollout proposal](https://docs.google.com/document/d/1yn4nCyIYH98n3cF88a-0PoxnfAmtfPYR6Wt26G_n7e0/edit) for owners, coverage and rollback.
 

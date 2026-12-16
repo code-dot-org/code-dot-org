@@ -41,6 +41,8 @@ module Cdo::CloudFormation
 
     attr_reader :daemon
 
+    EDGE_AUTH_ENVIRONMENTS = %i[test staging levelbuilder adhoc].freeze
+
     # Struct providing arbitrary configuration options used by the template.
     # @return [OpenStruct]
     attr_reader :options
@@ -57,9 +59,13 @@ module Cdo::CloudFormation
       options.cdn_enabled = self.class.parse_flag(options.cdn_enabled)
       options.edge_auth = self.class.parse_flag(options.edge_auth)
 
-      # For adhoc stacks only (for now), preserve initial options via 'Op:' CloudFormation tags
-      existing_op_tags = rack_env?(:adhoc) ? read_existing_stack_op_tags : {}
-      existing_op_tags.each {|key, val| options[key] = val if options[key].nil?}
+      options.branch ||= rack_env?(:adhoc) ? RakeUtils.git_branch : rack_env
+      stack_name << "-#{branch}" if stack_name == 'adhoc'
+      if rack_env?(:adhoc)
+        read_existing_stack_op_tags.each {|key, val| options[key] = val if options[key].nil?}
+      elsif EDGE_AUTH_ENVIRONMENTS.include?(rack_env.to_sym) && options.edge_auth.nil?
+        options.edge_auth = read_existing_stack_op_tags[:edge_auth]
+      end
 
       # Various option defaults.
       options.frontends     ||= rack_env?(:production)
@@ -67,12 +73,10 @@ module Cdo::CloudFormation
       options.load_balancer ||= !rack_env?(:adhoc) || options.frontends
       options.alarms        ||= !rack_env?(:adhoc)
       options.cdn_enabled = (!rack_env?(:adhoc) || !!options.edge_auth) if options.cdn_enabled.nil?
-      options.branch        ||= (rack_env?(:adhoc) ? RakeUtils.git_branch : rack_env)
       options.commit        ||= `git ls-remote origin #{branch}`.split.first
       options.domain        ||= DOMAIN
       options.console       ||= rack_env?(:production)
 
-      stack_name << "-#{branch}" if stack_name == 'adhoc'
       apply_edge_auth_defaults!
       raise "Stack name must not include 'dashboard'" if stack_name.include?('dashboard')
       # Keeps derived S3 bucket names within the 63-character limit.
@@ -101,6 +105,7 @@ module Cdo::CloudFormation
 
     def render(*)
       check_branch!
+      apply_edge_auth_defaults!
       persist_op_tags
       super
     end
@@ -247,7 +252,7 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
       )
     end
 
-    # Fetch adhoc-specific tags prefixed with 'Op:' for preserving options
+    # Fetch stack operation tags prefixed with 'Op:' for preserving options
     private def read_existing_stack_op_tags
       client = Aws::CloudFormation::Client.new
       tags = client.describe_stacks(stack_name: stack_name).
@@ -259,16 +264,17 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
         snake = raw_key.gsub(/([a-z])([A-Z])/, '\1_\2').downcase.to_sym
         memo[snake] = t.value.to_s.match?(/\A(true|1)\z/i)
       end
-    rescue Aws::CloudFormation::Errors::ValidationError
+    rescue Aws::CloudFormation::Errors::ValidationError => error
+      raise unless error.message.include?('does not exist')
       {}
     end
 
     private def apply_edge_auth_defaults!
       options.edge_auth = !!options.edge_auth
       return unless options.edge_auth
-      raise 'The edge auth pilot is restricted to adhocs' unless rack_env?(:adhoc)
-      raise 'The Bugcrowd research adhoc is excluded from the pilot' if stack_name == 'adhoc-bugcrowd'
-      raise 'The edge auth pilot requires CloudFront' unless options.cdn_enabled
+      raise 'Edge Auth requires a supported nonproduction environment' unless EDGE_AUTH_ENVIRONMENTS.include?(rack_env.to_sym)
+      raise 'The Bugcrowd research adhoc is excluded from Edge Auth' if stack_name == 'adhoc-bugcrowd'
+      raise 'Edge Auth requires CloudFront' unless options.cdn_enabled
     end
 
     private def get_binding

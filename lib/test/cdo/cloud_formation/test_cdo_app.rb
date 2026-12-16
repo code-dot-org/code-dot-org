@@ -62,11 +62,15 @@ module Cdo
         end
       end
 
-      def test_edge_auth_requires_an_explicit_adhoc_pilot_with_a_cdn
+      def test_edge_auth_is_opt_in_for_supported_stacks_with_a_cdn
         %i[production levelbuilder staging test development adhoc].each do |env|
           refute EdgeAuthApp.new(env, cdn_enabled: true).decide
-          next if env == :adhoc
-          assert_raises(RuntimeError) {EdgeAuthApp.new(env, cdn_enabled: true, edge_auth: true).decide}
+          enabled = EdgeAuthApp.new(env, cdn_enabled: true, edge_auth: true)
+          if %i[levelbuilder staging test adhoc].include?(env)
+            assert enabled.decide
+          else
+            assert_raises(RuntimeError) {enabled.decide}
+          end
         end
         assert EdgeAuthApp.new(:adhoc, cdn_enabled: true, edge_auth: true).decide
         assert_raises(RuntimeError) {EdgeAuthApp.new(:adhoc, cdn_enabled: false, edge_auth: true).decide}

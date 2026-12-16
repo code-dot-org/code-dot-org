@@ -65,10 +65,12 @@ async function trustedTestSource(event) {
         return false;
     }
     var name = host.value.toLowerCase();
-    if (!/^adhoc-[a-z0-9-]+-studio\.cdn-code\.org$/.test(name)) {
+    var sharedHost = /^(test|staging|levelbuilder)-studio\.code\.org$/.test(name);
+    var adhocHost = /^adhoc-[a-z0-9-]+-studio\.cdn-code\.org$/.test(name);
+    if ((!sharedHost && !adhocHost) || name === 'adhoc-bugcrowd-studio.cdn-code.org') {
         return false;
     }
-    var key = ['pilot', event.context.distributionId, name, event.viewer.ip].join('/');
+    var key = ['trusted-source', event.context.distributionId, name, event.viewer.ip].join('/');
     try {
         return (await kvs.get(key)) === 'enabled';
     } catch (e) {
