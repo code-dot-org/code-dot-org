@@ -8,7 +8,7 @@ import defaultSources from '../defaultSources.json';
 import {setActiveTab, Tab} from '../redux/spriteLab2Redux';
 import {Scene, Sources} from '../types';
 
-import useReclaimAsset from './useReclaimAsset';
+import useDeleteAssetWhenUnreferenced from './useDeleteAssetWhenUnreferenced';
 
 interface SceneEditingOptions {
   scenes: Scene[];
@@ -42,7 +42,7 @@ export default function useSceneEditing({
   getScenes,
 }: SceneEditingOptions): SceneEditing {
   const dispatch = useAppDispatch();
-  const reclaimAsset = useReclaimAsset();
+  const deleteAssetWhenUnreferenced = useDeleteAssetWhenUnreferenced();
 
   const lastSceneTabRef = useRef<Tab>('Code');
   useEffect(() => {
@@ -108,7 +108,7 @@ export default function useSceneEditing({
         ...prev,
         scenes: getScenes(prev).filter(s => s.id !== sceneId),
       }));
-      void reclaimAsset(doomed.thumbnail?.url);
+      void deleteAssetWhenUnreferenced(doomed.thumbnail?.url);
     },
     [
       scenes,
@@ -116,7 +116,7 @@ export default function useSceneEditing({
       setActiveSceneId,
       updateSources,
       getScenes,
-      reclaimAsset,
+      deleteAssetWhenUnreferenced,
     ]
   );
 

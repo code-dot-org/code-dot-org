@@ -1,0 +1,59 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:40:09.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Gym Fitness Score",
+    "long_instructions": "##Do This:\r\n\r\n1. Add your flowchart from your backpack to your files.\r\n2. Add the flowchart to your AI Tutor chat.\r\n3. Write your own prompt asking it to turn the flowchart into code — don't restate the branching logic yourself.\r\n4. Run the AI's code with the same three test inputs from Level 2 and record what it prints for each.\r\n5. Compare the AI's code to your flowchart and your Level 2 code. Note anything that doesn't match.\r\n6. Decide whether you'd accept or reject the AI's code, and explain why.",
+    "thumbnail_url": "https://images.code.org/2e37511810c68065278a59fbac3f04a1-heart-rate.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "buildPython",
+        "explainCode"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Gym Fitness Score — AI-generated from your flowchart\n\n",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "bubble_choice_description": "Give the AI Tutor your gym fitness score flowchart and test the code it generates against your three scenarios.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import contextlib\nimport io\nfrom unittest import TestCase\nfrom unittest.mock import patch\n\n\ndef make_keyword_input(answers):\n    \"\"\"Returns an input() replacement that answers based on keywords\n    found in the prompt text, rather than call order.\"\"\"\n    def _input(prompt=\"\"):\n        prompt_lower = prompt.lower()\n        for keyword, answer in answers.items():\n            if keyword in prompt_lower:\n                return answer\n        raise AssertionError(\n            f\"input() was called with a prompt we didn't recognize: \\\"{prompt}\\\". \"\n            f\"Expected it to mention one of: {list(answers.keys())}.\"\n        )\n    return _input\n\n\nclass TestGymFitnessScore(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n\n    def _run(self, answers):\n        namespace = {}\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=make_keyword_input(answers)), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), namespace)\n        return stdout.getvalue()\n\n    def _assert_result(self, answers, expected_value, description):\n        try:\n            output = self._run(answers)\n        except Exception as e:\n            self.fail(f\"{description}: program raised an error: {e}\")\n        self.assertIn(\n            str(expected_value),\n            output,\n            f\"{description}: expected a result of {expected_value}, but got: {output.strip()}\"\n        )\n\n    def test_mile_run_under_14(self):\n        \"\"\"Mile run, under 14 -> 12:00\"\"\"\n        self._assert_result(\n            {\"event\": \"mile_run\", \"age\": \"under14\", \"assist\": \"no\"},\n            \"12:00\",\n            \"Mile run, under 14\"\n        )\n\n    def test_pushups_14_and_up(self):\n        \"\"\"Push-ups, 14 and up -> 20\"\"\"\n        self._assert_result(\n            {\"event\": \"pushups\", \"age\": \"14+\", \"assist\": \"no\"},\n            20,\n            \"Push-ups, 14 and up\"\n        )\n\n    def test_pushups_under_14_no_assist(self):\n        \"\"\"Push-ups, under 14, did not use assisted form -> 15\"\"\"\n        self._assert_result(\n            {\"event\": \"pushups\", \"age\": \"under14\", \"assist\": \"no\"},\n            15,\n            \"Push-ups, under 14, did not use assisted form\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T21:40:09.155+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-ai-gen-flowchart-choice-b_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-ai-gen-flowchart-choice-b_27_28\"},{\"changed_at\":\"2026-12-01 21:40:29 +0000\",\"changed\":[\"display_name\",\"thumbnail_url\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:40:36 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:40:44 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:43:14 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 18:01:16 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 18:01:24 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

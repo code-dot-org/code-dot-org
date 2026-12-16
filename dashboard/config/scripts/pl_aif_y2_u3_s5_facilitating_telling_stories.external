@@ -1,0 +1,122 @@
+name 'pl-aif-y2-u3-s5-facilitating-telling-stories'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Telling Stories with Data
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> you introduce the role of a data journalist, then students discuss which of two headlines about club membership tells a more accurate story</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Evaluate the data story:</strong> in pairs, students compare three visualizations and headlines to the raw data in their activity guide: train companies, video game sales, and a school survey. The class then discusses what makes a good data story</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Tell the data story:</strong> pairs design a visualization and a headline for two datasets, Getting to School and Social Media Platforms</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Check Your Understanding:</strong> in Level 1, students answer a reflection question about the visualizations and headlines they wrote</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">5</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Wrap up:</strong> you review the objectives and students answer the Question of the Day</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Repeating the Headline as the Story
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Restates the Title</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"The story is that sales are taking off," which just repeats the headline.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Names the Claim About the World</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"It's saying sales keep growing over time, but that's a claim about a long stretch, not three months."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What is this headline trying to say about the world?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What would have to be true in the data for that to be right?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> A headline about a few surveyed students might be telling a story about students in general. A headline that says a value skyrocketed might be telling a story about a longer-term trend. Push students to name that bigger claim, and to talk it through with their partner.</div>
+</div>
+
+## Watch for: "The Graph Matches the Numbers"
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Checks Only That the Bars Are Right</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"The numbers on the graph are all in the table, so it's accurate."</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Questions How It's Drawn</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Looks at what the axis spans, how big a change is next to the total, and which data points are left out.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What values does the axis span?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "How big is that change compared with the whole number?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Is any of the data from the table missing from the chart?"</div>
+</div>
+
+## Watch for: Not Sure How to Tell the Story
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Picks Numbers Without a Reason</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Stares at the table, or charts only the biggest number with no reason for leaving the others out.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Chooses What to Show on Purpose</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Reads the numbers aloud, notices which differences are big or small, and can say why each value is in or out.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Read the numbers out loud. What stands out?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Why did you choose to show these values and not the others?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> Students can choose any kind of visualization that fits their story: bar charts, stacked bar charts, line graphs, pie charts, or other infographics. If time is short, have each pair do one of the two stories, or let each partner take one and share afterward.</div>
+</div>
+
+## Moments Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Which of these headlines tells a more accurate story?":</strong> both headlines have a factual basis, since one club did triple in size and another did add 20 students. Strong responses see that both can be true and still tell different stories from the same data. If students struggle, ask them to write their own headline for what the table shows.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "What makes for a good data story? When can it be misleading?":</strong> strong responses say a good story puts the numbers in context, doesn't exaggerate small differences, and makes clear where the data came from. Write those characteristics on the board so students can use them in the next activity. If students struggle, ask how they would revise the visualizations they just evaluated.</div>
+</div>
+
+## Assessment: Communicating With Data
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 1 Check Your Understanding:</strong> look for students who consider what's relevant in the data and explain how they communicated it through visuals and text. In the social media dataset, two apps have large user counts, so a story that only mentions one is likely missing part of what matters. If a student can't explain their approach, ask them to compare their work to the stories they evaluated earlier and check whether they avoided the same problems.</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_9_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 9 lesson plan: Telling Stories with Data</a></p>
+  </div>
+</div>
+MARKDOWN

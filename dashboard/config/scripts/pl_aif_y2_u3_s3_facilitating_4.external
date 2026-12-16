@@ -1,0 +1,120 @@
+name 'pl-aif-y2-u3-s3-facilitating-4'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Analyzing Categorical Data
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> students decide how many 20s in a row on a 20-sided die would make them suspicious</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Playing Flip:</strong> students play 20 flips together, share their results, and you define frequency distribution</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Anomaly Detection:</strong> students plot Alice's and Bob's distributions on the Activity Guide, discuss whether Alice is cheating, and you define anomaly detection</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">4</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Anomaly Detection in Code:</strong> in Level 2 students use Python to analyze a data set of their choice, and in Level 3 they make a claim about it</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Building the Distribution
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Not Sure How to Start</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Rereads the list of flips without turning it into counts, or plots only heads.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Counts Each Category</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">Counts the heads and the tails separately, then draws a bar for each.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "How many flips landed on heads? How many on tails? Each count becomes one bar."</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> Draw one example distribution on the board before students plot Alice and Bob. A visible reference helps more than another explanation.</div>
+</div>
+
+## Watch for: Overconfident or Dismissive Claims About Alice
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: All or Nothing</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"Alice definitely cheated," or "It's random, so you can't tell."</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Reasons About Likelihood</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"It seems likely that Alice cheated, but there's a small chance she didn't."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Most often we expect a player to have roughly equal heads and tails. Alice didn't. What could that mean?"</div>
+</div>
+
+## Watch for: Counts Without Meaning in Level 2
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Reports the Numbers</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"My program says 0 components failed." That is a count, but it isn't a claim yet.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Connects Counts to Context</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"No component ever failed inspection, which is unusual and might mean the inspection isn't working."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What would you expect this data to look like? Does your count match that?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "How do you get one column's value out of a row?" (for students who forgot how <code style="font-size: 14px;">csv.DictReader</code> rows work)</div>
+</div>
+
+
+## Moments Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Warm-up, "How many 20s in a row before you'd get suspicious?":</strong> strong answers say about four, because the odds of that many in a row are very low. Survey a few opinions, then move on.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 16px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; After Flip, "How many heads and how many tails did you get?":</strong> while students play, notice who had a nearly even split and who had a lopsided one, and call on both. The even splits are what a fair coin usually does. The lopsided ones are possible but rare.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 16px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; "Is Alice cheating?":</strong> look for students who carry the Flip discussion forward: if a distribution this lopsided is rare, she might have cheated. If they're stuck, bring them back to what a fair coin usually does.</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> Have everyone flip at the same time so the suspense builds and the game ends together.</div>
+</div>
+
+## Assessment: Making a Claim From the Data
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 3 Check for Understanding:</strong> strong claims use the lesson's terms, like "anomalous" and "distribution," and reason probabilistically, like "It's likely that this happened."</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_4_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 4 lesson plan: Analyzing Categorical Data</a></p>
+  </div>
+</div>
+MARKDOWN

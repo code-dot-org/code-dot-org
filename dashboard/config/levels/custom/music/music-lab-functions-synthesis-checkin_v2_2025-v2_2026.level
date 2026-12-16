@@ -1,6 +1,5 @@
 <Music>
   <config><![CDATA[{
-  "published": true,
   "game_id": 70,
   "created_at": "2026-05-06T17:05:06.000Z",
   "level_num": "custom",
@@ -320,75 +319,6 @@
               }
             },
             {
-              "type": "play_sound_at_current_location_simple2",
-              "id": "RsT@~tEpC-82]Qkyz/sP",
-              "x": 510,
-              "y": 250,
-              "disabledReasons": [
-                "MANUALLY_DISABLED",
-                "ORPHANED"
-              ],
-              "deletable": false,
-              "editable": false,
-              "extraState": {
-                "disableNextConnection": false
-              },
-              "fields": {
-                "sound": "katy_perry_firework/vocals_chorus_2"
-              }
-            },
-            {
-              "type": "play_sound_at_current_location_simple2",
-              "id": "-WKe)wib2pUfm^j$~`4Q",
-              "x": 670,
-              "y": 250,
-              "disabledReasons": [
-                "MANUALLY_DISABLED",
-                "ORPHANED"
-              ],
-              "deletable": false,
-              "editable": false,
-              "extraState": {
-                "disableNextConnection": false
-              },
-              "fields": {
-                "sound": "katy_perry_firework/bass"
-              }
-            },
-            {
-              "type": "procedures_callnoreturn",
-              "id": "e~enT7gmVQx^U4yHXNwC",
-              "x": 330,
-              "y": 330,
-              "disabledReasons": [
-                "MANUALLY_DISABLED",
-                "ORPHANED"
-              ],
-              "deletable": false,
-              "editable": false,
-              "extraState": {
-                "name": "chorusBacking"
-              }
-            },
-            {
-              "type": "play_sound_at_current_location_simple2",
-              "id": "^qAa:xs$=P@7wRIPPb${",
-              "x": 330,
-              "y": 170,
-              "disabledReasons": [
-                "MANUALLY_DISABLED",
-                "ORPHANED"
-              ],
-              "deletable": false,
-              "editable": false,
-              "extraState": {
-                "disableNextConnection": false
-              },
-              "fields": {
-                "sound": "katy_perry_firework/vocals_chorus_1"
-              }
-            },
-            {
               "type": "procedures_callnoreturn",
               "id": "O}AP[6NFdF!LzDw5gv{q",
               "x": 670,
@@ -420,6 +350,72 @@
             },
             {
               "type": "play_sound_at_current_location_simple2",
+              "id": "aVHG*WD[8N+4lZ$x)lA[",
+              "x": 330,
+              "y": 250,
+              "disabledReasons": [
+                "MANUALLY_DISABLED",
+                "ORPHANED"
+              ],
+              "deletable": false,
+              "editable": false,
+              "extraState": {
+                "disableNextConnection": false
+              },
+              "fields": {
+                "sound": "katy_perry_firework/synths_chorus"
+              }
+            },
+            {
+              "type": "play_sound_at_current_location_simple2",
+              "id": "RsT@~tEpC-82]Qkyz/sP",
+              "x": 510,
+              "y": 250,
+              "disabledReasons": [
+                "MANUALLY_DISABLED",
+                "ORPHANED"
+              ],
+              "deletable": false,
+              "editable": false,
+              "extraState": {
+                "disableNextConnection": false
+              },
+              "fields": {
+                "sound": "katy_perry_firework/vocals_chorus_2"
+              }
+            },
+            {
+              "type": "procedures_callnoreturn",
+              "id": "e~enT7gmVQx^U4yHXNwC",
+              "x": 330,
+              "y": 330,
+              "disabledReasons": [
+                "MANUALLY_DISABLED",
+                "ORPHANED"
+              ],
+              "deletable": false,
+              "editable": false,
+              "extraState": {
+                "name": "chorusBacking"
+              }
+            },
+            {
+              "type": "play_sound_at_current_location_simple2",
+              "id": ")$(th+s_l(jQY?y|*m`*",
+              "x": 830,
+              "y": 170,
+              "disabledReasons": [
+                "ORPHANED"
+              ],
+              "extraState": {
+                "disableNextConnection": false
+              },
+              "fields": {
+                "sound": "katy_perry_firework/synths_chorus"
+              }
+            },
+            {
+              "type": "play_sound_at_current_location_simple2",
               "id": "N@0|oUkd1f[7iY+yv:_v",
               "x": 490,
               "y": 170,
@@ -438,8 +434,56 @@
             },
             {
               "type": "play_sound_at_current_location_simple2",
-              "id": "aVHG*WD[8N+4lZ$x)lA[",
+              "id": "play_sound_at_current_location_simple2",
+              "x": 650,
+              "y": 170,
+              "disabledReasons": [
+                "ORPHANED"
+              ],
+              "extraState": {
+                "disableNextConnection": false
+              },
+              "fields": {
+                "sound": "katy_perry_firework/strings"
+              }
+            },
+            {
+              "type": "play_sound_at_current_location_simple2",
+              "id": "Bl[,SH?6P=s=ST?A/1gC",
+              "x": 830,
+              "y": 250,
+              "disabledReasons": [
+                "ORPHANED"
+              ],
+              "extraState": {
+                "disableNextConnection": false
+              },
+              "fields": {
+                "sound": "katy_perry_firework/bass"
+              }
+            },
+            {
+              "type": "play_sound_at_current_location_simple2",
+              "id": "^qAa:xs$=P@7wRIPPb${",
               "x": 330,
+              "y": 170,
+              "disabledReasons": [
+                "MANUALLY_DISABLED",
+                "ORPHANED"
+              ],
+              "deletable": false,
+              "editable": false,
+              "extraState": {
+                "disableNextConnection": false
+              },
+              "fields": {
+                "sound": "katy_perry_firework/vocals_chorus_1"
+              }
+            },
+            {
+              "type": "play_sound_at_current_location_simple2",
+              "id": "-WKe)wib2pUfm^j$~`4Q",
+              "x": 670,
               "y": 250,
               "disabledReasons": [
                 "MANUALLY_DISABLED",
@@ -451,7 +495,7 @@
                 "disableNextConnection": false
               },
               "fields": {
-                "sound": "katy_perry_firework/synths_chorus"
+                "sound": "katy_perry_firework/bass"
               }
             }
           ]
@@ -482,14 +526,6 @@
       "allowChangeStartingPlayheadPosition": true,
       "packId": "katy_perry_firework",
       "sounds": {
-        "halle_angel": [
-          "vocals_chorus_1",
-          "vocals_chorus_2",
-          "chorus_1_backup",
-          "chorus_2_backup",
-          "chorus_bass",
-          "chorus_beat"
-        ],
         "katy_perry_firework": [
           "vocals_chorus_1",
           "vocals_chorus_2",
@@ -545,7 +581,8 @@
     "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:06.740+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-checkin_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-checkin_v2_2025-v2\"},{\"changed_at\":\"2026-11-30 22:59:23 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:04:22 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:09:46 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:12:55 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:20:09 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:22:30 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-05-06T17:05:06.740+00:00\",\"changed\":[\"cloned from \\\"music-lab-functions-synthesis-checkin_v2_2025-v2\\\"\"],\"cloned_from\":\"music-lab-functions-synthesis-checkin_v2_2025-v2\"},{\"changed_at\":\"2026-11-30 22:59:23 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:04:22 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:09:46 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:12:55 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:20:09 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-11-30 23:22:30 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-07 23:28:48 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-08 22:00:45 +0000\",\"changed\":[\"level_data\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

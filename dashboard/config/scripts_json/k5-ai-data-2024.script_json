@@ -5,7 +5,7 @@
     "login_required": false,
     "properties": {
       "content_area": "curriculum_k_5",
-      "curriculum_umbrella": "CSF",
+      "curriculum_umbrella": "K-5 Special topics",
       "hideable_lessons": true,
       "is_migrated": true,
       "show_calendar": true,
@@ -44,7 +44,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-06-10 19:36:14 UTC",
+    "serialized_at": "2026-12-08 22:46:33 UTC",
     "hide_within_course": false,
     "published_state": null,
     "instruction_type": null,
@@ -2651,6 +2651,9 @@
         "objective.key": "e83fa5e7-6ec3-4e6e-9477-b7b92c3486a4"
       }
     }
+  ],
+  "objectives_script_levels": [
+
   ],
   "lessons_standards": [
     {
