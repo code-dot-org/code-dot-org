@@ -1,8 +1,36 @@
-import {
+import {render} from '@testing-library/react';
+import React from 'react';
+
+import {CANCEL_LOCATION_SELECTION} from '@cdo/apps/p5lab/actions';
+import {LocationPickerMode} from '@cdo/apps/p5lab/spritelab/constants';
+import Playspace, {
   playLayout,
   playLayoutClearOf,
   playPlacement,
+  PlayspaceMode,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/Playspace';
+
+let mockPicking = false;
+const mockDispatch = jest.fn();
+jest.mock('@cdo/apps/util/reduxHooks', () => ({
+  useAppSelector: (select: (state: unknown) => unknown) =>
+    select({
+      locationPicker: {
+        mode: mockPicking
+          ? LocationPickerMode.SELECTING
+          : LocationPickerMode.IDLE,
+      },
+      animationList: {orderedKeys: [], propsByKey: {}},
+    }),
+  useAppDispatch: () => mockDispatch,
+}));
+jest.mock('blockly/core', () => ({
+  common: {getSelected: () => null},
+  BlockSvg: class {},
+}));
+jest.mock('@cdo/apps/p5lab/spritelab/lab2/imageTrim', () => ({
+  getImageThumbnail: () => null,
+}));
 
 // Playspace's canvas is 400px square, and its margin around the box is 12px.
 const CANVAS = 400;
@@ -106,5 +134,37 @@ describe('playLayoutClearOf', () => {
     expect(playLayoutClearOf(null, stage, 90, CROSS)).toEqual(
       playLayout(stage, 90, CROSS)
     );
+  });
+});
+
+describe('an abandoned location pick', () => {
+  beforeEach(() => {
+    mockPicking = false;
+    mockDispatch.mockClear();
+  });
+
+  const renderPreview = () => {
+    const {rerender} = render(<Playspace mode="preview" />);
+    return (mode: PlayspaceMode) => rerender(<Playspace mode={mode} />);
+  };
+
+  // Otherwise it stays armed over the running game, swallowing the student's
+  // first click and rewriting the block's coordinates with it.
+  it('is cancelled when the stage leaves the preview', () => {
+    mockPicking = true;
+    const redraw = renderPreview();
+    mockDispatch.mockClear();
+    redraw('play');
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: CANCEL_LOCATION_SELECTION,
+    });
+  });
+
+  it('is left alone while the preview still shows', () => {
+    mockPicking = true;
+    const redraw = renderPreview();
+    mockDispatch.mockClear();
+    redraw('preview');
+    expect(mockDispatch).not.toHaveBeenCalled();
   });
 });
