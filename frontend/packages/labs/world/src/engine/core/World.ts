@@ -5201,6 +5201,12 @@ export class World {
     values?: AppliedEffectSpec['values'],
   ): this {
     const spec = values ? {path, document, values} : {path, document};
+    // Put on by a scene's own script, it is the scene's, and goes with it.
+    this.scriptLoad?.onUnload(() => {
+      if (this.appliedEffects.includes(spec)) {
+        this.removeEffect(path);
+      }
+    });
     const index = this.appliedEffects.findIndex(effect => effect.path === path);
     if (index >= 0) {
       this.appliedEffects[index] = spec;
