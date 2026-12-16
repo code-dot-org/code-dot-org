@@ -15,6 +15,13 @@
             Status: Enabled
             ExpirationInDays: 180
             Prefix: just-in-time-pl/podcasts/
+          # Expire user Challenge response assets after 90 days
+          # Delete 2 day after expiration (needed because this bucket is versioned)
+          - Id: expire-challenge-asset-after-3-months
+            Status: Enabled
+            ExpirationInDays: 90
+            NoncurrentVersionExpirationInDays: 1
+            Prefix: challenge_response_assets/
       VersioningConfiguration:
         Status: Enabled
       PublicAccessBlockConfiguration:
