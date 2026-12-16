@@ -12,7 +12,10 @@ import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
 import ProjectManagerFactory from '@cdo/apps/lab2/projects/ProjectManagerFactory';
 import {getSourcesStoreForApp} from '@cdo/apps/lab2/projects/sourcesStoreForApp';
-import {getIsLevelEditMode} from '@cdo/apps/lab2/projects/utils';
+import {
+  getAppOptionsViewingExemplar,
+  getIsLevelEditMode,
+} from '@cdo/apps/lab2/projects/utils';
 import type {
   Channel,
   LevelProperties,
@@ -224,8 +227,8 @@ export default function useSources<T extends ProjectSources>({
         return;
       }
 
-      // Set up new Project Manager, unless we're in level edit mode.
-      if (!isLevelEditMode) {
+      // Set up new Project Manager, unless we're in level edit mode or viewing an exemplar.
+      if (!isLevelEditMode && !getAppOptionsViewingExemplar()) {
         const sourcesStore = getSourcesStoreForApp(levelProperties.appName);
         // TODO: the lab2Redux thunk also passes isShareView into
         // getProjectManager, currently only used for thumbnail.

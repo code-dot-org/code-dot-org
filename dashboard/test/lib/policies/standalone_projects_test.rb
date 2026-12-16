@@ -75,7 +75,7 @@ module Policies
       refute_empty definitions
       definitions.each do |name, paths|
         assert Policies::StandaloneProjects.partition_name?(name),
-          "#{paths.join(', ')} defines #{name.dump}, which is neither \"New ... Project\" nor \"... Subproject\"; move the file to the tree its name selects"
+          "#{paths.join(', ')} defines #{name.dump}, which is neither \"New ... Project\", \"... Subproject\", nor a name the policy lists; move the file to the tree its name selects"
       end
     end
 
@@ -96,10 +96,11 @@ module Policies
 
     test 'partition_name? follows the name rules' do
       ['New App Lab Project', 'new lowercase project', 'Calc Free Play', 'eval free play',
-       'Dancer AI Subproject', 'dancer ai subproject'].each do |name|
+       'Dancer AI Subproject', 'dancer ai subproject', 'Widget2 Editor', 'widget2 editor'].each do |name|
         assert Policies::StandaloneProjects.partition_name?(name), name
       end
-      ['New Project', 'Newish Project', 'New Projects', 'A New Foo Project', 'Subproject', 'Dancer AI', nil].each do |name|
+      ['New Project', 'Newish Project', 'New Projects', 'A New Foo Project', 'Subproject', 'Dancer AI',
+       'Widget2 Editor 2', 'My Widget2 Editor', nil].each do |name|
         refute Policies::StandaloneProjects.partition_name?(name), name.inspect
       end
     end

@@ -3,6 +3,10 @@
   = render partial: 'levels/editors/navigation_sidebar'
   %div{style: "flex: 1;"}
     %h1= @page_title = @level.new_record? ? "New #{@level.class.to_s} level" : "Editing #{@level.name}"
+    - if @standalone
+      .alert.alert-warning
+        %strong This level is maintained by engineers.
+        Changes made to this level must be submitted as a pull request.
 
     - content_for(:head) do
       = stylesheet_link_tag 'css/levelbuilder', media: 'all'
@@ -22,7 +26,7 @@
           - if @in_script
             %p the level cannot be renamed because it appears in a script.
           - if @standalone
-            %p the level cannot be renamed because it is a standalone project level.
+            %p the level cannot be renamed because it is owned by engineering.
       .field
         = render partial: 'levels/editors/fields/checkboxes', locals: {f: f, field_name: :encrypted, description: "Encrypt this level's properties"}
       = render partial: 'levels/editors/fields/header_label', locals: {f: f} if @show_header_label
@@ -120,9 +124,6 @@
 
       var inputs = $('.edit_level *[id]:visible');
       var form_values = {};
-      var FORM_VALUES_TO_SKIP = [
-        'level_tts_voice',
-      ];
       for (var i = 0; i < inputs.length; i++) {
         form_values[inputs[i].id] = inputs[i].value;
       }
@@ -132,8 +133,7 @@
           return;
         }
         for (var i = 0; i < inputs.length; i++) {
-          if (FORM_VALUES_TO_SKIP.indexOf(inputs[i].id) === -1 &&
-              inputs[i].value !== form_values[inputs[i].id]) {
+          if (inputs[i].value !== form_values[inputs[i].id]) {
             // prompt before navigating away
             return "You have unsaved changes, are you sure you want to leave?";
           }

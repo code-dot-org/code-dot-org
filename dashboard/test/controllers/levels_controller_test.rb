@@ -216,6 +216,21 @@ class LevelsControllerTest < ActionController::TestCase
     assert_equal exemplar_sources, javalab_level.exemplar_sources
   end
 
+  test "levelbuilder can update exemplar on a spritelab level" do
+    CDO.stubs(:properties_encryption_key).returns(STUB_ENCRYPTION_KEY)
+    exemplar_sources = {"source" => {"blocks" => {"languageVersion" => 0}}, "scenes" => []}
+    spritelab_level = create(:spritelab)
+    assert_nil spritelab_level.exemplar_sources
+
+    post :update_exemplar_code,
+      params: {id: spritelab_level.id},
+      body: {exemplar_sources: exemplar_sources}.to_json
+
+    assert_response :success
+    spritelab_level.reload
+    assert_equal exemplar_sources, spritelab_level.exemplar_sources
+  end
+
   test "teacher cannot update exemplar" do
     teacher = create(:teacher)
     sign_out(@levelbuilder)
@@ -865,6 +880,43 @@ class LevelsControllerTest < ActionController::TestCase
     assert_response :success
     assert_includes @response.body, level.name
     assert_includes @response.body, 'level cannot be renamed'
+  end
+
+  test "engineering-owned levels cannot be edited on levelbuilder" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Levelbuilder Project')
+    CDO.stubs(:rack_env).returns(:levelbuilder)
+    CDO.stubs(:running_web_application?).returns(true)
+
+    get :edit, params: {id: level.id}
+    assert_response :forbidden
+    assert_includes @response.body, 'cannot be updated on levelbuilder'
+    assert css_select("form[action=\"#{level_path(level)}\"]").empty?, 'the edit form is not rendered'
+
+    get :edit_blocks, params: {id: level.id, type: 'start_sources'}
+    assert_response :forbidden
+    get :edit_exemplar, params: {id: level.id}
+    assert_response :forbidden
+
+    patch :update, params: {id: level.id, level: {notes: 'edited'}}
+    assert_response :forbidden
+    post :update_properties, params: {id: level.id}, body: {long_instructions: 'edited'}.to_json
+    assert_response :forbidden
+    post :update_start_code, params: {id: level.id}, body: {start_sources: {}}.to_json
+    assert_response :forbidden
+    delete :destroy, params: {id: level.id}
+    assert_response :forbidden
+
+    assert Level.exists?(level.id)
+    refute_equal 'edited', level.reload.notes
+  end
+
+  test "editing a standalone project level outside levelbuilder warns that engineers own it" do
+    level = create(:weblab2, name: 'New LevelsControllerTest Local Project')
+
+    get :edit, params: {id: level.id}
+    assert_response :success
+    assert_includes @response.body, 'maintained by engineers'
+    refute css_select("form[action=\"#{level_path(level)}\"]").empty?, 'the edit form is rendered'
   end
 
   test "should update level" do

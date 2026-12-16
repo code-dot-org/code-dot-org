@@ -366,7 +366,10 @@ class Pd::EnrollmentTest < ActiveSupport::TestCase
 
   test 'school is deprecated' do
     enrollment = build(:pd_enrollment, school: 'a school')
-    returned_school = assert_deprecated 'School is deprecated. Use school_info or school_name instead.' do
+    returned_school = assert_deprecated(
+      'School is deprecated. Use school_info or school_name instead.',
+      Rails.application.deprecators[:active_record]
+    )  do
       enrollment.school
     end
     assert_equal 'a school', returned_school

@@ -85,10 +85,76 @@ export const freeResponseQuestionSchema = z.strictObject({
   plan: planSlotSchema,
 });
 
+/** Under `none`, Submit waits for the student to pick a value. */
+export const SCALE_STARTS = ['none', 'min', 'mid', 'high'] as const;
+
+/** Numbers above the track: at every position, at min and max, or none. */
+export const SCALE_NUMBER_LABELS = ['none', 'ends', 'all'] as const;
+
+/** Keeps keyboard travel and tick marks usable. */
+const MAX_SCALE_POSITIONS = 100;
+
+const scaleIntSchema = z.number().int({error: 'must be a whole number'});
+
+export function scaleValues({
+  min,
+  max,
+  step = 1,
+}: {
+  min: number;
+  max: number;
+  step?: number;
+}): number[] {
+  const count = (max - min) / step + 1;
+  return Array.from({length: count}, (_, i) => min + i * step);
+}
+
+export const scaleQuestionSchema = z
+  .strictObject({
+    id: z.number().int().positive(),
+    type: z.literal('scale'),
+    text: z.string().min(1),
+    /** Shown under the question. */
+    descriptionText: z.string().min(1).optional(),
+    min: scaleIntSchema,
+    max: scaleIntSchema,
+    /** Defaults to 1. */
+    step: scaleIntSchema.positive().optional(),
+    lowLabel: z.string().min(1),
+    highLabel: z.string().min(1),
+    /** Defaults to `none`. */
+    start: z.enum(SCALE_STARTS).optional(),
+    showTicks: z.boolean().optional(),
+    /** Defaults to `none`. */
+    numberLabels: z.enum(SCALE_NUMBER_LABELS).optional(),
+  })
+  .superRefine((question, ctx) => {
+    const {min, max} = question;
+    const step = question.step ?? 1;
+    if (min >= max) {
+      ctx.addIssue({code: 'custom', path: ['max'], message: 'must exceed min'});
+      return;
+    }
+    if ((max - min) % step !== 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['step'],
+        message: 'max is not a whole number of steps from min',
+      });
+    } else if ((max - min) / step + 1 > MAX_SCALE_POSITIONS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['step'],
+        message: `more than ${MAX_SCALE_POSITIONS} positions`,
+      });
+    }
+  });
+
 /** One of a questions step's questions. */
 export const questionSchema = z.discriminatedUnion('type', [
   multipleChoiceDiagnosticQuestionSchema,
   freeResponseQuestionSchema,
+  scaleQuestionSchema,
 ]);
 
 /** A questions step, played one question at a time in order. */

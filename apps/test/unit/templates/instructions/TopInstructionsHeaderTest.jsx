@@ -55,6 +55,25 @@ describe('TopInstructionsHeader', () => {
     expect(wrapper.find(InlineAudio)).toHaveLength(1);
   });
 
+  it('reads the override for the long instructions', () => {
+    const wrapper = setUp({
+      ttsLongInstructionsUrl: 'some-url',
+      ttsLongInstructionsOverride: 'Drag one block.',
+    });
+    expect(wrapper.find(InlineAudio).props().ttsOverride).toBe(
+      'Drag one block.'
+    );
+  });
+
+  it('does not read the override over dynamic instructions', () => {
+    const wrapper = setUp({
+      ttsLongInstructionsUrl: 'some-url',
+      ttsLongInstructionsOverride: 'Drag one block.',
+      dynamicInstructions: {step1: 'Now add a loop.'},
+    });
+    expect(wrapper.find(InlineAudio).props().ttsOverride).toBeUndefined();
+  });
+
   it('on the instructions tab selects the instructions tab', () => {
     const wrapper = setUp({
       tabSelected: TabType.INSTRUCTIONS,

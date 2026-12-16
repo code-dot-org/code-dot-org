@@ -1,4 +1,9 @@
-import {QuizPage, QuizQuestionItem, QuizQuestionType} from '../types';
+import {
+  QuizPage,
+  QuizPurpose,
+  QuizQuestionItem,
+  QuizQuestionType,
+} from '../types';
 
 // The fields read from Standard#summarize_for_lesson_edit.
 export interface StandardSummary {
@@ -113,7 +118,7 @@ export interface QuizConfigurationData {
   showCorrectness: boolean;
   revealAnswerExplanation: boolean;
   showIntroScreen: boolean;
-  purpose?: string;
+  purpose?: QuizPurpose;
   allowMultipleAttempts: boolean;
   showQuestionsAfterSubmit: boolean;
 }

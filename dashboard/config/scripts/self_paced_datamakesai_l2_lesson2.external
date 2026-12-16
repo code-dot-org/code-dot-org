@@ -1,0 +1,50 @@
+name 'self-paced-DataMakesAI-L2-Lesson2'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Lesson 2: Reading a Decision Tree
+
+In Lesson 1, students sorted monsters with yes/no questions. In Lesson 2, they find out that those questions, put in order, make a decision tree. 
+
+The main activity for this lesson is a Human Decision Tree: students act out a tree in the classroom. Watch the short student-facing overview video below to see how it runs, then read on for what to watch for.
+
+<iframe src="https://drive.google.com/file/d/1t8jpHoFAyjThjE-OQ97p4Z1YP3EHiLT7/preview" title="Human Decision Tree overview video" width="100%" height="420" style="border: none;" allow="autoplay"></iframe>
+
+<hr style="border: none; border-top: 1px solid #D3D6DA; margin: 24px 0;">
+<div style="float: right; width: 260px; max-width: 42%; margin: 4px 0 16px 24px; padding: 16px; background-color: #CCF1D0; border-left: 4px solid #34BD43; border-radius: 10px;">
+<img src="https://images.code.org/b2c4fe49bd5dbc1e6368fd4f3f53fae0-image-1796766025331.png" alt="" style="display: block; width: 56px; height: 56px; object-fit: contain; margin: 0 0 8px 0;">
+<p style="margin: 0 0 2px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #003F25;">Concept thread</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #003F25;">Algorithm Tracing</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">This is where it starts. Students follow an item through the tree, one question at a time, to see how it reached its prediction. When a prediction is wrong, tracing the path shows which question sent it the wrong way.</p>
+</div>
+
+## 💡 The Big Idea
+
+A **decision tree** is a series of questions about features. Each answer leads to another question or to a **prediction**, the system's best guess. The tree's goal is to reach the right **label**, the category the item really belongs in. 
+
+## 🔑 The Key Moment
+
+In the Human Decision Tree, the class acts out a tree with three yes/no questions: "Does it have feathers?", then "Does it lay eggs?", then "Does it have fins?" Students walk five animal cards through it, one at a time, and the first four end up in the right group.
+
+The last card is a platypus, and it's last on purpose. It has no feathers, so it moves on. It lays eggs, so the tree treats it like a fish or a reptile. It has no fins, so the tree predicts **reptile**. But a platypus is a mammal: it makes milk for its babies.
+
+That surprise is the moment. Students trace the platypus's path back and find the question that sent it the wrong way: "Does it lay eggs?" Then they fix the tree by adding a new question, "Does it make milk?" The tree only knows the questions people gave it, so people can fix it.
+
+<div style="clear: both;"></div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+<p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 700; color: #1F1976;">In Your Classroom</p>
+<p style="margin: 0 0 8px 0; font-size: 16px; color: #121212;">Before class, read the <a href="https://docs.google.com/document/d/1xn1pCN0jlltIvLrFdcxnd7IepkA01_VfkctGHONkRy0" target="_blank">Human Decision Tree: Teacher Guide</a> and stack each group's animal cards with the platypus last. While groups play, watch for:</p>
+<ul style="margin: 0; padding-left: 20px; font-size: 16px; color: #121212;">
+<li>Travelers who answer from what they know about the animal instead of what the card says.</li>
+<li>Askers who forget to point the way after each answer.</li>
+<li>Students who can't move around the room easily. Askers can stay seated, and Travelers can move a marker on a drawn tree instead of walking.</li>
+</ul>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+<p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 700; color: #06338D;">Good to Know</p>
+<p style="margin: 0; font-size: 16px; color: #121212;">The lesson ends in <strong>Sketch Lab</strong>, a drawing tool where students trace items through a Recycling Robot's decision tree and mark where it needs a fix. It's the first time students use Sketch Lab in this unit, so you'll try the same level on the next page.</p>
+</div>
+MARKDOWN

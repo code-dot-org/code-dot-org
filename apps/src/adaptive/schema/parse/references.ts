@@ -191,7 +191,7 @@ function findPlanProblems(pathway: Pathway): string[] {
       }
       if (step.kind !== 'questions') return;
       step.questions.forEach((question, qi) => {
-        if (!question.plan) return;
+        if (question.type === 'scale' || !question.plan) return;
         const at = `${where}.steps.${step.id}.questions.${qi}.plan`;
         if (!checkpoint.plan) {
           problems.push(`${at}: the checkpoint has no plan template`);

@@ -118,8 +118,8 @@ const AilabWorkspace: React.FC<AilabWorkspaceProps> = ({
   // Use a layout effect to load the level before the browser paints, preventing
   // a flash of the previous level's state.
   useLayoutEffect(() => {
-    loadLevel(mode);
-  }, [levelProperties.id, mode]);
+    loadLevel(mode, levelProperties.storedDatasets);
+  }, [levelProperties.id, levelProperties.storedDatasets, mode]);
 
   const onContinue = async () => {
     await projectManager?.flushSave();
