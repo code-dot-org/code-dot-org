@@ -81,7 +81,9 @@
 
   // Matches the small MuiTextField of the column names.
   .cell {
+    display: block;
     box-sizing: border-box;
+    width: 8rem;
     margin: 0;
     padding: 0.3125rem 0.625rem;
     border: 1px solid var(--borders-neutral-solid);
@@ -90,6 +92,12 @@
     color: var(--text-neutral-primary);
     caret-color: var(--text-brand-secondary);
     font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    resize: none;
+    // stylelint 15 predates field-sizing.
+    // stylelint-disable-next-line property-no-unknown
+    field-sizing: content;
 
     &:focus-visible {
       @include mixins.focus-styles;

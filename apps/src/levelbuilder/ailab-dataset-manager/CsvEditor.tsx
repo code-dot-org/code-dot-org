@@ -47,6 +47,7 @@ const handleEditKeys =
       return;
     }
     if (event.key === 'Enter') {
+      event.preventDefault();
       commit();
     } else if (event.key === 'Escape') {
       cancel();
@@ -65,7 +66,7 @@ interface CsvEditorRowProps {
   onDeleteRow: (rowIndex: number) => void;
 }
 
-// Plain inputs in memoized rows: MuiTextField cells took seconds per page.
+// Plain textareas in memoized rows: MuiTextField cells took seconds per page.
 const CsvEditorRow = React.memo(function CsvEditorRow({
   row,
   rowIndex,
@@ -101,8 +102,9 @@ const CsvEditorRow = React.memo(function CsvEditorRow({
         const isEmpty = value === '';
         return (
           <td key={columnIndex}>
-            <input
+            <textarea
               className={styles.cell}
+              rows={1}
               name={`cell_${rowIndex}_${columnIndex}`}
               aria-label={`${columns[columnIndex]}, row ${rowNumber}`}
               aria-invalid={isEmpty}
@@ -143,7 +145,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
       return;
     }
     editorRef.current
-      ?.querySelector<HTMLInputElement>(`[name="${fieldToFocus}"]`)
+      ?.querySelector<HTMLElement>(`[name="${fieldToFocus}"]`)
       ?.focus();
     setFieldToFocus(undefined);
   }, [fieldToFocus]);
