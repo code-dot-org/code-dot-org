@@ -161,20 +161,27 @@ const isRestingOn = rule.block({
           ),
         ),
         both(
-          // Above the surface last frame… or, resting on another that
-          // stacks, just under it: the two both sank a little since, and
-          // only one has been put back yet.
-          atMost(
-            times(
-              minus(positionBefore.y(faller.get()), restY.get()),
-              sign.get(),
+          // Above the surface last frame… or, one that stacks on another,
+          // above its middle: a column landing is put back out of the floor
+          // after contacts are known, which leaves the one above sunk into
+          // it by however far it fell that frame.
+          pick(
+            both(
+              hasTrait(faller.get(), rule.traitRef('Stacks')),
+              hasTrait(ground.get(), rule.traitRef('Stacks')),
             ),
-            pick(
-              both(
-                hasTrait(faller.get(), rule.traitRef('Stacks')),
-                hasTrait(ground.get(), rule.traitRef('Stacks')),
+            lessThan(
+              times(
+                minus(positionBefore.y(faller.get()), position.y(ground.get())),
+                sign.get(),
               ),
-              n(2),
+              n(0),
+            ),
+            atMost(
+              times(
+                minus(positionBefore.y(faller.get()), restY.get()),
+                sign.get(),
+              ),
               n(0),
             ),
           ),

@@ -85,7 +85,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   gravity: {
     name: 'Gravity',
-    version: '7afb6e23',
+    version: '357148bb',
     requires: ['motion', 'collisions', 'solid'],
   },
   jump: {
@@ -240,7 +240,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   grid: {
     name: 'Grid',
-    version: '0fd6f84d',
+    version: 'e947fd7d',
     requires: ['bounds', 'isSolid'],
   },
   carry: {
