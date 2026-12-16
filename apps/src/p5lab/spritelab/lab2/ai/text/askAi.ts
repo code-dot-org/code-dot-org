@@ -61,6 +61,8 @@ const FORMAT_KEY =
   `for markdown, a list, or an answer longer than ${MAX_ANSWER_CHARACTERS} ` +
   'characters. The other rules above still hold.';
 
+export const MAX_CACHED_VERDICTS = 20;
+
 function instructionLines(studentPrompt: StudentPrompt): string {
   const {instructions = '', format = ''} = studentPrompt;
   return [instructions, format && `FORMAT: ${format}`]
@@ -217,6 +219,11 @@ async function isStudentPromptSafe(
     aichatContext()
   );
   studentPromptVerdicts.set(text, safe);
+  if (studentPromptVerdicts.size > MAX_CACHED_VERDICTS) {
+    // A Map iterates in insertion order, so this drops the oldest verdict.
+    const [oldest] = studentPromptVerdicts.keys();
+    studentPromptVerdicts.delete(oldest);
+  }
   return safe;
 }
 

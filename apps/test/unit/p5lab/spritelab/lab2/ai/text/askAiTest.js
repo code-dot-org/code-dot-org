@@ -14,6 +14,7 @@ import {
   CHOICE_SYSTEM_PROMPT,
   cleanAnswer,
   isAskAiEnabled,
+  MAX_CACHED_VERDICTS,
   SYSTEM_PROMPT,
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/text/askAi';
 import {
@@ -207,6 +208,18 @@ describe('askAiText', () => {
       .filter(([, filter]) => filter === 'input_filter')
       .map(([text]) => text);
     expect(inputs).toEqual(['hello', 'Talk like a parrot.\nscore = 7']);
+  });
+
+  it('forgets the oldest verdict once the cache is full', async () => {
+    const judgedTimes = text =>
+      isTextSafe.mock.calls.filter(([judged]) => judged === text).length;
+    await askAiText('hello', {facts: 'score = first'});
+    for (let i = 0; i < MAX_CACHED_VERDICTS; i++) {
+      await askAiText('hello', {facts: `score = ${i}`});
+    }
+    expect(judgedTimes('score = first')).toBe(1);
+    await askAiText('hello', {facts: 'score = first'});
+    expect(judgedTimes('score = first')).toBe(2);
   });
 
   it('judges a system prompt once across questions', async () => {
