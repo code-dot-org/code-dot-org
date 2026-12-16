@@ -210,3 +210,30 @@ describe('Ouch', () => {
     });
   });
 });
+
+describe('going to the next scene', () => {
+  it('keeps the same hero, and what is in its bag', async () => {
+    const {bare} = game(
+      [
+        [HERO, 'collects'],
+        [HERO, 'goes-to-next-scene'],
+      ],
+      () => [],
+    );
+    const main = JSON.parse(bare['scenes/main.scene']);
+    const files = {
+      ...bare,
+      'scenes/main.scene': JSON.stringify({...main, order: 0}),
+      'scenes/two.scene': JSON.stringify({...main, order: 1}),
+    };
+    const {world, player} = await started(files);
+    const id = player.id;
+    expect(player.has).toBeDefined();
+    expect(world.startNextScene()).toBe(true);
+    world.tick(1 / 60);
+    const now = [...world.actors].filter(one => one.type === player.type);
+    expect(now).toHaveLength(1);
+    expect(now[0]).toBe(player);
+    expect(now[0].id).toBe(id);
+  });
+});

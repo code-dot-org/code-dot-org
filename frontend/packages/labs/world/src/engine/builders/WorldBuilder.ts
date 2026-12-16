@@ -69,7 +69,7 @@ import type {ActorBuilder} from './ActorBuilder';
  * Imported from their modules rather than through the engine's index, which
  * would be a cycle: the index re-exports this file.
  */
-const FOUNDATION_RULES: readonly Rule[] = [
+export const FOUNDATION_RULES: readonly Rule[] = [
   SpatialRule,
   AnimationRule,
   ViewportRule,

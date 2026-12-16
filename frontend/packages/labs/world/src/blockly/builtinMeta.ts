@@ -12,6 +12,7 @@ import * as WorldLab from '../engine';
 import {
   AnimationRule,
   BoxedRule,
+  CarryOverRule,
   ChannelsRule,
   ScrollingRule,
   SpatialRule,
@@ -63,6 +64,8 @@ export const BUILTIN_RULES = [
   // …and a channel, the color that links a switch to its doors
   // (specs/CHANNELS_PLAN.md).
   ChannelsRule,
+  // …and going on to the next scene (specs/SCENE_TRANSITIONS_PLAN.md).
+  CarryOverRule,
 ];
 
 export const BUILTIN_RULE_META: RuleMeta[] = builtinRuleMeta(
