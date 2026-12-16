@@ -43,8 +43,8 @@ const LEGACY_SLOT_PROPS: MuiAccordionProps['slotProps'] = {
  * Design System: Accordion on MUI `Accordion`, one disclosure per item, with
  * the DSCO `items` API. Each summary sits in MUI's `<h3>`, so the accordion
  * belongs under an `<h2>`. Each open panel is a `region` landmark named by
- * its label. The look comes from the `MuiAccordion`,
- * `MuiAccordionSummary` and `MuiAccordionDetails` theme entries. `MuiAccordion`
+ * its label. The look comes from the `MuiAccordion`, `MuiAccordionSummary`
+ * and `MuiAccordionDetails` theme entries. `MuiAccordion`
  * names MUI's own part (`import {Accordion as MuiAccordion} from '@mui/material'`),
  * never this wrapper.
  */

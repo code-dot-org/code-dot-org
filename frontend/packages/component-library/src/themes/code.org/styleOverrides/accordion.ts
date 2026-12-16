@@ -3,8 +3,7 @@ import type {Components, Theme} from '@mui/material/styles';
 
 /**
  * Styles for MUI's Accordion, AccordionSummary and AccordionDetails. The
- * override is global; the
- * legacy behavior (no animation) lives in the
+ * override is global; the legacy behavior (no animation) lives in the
  * Accordion wrapper (src/accordion/Accordion.tsx), not here.
  */
 

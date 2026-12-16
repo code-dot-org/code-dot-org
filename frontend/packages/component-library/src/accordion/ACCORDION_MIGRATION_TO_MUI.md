@@ -14,9 +14,10 @@ by hand in one stacked PR.
 
 Each item stops being a native `<details>`/`<summary>`. It becomes MUI's
 root, a summary `<button type="button" aria-expanded>`, and a collapse panel
-that keeps closed content mounted. The wrapper turns off three MUI behaviors
+that keeps closed content mounted. The wrapper turned off three MUI behaviors
 the legacy component lacks: the `<h3>` around the summary, `role="region"` on
-the panel, and the height animation. Each is deferred to a later PR.
+the panel, and the height animation. Each was deferred to a later PR;
+[Deferred changes](#deferred-changes) lists those still off.
 
 The target is what DSCO renders today, within 0.005 mismatch per story. Six
 legacy defects are fixed on purpose. Two of them change an open-state
@@ -330,7 +331,7 @@ Not fixed:
   the consumers' `<pre>`.
 - The focus ring needs `:has`. Every supported browser has it, and a ring on
   the summary would change the focused render.
-- Item `id` stays off the DOM. Ids land with the region row below, from
+- Item `id` stays off the DOM. Ids landed with the region in RE-233, from
   `useId`: item ids repeat across accordions on one page (the FAQ stories
   share `what-is-code-org`).
 - No open/close animation: kept, see Deferred changes.

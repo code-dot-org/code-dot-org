@@ -316,8 +316,8 @@ describe('Accordion Component', () => {
   it('keeps ids unique across accordions that share item ids', () => {
     const {container} = render(
       <>
-        <Accordion id="first-root" items={mockAccordionItems} />
-        <Accordion id="second-root" items={mockAccordionItems} />
+        <Accordion id="root-a" items={mockAccordionItems} />
+        <Accordion id="root-b" items={mockAccordionItems} />
       </>,
     );
 
@@ -327,7 +327,7 @@ describe('Accordion Component', () => {
     expect(ids).toHaveLength(2 + 2 * 2 * mockAccordionItems.length);
     expect(new Set(ids).size).toBe(ids.length);
     mockAccordionItems.forEach(({id}) => {
-      expect(ids).not.toContain(id);
+      expect(ids.filter(domId => domId.includes(id))).toEqual([]);
     });
     screen.getAllByRole('button').forEach(summary => {
       const panel = document.getElementById(
