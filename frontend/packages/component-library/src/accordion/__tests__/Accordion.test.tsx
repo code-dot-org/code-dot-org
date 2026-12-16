@@ -1,4 +1,7 @@
+import {collapseClasses} from '@mui/material';
+import {createTheme} from '@mui/material/styles';
 import {
+  act,
   render,
   screen,
   fireEvent,
@@ -172,6 +175,86 @@ describe('Accordion Component', () => {
         screen.getByText('This is the first accordion content.'),
       ).not.toBeVisible(),
     );
+  });
+
+  it('animates each panel over the height-based duration MUI computes', () => {
+    const panelHeight = 100;
+    const duration =
+      createTheme().transitions.getAutoHeightDuration(panelHeight);
+    // jsdom lays nothing out; at 0px MUI computes a zero duration.
+    const clientHeight = vi
+      .spyOn(Element.prototype, 'clientHeight', 'get')
+      .mockReturnValue(panelHeight);
+    vi.useFakeTimers();
+
+    try {
+      render(<Accordion items={mockAccordionItems} />);
+      const summary = getSummary('First Accordion');
+      const content = screen.getByText('This is the first accordion content.');
+      const collapse = content.closest<HTMLElement>(
+        `.${collapseClasses.root}`,
+      )!;
+      expect(duration).toBeGreaterThan(0);
+
+      fireEvent.click(summary);
+      expect(summary).toHaveAttribute('aria-expanded', 'true');
+      expect(content).toBeVisible();
+      expect(collapse.style.transitionDuration).toBe(`${duration}ms`);
+      expect(collapse.style.height).toBe(`${panelHeight}px`);
+      act(() => vi.advanceTimersByTime(duration));
+      expect(collapse).toHaveClass(collapseClasses.entered);
+      expect(collapse.style.height).toBe('auto');
+
+      fireEvent.click(summary);
+      expect(summary).toHaveAttribute('aria-expanded', 'false');
+      expect(collapse.style.transitionDuration).toBe(`${duration}ms`);
+      expect(collapse.style.height).toBe('0px');
+      act(() => vi.advanceTimersByTime(duration - 1));
+      expect(content).toBeVisible();
+      act(() => vi.advanceTimersByTime(1));
+      expect(content).not.toBeVisible();
+    } finally {
+      vi.useRealTimers();
+      clientHeight.mockRestore();
+    }
+  });
+
+  it('opens and closes at once under prefers-reduced-motion: reduce', async () => {
+    const clientHeight = vi
+      .spyOn(Element.prototype, 'clientHeight', 'get')
+      .mockReturnValue(100);
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    try {
+      render(<Accordion items={mockAccordionItems} />);
+      const summary = getSummary('First Accordion');
+      const content = screen.getByText('This is the first accordion content.');
+      const collapse = content.closest<HTMLElement>(
+        `.${collapseClasses.root}`,
+      )!;
+
+      fireEvent.click(summary);
+      expect(collapse.style.transitionDuration).toBe('0ms');
+      await waitFor(() =>
+        expect(collapse).toHaveClass(collapseClasses.entered),
+      );
+
+      fireEvent.click(summary);
+      expect(collapse.style.transitionDuration).toBe('0ms');
+      await waitFor(() => expect(content).not.toBeVisible());
+    } finally {
+      vi.unstubAllGlobals();
+      clientHeight.mockRestore();
+    }
   });
 
   it('stops Tab once per item and skips links in closed content', async () => {
