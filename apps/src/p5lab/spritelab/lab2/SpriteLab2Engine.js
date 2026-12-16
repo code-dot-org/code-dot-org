@@ -1001,7 +1001,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     };
     library.commands.askAI = (promptText, variableName, setterCallback) =>
       askAi(variableName, setterCallback, () =>
-        askAiText(String(promptText ?? ''), promptLayers.text)
+        askAiText(String(promptText ?? ''), promptLayers.prompt)
       );
     library.commands.askAIWithChoices = (
       promptText,
@@ -1015,8 +1015,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       const choices = toChoices(choice1, choice2, choice3);
       askAi(variableName, setterCallback, () =>
         choices.length
-          ? askAiChoice(question, choices, promptLayers.text)
-          : askAiText(question, promptLayers.text)
+          ? askAiChoice(question, choices, promptLayers.prompt)
+          : askAiText(question, promptLayers.prompt)
       );
     };
     return library;

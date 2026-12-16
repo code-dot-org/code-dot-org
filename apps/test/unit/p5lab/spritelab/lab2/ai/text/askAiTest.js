@@ -157,25 +157,43 @@ describe('askAiText', () => {
     expect(generateText.mock.calls[0][0].system).toBe(SYSTEM_PROMPT);
   });
 
-  it("adds the student's system prompt after the lab's rules", async () => {
-    await askAiText('hello', 'Talk like a pirate.');
+  it("adds the student's instructions after the lab's rules", async () => {
+    await askAiText('hello', {instructions: 'Talk like a pirate.'});
     const {system} = generateText.mock.calls[0][0];
     expect(system.startsWith(SYSTEM_PROMPT)).toBe(true);
     expect(system.endsWith('Talk like a pirate.')).toBe(true);
   });
 
+  it("puts the student's facts in a section of their own", async () => {
+    await askAiText('hello', {
+      instructions: 'Talk like a pirate.',
+      facts: 'score = 7',
+    });
+    const {system} = generateText.mock.calls[0][0];
+    expect(system.startsWith(`${SYSTEM_PROMPT}\n\n`)).toBe(true);
+    const [instructions, facts] = system
+      .slice(SYSTEM_PROMPT.length + 2)
+      .split('\n\n');
+    expect(instructions).toContain('Talk like a pirate.');
+    expect(facts).toContain('score = 7');
+    expect(facts).not.toContain('Talk like a pirate.');
+  });
+
   // Judged together, a long system prompt could bury a bad question.
-  it("judges the student's system prompt apart from the question", async () => {
-    await askAiText('hello', 'Talk like a parrot.');
+  it("judges the student's prompt apart from the question", async () => {
+    await askAiText('hello', {
+      instructions: 'Talk like a parrot.',
+      facts: 'score = 7',
+    });
     const inputs = isTextSafe.mock.calls
       .filter(([, filter]) => filter === 'input_filter')
       .map(([text]) => text);
-    expect(inputs).toEqual(['hello', 'Talk like a parrot.']);
+    expect(inputs).toEqual(['hello', 'Talk like a parrot.\nscore = 7']);
   });
 
   it('judges a system prompt once across questions', async () => {
-    await askAiText('hello', 'Talk like a robot.');
-    await askAiText('goodbye', 'Talk like a robot.');
+    await askAiText('hello', {instructions: 'Talk like a robot.'});
+    await askAiText('goodbye', {instructions: 'Talk like a robot.'});
     const judged = isTextSafe.mock.calls.filter(
       ([text]) => text === 'Talk like a robot.'
     );
@@ -184,7 +202,9 @@ describe('askAiText', () => {
 
   it('throws with the system prompt phase when it is flagged', async () => {
     isTextSafe.mockImplementation(async text => text !== 'something awful');
-    await expect(askAiText('hello', 'something awful')).rejects.toMatchObject({
+    await expect(
+      askAiText('hello', {instructions: 'something awful'})
+    ).rejects.toMatchObject({
       name: 'AskAiError',
       phase: 'system_prompt',
     });
@@ -224,9 +244,14 @@ describe('askAiChoice', () => {
   });
 
   it("adds the student's system prompt after the choice rules", async () => {
-    await askAiChoice('pick one', ['yes', 'no'], 'Pick the silliest one.');
+    await askAiChoice('pick one', ['yes', 'no'], {
+      instructions: 'Pick the silliest one.',
+    });
     expect(generateText.mock.calls[0][0].system).toBe(
-      buildSystemPrompt('Pick the silliest one.', CHOICE_SYSTEM_PROMPT)
+      buildSystemPrompt(
+        {instructions: 'Pick the silliest one.'},
+        CHOICE_SYSTEM_PROMPT
+      )
     );
   });
 

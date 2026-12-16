@@ -3,14 +3,25 @@ function promptText(value: unknown): string {
 }
 
 /**
- * The student's system prompt, written by the prompt blocks in layers. The
- * lines come out in a fixed order however the blocks ran:
+ * What the student's prompt blocks said, split by what the model should do
+ * with it: directions to follow, and facts about the game to draw on.
+ */
+export interface StudentPrompt {
+  /** The student's own words, then PERSONA, FORMAT and CONSTRAINT lines. */
+  instructions?: string;
+  /** One `label = value` line per fact, in the order the labels arrived. */
+  facts?: string;
+}
+
+/**
+ * The student's prompt, written by the prompt blocks in layers. The lines
+ * come out in a fixed order however the blocks ran:
  *
- *   <set system prompt text>
- *   PERSONA: ...
- *   CONTEXT: <label> <value>
- *   FORMAT: ...
- *   CONSTRAINT: ...
+ *   instructions: <set system prompt text>
+ *                 PERSONA: ...
+ *                 FORMAT: ...
+ *                 CONSTRAINT: ...
+ *   facts:        <label> = <value>
  */
 export class PromptLayers {
   private systemPrompt = '';
@@ -44,21 +55,22 @@ export class PromptLayers {
     }
   }
 
-  get text(): string {
-    const lines: string[] = [];
+  get prompt(): StudentPrompt {
+    const instructions: string[] = [];
     if (this.systemPrompt) {
-      lines.push(this.systemPrompt);
+      instructions.push(this.systemPrompt);
     }
     if (this.persona) {
-      lines.push(`PERSONA: ${this.persona}`);
+      instructions.push(`PERSONA: ${this.persona}`);
     }
-    this.context.forEach((value, label) =>
-      lines.push(`CONTEXT: ${label} ${value}`.trim())
-    );
     if (this.format) {
-      lines.push(`FORMAT: ${this.format}`);
+      instructions.push(`FORMAT: ${this.format}`);
     }
-    this.constraints.forEach(rule => lines.push(`CONSTRAINT: ${rule}`));
-    return lines.join('\n');
+    this.constraints.forEach(rule => instructions.push(`CONSTRAINT: ${rule}`));
+
+    const facts: string[] = [];
+    this.context.forEach((value, label) => facts.push(`${label} = ${value}`));
+
+    return {instructions: instructions.join('\n'), facts: facts.join('\n')};
   }
 }
