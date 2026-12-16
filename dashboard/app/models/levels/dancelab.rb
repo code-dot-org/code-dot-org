@@ -31,7 +31,6 @@ class Dancelab < GamelabJr
     song_selection
     uses_lab2
     uses_preview
-    exemplar_sources
     guide_mode
     ai_dancer_generate_adlib
   )

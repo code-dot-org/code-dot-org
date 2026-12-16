@@ -1,4 +1,5 @@
 schema: spec-driven
+store: specs
 
 # Project context (optional)
 # This is shown to AI when creating artifacts.
