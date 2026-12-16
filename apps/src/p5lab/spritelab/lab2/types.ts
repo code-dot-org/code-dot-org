@@ -204,7 +204,8 @@ export interface SpriteLab2LevelProperties extends BlocklyLevelProperties {
       stack already there whose top block has that type, or with `room`
       keeps that block's height free under it, with no outline. */
   addBlocks?: AddBlockEntry[];
-  /** Arrows at the lab's tabs while a condition holds (callouts.ts). */
+  /** Arrows at the lab's tabs or blocks while a condition holds
+      (callouts.ts). */
   callouts?: LevelCallout[];
   /** Images the level gives the project on arrival, when it has no image
       of that name or in that role yet. */
