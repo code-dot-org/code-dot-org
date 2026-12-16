@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import React from 'react';
 import {Provider} from 'react-redux';
 
@@ -11,7 +11,7 @@ import {
 import RecommendedCoursesBanner from '@cdo/apps/templates/sectionsRefresh/RecommendedCoursesBanner';
 import teacherSections from '@cdo/apps/templates/teacherDashboard/teacherSectionsRedux';
 
-const course = (key, displayName) => ({
+const course = (key, displayName, courseOfferingId = 1) => ({
   key,
   display_name: displayName,
   display_name_with_latest_year: `${displayName} (2026)`,
@@ -21,7 +21,7 @@ const course = (key, displayName) => ({
   course_version_path: `/courses/${key}`,
   course_version_id: 1,
   course_id: 1,
-  course_offering_id: 1,
+  course_offering_id: courseOfferingId,
 });
 
 describe('RecommendedCoursesBanner', () => {
@@ -43,6 +43,7 @@ describe('RecommendedCoursesBanner', () => {
             course('ai-foundations-year1', 'AI Foundations Year 1'),
           ]}
           isEnglish
+          onAssignClick={() => {}}
         />
       </Provider>
     );
@@ -67,6 +68,7 @@ describe('RecommendedCoursesBanner', () => {
             {...course('no-grades', 'No Grades'), grade_levels: null},
           ]}
           isEnglish
+          onAssignClick={() => {}}
         />
       </Provider>
     );
@@ -83,6 +85,7 @@ describe('RecommendedCoursesBanner', () => {
             {...course('no-grades', 'No Grades'), grade_levels: null},
           ]}
           isEnglish
+          onAssignClick={() => {}}
         />
       </Provider>
     );
@@ -102,11 +105,42 @@ describe('RecommendedCoursesBanner', () => {
             course('fourth', 'Fourth'),
           ]}
           isEnglish
+          onAssignClick={() => {}}
         />
       </Provider>
     );
 
     ['First', 'Second', 'Third'].forEach(name => screen.getByText(name));
     expect(screen.queryByText('Fourth')).toBeNull();
+  });
+
+  it('marks only the assigned course, and a click passes its course', () => {
+    const discoveries = course('ai-discoveries', 'AI Discoveries', 10);
+    const foundations = course(
+      'ai-foundations-year1',
+      'AI Foundations Year 1',
+      20
+    );
+    const onAssignClick = jest.fn();
+    render(
+      <Provider store={getStore()}>
+        <RecommendedCoursesBanner
+          recommendedCourses={[discoveries, foundations]}
+          isEnglish
+          assignedCourseOfferingId={20}
+          onAssignClick={onAssignClick}
+        />
+      </Provider>
+    );
+
+    screen.getByRole('button', {
+      name: 'Assign AI Discoveries to your classroom',
+    });
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Assigned: AI Foundations Year 1'})
+    );
+
+    expect(onAssignClick).toHaveBeenCalledTimes(1);
+    expect(onAssignClick).toHaveBeenCalledWith(foundations);
   });
 });

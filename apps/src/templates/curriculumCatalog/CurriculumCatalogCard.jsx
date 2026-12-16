@@ -201,11 +201,13 @@ const CustomizableCurriculumCatalogCard = ({
   wide,
   isRecommendedCard,
   onRecommendedAssignClick,
+  isRecommendedCardAssigned,
   aiChatToolsDependency,
   ...props
 }) => {
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const isTeacherOrSignedOut = isSignedOut || isTeacher;
+  const showAssigned = isRecommendedCard && isRecommendedCardAssigned;
 
   const disallowWideViewThreshold = 640;
   const [disallowWideView, setDisallowWideView] = useState(
@@ -395,16 +397,28 @@ const CustomizableCurriculumCatalogCard = ({
                     variant="contained"
                     color="primary"
                     size="medium"
-                    className={classNames(isEnglish && style.buttonFlex)}
+                    className={classNames(
+                      isEnglish && style.buttonFlex,
+                      showAssigned && style.assignedButton
+                    )}
+                    startIcon={
+                      showAssigned && (
+                        <FontAwesomeV6Icon iconName="check" iconStyle="solid" />
+                      )
+                    }
                     onClick={
                       isRecommendedCard
                         ? () => onRecommendedAssignClick?.()
                         : () => handleClickAssign('top-card')
                     }
-                    aria-label={assignButtonDescription}
+                    aria-label={
+                      showAssigned
+                        ? `${i18n.assigned()}: ${courseDisplayName}`
+                        : assignButtonDescription
+                    }
                     type="button"
                   >
-                    {assignButtonText}
+                    {showAssigned ? i18n.assigned() : assignButtonText}
                   </MuiButton>
                 </>
               )}
@@ -511,6 +525,8 @@ CustomizableCurriculumCatalogCard.propTypes = {
   // to onRecommendedAssignClick instead of the catalog's choose-sections dialog.
   isRecommendedCard: PropTypes.bool,
   onRecommendedAssignClick: PropTypes.func,
+  // Shows Assign as "Assigned"; only read on a card in the RecommendedCoursesBanner
+  isRecommendedCardAssigned: PropTypes.bool,
 };
 
 export default connect(
