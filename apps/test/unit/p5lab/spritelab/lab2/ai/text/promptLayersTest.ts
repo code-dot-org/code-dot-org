@@ -20,7 +20,6 @@ describe('PromptLayers', () => {
       instructions: [
         'Answer riddles.',
         'PERSONA: a grumpy wizard',
-        'FORMAT: one short sentence',
         'CONSTRAINT: Never mention cats.',
       ].join('\n'),
       facts: 'score = 7',
@@ -42,9 +41,8 @@ describe('PromptLayers', () => {
     layers.setPersona('a wizard');
     layers.setOutputFormat('a haiku');
     layers.setOutputFormat('three words');
-    expect(layers.prompt.instructions).toBe(
-      'Second.\nPERSONA: a wizard\nFORMAT: three words'
-    );
+    expect(layers.prompt.instructions).toBe('Second.\nPERSONA: a wizard');
+    expect(layers.prompt.format).toBe('three words');
   });
 
   it('keeps a context label in place and takes its new value', () => {

@@ -124,7 +124,9 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
   spritelab2_setOutputFormat: {
     title: 'Set output format',
     summary: 'Tells the AI how to shape its answer.',
-    body: 'Try **one short sentence**, or **three words**.',
+    body:
+      'Try **one short sentence**, or **three words**. The AI ignores the ' +
+      'format when it is picking from answer choices.',
   },
   spritelab2_addConstraint: {
     title: 'Add constraint',

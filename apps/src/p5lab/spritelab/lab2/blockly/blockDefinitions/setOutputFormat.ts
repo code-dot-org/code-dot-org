@@ -14,7 +14,8 @@ const definition: BlockJson = {
   style: BlockStyles.DEFAULT,
   tooltip:
     'Tell the AI how to shape its answer, like "one short sentence." The ' +
-    'last format set before an ask AI block is the one it uses.',
+    'last format set before an ask AI block is the one it uses. The AI ' +
+    'ignores the format when it is picking from answer choices.',
 };
 
 const generator: GeneratorFunction = (block, javascript) => {

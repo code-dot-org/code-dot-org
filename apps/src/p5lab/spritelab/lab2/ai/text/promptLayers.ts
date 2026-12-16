@@ -3,10 +3,9 @@ function promptText(value: unknown): string {
 }
 
 export interface StudentPrompt {
-  // The student's own words, then PERSONA, FORMAT and CONSTRAINT lines.
+  // The student's own words, then PERSONA and CONSTRAINT lines.
   instructions?: string;
-  // One `label = value` line per fact, in the order the labels arrived. A
-  // line missing either label or value gets skipped.
+  // One `label = value` line per fact, in the order the labels arrived.
   facts?: string;
   // The format the student asked for.
   format?: string;
@@ -18,7 +17,6 @@ export interface StudentPrompt {
  *
  *   instructions: <set system prompt text>
  *                 PERSONA: ...
- *                 FORMAT: ...
  *                 CONSTRAINT: ...
  *   facts:        <label> = <value>
  */
@@ -60,9 +58,6 @@ export class PromptLayers {
     }
     if (this.persona) {
       instructions.push(`PERSONA: ${this.persona}`);
-    }
-    if (this.format) {
-      instructions.push(`FORMAT: ${this.format}`);
     }
     this.constraints.forEach(rule => instructions.push(`CONSTRAINT: ${rule}`));
 

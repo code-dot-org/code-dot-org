@@ -62,9 +62,15 @@ describe('askAiText', () => {
 
   it('leaves the markup in when the student asked for a format', async () => {
     generateText.mockResolvedValue({text: ' **Hi** there\n- one `two` '});
-    await expect(
-      askAiText('hello', {instructions: 'FORMAT: a list', format: 'a list'})
-    ).resolves.toBe('**Hi** there\n- one `two`');
+    await expect(askAiText('hello', {format: 'a list'})).resolves.toBe(
+      '**Hi** there\n- one `two`'
+    );
+  });
+
+  it("asks for the student's format", async () => {
+    await askAiText('hello', {format: 'a list'});
+    const {system} = generateText.mock.calls[0][0];
+    expect(system).toContain('FORMAT: a list');
   });
 
   it('judges the question, then the answer', async () => {
@@ -265,6 +271,32 @@ describe('askAiChoice', () => {
         CHOICE_SYSTEM_PROMPT
       )
     );
+  });
+
+  // A format such as "a haiku" cannot be satisfied by a choice, so asking
+  // for both leaves the model with no answer that obeys everything.
+  it("leaves out the student's format", async () => {
+    await askAiChoice('pick one', ['yes', 'no'], {
+      instructions: 'Pick the silliest one.',
+      format: 'a haiku',
+    });
+    const {system} = generateText.mock.calls[0][0];
+    expect(system).toContain('Pick the silliest one.');
+    expect(system).not.toContain('haiku');
+    expect(system).not.toContain('FORMAT');
+  });
+
+  // The judge sees what the model sees, no more.
+  it('leaves the format out of the judge, as it leaves it unsent', async () => {
+    await askAiChoice('pick one', ['yes', 'no'], {
+      instructions: 'Pick the oddest one.',
+      format: 'a haiku',
+    });
+    const judged = isTextSafe.mock.calls
+      .filter(([, filter]) => filter === 'input_filter')
+      .map(([text]) => text);
+    expect(judged).toContain('Pick the oddest one.');
+    expect(judged.join('\n')).not.toContain('haiku');
   });
 
   it('judges the question with the choices, and not the answer', async () => {
