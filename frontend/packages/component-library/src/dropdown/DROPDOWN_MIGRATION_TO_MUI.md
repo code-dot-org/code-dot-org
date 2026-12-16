@@ -707,6 +707,10 @@ Codemod: it rewrote the imports of all 78 sources. Hand work:
   dropdown root raised to `label.x`, rules on the bare `select` raised to
   the MUI classes, `::after` chevron rules moved to `.MuiNativeSelect-icon`,
   and required-asterisk rules kept off the chevron span.
+- The AI Lab dataset manager (`levelbuilder/ailab-dataset-manager`:
+  `ColumnFields.tsx`, `DatasetDetailsFields.tsx`, `DatasetList.tsx`)
+  reached staging after the sweep, on the legacy name; the codemod moved
+  its three imports when staging was merged into the last chunk.
 
 Found outside the moved files, not edited:
 
