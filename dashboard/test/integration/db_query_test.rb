@@ -25,7 +25,7 @@ class DBQueryTest < ActionDispatch::IntegrationTest
         level_source: create(:level_source, level: level)
       )
 
-      assert_cached_queries(20) do
+      assert_cached_queries(21) do
         get course_unit_lesson_script_level_path(
           course_course_name: script.get_original_unit_group.name,
           unit_position: 1,

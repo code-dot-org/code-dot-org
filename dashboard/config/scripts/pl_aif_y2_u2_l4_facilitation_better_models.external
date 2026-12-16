@@ -26,7 +26,7 @@ markdown <<MARKDOWN
 
 ## Watch for: The Signed Loss Trap
 
-This is the real, documented mistake, not a guess.
+This is a potential mistake students might encounter.
 
 <div style="text-align: center; margin: 20px auto;">
   <img src="https://images.code.org/4b36e93a18767e2f4f89d61e860f71ef-image-1794513461508.png" alt="A simple comparison showing an overshoot of plus 3 and an undershoot of minus 3 summing to a misleading 0, versus the same two errors as absolute values, 3 and 3, correctly summing to 6" style="width: 60%; border-radius: 10px;">

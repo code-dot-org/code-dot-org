@@ -1,0 +1,53 @@
+name 'pl-aif-y2-u2-l3-prediction-models-vid'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Prediction Models: Making Choices Under Uncertainty</h1>
+
+<p>Lesson 4 puts your students in the shoes of a small business owner. Every day, a business owner faces questions they can't answer yet: how many people will show up, what will sell, whether it's worth the cost. Prediction is how machine learning helps with those questions. Start with the video your students watch, then see the two kinds of prediction they explore.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>📖 <strong>prediction:</strong> an informed guess about something unknown.</p>
+  </div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>📖 <strong>prediction model:</strong> a machine learning model that makes predictions.</p>
+  </div>
+</div>
+
+<h1>Watch: Types of Predictions</h1>
+
+<p>This is the explanation your students get for regression and classification. It walks through the ice cream shop questions you just read about, so watch it the way your students will. You'll hear the language they hear, which makes it easier to reuse in class.</p>
+
+<div style="position: relative; width: 100%; max-width: 720px; padding-bottom: 56.25%; height: 0; margin: 16px auto;">
+  <iframe src="https://www.youtube-nocookie.com/embed/fcowbFcDmSc?rel=0" title="Video: Types of Predictions, regression and classification" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; border-radius: 8px;" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+
+
+<h2>What Your Students Do Next</h2>
+
+<p>After the video, students explore each type hands-on with Anita's Parlor data.</p>
+
+<div style="font-size: 16px; line-height: 1.6; margin: 12px 0;">
+  <div style="margin-bottom: 8px;">&bull; <strong>Levels 1 and 2 (regression):</strong> tinker with a model that predicts customers from the temperature, then reflect on how well it works.</div>
+  <div style="margin-bottom: 8px;">&bull; <strong>Levels 3 and 4 (classification):</strong> tinker with a model that predicts whether a customer leaves a positive review, then hypothesize how it made its predictions.</div>
+  <div>&bull; <strong>Level 5:</strong> label scenarios as classification or regression.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;">
+    <strong>&#8505; Assessment opportunity:</strong> Level 5 is where you check whether students can tell classification from regression. If many mix them up, revisit the number-or-category question before moving on.
+  </div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>➡️ Find the full details in the <a href="PASTE_UNIT_2_LESSON_4_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 4 lesson plan: Prediction Models</a></p>
+  </div>
+</div>
+MARKDOWN
