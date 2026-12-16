@@ -125,7 +125,8 @@ describe('StandardsField', () => {
 
     await search('3B-AP-110');
 
-    expect(screen.getByText('No results')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('No results');
+    expect(screen.getByText('No results', {selector: 'p'})).toBeInTheDocument();
   });
 
   it('clears every selected standard', () => {
