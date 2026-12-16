@@ -193,6 +193,7 @@ import useBlocklyWorkspace, {BLOCKLY_DIV_ID} from './useBlocklyWorkspace';
 import useCleanUpRemovedImages from './useCleanUpRemovedImages';
 import useDocumentHidden from './useDocumentHidden';
 import {useFlyoutDots, useBlockTypesUsedThisVisit} from './useFlyoutDots';
+import useGamepad, {GamepadKeyHandler} from './useGamepad';
 import useLevelAnalytics from './useLevelAnalytics';
 import useLevelBlocks from './useLevelBlocks';
 import {useObjectives, usePlayProgress} from './useObjectives';
@@ -1732,7 +1733,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // The arrow buttons the running scene wants, as the engine reports it.
   // No controls until the engine says which the running scene wants.
   const [arrowSet, setArrowSet] = useState<ArrowSet>('none');
-  const {reportButtonPress} = levelAnalytics;
+  const {reportButtonPress, reportGamepadPress} = levelAnalytics;
   const handleGameKey = useCallback<GameKeyHandler>(
     (key, down) => {
       sendGameKey(engineRef.current?.p5Wrapper, key, down);
@@ -1742,6 +1743,16 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     },
     [reportButtonPress]
   );
+  const handleGamepadKey = useCallback<GamepadKeyHandler>(
+    (key, down, repeat) => {
+      sendGameKey(engineRef.current?.p5Wrapper, key, down);
+      if (down && !repeat) {
+        reportGamepadPress();
+      }
+    },
+    [reportGamepadPress]
+  );
+  useGamepad(activeTab === 'Play', handleGamepadKey);
 
   // p5 listens for keys on window, so a game reading arrows/space would eat
   // them while the student edits blocks. Give the game the keyboard only in
