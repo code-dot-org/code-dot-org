@@ -69,11 +69,30 @@ describe('PromptLayers', () => {
   it('reads a missing value as empty text', () => {
     const layers = new PromptLayers();
     layers.setPersona(undefined);
-    layers.addContext('score', null);
-    expect(layers.prompt).toEqual({
-      instructions: '',
-      facts: 'score = ',
-      format: '',
-    });
+    expect(layers.prompt.instructions).toBe('');
+  });
+
+  it('leaves out a fact with nothing against its label', () => {
+    const layers = new PromptLayers();
+    layers.addContext('score', 7);
+    layers.addContext('lives', null);
+    layers.addContext('name', '   ');
+    expect(layers.prompt.facts).toBe('score = 7');
+  });
+
+  it('drops a fact whose value is cleared, and takes it back later', () => {
+    const layers = new PromptLayers();
+    layers.addContext('score', 7);
+    layers.addContext('lives', 3);
+    layers.addContext('score', '');
+    expect(layers.prompt.facts).toBe('lives = 3');
+    layers.addContext('score', 9);
+    expect(layers.prompt.facts).toBe('score = 9\nlives = 3');
+  });
+
+  it('trims the spaces around a label and its value', () => {
+    const layers = new PromptLayers();
+    layers.addContext('  score  ', '  7  ');
+    expect(layers.prompt.facts).toBe('score = 7');
   });
 });

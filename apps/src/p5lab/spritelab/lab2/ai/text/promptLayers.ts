@@ -9,7 +9,10 @@ function promptText(value: unknown): string {
 export interface StudentPrompt {
   /** The student's own words, then PERSONA, FORMAT and CONSTRAINT lines. */
   instructions?: string;
-  /** One `label = value` line per fact, in the order the labels arrived. */
+  /**
+   * One `label = value` line per fact, in the order the labels arrived. A
+   * label whose value is empty states nothing, and is left out.
+   */
   facts?: string;
   /**
    * The shape the student asked for, repeated from the FORMAT line so the
@@ -49,7 +52,7 @@ export class PromptLayers {
 
   /** A label used again keeps its place and takes the new value. */
   addContext(label: unknown, value: unknown): void {
-    this.context.set(promptText(label), promptText(value));
+    this.context.set(promptText(label).trim(), promptText(value).trim());
   }
 
   /** A rule already added is not added twice. */
@@ -73,8 +76,13 @@ export class PromptLayers {
     }
     this.constraints.forEach(rule => instructions.push(`CONSTRAINT: ${rule}`));
 
+    // A label with nothing against it states no fact.
     const facts: string[] = [];
-    this.context.forEach((value, label) => facts.push(`${label} = ${value}`));
+    this.context.forEach((value, label) => {
+      if (value) {
+        facts.push(`${label} = ${value}`);
+      }
+    });
 
     return {
       instructions: instructions.join('\n'),
