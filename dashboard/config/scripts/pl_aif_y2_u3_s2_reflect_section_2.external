@@ -1,0 +1,33 @@
+name 'pl-aif-y2-u3-s2-reflect-section-2'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+## Reflection
+
+<details>
+<summary style="background-color: #E4E2F8; color: #1F1976; font-weight: bold; font-size: 16px; padding: 12px 16px; border-radius: 8px; cursor: pointer;">💡 A student asks, "Why do we have to turn a clear table into a CSV file?" How could you connect Lesson 1 and Lesson 2 in your answer?</summary>
+<div style="background-color: #FFFFFF; border: 1px solid #ACA8EA; border-radius: 8px; padding: 12px 16px; margin-top: 8px;">
+<div style="font-size: 16px; line-height: 1.5;">
+<p>In Lesson 1, students collect answers by hand and tally them. In Lesson 2, they learn that a computer can't read a grid, only commas and line breaks. A CSV file is how the data they collect becomes something code can read, so every analysis they run later starts with a file like this one.</p>
+</div>
+</div>
+</details>
+
+<hr>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 24px 0 16px 0;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <div style="background-color: #ACA8EA; color: #FFFFFF; font-weight: bold; font-size: 20px; width: 36px; height: 36px; min-width: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">&#10003;</div>
+    <div style="font-size: 16px; color: #1F1976;">
+      <strong>Section 2 Complete</strong><br>
+      Nice work! You've finished Asking Questions and Structuring Data.
+    </div>
+  </div>
+</div>
+
+<div style="background-color: #4C42CF; color: #FFFFFF; border-radius: 8px; padding: 14px 20px; margin: 12px 0;">
+  <div style="font-size: 16px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: #E4E2F8;">Up next</div>
+  <div style="font-size: 18px; font-weight: bold; margin-top: 2px;">Section 3: Analyzing Data with Python</div>
+</div>
+MARKDOWN

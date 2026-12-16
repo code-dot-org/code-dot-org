@@ -1,10 +1,10 @@
 name 'computer-systems-preassessment-question11_v2_2026-dev'
 title 'Computer Systems and Devices Pre-Assessment: Question 11'
 
-wrong 'The price of AI software'
-right 'The risk of bias in decision-making'
-wrong 'The speed of AI processing'
-wrong 'The colors of AI interfaces'
+wrong 'How fast an AI system responds to a request'
+right 'The risk of bias in decisions an AI system makes'
+wrong 'Which programming language an AI tool uses'
+wrong 'How many people use an AI tool each day'
 
 allow_multiple_attempts true
 

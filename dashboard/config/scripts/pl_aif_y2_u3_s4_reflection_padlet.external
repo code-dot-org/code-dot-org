@@ -1,0 +1,30 @@
+name 'pl-aif-y2-u3-s4-reflection-padlet'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Share Your Thinking</h1>
+
+<p>The hardest moment in Lesson 6 for many students is the first one: staring at a dataset and not knowing what to ask. Picture a student who says, "I don't know what to ask." What's one thing you'd say or do to get them started? Add your idea to the Padlet, then read two from other teachers.</p>
+
+<div class="padlet-embed" style="border:1px solid rgba(0,0,0,0.1);border-radius:2px;box-sizing:border-box;overflow:hidden;position:relative;width:100%;background:#F4F4F4"><p style="padding:0;margin:0"><iframe src="https://padlet.com/embed/s0262qd60bwa3h8jhus6" frameborder="0" allow="camera;microphone;geolocation;display-capture;clipboard-write" style="width:100%;height:608px;display:block;padding:0;margin:0"></iframe></p></div>
+
+
+
+<hr>
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 24px 0 16px 0;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <div style="background-color: #ACA8EA; color: #FFFFFF; font-weight: bold; font-size: 20px; width: 36px; height: 36px; min-width: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">&#10003;</div>
+    <div style="font-size: 16px; color: #1F1976;">
+      <strong>Section 4 Complete</strong><br>
+      Nice work! You've finished Analyze a Dataset Project.
+    </div>
+  </div>
+</div>
+
+<div style="background-color: #4C42CF; color: #FFFFFF; border-radius: 8px; padding: 14px 20px; margin: 12px 0;">
+  <div style="font-size: 16px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; color: #E4E2F8;">Up next</div>
+  <div style="font-size: 18px; font-weight: bold; margin-top: 2px;">Section 5: Visualizing and Communicating Data</div>
+</div>
+MARKDOWN

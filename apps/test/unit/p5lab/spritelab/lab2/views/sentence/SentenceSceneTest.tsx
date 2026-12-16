@@ -31,6 +31,14 @@ jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
   __esModule: true,
   default: {sendEvent: (...args: unknown[]) => sendEvent(...args)},
 }));
+const reportUploadFailure = jest.fn();
+jest.mock(
+  '@cdo/apps/p5lab/spritelab/lab2/views/images/reportUploadFailure',
+  () => ({
+    __esModule: true,
+    default: (...args: unknown[]) => reportUploadFailure(...args),
+  })
+);
 
 // A 1x1 PNG, enough for a data URI.
 const PNG = new Uint8Array([
@@ -58,7 +66,12 @@ const layout = (parts: SentenceSceneParts) => (
       {parts.animatedChoice}
       {parts.error}
       {parts.rating.offered && (
-        <div role="group" aria-label="How did the AI do?">
+        <div
+          ref={parts.rating.ref}
+          tabIndex={-1}
+          role="group"
+          aria-label="How did the AI do?"
+        >
           <button type="button" onClick={() => parts.rating.judge('up')}>
             Good
           </button>
@@ -121,6 +134,28 @@ const pendingGeneration = () => {
   return (value: typeof RESULT) => finish(value);
 };
 
+// A host that rebuilds the panel when `key` changes, as the paint tools do
+// when they close and reopen.
+const remountingScene = (key: number) => (
+  <ThemeProvider>
+    <SentenceScene
+      imageType="sprite"
+      onKeep={onKeep}
+      layout={parts => (
+        <div>
+          <button type="button">Elsewhere</button>
+          <section
+            key={key}
+            ref={parts.panelRef}
+            tabIndex={-1}
+            aria-label="Make your picture"
+          />
+        </div>
+      )}
+    />
+  </ThemeProvider>
+);
+
 // Presses Generate and lets the picture land.
 const generate = async () => {
   await act(async () => {
@@ -136,6 +171,7 @@ describe('SentenceScene', () => {
     findCachedImage.mockReset();
     onKeep.mockReset();
     sendEvent.mockClear();
+    reportUploadFailure.mockClear();
   });
 
   afterEach(() => {
@@ -199,11 +235,11 @@ describe('SentenceScene', () => {
     expect(
       screen.getByText("Couldn't save the picture. Try again.")
     ).toBeTruthy();
-    expect(sendEvent).toHaveBeenCalledWith(
-      'hoai2026-image-upload-failed',
-      {picture: 'generated', reason: 'saveFailed', detail: 'upload failed'},
-      true
-    );
+    expect(reportUploadFailure).toHaveBeenCalledWith({
+      picture: 'generated',
+      reason: 'saveFailed',
+      error: new Error('upload failed'),
+    });
     expect(screen.queryByRole('button', {name: 'Good'})).toBeNull();
     // A picture that was not saved is not passed to onReady.
     expect(onReady).not.toHaveBeenCalled();
@@ -279,6 +315,31 @@ describe('SentenceScene', () => {
     });
     expect(onKeep).toHaveBeenCalledTimes(2);
     expect(onKeep.mock.calls[1][0].generation.verdict).toBe('up');
+  });
+
+  it('moves focus to the rating question when a picture lands', async () => {
+    generateCharacterSet.mockResolvedValue(RESULT);
+    renderScene();
+    pickCreature();
+    await generate();
+    expect(
+      screen.getByRole('group', {name: 'How did the AI do?'})
+    ).toHaveFocus();
+  });
+
+  it('keeps focus on the panel when the host rebuilds it', () => {
+    const {rerender} = render(remountingScene(0));
+    act(() => screen.getByRole('region').focus());
+    rerender(remountingScene(1));
+    expect(screen.getByRole('region')).toHaveFocus();
+  });
+
+  it('leaves focus alone when the host rebuilds an unfocused panel', () => {
+    const {rerender} = render(remountingScene(0));
+    const elsewhere = screen.getByRole('button', {name: 'Elsewhere'});
+    act(() => elsewhere.focus());
+    rerender(remountingScene(1));
+    expect(elsewhere).toHaveFocus();
   });
 
   it('puts the rating away unanswered on Dismiss, until the next picture', async () => {

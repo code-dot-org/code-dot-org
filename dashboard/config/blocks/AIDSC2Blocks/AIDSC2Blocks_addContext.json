@@ -1,0 +1,19 @@
+{
+  "category": "AI",
+  "config": {
+    "func": "addContext",
+    "blockText": "add context {LABEL} {VALUE}",
+    "args": [
+      {
+        "name": "LABEL",
+        "type": "String",
+        "field": true
+      },
+      {
+        "name": "VALUE"
+      }
+    ],
+    "inline": true,
+    "style": "default"
+  }
+}

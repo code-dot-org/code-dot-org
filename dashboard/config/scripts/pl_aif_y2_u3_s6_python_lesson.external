@@ -1,0 +1,63 @@
+name 'pl-aif-y2-u3-s6-python-lesson'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Python You'll Need
+
+The lab in the next levels uses one new keyword and a bug your students will hit before they can fix it. Here is what to know first.
+
+## Everything From a CSV Is a String
+
+When `csv.DictReader` reads a row, every value arrives as a string, even numbers like "28". The function `int("28")` turns it into the number 28. An empty cell arrives as `""`, an empty string. There is nothing to convert, so `int("")` stops the program with a `ValueError`.
+
+<div style="background-color: #F7F7FB; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.6; white-space: pre; overflow-x: auto;">int("28")   # 28
+int("")     # ValueError</div>
+
+## Skipping With continue
+
+The keyword `continue` tells Python to stop the current pass through a loop and go straight to the next one.
+
+<details>
+<summary style="background-color: #E4E2F8; color: #1F1976; font-weight: bold; font-size: 16px; padding: 12px 16px; border-radius: 8px; cursor: pointer;">💡 Predict: what does this program print?</summary>
+<div style="background-color: #FFFFFF; border: 1px solid #ACA8EA; border-radius: 8px; padding: 12px 16px; margin-top: 8px;">
+<div style="font-size: 16px; line-height: 1.5;">
+<p>It prints 0, then 2. When <code style="font-size: 14px;">i</code> is 1, <code style="font-size: 14px;">continue</code> skips the rest of that pass, so <code style="font-size: 14px;">print</code> never runs.</p>
+</div>
+</div>
+</details>
+
+<div style="background-color: #F7F7FB; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.6; white-space: pre; overflow-x: auto;">for i in range(3):
+    if i == 1:
+        continue
+    print(i)</div>
+
+Here is the same pattern with a gap in the data. Your lab uses this idea.
+
+<div style="background-color: #F7F7FB; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.6; white-space: pre; overflow-x: auto;">scores = ["8", "", "6"]
+total = 0
+for score in scores:
+    if score == "":
+        continue
+    total += int(score)
+print(total)   # 14</div>
+
+Notice the order. The check for the empty string comes first, then the conversion. Convert first and the program crashes before the check ever runs.
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> Two slips to expect. Some students write a single <code style="font-size: 14px;">=</code> instead of <code style="font-size: 14px;">==</code>, which assigns instead of comparing. Others put <code style="font-size: 14px;">continue</code> below the <code style="font-size: 14px;">int</code> line, so the error still happens. Ask them to read the error message and point to the line it names.</p></div>
+</div>
+
+## Lost Is Not Zero
+
+Logbook 2 has a River Gate entry of 0, which is a real count: the team looked and found nothing. Logbook 3 has blank entries from water damage, where nobody knows the count. Checking for `""` skips the blanks and keeps the 0. Students who skip anything that looks empty or small throw away real data.
+
+## Standardizing Names: One Site Is Done for You
+
+The starter already repairs the Temple of the Sun names with a chain of `or`.
+
+<div style="background-color: #F7F7FB; border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-family: 'Courier New', monospace; font-size: 14px; line-height: 1.6; white-space: pre; overflow-x: auto;">if site == "Sun Temple" or site == "sun temple":
+    site = "Temple of the Sun"</div>
+
+In the next level of the curriculum, your students extend this same pattern to River Gate and Broken Causeway. You won't code that step here, but the interactive in Level 8 shows what it changes.
+MARKDOWN

@@ -1,0 +1,21 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-p-xs);
+  max-width: 40rem;
+}
+
+.fullWidth {
+  width: 100%;
+
+  input {
+    width: 100%;
+  }
+}
+
+// Duplicated class name to ensure precedence over MUI.
+.hint.hint {
+  margin: 0.25rem 0 0;
+  color: var(--text-neutral-tertiary);
+}

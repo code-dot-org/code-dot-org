@@ -2,14 +2,14 @@ import Alert, {alertTypes} from '@code-dot-org/component-library/alert';
 import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import FormFieldWrapper from '@code-dot-org/component-library/formFieldWrapper';
 import Link from '@code-dot-org/component-library/link';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Typography, Button as MuiButton} from '@mui/material';
 import classNames from 'classnames';
 import React, {ChangeEvent, useEffect, useMemo, useState} from 'react';
 
 import {hashEmail} from '@cdo/apps/code-studio/hashEmail';
 import {queryParams} from '@cdo/apps/code-studio/utils';
-import {roleItemGroups} from '@cdo/apps/signUpFlow/FinishTeacherAccount';
+import {roleItemGroups} from '@cdo/apps/signUpFlow/educatorRoleItemGroups';
 import locale from '@cdo/apps/signUpFlow/locale';
 import {getAuthenticityToken} from '@cdo/apps/util/AuthenticityTokenStore';
 import {navigateToHref} from '@cdo/apps/utils';

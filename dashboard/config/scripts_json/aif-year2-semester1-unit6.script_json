@@ -4,11 +4,13 @@
     "wrapup_video_id": null,
     "login_required": false,
     "properties": {
+      "hideable_lessons": true,
+      "include_student_lesson_plans": true,
       "is_migrated": true
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-11-25 02:00:17 UTC",
+    "serialized_at": "2026-12-11 19:55:18 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -1190,6 +1192,17 @@
       }
     },
     {
+      "key": "f540d592-5c40-4773-b31b-5670d873e514",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "f540d592-5c40-4773-b31b-5670d873e514",
+        "lesson_activity.key": "07309122-e241-4b45-ad95-6b0a72fbf84a"
+      }
+    },
+    {
       "key": "8df47ac4-6a31-419a-886b-556e150136d9",
       "position": 1,
       "properties": {
@@ -1381,6 +1394,10 @@
           {
             "type": "teachingTip",
             "markdown": "If of interest to students, share that many animals are capable of learning too. Their brains, like human brains, have neurons that grow, form connections, and communicate. Neurons are not unique to the human brain."
+          },
+          {
+            "type": "teachingTip",
+            "markdown": "This lesson also includes a [supplementary video](https://www.youtube.com/watch?v=AsUMTaUXpVE) that you can use in place of this section of the slides or as an additional resource for students."
           }
         ]
       },
@@ -1693,6 +1710,17 @@
       },
       "seeding_key": {
         "activity_section.key": "2277e3c8-65da-44a0-b009-5b7dce9bdcdb",
+        "lesson_activity.key": "72b41e3b-56d3-4b0d-a3ff-b5da22b143f0"
+      }
+    },
+    {
+      "key": "61bfc435-a879-45e4-b9bc-d992642ddf45",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "61bfc435-a879-45e4-b9bc-d992642ddf45",
         "lesson_activity.key": "72b41e3b-56d3-4b0d-a3ff-b5da22b143f0"
       }
     },
@@ -2049,6 +2077,17 @@
       }
     },
     {
+      "key": "92e4919f-319f-447d-a4a4-bb35836e3c9e",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "92e4919f-319f-447d-a4a4-bb35836e3c9e",
+        "lesson_activity.key": "6a3ed5e4-0f5f-43e6-8a96-792a5680fba6"
+      }
+    },
+    {
       "key": "21b17fbf-38db-47ea-a4ff-8dfe6683aaff",
       "position": 1,
       "properties": {
@@ -2308,6 +2347,17 @@
       }
     },
     {
+      "key": "5bc51bcd-f5a1-4d7e-876f-167f3e314fe3",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "5bc51bcd-f5a1-4d7e-876f-167f3e314fe3",
+        "lesson_activity.key": "21560767-f077-4eae-aca1-736b8220fd6d"
+      }
+    },
+    {
       "key": "0dc9cda3-ea24-49dc-bac0-531226cd6c11",
       "position": 1,
       "properties": {
@@ -2553,6 +2603,17 @@
       },
       "seeding_key": {
         "activity_section.key": "4dab8674-2cf5-4d5f-8d47-67d50eb8691a",
+        "lesson_activity.key": "fa3e3fab-ad0c-41a3-a260-55cb63d3abc3"
+      }
+    },
+    {
+      "key": "970144ce-0404-4c0a-a640-4803e814577e",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "970144ce-0404-4c0a-a640-4803e814577e",
         "lesson_activity.key": "fa3e3fab-ad0c-41a3-a260-55cb63d3abc3"
       }
     },
@@ -2907,6 +2968,17 @@
       }
     },
     {
+      "key": "a398d7cc-6316-4c49-a4b5-677d58ec45c0",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "a398d7cc-6316-4c49-a4b5-677d58ec45c0",
+        "lesson_activity.key": "0dffe35f-50db-4e99-8b50-cc9c79918e6b"
+      }
+    },
+    {
       "key": "08f95a54-f28a-4cc5-875e-9d14f8a8a782",
       "position": 1,
       "properties": {
@@ -3076,6 +3148,17 @@
       },
       "seeding_key": {
         "activity_section.key": "36692a62-19d0-4214-bc3d-893ad58fbb22",
+        "lesson_activity.key": "36b1db4c-9c39-48f8-95f1-89ff3ac98912"
+      }
+    },
+    {
+      "key": "5228ea8c-831b-4d63-b8ef-6aaf58b8c4b6",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "5228ea8c-831b-4d63-b8ef-6aaf58b8c4b6",
         "lesson_activity.key": "36b1db4c-9c39-48f8-95f1-89ff3ac98912"
       }
     },
@@ -3348,6 +3431,17 @@
       }
     },
     {
+      "key": "ad1b1891-3475-439a-a7fc-9e7a5282ef15",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "ad1b1891-3475-439a-a7fc-9e7a5282ef15",
+        "lesson_activity.key": "efca9014-8cea-4a6d-9004-14310f16c505"
+      }
+    },
+    {
       "key": "daace050-42d6-4878-9147-ea78b205cd07",
       "position": 1,
       "properties": {
@@ -3608,6 +3702,17 @@
       }
     },
     {
+      "key": "034d807e-c890-49ce-8f09-76304a4f2c48",
+      "position": 4,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "034d807e-c890-49ce-8f09-76304a4f2c48",
+        "lesson_activity.key": "48b49bd9-1227-42eb-9e6e-4ac7ef1d6ac2"
+      }
+    },
+    {
       "key": "7f2cf659-b21d-467a-b2d7-9dea69ba652b",
       "position": 1,
       "properties": {
@@ -3835,6 +3940,17 @@
       },
       "seeding_key": {
         "activity_section.key": "b1411b3e-9ac4-450a-8336-3182bfb85bde",
+        "lesson_activity.key": "b62064f3-7809-49c2-bb05-e40e08b8e20c"
+      }
+    },
+    {
+      "key": "ccd50eb6-f62a-4cb4-b093-45a2ce25c7da",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "ccd50eb6-f62a-4cb4-b093-45a2ce25c7da",
         "lesson_activity.key": "b62064f3-7809-49c2-bb05-e40e08b8e20c"
       }
     },
@@ -4292,6 +4408,17 @@
       }
     },
     {
+      "key": "81f7fa3c-63a4-404f-8036-65a187784501",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "81f7fa3c-63a4-404f-8036-65a187784501",
+        "lesson_activity.key": "aeb41a1b-9646-4712-b63c-44ee098f6422"
+      }
+    },
+    {
       "key": "eddf66f7-fc5b-4cbb-aeaa-9a87a9aa97c4",
       "position": 1,
       "properties": {
@@ -4633,6 +4760,17 @@
       }
     },
     {
+      "key": "e4fd3743-269f-4dd3-b164-f8cd2014d30b",
+      "position": 2,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "e4fd3743-269f-4dd3-b164-f8cd2014d30b",
+        "lesson_activity.key": "d4c601fc-466a-47d7-992a-50eed41fac96"
+      }
+    },
+    {
       "key": "f7ec9eba-633f-4d9a-b185-b58348b6ceee",
       "position": 1,
       "properties": {
@@ -4970,6 +5108,17 @@
       }
     },
     {
+      "key": "8e992fbb-45be-41fc-8c79-f5f2525b87cb",
+      "position": 8,
+      "properties": {
+        "progression_name": "End of Lesson Survey"
+      },
+      "seeding_key": {
+        "activity_section.key": "8e992fbb-45be-41fc-8c79-f5f2525b87cb",
+        "lesson_activity.key": "834ba9c0-00b6-4ed1-8e17-ed261bbf3d86"
+      }
+    },
+    {
       "key": "8ebdff06-5967-4a83-91f1-9f1d0910e94c",
       "position": 1,
       "properties": {
@@ -5094,6 +5243,28 @@
     },
     {
       "chapter": 6,
+      "position": 5,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson1-survey-2026"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "f540d592-5c40-4773-b31b-5670d873e514"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson1-survey-2026"
+      ]
+    },
+    {
+      "chapter": 7,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5115,7 +5286,7 @@
       ]
     },
     {
-      "chapter": 7,
+      "chapter": 8,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -5137,7 +5308,7 @@
       ]
     },
     {
-      "chapter": 8,
+      "chapter": 9,
       "position": 3,
       "activity_section_position": 3,
       "assessment": false,
@@ -5159,7 +5330,7 @@
       ]
     },
     {
-      "chapter": 9,
+      "chapter": 10,
       "position": 4,
       "activity_section_position": 1,
       "assessment": true,
@@ -5181,7 +5352,29 @@
       ]
     },
     {
-      "chapter": 10,
+      "chapter": 11,
+      "position": 5,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson2-survey-2026"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "61bfc435-a879-45e4-b9bc-d992642ddf45"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson2-survey-2026"
+      ]
+    },
+    {
+      "chapter": 12,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5203,7 +5396,7 @@
       ]
     },
     {
-      "chapter": 11,
+      "chapter": 13,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -5225,7 +5418,7 @@
       ]
     },
     {
-      "chapter": 12,
+      "chapter": 14,
       "position": 3,
       "activity_section_position": 1,
       "assessment": false,
@@ -5247,7 +5440,7 @@
       ]
     },
     {
-      "chapter": 13,
+      "chapter": 15,
       "position": 4,
       "activity_section_position": 1,
       "assessment": true,
@@ -5269,7 +5462,29 @@
       ]
     },
     {
-      "chapter": 14,
+      "chapter": 16,
+      "position": 5,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson3-survey-2026"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "92e4919f-319f-447d-a4a4-bb35836e3c9e"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson3-survey-2026"
+      ]
+    },
+    {
+      "chapter": 17,
       "position": 1,
       "activity_section_position": 1,
       "assessment": true,
@@ -5291,7 +5506,29 @@
       ]
     },
     {
-      "chapter": 15,
+      "chapter": 18,
+      "position": 2,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson4-survey-2026"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "5bc51bcd-f5a1-4d7e-876f-167f3e314fe3"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson4-survey-2026"
+      ]
+    },
+    {
+      "chapter": 19,
       "position": 1,
       "activity_section_position": 1,
       "assessment": true,
@@ -5313,7 +5550,29 @@
       ]
     },
     {
-      "chapter": 16,
+      "chapter": 20,
+      "position": 2,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson5-survey-2026"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "970144ce-0404-4c0a-a640-4803e814577e"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson5-survey-2026"
+      ]
+    },
+    {
+      "chapter": 21,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5335,7 +5594,7 @@
       ]
     },
     {
-      "chapter": 17,
+      "chapter": 22,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -5357,7 +5616,7 @@
       ]
     },
     {
-      "chapter": 18,
+      "chapter": 23,
       "position": 3,
       "activity_section_position": 1,
       "assessment": true,
@@ -5379,7 +5638,29 @@
       ]
     },
     {
-      "chapter": 19,
+      "chapter": 24,
+      "position": 4,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson6-survey-2026"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "a398d7cc-6316-4c49-a4b5-677d58ec45c0"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson6-survey-2026"
+      ]
+    },
+    {
+      "chapter": 25,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5401,7 +5682,7 @@
       ]
     },
     {
-      "chapter": 20,
+      "chapter": 26,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -5423,7 +5704,7 @@
       ]
     },
     {
-      "chapter": 21,
+      "chapter": 27,
       "position": 3,
       "activity_section_position": 1,
       "assessment": true,
@@ -5445,7 +5726,29 @@
       ]
     },
     {
-      "chapter": 22,
+      "chapter": 28,
+      "position": 4,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson7-survey-2026"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "5228ea8c-831b-4d63-b8ef-6aaf58b8c4b6"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson7-survey-2026"
+      ]
+    },
+    {
+      "chapter": 29,
       "position": 1,
       "activity_section_position": 1,
       "assessment": true,
@@ -5467,7 +5770,29 @@
       ]
     },
     {
-      "chapter": 23,
+      "chapter": 30,
+      "position": 2,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson8-survey-2026"
+        ],
+        "lesson.key": "lesson-8",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "ad1b1891-3475-439a-a7fc-9e7a5282ef15"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson8-survey-2026"
+      ]
+    },
+    {
+      "chapter": 31,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5489,7 +5814,7 @@
       ]
     },
     {
-      "chapter": 24,
+      "chapter": 32,
       "position": 2,
       "activity_section_position": 1,
       "assessment": true,
@@ -5511,7 +5836,29 @@
       ]
     },
     {
-      "chapter": 25,
+      "chapter": 33,
+      "position": 3,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson9-survey-2026"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "034d807e-c890-49ce-8f09-76304a4f2c48"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson9-survey-2026"
+      ]
+    },
+    {
+      "chapter": 34,
       "position": 1,
       "activity_section_position": 1,
       "assessment": true,
@@ -5533,7 +5880,7 @@
       ]
     },
     {
-      "chapter": 26,
+      "chapter": 35,
       "position": 2,
       "activity_section_position": 1,
       "assessment": false,
@@ -5555,7 +5902,29 @@
       ]
     },
     {
-      "chapter": 27,
+      "chapter": 36,
+      "position": 3,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson10-survey-2026"
+        ],
+        "lesson.key": "lesson-10",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "ccd50eb6-f62a-4cb4-b093-45a2ce25c7da"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson10-survey-2026"
+      ]
+    },
+    {
+      "chapter": 37,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5577,7 +5946,7 @@
       ]
     },
     {
-      "chapter": 28,
+      "chapter": 38,
       "position": 2,
       "activity_section_position": 1,
       "assessment": true,
@@ -5599,7 +5968,29 @@
       ]
     },
     {
-      "chapter": 29,
+      "chapter": 39,
+      "position": 3,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson11-survey-2026"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "81f7fa3c-63a4-404f-8036-65a187784501"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson11-survey-2026"
+      ]
+    },
+    {
+      "chapter": 40,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5621,7 +6012,7 @@
       ]
     },
     {
-      "chapter": 30,
+      "chapter": 41,
       "position": 2,
       "activity_section_position": 1,
       "assessment": true,
@@ -5643,7 +6034,29 @@
       ]
     },
     {
-      "chapter": 31,
+      "chapter": 42,
+      "position": 3,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson12-survey-2026"
+        ],
+        "lesson.key": "lesson-12",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "e4fd3743-269f-4dd3-b164-f8cd2014d30b"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson12-survey-2026"
+      ]
+    },
+    {
+      "chapter": 43,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -5665,7 +6078,7 @@
       ]
     },
     {
-      "chapter": 32,
+      "chapter": 44,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -5687,7 +6100,7 @@
       ]
     },
     {
-      "chapter": 33,
+      "chapter": 45,
       "position": 3,
       "activity_section_position": 3,
       "assessment": false,
@@ -5709,7 +6122,7 @@
       ]
     },
     {
-      "chapter": 34,
+      "chapter": 46,
       "position": 4,
       "activity_section_position": 1,
       "assessment": false,
@@ -5731,7 +6144,7 @@
       ]
     },
     {
-      "chapter": 35,
+      "chapter": 47,
       "position": 5,
       "activity_section_position": 2,
       "assessment": false,
@@ -5753,7 +6166,7 @@
       ]
     },
     {
-      "chapter": 36,
+      "chapter": 48,
       "position": 6,
       "activity_section_position": 3,
       "assessment": false,
@@ -5775,7 +6188,7 @@
       ]
     },
     {
-      "chapter": 37,
+      "chapter": 49,
       "position": 7,
       "activity_section_position": 4,
       "assessment": false,
@@ -5797,7 +6210,7 @@
       ]
     },
     {
-      "chapter": 38,
+      "chapter": 50,
       "position": 8,
       "activity_section_position": 1,
       "assessment": false,
@@ -5819,7 +6232,29 @@
       ]
     },
     {
-      "chapter": 39,
+      "chapter": 51,
+      "position": 9,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "End of Lesson Survey"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson13-survey-2026"
+        ],
+        "lesson.key": "lesson-13",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "8e992fbb-45be-41fc-8c79-f5f2525b87cb"
+      },
+      "level_keys": [
+        "aif-y2-ai-at-scale-lesson13-survey-2026"
+      ]
+    },
+    {
+      "chapter": 52,
       "position": 1,
       "activity_section_position": 1,
       "assessment": true,
@@ -5904,6 +6339,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson1-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson1-survey-2026"
+        ],
+        "lesson.key": "lesson-1",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "f540d592-5c40-4773-b31b-5670d873e514"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "aif-y2-ai-at-scale-lesson2-level1-2026",
         "script_level.level_keys": [
           "aif-y2-ai-at-scale-lesson2-level1-2026"
@@ -5948,6 +6395,18 @@
         "lesson_group.key": "lessonGroup-2",
         "script.name": "aif-year2-semester1-unit6",
         "activity_section.key": "f7f3a988-ccee-4106-8455-4fd2475fcd24"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson2-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson2-survey-2026"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "61bfc435-a879-45e4-b9bc-d992642ddf45"
       }
     },
     {
@@ -6000,6 +6459,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson3-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson3-survey-2026"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "92e4919f-319f-447d-a4a4-bb35836e3c9e"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "aif-y2-ai-at-scale-lesson4-level1-2026",
         "script_level.level_keys": [
           "aif-y2-ai-at-scale-lesson4-level1-2026"
@@ -6012,6 +6483,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson4-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson4-survey-2026"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "5bc51bcd-f5a1-4d7e-876f-167f3e314fe3"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "aif-y2-ai-at-scale-lesson5-level1-2026",
         "script_level.level_keys": [
           "aif-y2-ai-at-scale-lesson5-level1-2026"
@@ -6020,6 +6503,18 @@
         "lesson_group.key": "lessonGroup-2",
         "script.name": "aif-year2-semester1-unit6",
         "activity_section.key": "974cac50-105e-418a-9032-6447a6347452"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson5-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson5-survey-2026"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "970144ce-0404-4c0a-a640-4803e814577e"
       }
     },
     {
@@ -6060,6 +6555,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson6-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson6-survey-2026"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "a398d7cc-6316-4c49-a4b5-677d58ec45c0"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "aif-y2-ai-at-scale-lesson7-level1-2026",
         "script_level.level_keys": [
           "aif-y2-ai-at-scale-lesson7-level1-2026"
@@ -6096,6 +6603,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson7-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson7-survey-2026"
+        ],
+        "lesson.key": "lesson-7",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "5228ea8c-831b-4d63-b8ef-6aaf58b8c4b6"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "aif-y2-ai-at-scale-lesson8-level1-2026",
         "script_level.level_keys": [
           "aif-y2-ai-at-scale-lesson8-level1-2026"
@@ -6104,6 +6623,18 @@
         "lesson_group.key": "lessonGroup-2",
         "script.name": "aif-year2-semester1-unit6",
         "activity_section.key": "0fba9b67-9401-4c6b-87b0-e5143ad97c3f"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson8-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson8-survey-2026"
+        ],
+        "lesson.key": "lesson-8",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "ad1b1891-3475-439a-a7fc-9e7a5282ef15"
       }
     },
     {
@@ -6132,6 +6663,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson9-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson9-survey-2026"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "034d807e-c890-49ce-8f09-76304a4f2c48"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "aif-y2-ai-at-scale-lesson10-level1-2026",
         "script_level.level_keys": [
           "aif-y2-ai-at-scale-lesson10-level1-2026"
@@ -6152,6 +6695,18 @@
         "lesson_group.key": "lessonGroup-2",
         "script.name": "aif-year2-semester1-unit6",
         "activity_section.key": "67aa1dac-d4cf-494b-8fd7-7ce86498d7d3"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson10-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson10-survey-2026"
+        ],
+        "lesson.key": "lesson-10",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "ccd50eb6-f62a-4cb4-b093-45a2ce25c7da"
       }
     },
     {
@@ -6180,6 +6735,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson11-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson11-survey-2026"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "81f7fa3c-63a4-404f-8036-65a187784501"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "aif-y2-ai-at-scale-lesson12-level1-2026",
         "script_level.level_keys": [
           "aif-y2-ai-at-scale-lesson12-level1-2026"
@@ -6200,6 +6767,18 @@
         "lesson_group.key": "lessonGroup-2",
         "script.name": "aif-year2-semester1-unit6",
         "activity_section.key": "971ca787-676b-4ab2-b776-bad0a651e068"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson12-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson12-survey-2026"
+        ],
+        "lesson.key": "lesson-12",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "e4fd3743-269f-4dd3-b164-f8cd2014d30b"
       }
     },
     {
@@ -6296,6 +6875,18 @@
         "lesson_group.key": "lessonGroup-2",
         "script.name": "aif-year2-semester1-unit6",
         "activity_section.key": "9449dda7-8b17-4897-898f-2d24b0b0d310"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "aif-y2-ai-at-scale-lesson13-survey-2026",
+        "script_level.level_keys": [
+          "aif-y2-ai-at-scale-lesson13-survey-2026"
+        ],
+        "lesson.key": "lesson-13",
+        "lesson_group.key": "lessonGroup-2",
+        "script.name": "aif-year2-semester1-unit6",
+        "activity_section.key": "8e992fbb-45be-41fc-8c79-f5f2525b87cb"
       }
     },
     {
@@ -6542,6 +7133,20 @@
       }
     },
     {
+      "name": "Artificial Neurons Video",
+      "url": "https://www.youtube.com/watch?v=AsUMTaUXpVE",
+      "key": "artificial_neurons_video",
+      "properties": {
+        "audience": "Student",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Video"
+      },
+      "seeding_key": {
+        "resource.key": "artificial_neurons_video"
+      }
+    },
+    {
       "name": "Challenges at Scale",
       "url": "https://docs.google.com/presentation/d/1TfT-GKV1Mk-Iw34VdBNYALyOGvl8VYlcPOXejSjcnGw/edit?usp=sharing",
       "key": "challenges_at_scale",
@@ -6633,6 +7238,19 @@
       },
       "seeding_key": {
         "resource.key": "deep_learning"
+      }
+    },
+    {
+      "name": "Deep Learning",
+      "url": "https://www.youtube.com/watch?v=e_17EEvUYGA",
+      "key": "deep_learning_1",
+      "properties": {
+        "audience": "Student",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Video"
+      },
+      "seeding_key": {
+        "resource.key": "deep_learning_1"
       }
     },
     {
@@ -6753,6 +7371,19 @@
       },
       "seeding_key": {
         "resource.key": "neural_networks"
+      }
+    },
+    {
+      "name": "Neural Networks",
+      "url": "https://www.youtube.com/watch?v=TZ4PfHmiZBM",
+      "key": "neural_networks_1",
+      "properties": {
+        "audience": "Student",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Video"
+      },
+      "seeding_key": {
+        "resource.key": "neural_networks_1"
       }
     },
     {
@@ -6952,6 +7583,12 @@
     {
       "seeding_key": {
         "lesson.key": "lesson-10",
+        "resource.key": "deep_learning_1"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-10",
         "resource.key": "video_score"
       }
     },
@@ -7042,6 +7679,12 @@
     {
       "seeding_key": {
         "lesson.key": "lesson-2",
+        "resource.key": "artificial_neurons_video"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-2",
         "resource.key": "neurons_connecting_video"
       }
     },
@@ -7097,6 +7740,12 @@
       "seeding_key": {
         "lesson.key": "lesson-5",
         "resource.key": "neural_networks"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "resource.key": "neural_networks_1"
       }
     },
     {

@@ -10,7 +10,7 @@ module User::AiAccessible
   # This allows us the flexibility to do things like experiment with new
   # lab types with low friction.
   def trust_chat_client?(client_type)
-    client_type == AI_CHAT_CLIENT_TYPES[:FLOW_LAB]
+    client_type == AI_CHAT_CLIENT_TYPES[:EXPERIMENTAL]
   end
 
   # Lesson deep dive is not tied to a level, so essential-only access does not unlock it.
