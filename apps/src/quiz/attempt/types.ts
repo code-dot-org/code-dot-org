@@ -92,3 +92,11 @@ export interface QuizAttemptData {
   // Present only while the attempt is in progress.
   questionResultsInProgress?: QuizQuestionInProgressResult[];
 }
+
+export type SubmittedQuizAttempt = QuizAttemptData & {submittedAt: string};
+
+export function isSubmittedAttempt(
+  attempt: QuizAttemptData | null | undefined
+): attempt is SubmittedQuizAttempt {
+  return !!attempt?.submittedAt;
+}

@@ -15,21 +15,14 @@ import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {QuizQuestionSummary} from '../types';
 import {toBool} from '../utils';
 
-import IntroCard from './IntroCard';
-import QuizFooter from './QuizFooter';
-import QuizQuestionsPage from './QuizQuestionsPage';
-import BackToTop from './results/BackToTop';
-import QuizResultsList from './results/QuizResultsList';
-import ResultsCard from './results/ResultsCard';
+import QuizAttemptLayout, {QuizAttemptScreen} from './QuizAttemptLayout';
 import {
+  isSubmittedAttempt,
   QuizAttemptData,
   QuizQuestionResponseData,
-  QuizQuestionResult,
 } from './types';
 import useQuizAttempt from './useQuizAttempt';
 import useSavedQuizResponses from './useSavedQuizResponses';
-
-import styles from './quiz-attempt-workspace.module.scss';
 
 export interface QuizAttemptWorkspaceProps {
   levelId: number;
@@ -93,30 +86,14 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     state => nextLevelId(state) !== undefined
   );
 
-  // currentPageNumber is a 1-based position into this list, not a raw page value.
-  const pageNumbers = Array.from(new Set(quizQuestions.map(q => q.page))).sort(
-    (a, b) => a - b
-  );
-  const totalPages = pageNumbers.length || 1;
-  const [currentPageNumber, setCurrentPageNumber] = useState(1);
   const {responsesByQuestionId, changeResponse, blurResponse, settleSaves} =
     useSavedQuizResponses({attempt, submitQuestionResponse});
   // Retake goes back through the intro screen rather than starting a new
   // attempt immediately.
   const [isRetakeIntroOpen, setIsRetakeIntroOpen] = useState(false);
-  // Answers are locked from the Submit click until it settles, so what was
-  // on screen at the click is what gets sent.
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  // State lags a render behind, so a fast second click checks this instead.
-  const isSubmittingRef = useRef(false);
   // The finish-time success report, so Next level can wait for it.
   const pendingReportRef = useRef<Promise<unknown>>(Promise.resolve());
 
-  const introScreenHeadingRef = useRef<HTMLHeadingElement>(null);
-  // The first card on the current page: the quiz title card or a question.
-  const pageHeadingRef = useRef<HTMLHeadingElement>(null);
-  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
-  const attemptBodyRef = useRef<HTMLDivElement>(null);
   // Quiz views stay mounted across same-lab navigation, so a begin/finish
   // request can resolve after a different level is already current.
   // Gate progress reporting on this level instead.
@@ -126,48 +103,13 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   }, [levelId]);
 
   useEffect(() => {
-    setCurrentPageNumber(1);
     setIsRetakeIntroOpen(false);
   }, [attempt?.id, attempt?.questionResultsInProgress]);
 
-  const isAttemptInProgress =
-    !isLoading && !!unitId && !!attempt && !attempt.submittedAt;
   const isIntroOpen =
     toBool(showIntroScreen) &&
     (!attempt || (!!attempt.submittedAt && isRetakeIntroOpen));
-  // Also true when attempt is null, not just undefined - a quiz with no
-  // intro screen tries to start the attempt automatically, and that can
-  // fail too.
-  const didInitialCheckForAttemptFail = !attempt && !!error;
   const hasNoAttemptYet = attempt === null;
-  const hasTitleCard = currentPageNumber === 1 && !showIntroScreen;
-  const canShowBackToTop =
-    !isLoading &&
-    !!unitId &&
-    (isReadOnly || (!!attempt?.submittedAt && !isIntroOpen));
-  const isReadOnlyUnsubmitted = isReadOnly && !attempt?.submittedAt;
-
-  // Covers both the very first intro screen and Retake reopening it - either
-  // way, the button that led here is gone, so hand focus to the heading.
-  useEffect(() => {
-    if (isIntroOpen) {
-      introScreenHeadingRef.current?.focus();
-    }
-  }, [isIntroOpen]);
-
-  // Focus on the new page's heading when navigating to a new page.
-  useEffect(() => {
-    pageHeadingRef.current?.focus();
-  }, [currentPageNumber, isAttemptInProgress]);
-
-  // Focus the heading first, like the intro - not a button, so the result
-  // gets announced before a screen reader user reaches Try again/Next level.
-  useEffect(() => {
-    if (!attempt?.submittedAt) {
-      return;
-    }
-    resultsHeadingRef.current?.focus();
-  }, [attempt?.submittedAt]);
 
   const handleBeginAttempt = async () => {
     const requestLevelId = levelId;
@@ -200,6 +142,14 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     } catch {
       // Already recorded as a user-facing error in useQuizAttempt.
     }
+  };
+
+  const handleSubmit = async () => {
+    // Submit sends every answer itself, and every save in flight must
+    // reach the server before it locks the attempt - otherwise a late
+    // one loses the race and is recorded as skipped.
+    await settleSaves();
+    await handleFinishAttempt();
   };
 
   const handleRetake = () => {
@@ -240,183 +190,117 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     beginAttempt,
   ]);
 
-  const handleNext = async () => {
-    if (currentPageNumber >= totalPages) {
-      if (isSubmittingRef.current) {
-        return;
-      }
-      isSubmittingRef.current = true;
-      setIsSubmitting(true);
-      try {
-        // Submit sends every answer itself, and every save in flight must
-        // reach the server before it locks the attempt - otherwise a late
-        // one loses the race and is recorded as skipped.
-        await settleSaves();
-        await handleFinishAttempt();
-      } finally {
-        isSubmittingRef.current = false;
-        setIsSubmitting(false);
-      }
-    } else {
-      setCurrentPageNumber(currentPageNumber + 1);
-    }
-  };
-
-  const renderResultsList = (
-    results: QuizQuestionResult[],
-    isSubmitted: boolean
-  ) => (
-    <QuizResultsList
-      quizQuestions={quizQuestions}
-      results={results}
-      isSubmitted={isSubmitted}
-      showCorrectness={isReadOnly || toBool(showCorrectness)}
-      revealAnswerExplanation={isReadOnly || toBool(revealAnswerExplanation)}
-      isViewingStudent={isViewingStudent}
-    />
-  );
+  // Until the attempt is known there is no screen, and `placeholder` is
+  // shown instead. The order of the checks matters: a read-only viewer never
+  // gets the intro screen or an automatic begin.
+  let screen: QuizAttemptScreen | undefined;
+  let placeholder: React.ReactNode = null;
+  const loading = <Typography variant="body2">Loading…</Typography>;
+  if (isLoading) {
+    placeholder = loading;
+  } else if (!unitId) {
+    // Reachable via /levels/:id, which levelbuilder uses to preview
+    // a level outside any unit.
+    placeholder = (
+      <Typography variant="body2">
+        Quiz attempts are not allowed on a standalone level.
+      </Typography>
+    );
+  } else if (isReadOnly && !isSubmittedAttempt(attempt)) {
+    screen = {
+      name: 'readOnly',
+      // With no attempt (null), every question shows unanswered.
+      results:
+        attempt === undefined
+          ? undefined
+          : quizQuestions.map(question => ({
+              ...(attempt?.questionResultsInProgress?.find(
+                r => r.quizQuestionId === question.id
+              ) ?? {
+                quizQuestionId: question.id,
+                questionType: question.type,
+                responseData: {},
+              }),
+              correct: null,
+              explanation: null,
+              correctChoiceId: null,
+            })),
+    };
+  } else if (isIntroOpen) {
+    screen = {name: 'intro', onBegin: handleBeginAttempt};
+  } else if (!attempt) {
+    // No intro screen to click through - the effect begins the attempt
+    // automatically, and that can fail too.
+    placeholder = error ? (
+      <MuiButton
+        variant="contained"
+        color="primary"
+        size="medium"
+        type="button"
+        onClick={handleBeginAttempt}
+      >
+        Begin Quiz
+      </MuiButton>
+    ) : (
+      loading
+    );
+  } else if (isSubmittedAttempt(attempt)) {
+    screen = {
+      name: 'results',
+      attempt,
+      canRetake: !isReadOnly && attempt.canRetake,
+      hasNextLevel,
+      onTryAgain: handleRetake,
+      onNextLevel: handleNextLevel,
+    };
+  } else {
+    screen = {
+      name: 'questions',
+      responsesByQuestionId,
+      onChangeResponse: changeResponse,
+      onBlurResponse: blurResponse,
+      onSubmit: handleSubmit,
+    };
+  }
 
   return (
-    <div className={styles.attemptWorkspace}>
-      {isViewingStudent && (
-        <TeacherViewingStudentProjectAlert
-          inWorkspaceContainer
-          getAlertText={studentName =>
-            getTeacherViewAlertText(attempt, isLoading, studentName)
-          }
-          type={attempt && !attempt.submittedAt ? 'warning' : 'info'}
-        />
-      )}
-      {toBool(readOnly) && !isViewingStudent && (
-        <BannerAlert
-          inWorkspaceContainer
-          type="info"
-          isImmediateImportance={false}
-          text="This quiz is read-only."
-        />
-      )}
-      <div
-        className={styles.attemptBody}
-        ref={attemptBodyRef}
-        {...(isReadOnlyUnsubmitted && {
-          // Nothing inside takes focus, so the region itself must: to stay
-          // keyboard-scrollable, and to receive focus from Back to top.
-          tabIndex: 0,
-          role: 'region',
-          'aria-label': isViewingStudent ? 'Student answers' : 'Your answers',
-        })}
-      >
-        {error && (
-          <Typography variant="body3" color="error" role="alert">
-            {error}
-          </Typography>
-        )}
-        {isLoading ? (
-          <Typography variant="body2">Loading…</Typography>
-        ) : !unitId ? (
-          // Reachable via /levels/:id, which levelbuilder uses to preview
-          // a level outside any unit.
-          <Typography variant="body2">
-            Quiz attempts are not allowed on a standalone level.
-          </Typography>
-        ) : isReadOnly && !attempt?.submittedAt ? (
-          <div className={styles.questions}>
-            {/* With no attempt (null), every question shows unanswered. */}
-            {attempt !== undefined &&
-              renderResultsList(
-                quizQuestions.map(question => ({
-                  ...(attempt?.questionResultsInProgress?.find(
-                    r => r.quizQuestionId === question.id
-                  ) ?? {
-                    quizQuestionId: question.id,
-                    questionType: question.type,
-                    responseData: {},
-                  }),
-                  correct: null,
-                  explanation: null,
-                  correctChoiceId: null,
-                })),
-                false
-              )}
-          </div>
-        ) : isIntroOpen ? (
-          <div className={styles.questions}>
-            <IntroCard
-              headingRef={introScreenHeadingRef}
-              title={displayName || levelName}
-              introText={customIntroText}
-              questionCount={quizQuestions.length}
-              timeLimitMinutes={timeLimitMinutes}
-              allowMultipleAttempts={toBool(allowMultipleAttempts)}
-              onBegin={handleBeginAttempt}
+    <QuizAttemptLayout
+      title={displayName || levelName}
+      quizQuestions={quizQuestions}
+      introText={customIntroText}
+      timeLimitMinutes={timeLimitMinutes}
+      allowMultipleAttempts={toBool(allowMultipleAttempts)}
+      hasIntroScreen={toBool(showIntroScreen)}
+      showCorrectness={isReadOnly || toBool(showCorrectness)}
+      revealAnswerExplanation={isReadOnly || toBool(revealAnswerExplanation)}
+      showQuestionsAfterSubmit={isReadOnly || toBool(showQuestionsAfterSubmit)}
+      isViewingStudent={isViewingStudent}
+      screen={screen}
+      error={error}
+      banner={
+        <>
+          {isViewingStudent && (
+            <TeacherViewingStudentProjectAlert
+              inWorkspaceContainer
+              getAlertText={studentName =>
+                getTeacherViewAlertText(attempt, isLoading, studentName)
+              }
+              type={attempt && !attempt.submittedAt ? 'warning' : 'info'}
             />
-          </div>
-        ) : !attempt ? (
-          // No intro screen to click through - the effect begins the attempt automatically.
-          didInitialCheckForAttemptFail ? (
-            <MuiButton
-              variant="contained"
-              color="primary"
-              size="medium"
-              type="button"
-              onClick={handleBeginAttempt}
-            >
-              Begin Quiz
-            </MuiButton>
-          ) : (
-            <Typography variant="body2">Loading…</Typography>
-          )
-        ) : attempt.submittedAt ? (
-          <div className={styles.questions}>
-            <ResultsCard
-              headingRef={resultsHeadingRef}
-              title={displayName || levelName}
-              showCorrectness={isReadOnly || toBool(showCorrectness)}
-              score={attempt.score}
-              maxScore={attempt.maxScore}
-              attemptNumber={attempt.attemptNumber}
-              allowMultipleAttempts={toBool(allowMultipleAttempts)}
-              canRetake={!isReadOnly && attempt.canRetake}
-              submittedAt={attempt.submittedAt}
-              onTryAgain={handleRetake}
-              hasNextLevel={hasNextLevel}
-              onNextLevel={handleNextLevel}
+          )}
+          {toBool(readOnly) && !isViewingStudent && (
+            <BannerAlert
+              inWorkspaceContainer
+              type="info"
+              isImmediateImportance={false}
+              text="This quiz is read-only."
             />
-            {(isReadOnly || toBool(showQuestionsAfterSubmit)) &&
-              renderResultsList(attempt.questionResults ?? [], true)}
-          </div>
-        ) : (
-          <div className={styles.questions}>
-            <QuizQuestionsPage
-              quizQuestions={quizQuestions}
-              page={pageNumbers[currentPageNumber - 1]}
-              title={hasTitleCard ? displayName || levelName : undefined}
-              headingRef={pageHeadingRef}
-              responsesByQuestionId={responsesByQuestionId}
-              onChangeResponse={changeResponse}
-              onBlurResponse={blurResponse}
-              disabled={isSubmitting}
-            />
-          </div>
-        )}
-      </div>
-      {canShowBackToTop && (
-        <BackToTop
-          scrollContainerRef={attemptBodyRef}
-          focusTargetRef={resultsHeadingRef}
-        />
-      )}
-      {isAttemptInProgress && !isReadOnly && (
-        <QuizFooter
-          currentPageNumber={currentPageNumber}
-          totalPages={totalPages}
-          onNavigateToPage={setCurrentPageNumber}
-          onNext={handleNext}
-          finishButtonLabel={allowMultipleAttempts ? 'Finish' : 'Submit'}
-          isSubmitting={isSubmitting}
-        />
-      )}
-    </div>
+          )}
+        </>
+      }
+    >
+      {placeholder}
+    </QuizAttemptLayout>
   );
 };
 
