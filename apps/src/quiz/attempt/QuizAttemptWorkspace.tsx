@@ -1,5 +1,5 @@
 import {Button as MuiButton, Typography} from '@mui/material';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 import {
   sendStartedReportIfNotStarted,
@@ -13,36 +13,23 @@ import TeacherViewingStudentProjectAlert from '@cdo/apps/lab2/views/alerts/teach
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 import {QuizQuestionSummary} from '../types';
-import {groupByPage, toBool} from '../utils';
+import {toBool} from '../utils';
 
-import AttemptCard from './AttemptCard';
-import MultiChoiceQuestionContainer from './choice/MultiChoiceQuestionContainer';
-import MultipleSelectQuestionContainer from './choice/MultipleSelectQuestionContainer';
-import FreeResponseQuestionContainer from './freeResponse/FreeResponseQuestionContainer';
 import IntroCard from './IntroCard';
-import MatchQuestionContainer from './match/MatchQuestionContainer';
-import {MatchPairs} from './match/types';
-import PageDivider from './PageDivider';
 import QuizFooter from './QuizFooter';
+import QuizQuestionsPage from './QuizQuestionsPage';
 import BackToTop from './results/BackToTop';
-import QuestionResultCard from './results/QuestionResultCard';
+import QuizResultsList from './results/QuizResultsList';
 import ResultsCard from './results/ResultsCard';
 import {
-  isFreeResponseResponse,
-  isMatchResponse,
-  isMultipleChoiceResponse,
-  isMultipleSelectResponse,
   QuizAttemptData,
-  QuizQuestionResponse,
   QuizQuestionResponseData,
   QuizQuestionResult,
 } from './types';
 import useQuizAttempt from './useQuizAttempt';
+import useSavedQuizResponses from './useSavedQuizResponses';
 
 import styles from './quiz-attempt-workspace.module.scss';
-
-// How long typing must pause before a free response answer autosaves.
-export const ANSWER_AUTOSAVE_DELAY_MS = 1000;
 
 export interface QuizAttemptWorkspaceProps {
   levelId: number;
@@ -111,22 +98,9 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     (a, b) => a - b
   );
   const totalPages = pageNumbers.length || 1;
-  let resultQuestionNumber = 0;
-  const resultPages = groupByPage(quizQuestions).map(({page, questions}) => {
-    const firstQuestionNumber = resultQuestionNumber + 1;
-    resultQuestionNumber += questions.length;
-    return {
-      page,
-      questions,
-      firstQuestionNumber,
-      lastQuestionNumber: resultQuestionNumber,
-    };
-  });
   const [currentPageNumber, setCurrentPageNumber] = useState(1);
-  // The student's answer to each question, as on screen.
-  const [responsesByQuestionId, setResponsesByQuestionId] = useState<
-    Record<number, QuizQuestionResponse>
-  >({});
+  const {responsesByQuestionId, changeResponse, blurResponse, settleSaves} =
+    useSavedQuizResponses({attempt, submitQuestionResponse});
   // Retake goes back through the intro screen rather than starting a new
   // attempt immediately.
   const [isRetakeIntroOpen, setIsRetakeIntroOpen] = useState(false);
@@ -135,22 +109,6 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   const [isSubmitting, setIsSubmitting] = useState(false);
   // State lags a render behind, so a fast second click checks this instead.
   const isSubmittingRef = useRef(false);
-  // One chained promise per question, so a rapid second pick waits for the
-  // first write to settle instead of racing it, and finishAttempt can wait
-  // for all of them before the server locks the attempt.
-  const pendingWritesByQuestionIdRef = useRef<Record<number, Promise<unknown>>>(
-    {}
-  );
-  const answerAutosaveTimersRef = useRef<
-    Record<number, ReturnType<typeof setTimeout>>
-  >({});
-  // Answer text not yet confirmed saved, kept apart from the timers so a
-  // failed save is retried on blur.
-  const unsavedAnswerTextsRef = useRef<Record<number, string>>({});
-  const cancelAnswerAutosaves = useCallback(() => {
-    Object.values(answerAutosaveTimersRef.current).forEach(clearTimeout);
-    answerAutosaveTimersRef.current = {};
-  }, []);
   // The finish-time success report, so Next level can wait for it.
   const pendingReportRef = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -168,19 +126,9 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   }, [levelId]);
 
   useEffect(() => {
-    const responses: Record<number, QuizQuestionResponse> = {};
-    for (const result of attempt?.questionResultsInProgress ?? []) {
-      responses[result.quizQuestionId] = result;
-    }
-    setResponsesByQuestionId(responses);
     setCurrentPageNumber(1);
     setIsRetakeIntroOpen(false);
-    pendingWritesByQuestionIdRef.current = {};
-    unsavedAnswerTextsRef.current = {};
-    cancelAnswerAutosaves();
-  }, [attempt?.id, attempt?.questionResultsInProgress, cancelAnswerAutosaves]);
-
-  useEffect(() => cancelAnswerAutosaves, [cancelAnswerAutosaves]);
+  }, [attempt?.id, attempt?.questionResultsInProgress]);
 
   const isAttemptInProgress =
     !isLoading && !!unitId && !!attempt && !attempt.submittedAt;
@@ -292,127 +240,6 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     beginAttempt,
   ]);
 
-  // Chains onto this question's own pending write, if any, so writes for
-  // the same question reach the server in the order they were made.
-  const queueResponseWrite = (
-    questionId: number,
-    responseData: QuizQuestionResponseData
-  ) => {
-    const previousWrite =
-      pendingWritesByQuestionIdRef.current[questionId] ?? Promise.resolve();
-    const thisWrite = previousWrite
-      .catch(() => {
-        // An earlier write's failure shouldn't stop this one from sending.
-      })
-      .then(() => submitQuestionResponse(questionId, responseData));
-    pendingWritesByQuestionIdRef.current[questionId] = thisWrite;
-    return thisWrite;
-  };
-
-  // Shows a choice-based answer at once and saves it; a failed save rolls
-  // back to the previous answer.
-  const saveChoiceResponse = (
-    questionId: number,
-    response: QuizQuestionResponse
-  ) => {
-    const previousResponse = responsesByQuestionId[questionId];
-    setResponsesByQuestionId(prev => ({...prev, [questionId]: response}));
-
-    queueResponseWrite(questionId, response.responseData).catch(() => {
-      // Already recorded as a user-facing error in useQuizAttempt. Only
-      // roll back if nothing newer has been picked since this write
-      // started - a later choice landing after this failure must stand.
-      setResponsesByQuestionId(prev => {
-        if (prev[questionId] !== response) {
-          return prev;
-        }
-        const next = {...prev};
-        if (previousResponse === undefined) {
-          delete next[questionId];
-        } else {
-          next[questionId] = previousResponse;
-        }
-        return next;
-      });
-    });
-  };
-
-  const handleSelectChoice = (questionId: number, choiceId: string) =>
-    saveChoiceResponse(questionId, {
-      questionType: 'MultipleChoiceQuestion',
-      responseData: {selectedChoiceId: choiceId},
-    });
-
-  const handleToggleChoice = (questionId: number, choiceId: string) => {
-    const previous = responsesByQuestionId[questionId];
-    const selectedChoiceIds =
-      (previous &&
-        isMultipleSelectResponse(previous) &&
-        previous.responseData.selectedChoiceIds) ||
-      [];
-    saveChoiceResponse(questionId, {
-      questionType: 'MultipleSelectQuestion',
-      responseData: {
-        selectedChoiceIds: selectedChoiceIds.includes(choiceId)
-          ? selectedChoiceIds.filter(id => id !== choiceId)
-          : [...selectedChoiceIds, choiceId],
-      },
-    });
-  };
-
-  // Unlike a choice, a failed save keeps the text: rolling back would
-  // erase what the student typed.
-  const saveAnswerText = (questionId: number, answerText: string) => {
-    clearTimeout(answerAutosaveTimersRef.current[questionId]);
-    delete answerAutosaveTimersRef.current[questionId];
-    queueResponseWrite(questionId, {answerText})
-      .then(() => {
-        // A newer edit made while this was in flight is still unsaved.
-        if (unsavedAnswerTextsRef.current[questionId] === answerText) {
-          delete unsavedAnswerTextsRef.current[questionId];
-        }
-      })
-      .catch(() => {
-        // Already recorded as a user-facing error in useQuizAttempt.
-      });
-  };
-
-  // Debounced - saves after typing pauses, not every keystroke.
-  const handleChangeAnswerText = (questionId: number, answerText: string) => {
-    setResponsesByQuestionId(prev => ({
-      ...prev,
-      [questionId]: {
-        questionType: 'FreeResponseQuestion',
-        responseData: {answerText},
-      },
-    }));
-    unsavedAnswerTextsRef.current[questionId] = answerText;
-    clearTimeout(answerAutosaveTimersRef.current[questionId]);
-    answerAutosaveTimersRef.current[questionId] = setTimeout(
-      () => saveAnswerText(questionId, answerText),
-      ANSWER_AUTOSAVE_DELAY_MS
-    );
-  };
-
-  // Do not rollback state update on failed save -- submit resends pairs.
-  const handleChangePairs = (questionId: number, pairs: MatchPairs) => {
-    const responseData = {pairs};
-    setResponsesByQuestionId(prev => ({
-      ...prev,
-      [questionId]: {questionType: 'MatchQuestion', responseData},
-    }));
-    queueResponseWrite(questionId, responseData).catch(() => {
-      // Already recorded as a user-facing error in useQuizAttempt.
-    });
-  };
-
-  const handleBlurAnswerText = (questionId: number) => {
-    const unsavedText = unsavedAnswerTextsRef.current[questionId];
-    if (unsavedText !== undefined) {
-      saveAnswerText(questionId, unsavedText);
-    }
-  };
-
   const handleNext = async () => {
     if (currentPageNumber >= totalPages) {
       if (isSubmittingRef.current) {
@@ -421,14 +248,10 @@ const QuizAttemptWorkspace: React.FunctionComponent<
       isSubmittingRef.current = true;
       setIsSubmitting(true);
       try {
-        // Submit sends every answer itself, so unsent autosaves are dropped.
-        cancelAnswerAutosaves();
-        // Every answer must reach the server before it locks the attempt -
-        // otherwise a still-in-flight write loses the race and is recorded
-        // as skipped.
-        await Promise.allSettled(
-          Object.values(pendingWritesByQuestionIdRef.current)
-        );
+        // Submit sends every answer itself, and every save in flight must
+        // reach the server before it locks the attempt - otherwise a late
+        // one loses the race and is recorded as skipped.
+        await settleSaves();
         await handleFinishAttempt();
       } finally {
         isSubmittingRef.current = false;
@@ -439,150 +262,19 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     }
   };
 
-  const renderQuestionContainer = (
-    question: QuizQuestionSummary,
-    indexOnPage: number
-  ) => {
-    // With no title card, focus moves to first question's heading on a page change.
-    const headingRef =
-      !hasTitleCard && indexOnPage === 0 ? pageHeadingRef : undefined;
-    const questionLabel =
-      quizQuestions.length > 1
-        ? `Question ${
-            quizQuestions.findIndex(q => q.id === question.id) + 1
-          } of ${quizQuestions.length}`
-        : undefined;
-    const response = responsesByQuestionId[question.id];
-    switch (question.type) {
-      case 'MultipleChoiceQuestion':
-        return (
-          <MultiChoiceQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            selectedChoiceId={
-              (response &&
-                isMultipleChoiceResponse(response) &&
-                response.responseData.selectedChoiceId) ||
-              null
-            }
-            onSelectChoice={choiceId =>
-              handleSelectChoice(question.id, choiceId)
-            }
-            disabled={isSubmitting}
-          />
-        );
-      case 'FreeResponseQuestion':
-        return (
-          <FreeResponseQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            answerText={
-              (response &&
-                isFreeResponseResponse(response) &&
-                response.responseData.answerText) ||
-              ''
-            }
-            onChangeAnswerText={answerText =>
-              handleChangeAnswerText(question.id, answerText)
-            }
-            onBlur={() => handleBlurAnswerText(question.id)}
-            disabled={isSubmitting}
-          />
-        );
-      case 'MultipleSelectQuestion':
-        return (
-          <MultipleSelectQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            selectedChoiceIds={
-              (response &&
-                isMultipleSelectResponse(response) &&
-                response.responseData.selectedChoiceIds) ||
-              []
-            }
-            onToggleChoice={choiceId =>
-              handleToggleChoice(question.id, choiceId)
-            }
-            disabled={isSubmitting}
-          />
-        );
-      case 'MatchQuestion':
-        return (
-          <MatchQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            pairs={
-              (response &&
-                isMatchResponse(response) &&
-                response.responseData.pairs) ||
-              []
-            }
-            onChangePairs={pairs => handleChangePairs(question.id, pairs)}
-            disabled={isSubmitting}
-          />
-        );
-      default: {
-        // A new question type fails to compile here until it gets a case.
-        const unhandledType: never = question.type;
-        return unhandledType;
-      }
-    }
-  };
-
-  const renderQuestionResults = (
+  const renderResultsList = (
     results: QuizQuestionResult[],
     isSubmitted: boolean
-  ) =>
-    resultPages.map(
-      (
-        {page, questions, firstQuestionNumber, lastQuestionNumber},
-        pageIndex
-      ) => (
-        <React.Fragment key={page}>
-          {resultPages.length > 1 && (
-            <PageDivider
-              pageNumber={pageIndex + 1}
-              totalPages={resultPages.length}
-              firstQuestionNumber={firstQuestionNumber}
-              lastQuestionNumber={lastQuestionNumber}
-            />
-          )}
-          {questions.map((question, indexInPage) => {
-            const result = results.find(r => r.quizQuestionId === question.id);
-            return (
-              result && (
-                <QuestionResultCard
-                  key={question.id}
-                  question={question}
-                  questionLabel={
-                    quizQuestions.length > 1
-                      ? `Question ${firstQuestionNumber + indexInPage} of ${
-                          quizQuestions.length
-                        }`
-                      : undefined
-                  }
-                  result={result}
-                  revealAnswerExplanation={
-                    isReadOnly || toBool(revealAnswerExplanation)
-                  }
-                  isSubmitted={isSubmitted}
-                  showCorrectness={isReadOnly || toBool(showCorrectness)}
-                  isViewingStudent={isViewingStudent}
-                />
-              )
-            );
-          })}
-        </React.Fragment>
-      )
-    );
+  ) => (
+    <QuizResultsList
+      quizQuestions={quizQuestions}
+      results={results}
+      isSubmitted={isSubmitted}
+      showCorrectness={isReadOnly || toBool(showCorrectness)}
+      revealAnswerExplanation={isReadOnly || toBool(revealAnswerExplanation)}
+      isViewingStudent={isViewingStudent}
+    />
+  );
 
   return (
     <div className={styles.attemptWorkspace}>
@@ -631,7 +323,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
           <div className={styles.questions}>
             {/* With no attempt (null), every question shows unanswered. */}
             {attempt !== undefined &&
-              renderQuestionResults(
+              renderResultsList(
                 quizQuestions.map(question => ({
                   ...(attempt?.questionResultsInProgress?.find(
                     r => r.quizQuestionId === question.id
@@ -691,21 +383,20 @@ const QuizAttemptWorkspace: React.FunctionComponent<
               onNextLevel={handleNextLevel}
             />
             {(isReadOnly || toBool(showQuestionsAfterSubmit)) &&
-              renderQuestionResults(attempt.questionResults ?? [], true)}
+              renderResultsList(attempt.questionResults ?? [], true)}
           </div>
         ) : (
           <div className={styles.questions}>
-            {hasTitleCard && (
-              <AttemptCard
-                title={displayName || levelName}
-                headingRef={pageHeadingRef}
-              />
-            )}
-            {quizQuestions
-              .filter(
-                question => question.page === pageNumbers[currentPageNumber - 1]
-              )
-              .map(renderQuestionContainer)}
+            <QuizQuestionsPage
+              quizQuestions={quizQuestions}
+              page={pageNumbers[currentPageNumber - 1]}
+              title={hasTitleCard ? displayName || levelName : undefined}
+              headingRef={pageHeadingRef}
+              responsesByQuestionId={responsesByQuestionId}
+              onChangeResponse={changeResponse}
+              onBlurResponse={blurResponse}
+              disabled={isSubmitting}
+            />
           </div>
         )}
       </div>
