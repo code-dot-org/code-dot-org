@@ -360,6 +360,7 @@ function EffectEditorContent({
         value:
           parameterOverrides.get(parameter.parameterId) ??
           parameter.defaultValue,
+        ...(parameter.kind === 'actor' ? {follows: true} : {}),
       });
     }
     return values;

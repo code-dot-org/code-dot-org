@@ -25,6 +25,16 @@ describe('every stock effect', () => {
     },
   );
 
+  it.each(
+    STOCK_EFFECTS.filter(effect => effect.document.calmer).map(
+      effect => [effect.id, effect] as const,
+    ),
+  )('%s has a calmer form that compiles', (_id, effect) => {
+    expect(compileEffect(effect.document.calmer!).fragmentSource).toContain(
+      'gl_FragColor',
+    );
+  });
+
   it.each(STOCK_EFFECTS.map(effect => [effect.id, effect] as const))(
     '%s is a valid document on disk',
     (_id, effect) => {

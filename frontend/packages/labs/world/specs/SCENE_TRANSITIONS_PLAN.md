@@ -48,8 +48,9 @@ named by the setting, through the mutator `add effect` uses
 (`effectParamsMutator`); its other settings stay as the effect sets them.
 The sockets are saved with the block, and sit above an `afterwards do`.
 
-Not built: the effect editor's preview does not follow the mouse, and the
-effect chooser does not say which effects follow an actor.
+In the effect editor, a preview follows the pointer for an actor setting,
+and is the default while the pointer is away. Not built: the effect chooser
+does not say which effects follow an actor.
 
 ## Screen one-shots
 
@@ -70,10 +71,15 @@ starts the scene and the second, in one step. Because the hero goes to the
 next scene, `subject actor` is still it there.
 
 The simple lab's Do drawer holds that stack ready-made, and Iris Open on
-its own. The screen blocks choose from a list, not the effect chooser.
+its own. The screen blocks open the effect chooser, listing the screen's
+one-shots.
 
 ## Accessibility
 
-Not done: a screen reader hears nothing when the scene changes, nor its
-name. Reduced motion does not yet change a transition; it should be a short
-plain fade.
+A screen reader hears "Now in ⟨scene⟩" when the scene changes, not when
+the game starts in its first. The game sends the name to the page as it
+changes (`FromPreviewMessage.SCENE`), and the preview speaks it politely.
+
+An effect may carry a `calmer` document, drawn in its place for a viewer who
+asks for less motion. Iris Close and Iris Open carry a plain dim to black
+and back, of the same length, so `afterwards do` runs when it would have.

@@ -46,6 +46,7 @@ export interface PreviewManagerOptions {
   onOffering?: (offering: boolean) => void;
   /** The game picture's width over its height, as that changes. */
   onViewShape?: (aspect: number) => void;
+  onScene?: (name: string) => void;
   /** What has run in the game, as that changes. */
   onRuns?: (runs: RunCount[]) => void;
 }
@@ -124,6 +125,9 @@ export class WorldPreviewManager {
         break;
       case FromPreviewMessage.VIEW_SHAPE:
         this.opts.onViewShape?.(data.aspect);
+        break;
+      case FromPreviewMessage.SCENE:
+        this.opts.onScene?.(data.name);
         break;
       case FromPreviewMessage.RUNS:
         this.opts.onRuns?.(data.runs);

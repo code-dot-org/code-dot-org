@@ -38,10 +38,11 @@ export const canPickEffect = (): boolean => picking;
 
 /**
  * Opens the chooser of stock one-shots, and resolves with the stock id
- * chosen, or undefined on Close. The `play … on …` blocks ask it in place of
- * their dropdown's menu.
+ * chosen, or undefined on Close. The `play` blocks ask it in place of their
+ * dropdown's menu, for an actor or for the screen.
  */
-const playSeam = importSeam<[current: string | undefined]>();
+const playSeam =
+  importSeam<[current: string | undefined, fits: 'actor' | 'scene']>();
 let playing = false;
 
 export const setPlayEffectPickHandler: typeof playSeam.register = next => {

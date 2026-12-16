@@ -51,6 +51,7 @@ const {
   buildUniformValues,
 } = await import('../../../effect/runtime');
 const {EffectRegistry} = await import('../effects');
+const {compileEffect} = await import('../../../effect/compiler');
 
 /**
  * An applied effect. Documents are shared by name, because that is how they
@@ -466,6 +467,14 @@ describe('EffectRegistry.reconcile', () => {
         spec('effects/glow'),
       ]);
       expect(applyEffectToActor).toHaveBeenCalledTimes(1);
+    });
+
+    it('draws a transition’s calmer form in its place', () => {
+      const calmer = {name: 'Iris Close, calmer'};
+      registry.reconcile(scene, gameObject(), [
+        {path: 'stock/effects/irisClose', document: {calmer} as never},
+      ]);
+      expect(vi.mocked(compileEffect)).toHaveBeenLastCalledWith(calmer);
     });
 
     it('draws a flash at most once a second', () => {

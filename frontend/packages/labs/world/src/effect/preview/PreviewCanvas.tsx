@@ -1,3 +1,5 @@
+import {useMemo, useState} from 'react';
+
 import styles from './PreviewCanvas.module.css';
 import type {ShaderPreviewParameterValue} from './ShaderPreview';
 import {useShaderPreview} from './useShaderPreview';
@@ -43,10 +45,24 @@ export function PreviewCanvas({
   label,
   className,
 }: PreviewCanvasProps) {
+  // Where the pointer is over the canvas, 0 to 1 as UV is, for an actor
+  // setting to follow; none while it is away.
+  const [pointer, setPointer] = useState<[number, number] | null>(null);
+  const following = useMemo(() => {
+    if (!pointer || ![...(parameters?.values() ?? [])].some(p => p.follows)) {
+      return parameters;
+    }
+    return new Map(
+      [...parameters!].map(([name, value]) => [
+        name,
+        value.follows ? {...value, value: pointer} : value,
+      ]),
+    );
+  }, [parameters, pointer]);
   const {canvasRef, error, snapshotInto} = useShaderPreview({
     fragmentSource,
     texture,
-    parameters,
+    parameters: following,
     paused,
     onFirstFrame,
   });
@@ -62,6 +78,14 @@ export function PreviewCanvas({
       // the canvas element itself carries no meaning for a screen reader.
       role="img"
       aria-label={label}
+      onPointerMove={event => {
+        const box = event.currentTarget.getBoundingClientRect();
+        setPointer([
+          (event.clientX - box.left) / box.width,
+          1 - (event.clientY - box.top) / box.height,
+        ]);
+      }}
+      onPointerLeave={() => setPointer(null)}
     >
       <canvas
         ref={canvasRef}

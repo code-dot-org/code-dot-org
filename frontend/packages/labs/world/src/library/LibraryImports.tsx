@@ -121,7 +121,7 @@ type Shelf =
   // the effect the block holds now.
   | {picking: string | undefined}
   // …and the stock one-shots a `play … on …` block chooses among.
-  | {playing: string | undefined}
+  | {playing: string | undefined; fits: 'actor' | 'scene'}
   | 'rule'
   | 'actor'
   | 'screen'
@@ -134,18 +134,18 @@ type Shelf =
   | {enhancing: EnhanceTarget}
   | null;
 
-/** The stock effects a `play … on …` block plays: once, on an actor. */
-const ONE_SHOTS = STOCK_EFFECTS.filter(
-  effect => effect.document.oneShot && effect.fits?.includes('actor'),
-);
+/** The stock effects a `play` block plays once, on an actor or the screen. */
+const oneShotsFor = (fits: 'actor' | 'scene') =>
+  STOCK_EFFECTS.filter(
+    effect => effect.document.oneShot && effect.fits?.includes(fits),
+  );
 
 /** The one-shots not yet earned, each with the quest that pays it. */
 const lockedOneShots = (): ReadonlyMap<string, string> =>
   new Map(
-    ONE_SHOTS.filter(effect => effectWithheld(effect.id)).map(effect => [
-      effect.id,
-      effectLockedSays(effect.id),
-    ]),
+    [...oneShotsFor('actor'), ...oneShotsFor('scene')]
+      .filter(effect => effectWithheld(effect.id))
+      .map(effect => [effect.id, effectLockedSays(effect.id)]),
   );
 
 /**
@@ -186,7 +186,7 @@ export const LibraryImports = () => {
   useEffect(() => {
     setEffectImportHandler(() => open('effect'));
     setEffectPickHandler(current => open({picking: current}));
-    setPlayEffectPickHandler(current => open({playing: current}));
+    setPlayEffectPickHandler((current, fits) => open({playing: current, fits}));
     setRuleImportHandler(() => open('rule'));
     setCameraRuleImportHandler(() => open('cameraRule'));
     setActorImportHandler(() => open('actor'));
@@ -426,7 +426,7 @@ export const LibraryImports = () => {
           description="Point at one to see it play."
           primaryLabel="Choose"
           plain
-          effects={ONE_SHOTS}
+          effects={oneShotsFor(shelf.fits)}
           currentId={shelf.playing}
           locked={lockedOneShots()}
           onImport={(effect: StockEffect) => finish(effect.id)}

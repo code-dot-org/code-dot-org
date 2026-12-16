@@ -63,7 +63,17 @@ export const WorldPreview = () => {
     padKey,
     offering,
     viewAspect,
+    sceneName,
   } = useWorldRuntime();
+  // Said when the scene changes, not when the game starts in its first one.
+  const lastScene = useRef('');
+  const [sceneSaid, setSceneSaid] = useState('');
+  useEffect(() => {
+    if (lastScene.current && sceneName && sceneName !== lastScene.current) {
+      setSceneSaid(`Now in ${sceneName}`);
+    }
+    lastScene.current = sceneName || lastScene.current;
+  }, [sceneName]);
   // The buttons the game reads, under it (`Gamepad`).
   const {currentSources} = useWorldSources();
   const layout = useMemo(
@@ -240,6 +250,9 @@ export const WorldPreview = () => {
     >
       <ActiveQuest />
       <div ref={containerRef} className={styles.frame} />
+      <div className={styles.visuallyHidden} role="status" aria-live="polite">
+        {sceneSaid}
+      </div>
       {layout && padChoice !== 'hidden' && (
         <Gamepad
           layout={layout}

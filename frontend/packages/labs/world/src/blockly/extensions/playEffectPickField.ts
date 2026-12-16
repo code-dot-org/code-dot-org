@@ -28,7 +28,10 @@ export const playEffectPickFieldExtension: Extension = defineExtension(
           menu(event);
           return;
         }
-        void requestPlayEffectPick(field.getValue() ?? undefined).then(id => {
+        void requestPlayEffectPick(
+          field.getValue() ?? undefined,
+          block.type.startsWith('world_play_screen') ? 'scene' : 'actor',
+        ).then(id => {
           if (id && !block.isDisposed() && id !== field.getValue()) {
             field.setValue(id);
           }

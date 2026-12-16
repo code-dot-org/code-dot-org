@@ -369,6 +369,9 @@ export class PhaserBinding {
     // Told the picture's width over its height, at the start and as it
     // changes, so the page can fit the gamepad under it.
     onViewShape: (aspect: number) => void = () => {},
+    // Told the World's scene's name as it changes, for a screen reader to
+    // hear (specs/SCENE_TRANSITIONS_PLAN.md).
+    onScene: (name: string) => void = () => {},
   ) {
     // LEND THE WORLD THE MEASURING TAPE, once, before anything runs. The
     // engine has no font and no canvas; a caret has to sit after the last
@@ -407,6 +410,7 @@ export class PhaserBinding {
     /** Seconds since the last frame, for the prompts' timing. */
     let frameSeconds = 0;
     let offering = false;
+    let sceneShown = '';
     let runsSent = world.runCountsVersion;
     let sinceRuns = 0;
     onRuns(world.runCounts());
@@ -2271,6 +2275,10 @@ export class PhaserBinding {
             if (offering !== world.actionOffers().length > 0) {
               offering = !offering;
               onOffering(offering);
+            }
+            if (sceneShown !== world.worldSceneName()) {
+              sceneShown = world.worldSceneName();
+              onScene(sceneShown);
             }
             sinceRuns += frameSeconds;
             if (sinceRuns >= 0.25 && runsSent !== world.runCountsVersion) {

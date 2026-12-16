@@ -1217,5 +1217,10 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
 
 ## Scene changes (2026-12-15)
 
-- **Gap: a scene change is silent.** Nothing tells a screen reader that the
-  game moved to another scene, or which. `specs/SCENE_TRANSITIONS_PLAN.md`.
+- **Said:** a scene change is spoken politely, "Now in ⟨scene⟩", from a
+  hidden status beside the game. Not on the game's first scene.
+  `specs/SCENE_TRANSITIONS_PLAN.md`.
+- **Less motion:** Iris Close and Iris Open are drawn as a plain dim to black
+  and back, for as long, so code waiting on them runs when it would have.
+- **Gap: the effect editor's pointer-following preview** has no keyboard
+  way to move an actor setting's place; it stays at the middle.

@@ -97,6 +97,8 @@ interface WorldRuntimeValue {
   offering: boolean;
   /** The game picture's width over its height. */
   viewAspect: number;
+  /** The name of the scene the game is showing, for a screen reader. */
+  sceneName: string;
   /** What has run in the game since it last began (specs/QUESTS_PLAN.md). */
   runs: readonly RunCount[];
   /**
@@ -180,6 +182,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
   const [status, setStatus] = useState<RuntimeStatus>('idle');
   const [offering, setOffering] = useState(false);
   const [viewAspect, setViewAspect] = useState(1);
+  const [sceneName, setSceneName] = useState('');
   const [runs, setRuns] = useState<readonly RunCount[]>([]);
   // True once the project has compiled at least once — esbuild is warm and the
   // sandbox surfaces are up, so thumbnails can be rendered without racing the
@@ -290,6 +293,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       onEngineError: message => pushConsole({level: 'error', text: message}),
       onOffering: setOffering,
       onViewShape: setViewAspect,
+      onScene: setSceneName,
       onRuns: setRuns,
     });
     managers.current = {compile, preview};
@@ -722,6 +726,7 @@ export function WorldRuntimeProvider({children}: {children: ReactNode}) {
       managers.current?.preview.padKey(key, down),
     offering,
     viewAspect,
+    sceneName,
     runs,
     runCheck,
     getActorInfo,

@@ -2802,6 +2802,12 @@ export class World {
     return this.worldSpace.shown === this.sceneKeyFor(named);
   }
 
+  /** What the World's scene is called, or empty for one given by value. */
+  worldSceneName(): string {
+    const key = this.worldSpace.shown;
+    return key ? (this.sceneNames.get(key) ?? key.split('/').pop() ?? key) : '';
+  }
+
   /** Whether no scene comes after the World's — `this is the last scene?`. */
   onLastWorldScene(): boolean {
     const at = this.worldScenes.indexOf(this.worldSpace.shown ?? '');

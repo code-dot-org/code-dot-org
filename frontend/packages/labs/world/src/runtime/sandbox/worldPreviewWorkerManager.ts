@@ -560,6 +560,10 @@ export async function start(): Promise<void> {
   function reportOffering(offering: boolean) {
     post({type: FromPreviewMessage.OFFERING, offering});
   }
+  function reportScene(name: string) {
+    post({type: FromPreviewMessage.SCENE, name});
+  }
+
   function reportViewShape(aspect: number) {
     post({type: FromPreviewMessage.VIEW_SHAPE, aspect});
   }
@@ -647,6 +651,7 @@ export async function start(): Promise<void> {
           reportOffering,
           reportRuns,
           reportViewShape,
+          reportScene,
         );
         baseline = incoming.snapshot();
         mode = 'built';
@@ -668,6 +673,7 @@ export async function start(): Promise<void> {
             reportOffering,
             reportRuns,
             reportViewShape,
+            reportScene,
           );
         }
         // 'reconciled': reconcile() already patched runningWorld; keep the game.

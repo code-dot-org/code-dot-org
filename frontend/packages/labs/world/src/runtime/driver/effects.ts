@@ -148,25 +148,36 @@ export class EffectRegistry {
     if (!this.lessMotion()) {
       return effects;
     }
-    return effects.filter(effect => {
-      const motion = (effect.document as {motion?: string} | undefined)?.motion;
-      if (motion !== 'flashes') {
-        return motion !== 'moves';
-      }
-      const seen = this.flashes.get(target) ?? new Map();
-      this.flashes.set(target, seen);
-      const plays = effect.plays ?? 0;
-      const was = seen.get(effect.path);
-      if (was?.plays === plays) {
-        return was.shown;
-      }
-      const shown = this.now() - this.lastFlash >= FLASH_GAP_MS;
-      if (shown) {
-        this.lastFlash = this.now();
-      }
-      seen.set(effect.path, {plays, shown});
-      return shown;
-    });
+    return effects
+      .map(effect =>
+        effect.document?.calmer
+          ? {
+              ...effect,
+              path: `${effect.path}#calmer`,
+              document: effect.document.calmer,
+            }
+          : effect,
+      )
+      .filter(effect => {
+        const motion = (effect.document as {motion?: string} | undefined)
+          ?.motion;
+        if (motion !== 'flashes') {
+          return motion !== 'moves';
+        }
+        const seen = this.flashes.get(target) ?? new Map();
+        this.flashes.set(target, seen);
+        const plays = effect.plays ?? 0;
+        const was = seen.get(effect.path);
+        if (was?.plays === plays) {
+          return was.shown;
+        }
+        const shown = this.now() - this.lastFlash >= FLASH_GAP_MS;
+        if (shown) {
+          this.lastFlash = this.now();
+        }
+        seen.set(effect.path, {plays, shown});
+        return shown;
+      });
   }
 
   /**

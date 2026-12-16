@@ -224,6 +224,11 @@ export interface EffectDocument extends EffectGraphScope {
    * `flashes` is drawn at most once a second.
    */
   motion?: 'moves' | 'flashes';
+  /**
+   * What is drawn in its place for a viewer who asks for less motion: a
+   * plain fade for a transition (`stock/transitions`). Played for as long.
+   */
+  calmer?: EffectDocument;
 }
 
 /**

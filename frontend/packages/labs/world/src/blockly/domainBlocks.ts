@@ -945,7 +945,11 @@ const worldPlayScreenEffect = defineBlock({
   previousStatement: true,
   nextStatement: true,
   mutator: effectParamsMutator,
-  extensions: [playEffectParamsExtension, effectParamsInitExtension],
+  extensions: [
+    playEffectPickFieldExtension,
+    playEffectParamsExtension,
+    effectParamsInitExtension,
+  ],
   style: 'default',
   tooltip:
     'Play an effect over the whole screen once. The blocks below run straight away.',
@@ -968,7 +972,11 @@ const worldPlayScreenEffectThen = defineBlock({
   previousStatement: true,
   nextStatement: true,
   mutator: effectParamsMutator,
-  extensions: [playEffectParamsExtension, effectParamsInitExtension],
+  extensions: [
+    playEffectPickFieldExtension,
+    playEffectParamsExtension,
+    effectParamsInitExtension,
+  ],
   style: 'default',
   tooltip:
     'Play an effect over the whole screen once. What is inside runs when it is over, which is when to start another scene.',

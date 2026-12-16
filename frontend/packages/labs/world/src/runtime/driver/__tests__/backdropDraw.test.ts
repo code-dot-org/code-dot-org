@@ -282,6 +282,7 @@ const world = (
     drainSounds: () => [],
     // Asked after every tick, for the button prompts.
     actionOffers: () => [],
+    worldSceneName: () => '',
     runCounts: () => [],
     runCountsVersion: 0,
     ruleValue: () => undefined,

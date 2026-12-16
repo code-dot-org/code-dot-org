@@ -262,6 +262,7 @@ export const FromPreviewMessage = {
   THUMBNAILS: 'thumbnails_ready',
   OFFERING: 'offering',
   VIEW_SHAPE: 'view_shape',
+  SCENE: 'scene',
   RUNS: 'runs',
 } as const;
 
@@ -310,6 +311,12 @@ export interface OfferingMessage {
 export interface ViewShapeMessage {
   type: typeof FromPreviewMessage.VIEW_SHAPE;
   aspect: number;
+}
+
+/** The name of the scene the game is showing, sent as it changes. */
+export interface SceneMessage {
+  type: typeof FromPreviewMessage.SCENE;
+  name: string;
 }
 
 /**
@@ -462,6 +469,7 @@ export type FromPreview =
   | ConsoleMessage
   | OfferingMessage
   | ViewShapeMessage
+  | SceneMessage
   | RunsMessage
   | EngineErrorMessage
   | ThumbnailsReadyMessage;

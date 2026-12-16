@@ -44,6 +44,8 @@ export interface ShaderPreviewParameterValue {
   value: EffectLiteral;
   /** For a picture, a picture to read in place of the test one. */
   picture?: TexImageSource;
+  /** An actor's place, which the preview takes from the pointer over it. */
+  follows?: boolean;
 }
 
 /** How big a test picture is drawn for a picture parameter, in pixels. */

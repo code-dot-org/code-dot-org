@@ -90,6 +90,7 @@ export const effectDocumentSchema = z.object({
   stillTime: z.number().nonnegative().optional(),
   padding: z.number().min(0).optional(),
   motion: z.enum(['moves', 'flashes']).optional(),
+  calmer: z.lazy((): z.ZodTypeAny => effectDocumentSchema).optional(),
   oneShot: z
     .object({
       seconds: z.union([
@@ -149,7 +150,8 @@ export function parseEffectDocument(source: string): EffectDocument {
     );
   }
 
-  return result.data;
+  // `calmer` is a document too, checked by the same schema (`z.lazy`).
+  return result.data as EffectDocument;
 }
 
 /** Serialize a document to the text contents of a `.effect` file. */
