@@ -17,8 +17,9 @@ const definition: BlockJson = {
   nextStatement: null,
   style: BlockStyles.DEFAULT,
   tooltip:
-    'Tell the AI a fact about your game, such as the score. Using a label ' +
-    'again replaces what you told it before.',
+    'Tell the AI a fact about your game, such as the score. Fill in both ' +
+    'the label and the value. Using a label again replaces what you told ' +
+    'it before.',
 };
 
 const generator: GeneratorFunction = (block, javascript) => {

@@ -2,28 +2,19 @@ function promptText(value: unknown): string {
   return value === undefined || value === null ? '' : String(value);
 }
 
-/**
- * What the student's prompt blocks said, split by what the model should do
- * with it: directions to follow, and facts about the game to draw on.
- */
 export interface StudentPrompt {
-  /** The student's own words, then PERSONA, FORMAT and CONSTRAINT lines. */
+  // The student's own words, then PERSONA, FORMAT and CONSTRAINT lines.
   instructions?: string;
-  /**
-   * One `label = value` line per fact, in the order the labels arrived. A
-   * line missing either half states nothing, and is left out.
-   */
+  // One `label = value` line per fact, in the order the labels arrived. A
+  // line missing either label or value gets skipped.
   facts?: string;
-  /**
-   * The shape the student asked for, repeated from the FORMAT line so the
-   * answer's own markup can be left alone when they asked for some.
-   */
+  // The format the student asked for.
   format?: string;
 }
 
 /**
  * The student's prompt, written by the prompt blocks in layers. The lines
- * come out in a fixed order however the blocks ran:
+ * are in a fixed order:
  *
  *   instructions: <set system prompt text>
  *                 PERSONA: ...
@@ -50,12 +41,11 @@ export class PromptLayers {
     this.format = promptText(text);
   }
 
-  /** A label used again keeps its place and takes the new value. */
   addContext(label: unknown, value: unknown): void {
+    // We replace the value for an existing label.
     this.context.set(promptText(label).trim(), promptText(value).trim());
   }
 
-  /** A rule already added is not added twice. */
   addConstraint(text: unknown): void {
     const rule = promptText(text);
     if (rule && !this.constraints.includes(rule)) {
@@ -76,7 +66,6 @@ export class PromptLayers {
     }
     this.constraints.forEach(rule => instructions.push(`CONSTRAINT: ${rule}`));
 
-    // A half-empty line states no fact.
     const facts: string[] = [];
     this.context.forEach((value, label) => {
       if (label && value) {

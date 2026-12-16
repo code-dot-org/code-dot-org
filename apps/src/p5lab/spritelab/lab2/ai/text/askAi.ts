@@ -224,7 +224,7 @@ async function requestAnswer(
     },
     {phase: 'generation', aichatContext: aichatContext()}
   );
-  // Stripping markup would undo the shape the student asked for.
+  // Stripping markup would undo the format the student asked for.
   return studentPrompt.format ? text.trim() : cleanAnswer(text);
 }
 

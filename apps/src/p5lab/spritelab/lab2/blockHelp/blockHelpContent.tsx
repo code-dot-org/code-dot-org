@@ -118,8 +118,8 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
     title: 'Add context',
     summary: 'Tells the AI a fact about your game, under a label you pick.',
     body:
-      'Plug in a variable, such as the score, to tell it something that ' +
-      'changes while the game runs.',
+      'Fill in both the label and the value, or the AI is told nothing. ' +
+      'Plug in a variable, such as the current score.',
   },
   spritelab2_setOutputFormat: {
     title: 'Set output format',
