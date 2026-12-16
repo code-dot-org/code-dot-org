@@ -30,6 +30,12 @@ export const OPENING_HERO: EnhanceTarget = {
 
 const WALL: EnhanceTarget = {kind: 'actor', path: 'actors/wall', name: 'Wall'};
 
+const CAMERA: EnhanceTarget = {
+  kind: 'camera',
+  path: MAIN_SCREEN_PATH,
+  name: 'Camera',
+};
+
 const GAME: EnhanceTarget = {
   kind: 'game',
   path: MAIN_SCREEN_PATH,
@@ -203,6 +209,8 @@ export function withOpening(
   for (const id of opening.gives.hero) {
     next = withStarterVerb(next, OPENING_HERO, id);
   }
+  // Seen once the scene is bigger than the view, or the camera zooms in.
+  next = withStarterVerb(next, CAMERA, 'camera-follows', OPENING_HERO.path);
   return withGameKind(next, kind);
 }
 

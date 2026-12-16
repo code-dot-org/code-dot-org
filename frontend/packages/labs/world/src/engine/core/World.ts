@@ -1366,6 +1366,11 @@ export class World {
       if (own) {
         this.countRun('block', PLAYED_EFFECT, actor, []);
       }
+      // Played again before it is over, it is ignored: it neither starts
+      // over nor follows twice, so a door bumped twice spends one key.
+      if (this.oneShots.some(one => one.actor === actor && one.path === path)) {
+        continue;
+      }
       actor.playEffect(path, document, values);
       if (seconds !== undefined) {
         this.oneShots.push({
@@ -1394,6 +1399,9 @@ export class World {
   ): void {
     if (takeMine()) {
       this.countRun('block', PLAYED_EFFECT, undefined, []);
+    }
+    if (this.oneShots.some(one => !one.actor && one.path === path)) {
+      return;
     }
     const at = this.screenEffectList.findIndex(effect => effect.path === path);
     const spec: AppliedEffectSpec = {

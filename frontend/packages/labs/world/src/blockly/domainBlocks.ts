@@ -11185,8 +11185,8 @@ const SUBJECT = {shadow: {type: 'world_subject_actor'}};
 
 /**
  * What the rules mark simple, by the starter drawer each belongs in: events
- * under When, actions under Do, each setter and then its getter under Change,
- * and questions under Ask. A socket that takes an actor starts on `subject actor`;
+ * under When, actions under Do, places under Where, each setter and then its
+ * getter under Change, and questions under Ask. A socket that takes an actor starts on `subject actor`;
  * a setter's value starts on its words, where it has them.
  */
 export function simpleBlocksOf(
@@ -11201,11 +11201,13 @@ export function simpleBlocksOf(
 ): {
   when: DrawerItem[];
   do: DrawerItem[];
+  where: DrawerItem[];
   change: DrawerItem[];
   ask: DrawerItem[];
 } {
   const when: DrawerItem[] = [];
   const doing: DrawerItem[] = [];
+  const where: DrawerItem[] = [];
   const change: DrawerItem[] = [];
   const ask: DrawerItem[] = [];
   const subjectOf = (scope: MemberScope): Record<string, object> =>
@@ -11277,13 +11279,13 @@ export function simpleBlocksOf(
     for (const query of rule.queries) {
       if (query.simple && query.ref.exportName !== '' && offered(query)) {
         // A place is not a question: it goes where `move to` is.
-        (query.returns === 'vector' ? doing : ask).push(
+        (query.returns === 'vector' ? where : ask).push(
           item(queryBlockType(memberKey(query.ref)), subjectOf(query.scope)),
         );
       }
     }
   }
-  return {when, do: doing, change, ask};
+  return {when, do: doing, where, change, ask};
 }
 
 // A rule's category: its hand-authored blocks, the generated set/get property

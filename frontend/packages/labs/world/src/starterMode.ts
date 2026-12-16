@@ -140,25 +140,6 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       },
       {
         kind: 'block',
-        type: 'world_move_to_place',
-        inputs: {
-          ACTOR: {shadow: {type: 'world_subject_actor'}},
-          // A real block, so a created actor can be dropped in its socket.
-          PLACE: {
-            block: {
-              type: 'world_location_of',
-              inputs: {ACTOR: {shadow: {type: 'world_object_actor'}}},
-            },
-          },
-        },
-      },
-      {
-        kind: 'block',
-        type: 'world_location_of',
-        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
-      },
-      {
-        kind: 'block',
         type: 'world_play_effect',
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
@@ -190,6 +171,33 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_start_scene',
       'world_restart_scene',
       'world_zoom_game_camera',
+    ],
+  },
+  {
+    // Places: where an actor is, and moving one there. A rule's blocks that
+    // give a place come after (`withSimpleBlocks`).
+    name: 'Where',
+    icon: 'compass',
+    blocks: [
+      {
+        kind: 'block',
+        type: 'world_move_to_place',
+        inputs: {
+          ACTOR: {shadow: {type: 'world_subject_actor'}},
+          // A real block, so a created actor can be dropped in its socket.
+          PLACE: {
+            block: {
+              type: 'world_location_of',
+              inputs: {ACTOR: {shadow: {type: 'world_object_actor'}}},
+            },
+          },
+        },
+      },
+      {
+        kind: 'block',
+        type: 'world_location_of',
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
     ],
   },
   {
@@ -804,8 +812,9 @@ const typeOfItem = (item: string | {type: string}): string =>
 
 /**
  * The starter drawers with the blocks the project's rules mark simple added
- * after each drawer's own: events under When, actions under Do, each setter
- * and then its getter under Change, and questions under Ask. One a drawer
+ * after each drawer's own: events under When, actions under Do, places under
+ * Where, each setter and then its getter under Change, and questions under
+ * Ask. One a drawer
  * lists already is not listed twice.
  */
 export function withSimpleBlocks<
@@ -815,6 +824,7 @@ export function withSimpleBlocks<
   simple: {
     when: readonly DrawerBlock[];
     do: readonly DrawerBlock[];
+    where?: readonly DrawerBlock[];
     change: readonly DrawerBlock[];
     ask: readonly DrawerBlock[];
   },
@@ -822,6 +832,7 @@ export function withSimpleBlocks<
   const extra: Record<string, readonly DrawerBlock[]> = {
     When: simple.when,
     Do: simple.do,
+    Where: simple.where ?? [],
     Change: simple.change,
     Ask: simple.ask,
   };

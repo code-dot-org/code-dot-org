@@ -48,6 +48,22 @@ describe('a one-shot on the screen', () => {
     expect(on(made)).toEqual([OPEN]);
   });
 
+  it('ignores the same one played again before it is over', () => {
+    const made = world();
+    const followed: string[] = [];
+    made.playScreenEffect(CLOSE, irisCloseEffect, undefined, () =>
+      followed.push('first'),
+    );
+    made.tick(0.5);
+    made.playScreenEffect(CLOSE, irisCloseEffect, undefined, () =>
+      followed.push('second'),
+    );
+
+    made.tick(0.6);
+    expect(followed).toEqual(['first']);
+    expect(on(made)).toEqual([]);
+  });
+
   it('goes on across a scene change', () => {
     const made = world();
     made.playScreenEffect(OPEN, irisOpenEffect);
@@ -60,13 +76,16 @@ describe('a one-shot on the screen', () => {
     expect(on(made)).toEqual([]);
   });
 
-  it('starts again from the beginning when played again', () => {
+  it('plays again from the beginning once the first is over', () => {
     const made = world();
     made.playScreenEffect(OPEN, irisOpenEffect);
-    const first = made.screenEffects()[0].plays;
+    made.tick(1.1);
+    expect(on(made)).toEqual([]);
 
     made.playScreenEffect(OPEN, irisOpenEffect);
 
-    expect(made.screenEffects()[0].plays).toBe((first ?? 0) + 1);
+    expect(on(made)).toEqual([OPEN]);
+    made.tick(0.5);
+    expect(on(made)).toEqual([OPEN]);
   });
 });

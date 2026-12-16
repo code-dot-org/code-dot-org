@@ -42,23 +42,43 @@ describe('playing a one-shot', () => {
     expect(hero.effects()).toEqual([]);
   });
 
-  it('starts over when played again, and stays until the later one ends', () => {
+  it('ignores the same one played again before it is over', () => {
     const {world, hero} = build();
     const followed: string[] = [];
     world.playEffect(hero, 'effects/flash', flashEffect, undefined, () =>
       followed.push('first'),
     );
     play(world, 0.2);
+    // What a door's bump spends: a second bump must not spend a second key.
     world.playEffect(hero, 'effects/flash', flashEffect, undefined, () =>
       followed.push('second'),
     );
-    expect(hero.effects()[0].plays).toBe(2);
-    play(world, 0.15);
-    expect(followed).toEqual(['first']);
-    expect(hero.effects()).toHaveLength(1);
+    expect(hero.effects()[0].plays).toBe(1);
     play(world, 0.2);
-    expect(followed).toEqual(['first', 'second']);
+    expect(followed).toEqual(['first']);
     expect(hero.effects()).toEqual([]);
+
+    world.playEffect(hero, 'effects/flash', flashEffect, undefined, () =>
+      followed.push('third'),
+    );
+    play(world, 0.4);
+    expect(followed).toEqual(['first', 'third']);
+  });
+
+  it('plays a different one from its start beside it', () => {
+    const {world, hero} = build();
+    const followed: string[] = [];
+    world.playEffect(hero, 'effects/flash', flashEffect, undefined, () =>
+      followed.push('flash'),
+    );
+    play(world, 0.2);
+    world.playEffect(hero, 'effects/pop', flashEffect, undefined, () =>
+      followed.push('pop'),
+    );
+    play(world, 0.2);
+    expect(followed).toEqual(['flash']);
+    play(world, 0.2);
+    expect(followed).toEqual(['flash', 'pop']);
   });
 
   it('leaves on an effect that says no length, and follows at once', () => {

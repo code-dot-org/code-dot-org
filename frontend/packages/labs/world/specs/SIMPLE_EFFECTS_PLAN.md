@@ -90,7 +90,11 @@ Time, and offers it on one that qualifies; so "is a one-shot" and "reads
 the time since it started" cannot come apart.
 
 Played, a one-shot is added, runs its length, and is taken off by the
-engine. Played again on an actor that still has it, it starts over.
+engine. Played again on an actor still playing it, it is ignored: it
+neither starts over nor runs a second `afterwards do`, so a door bumped
+twice spends one key and its animation is not held back. A different
+one-shot plays from its start beside it. The screen's one-shots behave
+the same.
 
 A looping effect has no `oneShot` and is unchanged.
 

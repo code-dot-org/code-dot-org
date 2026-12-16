@@ -40,6 +40,28 @@ describe('a rule’s simple members', () => {
     ).toBeUndefined();
   });
 
+  it('put a rule’s places under Where, not Do or Ask', () => {
+    const grid = projectRuleMetas(
+      projectFiles(importRules(EMPTY_APP_PROJECT, ['Grid'])),
+    );
+    const simple = simpleBlocksOf(grid);
+    const drawers = withSimpleBlocks(STARTER_BLOCKS, simple);
+    const where = drawers.find(drawer => drawer.name === 'Where')!;
+
+    expect(simple.where).not.toHaveLength(0);
+    expect(where.blocks.map(typeOf)).toEqual(
+      expect.arrayContaining([
+        'world_move_to_place',
+        'world_location_of',
+        ...simple.where.map(typeOf),
+      ]),
+    );
+    for (const name of ['Do', 'Ask']) {
+      const held = drawers.find(drawer => drawer.name === name)!.blocks;
+      expect(held.map(typeOf)).not.toContain('world_location_of');
+    }
+  });
+
   it('are gathered by the drawer each belongs in', () => {
     const simple = simpleBlocksOf(RULES);
     expect(simple.when.map(typeOf)).toEqual(

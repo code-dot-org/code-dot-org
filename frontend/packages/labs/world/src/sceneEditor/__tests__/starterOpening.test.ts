@@ -3,6 +3,7 @@
 import {describe, expect, it} from 'vitest';
 
 import {compileProject} from '../../__tests__/support/compileProject';
+import {cameraAt} from '../../actors/enhance/cameraAbilities';
 import {unmetExpectations} from '../../blockly/expectations';
 import {projectKindTraits} from '../../blockly/kindTraits';
 import {PositionProperty} from '../../engine';
@@ -10,7 +11,7 @@ import {keyName} from '../../engine/core/keys';
 import {WORLD_SCENARIOS} from '../../fixtures/scenarios';
 import {GAME_KINDS} from '../../gameKind';
 import {MAIN_SCREEN_PATH} from '../../mainWorld';
-import {fileIdAt, projectFiles} from '../../runtime/projectFiles';
+import {fileIdAt, projectFiles, refAt} from '../../runtime/projectFiles';
 import {readGameKind} from '../screenProperties';
 import {OPENING_HERO, withGameKind, withOpening} from '../starterOpening';
 import {starterVerbsFor, withStarterVerb} from '../starterVerbs';
@@ -94,5 +95,24 @@ describe('a first scene', () => {
           .contents!,
       ),
     ).toBe('any');
+  });
+});
+
+describe('the camera of a game the opening makes', () => {
+  it.each(GAME_KINDS)('follows the hero in a %s game', kind => {
+    const made = withOpening(EMPTY, kind, SCENE);
+    const camera = {
+      kind: 'camera' as const,
+      path: MAIN_SCREEN_PATH,
+      name: 'Camera',
+    };
+    const follows = starterVerbsFor(made, camera).find(
+      verb => verb.id === 'camera-follows',
+    );
+
+    expect(follows?.has).toBe(true);
+    expect(cameraAt(made, camera)?.values).toContainEqual(
+      expect.objectContaining({value: refAt(made, OPENING_HERO.path)}),
+    );
   });
 });
