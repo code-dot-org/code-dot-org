@@ -741,3 +741,5 @@ export const QuizPurposes = [
 export const QuizQuestionBankMaxLimit = 80 as const;
 
 export const AutocompleteMinWordLength = 3 as const;
+
+export const AutocompleteMaxLimit = 40 as const;
