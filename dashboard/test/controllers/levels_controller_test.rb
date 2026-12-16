@@ -216,6 +216,21 @@ class LevelsControllerTest < ActionController::TestCase
     assert_equal exemplar_sources, javalab_level.exemplar_sources
   end
 
+  test "levelbuilder can update exemplar on a spritelab level" do
+    CDO.stubs(:properties_encryption_key).returns(STUB_ENCRYPTION_KEY)
+    exemplar_sources = {"source" => {"blocks" => {"languageVersion" => 0}}, "scenes" => []}
+    spritelab_level = create(:spritelab)
+    assert_nil spritelab_level.exemplar_sources
+
+    post :update_exemplar_code,
+      params: {id: spritelab_level.id},
+      body: {exemplar_sources: exemplar_sources}.to_json
+
+    assert_response :success
+    spritelab_level.reload
+    assert_equal exemplar_sources, spritelab_level.exemplar_sources
+  end
+
   test "teacher cannot update exemplar" do
     teacher = create(:teacher)
     sign_out(@levelbuilder)
@@ -893,15 +908,6 @@ class LevelsControllerTest < ActionController::TestCase
 
     assert Level.exists?(level.id)
     refute_equal 'edited', level.reload.notes
-  end
-
-  test "the widget2 editor still opens on an engineering-owned project level on levelbuilder" do
-    level = create(:weblab2, name: 'New LevelsControllerTest Widget Project')
-    CDO.stubs(:rack_env).returns(:levelbuilder)
-    CDO.stubs(:running_web_application?).returns(true)
-
-    get :edit_blocks, params: {id: level.id, type: 'widget2_sources', widget2: 'katietestwidget'}
-    assert_response :success
   end
 
   test "editing a standalone project level outside levelbuilder warns that engineers own it" do

@@ -62,6 +62,10 @@ module Policies
     SUBPROJECT_NAME_SUFFIX = ' subproject'.freeze
     # Project levels named before the "New ... Project" rule.
     LEGACY_PROJECT_NAMES = ['Calc Free Play', 'Eval Free Play'].freeze
+    # Levels here that are not projects: the platform needs them in every
+    # environment, and levelbuilder must not edit them.
+    # - Widget2 Editor: the level whose page the widget2 editor renders.
+    PLATFORM_LEVEL_NAMES = ['Widget2 Editor'].freeze
 
     # The standalone project partition's name rule. Case-insensitive.
     # See dashboard/config/PARTITIONS.md.
@@ -69,7 +73,7 @@ module Policies
       level_name = level_name.to_s
       PROJECT_NAME_PATTERN.match?(level_name) ||
         level_name.downcase.end_with?(SUBPROJECT_NAME_SUFFIX) ||
-        LEGACY_PROJECT_NAMES.any? {|legacy| legacy.casecmp?(level_name)}
+        (LEGACY_PROJECT_NAMES + PLATFORM_LEVEL_NAMES).any? {|name| name.casecmp?(level_name)}
     end
   end
 end

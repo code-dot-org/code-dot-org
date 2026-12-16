@@ -27,9 +27,9 @@ markdown <<MARKDOWN
 <hr>
 
 <p><b>In this section, you'll:</b></p>
-<div style="margin-bottom: 6px; font-size: 16px;">&bull; Build a linear regression model yourself, slope, y-intercept, the prediction line</div>
+<div style="margin-bottom: 6px; font-size: 16px;">&bull; Build a linear regression model, identifying a slope, y-intercept, and prediction line</div>
 <div style="margin-bottom: 6px; font-size: 16px;">&bull; Learn to measure how good a model actually is, using loss, not just "does it look right"</div>
-<div style="margin-bottom: 6px; font-size: 16px;">&bull; Get ahead of a real misconception: a model with fewer exact matches can still be the better model overall</div>
+<div style="margin-bottom: 6px; font-size: 16px;">&bull;Understand why a model doesn’t need to get predictions exactly right to be useful</div>
 <div style="font-size: 16px;">&bull; Confront bias and representativeness in training data, using Anita's Parlor as the running example of what can go wrong</div>
 
 <div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">

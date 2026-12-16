@@ -1,0 +1,91 @@
+@use '@code-dot-org/component-library-styles/typography.module.scss' as
+  typography;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-xs);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-p-xs);
+}
+
+.paging {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-p-xxs);
+  margin-left: auto;
+}
+
+.scroller {
+  max-height: 480px;
+  overflow: auto;
+}
+
+.table {
+  margin: 0;
+  // Collapsed borders stay behind when sticky cells move.
+  border-collapse: separate;
+  border-spacing: 0;
+
+  // Resets the site-wide th style.
+  th,
+  td {
+    @include typography.body-three;
+    margin: 0;
+    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    border: none;
+    border-bottom: 1px solid var(--borders-neutral-primary);
+    background-color: transparent;
+    color: var(--text-neutral-primary);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  thead th {
+    @include typography.strong;
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    border-bottom-color: var(--borders-neutral-solid);
+    background-color: var(--background-neutral-primary);
+    color: var(--text-neutral-secondary);
+  }
+
+  tbody th {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    background-color: var(--background-neutral-primary);
+    color: var(--text-neutral-secondary);
+  }
+
+  thead th:first-child {
+    z-index: 3;
+    left: 0;
+  }
+
+  label {
+    min-width: 0;
+  }
+
+  input {
+    width: 8rem;
+  }
+}
+
+.cellWithAction {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-p-xxs);
+}
+
+// Duplicated class name to ensure precedence over MUI.
+.emptyCell.emptyCell input {
+  background-color: var(--background-warning-light);
+}
