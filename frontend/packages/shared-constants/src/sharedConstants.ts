@@ -723,3 +723,23 @@ export const SafeAndSupportedImageTypes = [
   "image/png",
   "image/webp"
 ] as const;
+
+export const QuizQuestionTypes = [
+  "MultipleChoiceQuestion",
+  "FreeResponseQuestion",
+  "MultipleSelectQuestion",
+  "MatchQuestion"
+] as const;
+
+export const QuizPurposes = [
+  "exam",
+  "exam_simulation",
+  "practice",
+  "check_for_understanding"
+] as const;
+
+export const QuizQuestionBankMaxLimit = 80 as const;
+
+export const AutocompleteMinWordLength = 3 as const;
+
+export const AutocompleteMaxLimit = 40 as const;

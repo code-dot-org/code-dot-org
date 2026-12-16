@@ -2,6 +2,10 @@ import React from 'react';
 
 import {LevelProperties} from '@cdo/apps/lab2/types';
 import {ExtraTab} from '@cdo/apps/lab2/views/components/Instructions/ResourcePanel/types';
+import {
+  QuizPurposes,
+  QuizQuestionTypes,
+} from '@cdo/generated-scripts/sharedConstants';
 
 export interface QuizViewContent {
   resourcePanelProps: {
@@ -10,13 +14,10 @@ export interface QuizViewContent {
   workspaceContent: React.ReactNode;
 }
 
-// STI class names; must match QuizQuestion::TYPES.
-// TODO: derive from SharedConstants.
-export type QuizQuestionType =
-  | 'MultipleChoiceQuestion'
-  | 'MultipleSelectQuestion'
-  | 'FreeResponseQuestion'
-  | 'MatchQuestion';
+// STI class names.
+export type QuizQuestionType = (typeof QuizQuestionTypes)[number];
+
+export type QuizPurpose = (typeof QuizPurposes)[number];
 
 export interface QuizQuestionItem {
   id: string;
@@ -49,7 +50,7 @@ export interface QuizLevelProperties extends LevelProperties {
   showCorrectness?: boolean;
   revealAnswerExplanation?: boolean;
   showIntroScreen?: boolean;
-  purpose?: string;
+  purpose?: QuizPurpose;
   allowMultipleAttempts?: boolean;
   showQuestionsAfterSubmit?: boolean;
   quizQuestions?: QuizQuestionSummary[];

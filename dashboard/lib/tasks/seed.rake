@@ -98,10 +98,12 @@ namespace :seed do
   # - standalone_project_levels must run after games, but does not have an
   #   ordering dependency on production or ui test levels because there are no
   #   parent/child level relationships across partitions.
+  # - quiz_questions must run after standards, because quiz question files
+  #   name the standards they are tagged with.
   # - quiz_questions must run before custom levels, because Quiz levels are
   #   custom levels and depend on quiz_questions.
-  # - code_docs, blocks, standards, shared_blockly_functions and libraries have
-  #   no ordering constraint against the content tasks in either direction.
+  # - code_docs, blocks, shared_blockly_functions and libraries have no
+  #   ordering constraint against the content tasks in either direction.
   # - jit_pl_concepts must run after course_offerings, because loading the JIT
   #   PL course also writes that course's offering file in levelbuilder mode.
   #   If the two run in the other order, the seed can overwrite
@@ -123,11 +125,11 @@ namespace :seed do
       :check_migrations,
       :games,
       :deprecated_blockly_levels,
+      :standards,
       :quiz_questions,
       :standalone_project_levels,
       :code_docs,
       :blocks,
-      :standards,
       :shared_blockly_functions,
       :libraries,
       *content_dependencies,

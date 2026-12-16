@@ -15,6 +15,24 @@ class Weblab2Test < ActiveSupport::TestCase
     assert build(:weblab2, widget2: {'id' => 'some-widget'}, widget_view_hide_resource_panel: 'true').valid?
   end
 
+  test 'the widget2 editor does not get the instructions of the level whose page it borrows' do
+    level = create(:weblab2, long_instructions: 'about this level')
+    level.stubs(:get_widget2_sources).returns(nil)
+
+    assert_equal 'about this level', level.summarize_for_lab2_properties(nil)['longInstructions']
+    refute level.summarize_for_lab2_properties(nil, widget2_start_sources: 'new-widget').key?('longInstructions')
+
+    level.stubs(:get_widget2_sources).returns({folders: {}, files: {}, openFiles: []})
+    refute level.summarize_for_lab2_properties(nil, widget2_start_sources: 'old-widget').key?('longInstructions')
+  end
+
+  test 'a level that shows a widget2 keeps its own instructions' do
+    level = create(:weblab2, long_instructions: 'use the widget', widget2: {'id' => 'some-widget'})
+    level.stubs(:get_widget2_sources).returns({folders: {}, files: {}, openFiles: []})
+
+    assert_equal 'use the widget', level.summarize_for_lab2_properties(nil)['longInstructions']
+  end
+
   test 'not hiding the resource panel needs no widget view' do
     assert build(:weblab2, widget_view_hide_resource_panel: 'false').valid?
     assert build(:weblab2).valid?

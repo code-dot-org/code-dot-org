@@ -1230,4 +1230,18 @@ module SharedConstants
 
   # Raster formats that are safe to process with ImageMagick, supported in assets, and supported by Azure AI Content Safety.
   SAFE_AND_SUPPORTED_IMAGE_TYPES = %w(image/gif image/jpeg image/png image/webp).freeze
+
+  # STI class names of every concrete quiz question subtype.
+  QUIZ_QUESTION_TYPES = %w(MultipleChoiceQuestion FreeResponseQuestion MultipleSelectQuestion MatchQuestion).freeze
+
+  QUIZ_PURPOSES = %w(exam exam_simulation practice check_for_understanding).freeze
+
+  # Most questions one question bank search returns.
+  QUIZ_QUESTION_BANK_MAX_LIMIT = 80
+
+  # A shorter autocomplete search matches nothing.
+  AUTOCOMPLETE_MIN_WORD_LENGTH = 3
+
+  # Most results one autocomplete search returns.
+  AUTOCOMPLETE_MAX_LIMIT = 40
 end
