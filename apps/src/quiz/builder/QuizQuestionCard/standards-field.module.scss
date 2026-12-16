@@ -24,7 +24,7 @@
   border-bottom: 1px solid var(--border-neutral-primary);
 }
 
-// Figma's 24px box; the library's smallest field is taller and 300px wide at minimum.
+// Shrinks the library's smallest field (taller, 300px minimum width) to fit the menu.
 .searchRow .search {
   width: 100%;
   min-width: 0;
