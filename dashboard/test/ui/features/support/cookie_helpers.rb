@@ -3,8 +3,7 @@ require 'active_support/all'
 
 module CookieHelpers
   def debug_cookies(cookies)
-    shown = cookies.map {|cookie| cookie[:name] == EDGE_AUTH_COOKIE ? cookie.merge(value: '[redacted]') : cookie}
-    puts "DEBUG: cookies = #{CGI.escapeHTML shown.inspect}"
+    puts "DEBUG: cookies = #{CGI.escapeHTML cookies.inspect}"
     begin
       puts "DEBUG: session_cookie = #{CGI.escapeHTML decrypt_cookie(cookies).inspect}"
     rescue ActiveSupport::MessageVerifier::InvalidSignature

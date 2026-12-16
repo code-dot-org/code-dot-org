@@ -26,7 +26,6 @@ import experiments from '@cdo/apps/util/experiments';
 import {useAppSelector, useAppDispatch} from '@cdo/apps/util/reduxHooks';
 import {getPreviewDomain} from '@cdo/apps/util/sandboxedPreviewDomain';
 import {filterSourceForPreview} from '@cdo/apps/weblab2/htmlPreview/filterSourceForPreview';
-import {inlineGatedStarterAssets} from '@cdo/apps/weblab2/htmlPreview/inlineGatedStarterAssets';
 import {
   addConsoleLog,
   clearConsoleLogs,
@@ -140,21 +139,6 @@ export const HTMLPreview: React.FC = () => {
   const [debouncedSource, setDebouncedSource] = useState(
     filterSourceForPreview(source)
   );
-  // The source as sent to the preview iframe; unset until starter assets are inlined.
-  const [previewSource, setPreviewSource] = useState<
-    MultiFileSource | undefined
-  >(undefined);
-  useEffect(() => {
-    let cancelled = false;
-    inlineGatedStarterAssets(debouncedSource).then(inlined => {
-      if (!cancelled) {
-        setPreviewSource(inlined);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedSource]);
   const sourceLevelId = useRef<number | undefined>(undefined);
   const [isLevelLoading, setIsLevelLoading] = useState(false);
   const [inputValue, setInputValue] = useState<string>(DEFAULT_START_HTML_FILE);
@@ -389,11 +373,11 @@ export const HTMLPreview: React.FC = () => {
       if (event.data.type === IframeMessageType.IFRAME_READY) {
         setIsIframeLoaded(true);
         // Send the source immediately when iframe is ready
-        if (previewSource) {
+        if (debouncedSource) {
           iframeRef.current?.contentWindow?.postMessage(
             {
               type: IframeMessageType.SET_SOURCE,
-              source: previewSource,
+              source: debouncedSource,
               parameters: widget2?.parameters,
             },
             previewUrl
@@ -440,7 +424,7 @@ export const HTMLPreview: React.FC = () => {
     currentFile,
     navigationHistory,
     navigationHistoryIndex,
-    previewSource,
+    debouncedSource,
     dispatch,
     widget2?.parameters,
   ]);
@@ -486,17 +470,17 @@ export const HTMLPreview: React.FC = () => {
   }, [source, levelProperties.id, isLevelLoading]);
 
   useEffect(() => {
-    if (isIframeLoaded && iframeRef.current && previewSource && previewUrl) {
+    if (isIframeLoaded && iframeRef.current && debouncedSource && previewUrl) {
       iframeRef.current.contentWindow?.postMessage(
         {
           type: IframeMessageType.SET_SOURCE,
-          source: previewSource,
+          source: debouncedSource,
           parameters: widget2?.parameters,
         },
         previewUrl
       );
     }
-  }, [previewUrl, previewSource, isIframeLoaded, widget2?.parameters]);
+  }, [previewUrl, debouncedSource, isIframeLoaded, widget2?.parameters]);
 
   // Inform the inner preview when we start/finish loading the level,
   // so it can avoid showing outdated content while we are loading.

@@ -13,6 +13,10 @@ class LevelsController < ApplicationController
   load_and_authorize_resource except: [:create]
 
   before_action :set_level, only: [:show, :edit, :update, :destroy, :build_quiz_questions]
+  before_action :refuse_engineering_owned_level_edits, only: [
+    :edit, :edit_blocks, :edit_exemplar,
+    :update, :update_blocks, :update_properties, :update_start_code, :update_exemplar_code, :update_bubble_choice_settings, :destroy
+  ]
 
   LEVELS_PER_PAGE = 30
 
@@ -187,7 +191,7 @@ class LevelsController < ApplicationController
     bubble_choice_parents = BubbleChoice.parent_levels(@level.name)
     any_parent_in_script = bubble_choice_parents.any? {|pl| pl.script_levels.any?}
     @in_script = @level.script_levels.any? || any_parent_in_script
-    @standalone = Policies::StandaloneProjects.project_level_name?(@level.name)
+    @standalone = Level.standalone_partition_name?(@level.name)
     # The header label shows only in a simple-progress unit's header.
     @show_header_label = @level.header_label.present? ||
       @level.script_levels.map(&:script).compact.any?(&:simple_progress?)
@@ -227,7 +231,6 @@ class LevelsController < ApplicationController
   # Expects params[:type] which can be either 'toolbox_blocks' or 'start_blocks'
   # Javalab also uses this route to edit starter code, and sets the type param
   # to 'start_sources'.
-  # Widget2 also uses this route to edit widget2 starter code, with type "widget2_sources'.
   def edit_blocks
     type = params[:type]
     blocks_xml = @level.properties[type].presence || @level[type] || EMPTY_XML
@@ -680,6 +683,18 @@ class LevelsController < ApplicationController
       script_level_path_links: script_level_path_links,
       parent_level_path_links: parent_level_path_links
     }
+  end
+
+  # Engineering-owned levels (UI test and standalone project partitions) are
+  # changed by pull request, never from levelbuilder's web application.
+  private def refuse_engineering_owned_level_edits
+    return unless @level&.immutable_on_levelbuilder?
+
+    if request.get?
+      render :engineering_owned, status: :forbidden
+    else
+      render plain: "#{@level.name} cannot be updated on levelbuilder. Changes are only made via pull requests.", status: :forbidden
+    end
   end
 
   # Use callbacks to share common setup or constraints between actions.

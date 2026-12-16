@@ -1,6 +1,5 @@
 require 'active_support/concern'
 require 'cdo/chat_client'
-require 'cdo/edge_auth'
 require 'cdo/google/drive'
 require 'open-uri'
 require 'pdf/collate'
@@ -203,7 +202,7 @@ module Services
             service.get_file(file_id, download_dest: path)
             pdf_generated_initially = true
           elsif url.end_with?(".pdf")
-            IO.copy_stream(Cdo::EdgeAuth.open_uri(url), path)
+            IO.copy_stream(URI.parse(url)&.open, path)
             pdf_generated_initially = true
           end
 

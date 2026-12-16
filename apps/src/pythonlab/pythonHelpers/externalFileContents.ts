@@ -1,6 +1,5 @@
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import {FileId, MultiFileSource} from '@cdo/apps/lab2/types';
-import {assetFetchCredentials} from '@cdo/apps/util/edgeAuth';
 
 // Bytes of the project's url-backed files, keyed by file id.
 export type ExternalFileContents = Record<FileId, Uint8Array<ArrayBuffer>>;
@@ -45,9 +44,7 @@ export async function loadExternalFileContents(
         return;
       }
       try {
-        const response = await fetch(url, {
-          credentials: assetFetchCredentials(url),
-        });
+        const response = await fetch(url, {credentials: 'omit'});
         if (!response.ok) {
           throw new Error(`Request for ${url} returned ${response.status}`);
         }

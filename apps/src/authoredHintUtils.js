@@ -306,6 +306,7 @@ authoredHintUtils.generateAuthoredHints = function (levelBuilderAuthoredHints) {
       hintPath: JSON.parse(hint.hint_path || '[]'),
       hintVideo: hint.hint_video || undefined,
       ttsUrl: hint.tts_url,
+      untranslated: hint.untranslated,
       alreadySeen: false,
     };
   });

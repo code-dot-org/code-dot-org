@@ -1,0 +1,987 @@
+<Sketchlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 75,
+  "created_at": "2026-12-01T18:40:34.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Gym Fitness Score",
+    "long_instructions": "##Create a Flowchart\r\n\r\n**Do This:**\r\n1. Build a flowchart that shows how a fitness test score is decided. Use a Variable shape wherever you're introducing a new value, a Decision diamond for every yes/no question, and a Process shape for each outcome.\r\n2. Every diamond should ask exactly one yes/no question. If a choice has more than two options (like the three age brackets), chain diamonds together rather than branching one diamond three ways.\r\n3. Store each diamond's answer as a Boolean variable (`True` or `False`) using a name that matches what it's checking (e.g., `is_pushups`, `is_under_14`, `used_assisted_form`). These are the exact names and values you'll use when you write your code in Level 2.\r\n\r\n**Scenario:** A student tests in one of two events — mile run or push-ups — and lands in one of three age brackets (under 14 / 14–17 / 18+). Each event has its own scale of thresholds by age bracket, and for push-ups, students under 14 get an easier threshold if they used an assisted form.\r\n\r\nYou only need to show the Gold threshold for each path, not every Gold/Silver/Needs Improvement comparison — work out the full scale in your plan notes.\r\n\r\nSave your flowchart in your backpack — you'll use it again in later levels.",
+    "thumbnail_url": "https://images.code.org/135044ba3948fd977f264141e6b0f118-heart-rate.png",
+    "hide_share_and_remix": "false",
+    "require_edit_to_continue": "true",
+    "bubble_choice_description": "Model how a fitness test is scored based on the event and the student's age bracket.",
+    "start_sources": {
+      "source": {
+        "nodes": [
+          {
+            "id": "7e44524a-4b5c-4a8b-8298-1d1ec5e32b04",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": ""
+            },
+            "position": {
+              "x": -78.38437564835027,
+              "y": 91.09916808142924
+            },
+            "width": 406.23978027538607,
+            "height": 506.55012725274037,
+            "measured": {
+              "width": 406,
+              "height": 507
+            },
+            "dragging": false
+          },
+          {
+            "id": "f9830a9b-b74f-4f86-8d4a-2c91a2cb1914",
+            "type": "text",
+            "data": {
+              "text": "Flowchart Components",
+              "strokeColor": "transparent"
+            },
+            "position": {
+              "x": 49.176688823522014,
+              "y": 48.240282291813855
+            },
+            "width": 160,
+            "height": 40,
+            "measured": {
+              "width": 160,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "9984564a-6d9a-492c-93d6-0345c7dba1ff",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "Start / End",
+              "backgroundColor": "var(--sketchlab-bg-pink)"
+            },
+            "position": {
+              "x": 1.5548308145674525,
+              "y": 104.6455070416488
+            },
+            "width": 258.49599718159476,
+            "height": 96.76982536148554,
+            "measured": {
+              "width": 259,
+              "height": 97
+            },
+            "dragging": false
+          },
+          {
+            "id": "5f035be2-669e-41b8-ad9d-add2ee2e8146",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Process",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": -2.394327231126823,
+              "y": 226.60392389384964
+            },
+            "width": 259.42518998856195,
+            "height": 78.18565020424057,
+            "measured": {
+              "width": 259,
+              "height": 78
+            },
+            "dragging": false
+          },
+          {
+            "id": "b5b5e7b2-24f9-497c-a86f-9afe7a740472",
+            "type": "shape",
+            "data": {
+              "shapeType": "diamond",
+              "label": "Decision",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 46.85367135967057,
+              "y": 320.68613117983307
+            },
+            "width": 160,
+            "height": 120,
+            "measured": {
+              "width": 160,
+              "height": 120
+            },
+            "dragging": false
+          },
+          {
+            "id": "f67abdad-e5c5-464d-b9e8-03f41c6fe1b6",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "Variable",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": -18.190817628169853,
+              "y": 453.09812661936536
+            },
+            "width": 301.23943344502106,
+            "height": 104.20343871009004,
+            "measured": {
+              "width": 301,
+              "height": 104
+            },
+            "dragging": false
+          },
+          {
+            "id": "e6c48b61-eaab-4892-bddf-ac2ed46bdff1",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": ""
+            },
+            "position": {
+              "x": 357.3020859848493,
+              "y": 87.23891691447898
+            },
+            "width": 2901.524086482508,
+            "height": 2313.949884589588,
+            "measured": {
+              "width": 2902,
+              "height": 2314
+            },
+            "dragging": false
+          },
+          {
+            "id": "7f6cc9ee-558e-460a-9d53-81c4260b6cbc",
+            "type": "text",
+            "data": {
+              "text": "Your Workspace",
+              "strokeColor": "transparent"
+            },
+            "position": {
+              "x": 1697.7761986695996,
+              "y": 40.4691144689714
+            },
+            "width": 160,
+            "height": 40,
+            "measured": {
+              "width": 160,
+              "height": 40
+            },
+            "dragging": false
+          }
+        ],
+        "edges": [
+
+        ],
+        "viewport": {
+          "x": 90.15342867131369,
+          "y": 123.3909856794117,
+          "zoom": 0.35062481266060036
+        }
+      }
+    },
+    "exemplar_sources": {
+      "source": {
+        "nodes": [
+          {
+            "id": "470c24d3-dd39-427e-aca4-75b94e6e6e00",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": ""
+            },
+            "position": {
+              "x": -187.26024139685273,
+              "y": 6.349722087057671
+            },
+            "width": 1461.873580777287,
+            "height": 981.1045757081711,
+            "measured": {
+              "width": 1462,
+              "height": 981
+            },
+            "dragging": false
+          },
+          {
+            "id": "dd6145b4-daa0-4de4-8fc8-a6430529ddc4",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "event",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": 512.9419144210865,
+              "y": 27.07073734993905
+            },
+            "width": 145.16938476203444,
+            "height": 60.677277935030304,
+            "measured": {
+              "width": 145,
+              "height": 61
+            },
+            "dragging": false
+          },
+          {
+            "id": "8e6fd7f4-becf-4072-89c7-d7d4be94862e",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "age",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": 766.3466938751875,
+              "y": 164.7891389462848
+            },
+            "width": 145.16938476203444,
+            "height": 60.677277935030304,
+            "measured": {
+              "width": 145,
+              "height": 61
+            },
+            "dragging": false
+          },
+          {
+            "id": "45eac5fa-ee08-4d3d-8198-9617222f471a",
+            "type": "shape",
+            "data": {
+              "shapeType": "diamond",
+              "label": "mile run?",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 508.09347920466996,
+              "y": 134.02266615224966
+            },
+            "width": 160,
+            "height": 120,
+            "measured": {
+              "width": 160,
+              "height": 120
+            },
+            "dragging": false
+          },
+          {
+            "id": "af89890b-0ced-4569-bab7-f77878eb46f1",
+            "type": "shape",
+            "data": {
+              "shapeType": "diamond",
+              "label": "under 14?",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 759.2165652883668,
+              "y": 273.16709346595945
+            },
+            "width": 160,
+            "height": 120,
+            "measured": {
+              "width": 160,
+              "height": 120
+            },
+            "dragging": false
+          },
+          {
+            "id": "6651b36f-585d-4697-8bbd-c8cea23ed63b",
+            "type": "shape",
+            "data": {
+              "shapeType": "diamond",
+              "label": "under 18?",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 759.2165652883667,
+              "y": 442.8641538322924
+            },
+            "width": 160,
+            "height": 120,
+            "measured": {
+              "width": 160,
+              "height": 120
+            },
+            "dragging": false
+          },
+          {
+            "id": "3b557d23-199d-4cc5-95bd-df57c9d8deb4",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Gold time\n12:00",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": 1025.7408146078528,
+              "y": 300.8676750838541
+            },
+            "width": 154.2958971305435,
+            "height": 61.81812462023231,
+            "measured": {
+              "width": 154,
+              "height": 62
+            },
+            "dragging": false
+          },
+          {
+            "id": "4c539973-94ef-4836-bd5c-ffa819dfee5e",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Gold time\n10:30",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": 1030.1614515875535,
+              "y": 471.3846681795752
+            },
+            "width": 154.2958971305435,
+            "height": 61.81812462023231,
+            "measured": {
+              "width": 154,
+              "height": 62
+            },
+            "dragging": false
+          },
+          {
+            "id": "4e474056-bc38-4fd7-8158-1617f6077ae0",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Gold time \n11:00",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": 762.0686167230948,
+              "y": 623.9694199375381
+            },
+            "width": 154.2958971305435,
+            "height": 61.81812462023231,
+            "measured": {
+              "width": 154,
+              "height": 62
+            },
+            "dragging": false
+          },
+          {
+            "id": "c79e64c5-11aa-41f9-99af-47e0472c19cf",
+            "type": "text",
+            "data": {
+              "text": "YES",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 679.2165652883667,
+              "y": 152.63228039178756
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "2254593b-c4ba-4bbe-ba02-ab1402b8248b",
+            "type": "text",
+            "data": {
+              "text": "NO",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 404.13616166469586,
+              "y": 150.52888177264342
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "77f41d1d-0896-46ae-9097-d1c14eea7d0f",
+            "type": "text",
+            "data": {
+              "text": "YES",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 924.6355485026071,
+              "y": 288.85337635696504
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "a1672ac9-7ce5-4e03-a368-396aa21feab6",
+            "type": "text",
+            "data": {
+              "text": "YES",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 928.9136256546994,
+              "y": 452.84633385384114
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "4fa9c317-1ab7-40d3-b74c-8cc450ba78f3",
+            "type": "text",
+            "data": {
+              "text": "NO",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 753.5124624189101,
+              "y": 398.65735659400383
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "c641cf29-715c-4e6d-a130-d8f0d248f495",
+            "type": "text",
+            "data": {
+              "text": "NO",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 756.3645138536384,
+              "y": 568.3544169603366
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "0a0b123a-1c76-4fd5-a30d-06289d30f1b5",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "age",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": 215.90076697262924,
+              "y": 163.36311322892067
+            },
+            "width": 145.16938476203444,
+            "height": 60.677277935030304,
+            "measured": {
+              "width": 145,
+              "height": 61
+            },
+            "dragging": false
+          },
+          {
+            "id": "3d9ac02b-fcda-4e3d-934e-3390e7de613e",
+            "type": "shape",
+            "data": {
+              "shapeType": "diamond",
+              "label": "under 14?",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 207.34461266844443,
+              "y": 267.46299059650295
+            },
+            "width": 160,
+            "height": 120,
+            "measured": {
+              "width": 160,
+              "height": 120
+            },
+            "dragging": false
+          },
+          {
+            "id": "1f3c9ab6-312c-4e2e-9621-a977d0f22d16",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "assisted",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": -35.079759283459474,
+              "y": 297.4095306611499
+            },
+            "width": 145.16938476203444,
+            "height": 60.677277935030304,
+            "measured": {
+              "width": 145,
+              "height": 61
+            },
+            "dragging": false
+          },
+          {
+            "id": "993ff014-e3c4-405b-829f-77330d37b31b",
+            "type": "shape",
+            "data": {
+              "shapeType": "diamond",
+              "label": "assisted?",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": -40.78386215291601,
+              "y": 398.65735659400383
+            },
+            "width": 160,
+            "height": 120,
+            "measured": {
+              "width": 160,
+              "height": 120
+            },
+            "dragging": false
+          },
+          {
+            "id": "3aaa691d-5125-4ba4-b22c-cbaeac264be2",
+            "type": "text",
+            "data": {
+              "text": "YES",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 126.0611467786884,
+              "y": 283.1492734875085
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "be56a07d-d79c-4170-a0d7-b84ffaec2845",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Gold reps\n20",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": 454.0470617724407,
+              "y": 295.98350494378576
+            },
+            "width": 154.2958971305435,
+            "height": 61.81812462023231,
+            "measured": {
+              "width": 154,
+              "height": 62
+            },
+            "dragging": false
+          },
+          {
+            "id": "380778aa-704b-4b07-9e41-18295a2cd5f1",
+            "type": "text",
+            "data": {
+              "text": "NO",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 369.9115444479564,
+              "y": 283.1492734875085
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "9e387227-d604-4fa6-8576-d2622680ae79",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Gold reps\n15",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": 120.35704390923189,
+              "y": 539.8339026130537
+            },
+            "width": 154.2958971305435,
+            "height": 61.81812462023231,
+            "measured": {
+              "width": 154,
+              "height": 62
+            },
+            "dragging": false
+          },
+          {
+            "id": "125f9637-77c5-4116-9541-3678e2272acc",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Gold reps\n10\n",
+              "backgroundColor": "var(--sketchlab-bg-gray)"
+            },
+            "position": {
+              "x": -167.7001509983245,
+              "y": 541.259928330418
+            },
+            "width": 154.2958971305435,
+            "height": 61.81812462023231,
+            "measured": {
+              "width": 154,
+              "height": 62
+            },
+            "dragging": false
+          },
+          {
+            "id": "5b7bc1ae-98d4-4f28-925d-b84268b23067",
+            "type": "text",
+            "data": {
+              "text": "YES",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": -146.30976523786245,
+              "y": 482.79287391848817
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "b580b3ae-e165-4958-a510-c026cf991b5b",
+            "type": "text",
+            "data": {
+              "text": "NO",
+              "strokeColor": "var(--sketchlab-stroke-blue)",
+              "fontSize": "large"
+            },
+            "position": {
+              "x": 150.30358397387874,
+              "y": 475.66274533166745
+            },
+            "width": 80,
+            "height": 40,
+            "measured": {
+              "width": 80,
+              "height": 40
+            },
+            "dragging": false
+          }
+        ],
+        "edges": [
+          {
+            "id": "276158dd-95d6-4dec-8e50-10a75b2665e8",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "dd6145b4-daa0-4de4-8fc8-a6430529ddc4",
+            "sourceHandle": "bottom-source",
+            "target": "45eac5fa-ee08-4d3d-8198-9617222f471a",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "a6e1a8cd-f660-449f-9c18-c5d153c7f389",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "45eac5fa-ee08-4d3d-8198-9617222f471a",
+            "sourceHandle": "right-source",
+            "target": "8e6fd7f4-becf-4072-89c7-d7d4be94862e",
+            "targetHandle": "left-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "23eec8a9-871f-42f4-92db-a1d4d799a36b",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "8e6fd7f4-becf-4072-89c7-d7d4be94862e",
+            "sourceHandle": "bottom-source",
+            "target": "af89890b-0ced-4569-bab7-f77878eb46f1",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "eb6f0d86-87b5-4b2d-b1a2-726b99650dc1",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "af89890b-0ced-4569-bab7-f77878eb46f1",
+            "sourceHandle": "right-source",
+            "target": "3b557d23-199d-4cc5-95bd-df57c9d8deb4",
+            "targetHandle": "left-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "191953c2-e3a7-41a8-9059-a1acba82bcd2",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "af89890b-0ced-4569-bab7-f77878eb46f1",
+            "sourceHandle": "bottom-source",
+            "target": "6651b36f-585d-4697-8bbd-c8cea23ed63b",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "87c91a67-3191-4e57-8a4e-44e646677b50",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "6651b36f-585d-4697-8bbd-c8cea23ed63b",
+            "sourceHandle": "right-source",
+            "target": "4c539973-94ef-4836-bd5c-ffa819dfee5e",
+            "targetHandle": "left-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "0d69c32b-3689-4c4a-82fb-614f3afc3e2f",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "6651b36f-585d-4697-8bbd-c8cea23ed63b",
+            "sourceHandle": "bottom-source",
+            "target": "4e474056-bc38-4fd7-8158-1617f6077ae0",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "49b9a3bf-57a2-404d-83f4-ea7fe137ddd6",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "45eac5fa-ee08-4d3d-8198-9617222f471a",
+            "sourceHandle": "left-source",
+            "target": "0a0b123a-1c76-4fd5-a30d-06289d30f1b5",
+            "targetHandle": "right-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "7b53d1bf-e165-43a5-86f8-7baa5f49d8ec",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "0a0b123a-1c76-4fd5-a30d-06289d30f1b5",
+            "sourceHandle": "bottom-source",
+            "target": "3d9ac02b-fcda-4e3d-934e-3390e7de613e",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "789b775b-f08e-4167-ab46-f4ffb01294eb",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "3d9ac02b-fcda-4e3d-934e-3390e7de613e",
+            "sourceHandle": "left-source",
+            "target": "1f3c9ab6-312c-4e2e-9621-a977d0f22d16",
+            "targetHandle": "right-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "ba4ba5e4-0047-4bf9-b7ed-63fd5a2eb16a",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "1f3c9ab6-312c-4e2e-9621-a977d0f22d16",
+            "sourceHandle": "bottom-source",
+            "target": "993ff014-e3c4-405b-829f-77330d37b31b",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "2398a3ae-fc96-4d7a-b43c-537ff4aa0b06",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "3d9ac02b-fcda-4e3d-934e-3390e7de613e",
+            "sourceHandle": "right-source",
+            "target": "be56a07d-d79c-4170-a0d7-b84ffaec2845",
+            "targetHandle": "left-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "ab90b395-715f-48a4-a545-a1dabcf66b68",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "993ff014-e3c4-405b-829f-77330d37b31b",
+            "sourceHandle": "right-source",
+            "target": "9e387227-d604-4fa6-8576-d2622680ae79",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          },
+          {
+            "id": "bbca4e57-c832-4bd9-981d-406f2174c2f1",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 1
+            },
+            "source": "993ff014-e3c4-405b-829f-77330d37b31b",
+            "sourceHandle": "left-source",
+            "target": "125f9637-77c5-4116-9541-3678e2272acc",
+            "targetHandle": "top-target",
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 1
+            }
+          }
+        ],
+        "viewport": {
+          "x": 250.66631844450887,
+          "y": 161.4416780569145,
+          "zoom": 0.7012496253212007
+        }
+      }
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T18:40:34.337+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-flowchart-choice-b_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-flowchart-choice-b_27_28\"},{\"changed_at\":\"2026-12-01 18:42:02 +0000\",\"changed\":[\"display_name\",\"long_instructions\",\"thumbnail_url\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 18:48:22 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 20:24:59 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 20:33:07 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 20:34:02 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-15 00:53:21 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Sketchlab>

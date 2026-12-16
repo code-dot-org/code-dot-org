@@ -5,8 +5,7 @@ import {PopUpButtonOption} from '@codebridge/PopUpButton/PopUpButtonOption';
 import React from 'react';
 
 import codebridgeI18n from '@cdo/apps/codebridge/locale';
-import {WIDGET2_SOURCES} from '@cdo/apps/lab2/constants';
-import {getAppOptionsEditBlocks} from '@cdo/apps/lab2/projects/utils';
+import {getAppOptionsWidget2Id} from '@cdo/apps/lab2/projects/utils';
 import {MultiFileSource} from '@cdo/apps/lab2/types';
 import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
@@ -34,7 +33,7 @@ export const FileBrowserHeaderPopUpButton = ({
   const files = useAppSelector(
     state => (state.lab2Project.projectSources?.source as MultiFileSource).files
   );
-  const isWidget2SourcesMode = getAppOptionsEditBlocks() === WIDGET2_SOURCES;
+  const isEditingWidget2 = !!getAppOptionsWidget2Id();
 
   const uploadErrorCallback = useFileUploadErrorCallback();
   const handleFileUpload = useHandleFileUpload(files);
@@ -61,7 +60,7 @@ export const FileBrowserHeaderPopUpButton = ({
         disabled={disabled}
         ariaLabel={codebridgeI18n.manageFiles()}
       >
-        {!isWidget2SourcesMode && !hideNewFolderButton && (
+        {!isEditingWidget2 && !hideNewFolderButton && (
           <PopUpButtonOption
             iconName="plus"
             labelText={codebridgeI18n.newFolder()}

@@ -1,0 +1,51 @@
+name 'self-paced-DataMakesAI-L1-Welcome'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<div style="background: linear-gradient(135deg, #4C42CF 0%, #3A31A8 50%, #1F1976 100%); border-radius: 10px; padding: 60px 20px; text-align: center; color: #FFFFFF; margin: 20px 0px;">
+  <p style="font-size: 36pt; font-weight: 700; line-height: 1.1; margin: 0;">Teaching Data Makes AI</p>
+</div>
+
+# Welcome!
+
+This professional learning module prepares you to teach **Data Makes AI**, a unit in CodeAI's AI Discoveries curriculum. In this unit, students take on the role of data scientists. 
+
+Throughout Data Makes AI, students **sort and label** data, **curate** what goes into a dataset, **train and test** decision trees in AI Studio, and **trace** each prediction back to the data and human decisions behind it. Along the way, they find out that a model can be accurate and still be unfair. These skills give students a strong foundation for understanding how data informs AI algorithms and decisions in the real world.
+
+<hr aria-hidden="true" style="border: none; border-top: 1px solid #4C42CF; height: 0; margin: 24px 0px;">
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; width: 95%; margin: 20px auto;">
+  <img src="https://images.code.org/62ab5ef15990679a2ed1b40460178dee-image-1796242077701.07.54 PM.png" alt="" style="flex: 1 1 200px; min-width: 0; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px;">
+  <img src="https://images.code.org/d2c72ce9786afb0317e146c8d67cf9be-image-1796242047135.07.18 PM.png" alt="" style="flex: 1 1 200px; min-width: 0; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px;">
+  <img src="https://images.code.org/ae8f8bead32af40b36ee4b4223d01c25-image-1796242129804.08.44 PM.png" alt="" style="flex: 1 1 200px; min-width: 0; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px;">
+</div>
+
+<hr aria-hidden="true" style="border: none; border-top: 1px solid #4C42CF; height: 0; margin: 24px 0px;">
+
+### **In this module, you will:**
+
+* Explain how machine learning turns examples into rules, and why a model can only learn what its training data contains.
+* Trace how a model reaches a prediction, following it back through a decision tree to the data that produced it.
+* Tell the difference between a model that is accurate and one that is fair.
+* Guide students to make design choices based on a model's purpose and audience, not accuracy alone.
+* Lead discussions that move students from "the AI is broken" to the data and decisions behind a result, using evidence from the model itself.
+
+<div style="background-color: #D5EFFF; padding: 20px; border-radius: 10px; margin: 20px 0px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px;">
+  <div style="flex: 1 1 300px; min-width: 0;">
+    <p><strong>New to computer science or AI? You're ready for this unit.</strong></p>
+    <p>No coding or AI background is needed to teach Data Makes AI. Most new ideas start with cards, paper, or a class discussion before students ever open AI Studio, so you and your students build the concepts together first. This module walks you through AI Studio step by step.</p>
+  </div>
+  <img src="https://images.code.org/cc35d3233f748f4d3f01901286d528d6-image-1796164356811.png" alt="" style="flex: 0 0 120px; width: 120px; height: auto;">
+</div>
+
+## Take the Pre-Survey
+
+Help us improve this module. The pre-survey takes fewer than five minutes to complete.
+
+<div style="margin: 20px 0px;">
+<a class="btn btn-large btn-primary" href="https://studio.code.org/form/PLACEHOLDER-data-makes-ai-pre-survey" target="_blank" rel="noopener noreferrer">Take the Pre-Survey</a>
+</div>
+
+**Suggested total time for this module:** 120 minutes
+MARKDOWN

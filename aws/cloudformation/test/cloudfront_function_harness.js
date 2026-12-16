@@ -59,8 +59,8 @@ function viewerRequest(request) {
   for (const request of input.requests) {
     const result = await handler({
       version: "1.0",
-      context: { eventType: "viewer-request" },
-      viewer: { ip: "192.0.2.1" },
+      context: { eventType: "viewer-request", distributionId: request.distributionId || "PILOT" },
+      viewer: { ip: request.viewerIp || "192.0.2.1" },
       request: viewerRequest(request),
     });
     results.push(JSON.parse(JSON.stringify(result)));

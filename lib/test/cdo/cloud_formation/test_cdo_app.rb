@@ -56,51 +56,23 @@ module Cdo
           @env
         end
 
-        def decide(existing_stack: false)
-          send(:apply_edge_auth_defaults!, existing_stack: existing_stack)
+        def decide
+          send(:apply_edge_auth_defaults!)
           edge_auth?
         end
       end
 
-      def edge_auth_for(env, existing_stack: false, **options)
-        EdgeAuthApp.new(env, cdn_enabled: true, **options).decide(existing_stack: existing_stack)
-      end
-
-      def test_edge_auth_covers_internal_environments_by_default
-        %i[levelbuilder test staging adhoc].each do |env|
-          assert edge_auth_for(env), env
+      def test_edge_auth_requires_an_explicit_adhoc_pilot_with_a_cdn
+        %i[production levelbuilder staging test development adhoc].each do |env|
+          refute EdgeAuthApp.new(env, cdn_enabled: true).decide
+          next if env == :adhoc
+          assert_raises(RuntimeError) {EdgeAuthApp.new(env, cdn_enabled: true, edge_auth: true).decide}
         end
-      end
-
-      def test_edge_auth_never_covers_production
-        refute edge_auth_for(:production)
-        refute edge_auth_for(:development)
-        assert_raises(RuntimeError) {edge_auth_for(:production, edge_auth: true)}
-      end
-
-      def test_adhoc_may_opt_out_explicitly
-        app = EdgeAuthApp.new(:adhoc, cdn_enabled: true, edge_auth: false)
-        refute app.decide
-        assert_equal false, app.options.edge_auth
-      end
-
-      def test_opt_out_is_refused_outside_adhoc
-        %i[levelbuilder test staging].each do |env|
-          assert_raises(RuntimeError) {edge_auth_for(env, edge_auth: false)}
-        end
-      end
-
-      def test_new_adhoc_without_cdn_is_refused_unless_opted_out
-        assert_raises(RuntimeError) {EdgeAuthApp.new(:adhoc, cdn_enabled: false).decide}
-        refute EdgeAuthApp.new(:adhoc, cdn_enabled: false, edge_auth: false).decide
-      end
-
-      def test_existing_adhoc_without_cdn_stays_ungated_with_warning
-        app = EdgeAuthApp.new(:adhoc, cdn_enabled: false)
-        refute app.decide(existing_stack: true)
-        assert_equal true, app.options.edge_auth
-        app.options.cdn_enabled = true
-        assert app.edge_auth?
+        assert EdgeAuthApp.new(:adhoc, cdn_enabled: true, edge_auth: true).decide
+        assert_raises(RuntimeError) {EdgeAuthApp.new(:adhoc, cdn_enabled: false, edge_auth: true).decide}
+        research = EdgeAuthApp.new(:adhoc, cdn_enabled: true, edge_auth: true)
+        research.instance_variable_set(:@stack_name, 'adhoc-bugcrowd')
+        assert_raises(RuntimeError) {research.decide}
       end
 
       def test_parse_flag

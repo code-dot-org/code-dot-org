@@ -1,0 +1,55 @@
+name 'pl-aif-y2-u3-s4-read-the-rubric'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Reading the Project Rubric</h1>
+
+<p>You hand students the rubric on Day 1, so it shapes how they plan. It scores four criteria across four levels: Extensive, Convincing, Limited, and No Evidence. This table shows what Extensive looks like and what typically pulls a student down a level.</p>
+
+<div style="overflow-x: auto; margin: 16px 0;">
+  <div role="table" aria-label="Project rubric: what Extensive looks like and what pulls a score down" style="min-width: 560px; border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Criterion</div>
+        <div role="columnheader" style="flex: 2; padding: 8px 10px;">Extensive looks like</div>
+        <div role="columnheader" style="flex: 2; padding: 8px 10px;">What pulls it down</div>
+      </div>
+    </div>
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Posing Questions</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">Three or more specific questions the data can answer, with results an organization could use</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">Vague questions, or questions the columns cannot answer</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Python Programming</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">Correct results for every question, using loops, conditionals, operators, and functions</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">Code that runs but computes the wrong thing, or correct results for only some questions</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Interpreting Data</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">A clear answer to every question, drawn from the program's output</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">Output pasted in with no link to the question, or a claim the output does not support</div>
+      </div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;">
+        <div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Reflection</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">Names specific techniques that helped and what each one did</div>
+        <div role="cell" style="flex: 2; padding: 8px 10px;">"Programming was helpful" with no technique named</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> Extensive in both Python Programming and Interpreting Data depends on answering every question a student poses. A student who writes three questions and answers two well lands at Convincing. Coach students to pose only as many questions as they can finish.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_6_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 6 lesson plan: Analyze a Dataset Project</a></p>
+</div>
+</div>
+MARKDOWN

@@ -34,7 +34,6 @@ class Ailab < Level
     uses_lab2
   )
 
-  DATASETS_MANIFEST_PATH = apps_dir('src', 'ailab', 'engine', 'datasets-manifest.json')
   LAB2_INSTRUCTIONS_PATH = apps_dir('src', 'ailab', 'engine', 'lab2-instructions.json')
 
   REQUIRE_ACCURACY_RANGE = (0..100)
@@ -47,7 +46,13 @@ class Ailab < Level
   before_save {properties.delete('long_instructions') if uses_lab2?}
 
   def self.dataset_ids
-    @dataset_ids ||= JSON.parse(File.read(DATASETS_MANIFEST_PATH))['datasets'].pluck('id')
+    AilabDatasets.all.pluck('id')
+  end
+
+  def self.levels_by_dataset_id
+    all.each_with_object({}) do |level, levels|
+      level.mode_dataset_ids.each {|id| (levels[id] ||= []) << level}
+    end
   end
 
   def self.lab2_instructions
@@ -109,6 +114,13 @@ class Ailab < Level
     summary
   end
 
+  def summarize_for_lab2_properties(script, script_level = nil, current_user = nil, unit_group_unit: nil)
+    level_properties = super
+    stored_datasets = lab2_stored_datasets
+    level_properties[:storedDatasets] = stored_datasets if stored_datasets.any?
+    level_properties
+  end
+
   def get_localized_property(property_name)
     default_value = JSONValue.value(properties[property_name].presence)
     return default_value if default_value.nil? || !should_localize?
@@ -147,6 +159,10 @@ class Ailab < Level
 
   def uses_lab2?
     JSONValue.value(uses_lab2) == true
+  end
+
+  def mode_dataset_ids
+    Array(lab2_mode['datasets'])
   end
 
   def channel_backed?
@@ -195,6 +211,14 @@ class Ailab < Level
     return {} unless parsed.is_a?(Hash)
 
     JSON.parse(localized_dynamic_instructions || '{}')
+  end
+
+  # Engineer-owned datasets ship with apps, so only levelbuilder-saved ones are sent. A level that names no dataset lets students choose any.
+  private def lab2_stored_datasets
+    return [] unless uses_lab2?
+    named_ids = mode_dataset_ids
+    return AilabDatasets.stored_entries if named_ids.empty?
+    named_ids.filter_map {|id| AilabDatasets.stored(id)}
   end
 
   private def lab2_mode

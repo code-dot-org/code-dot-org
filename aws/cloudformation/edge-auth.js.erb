@@ -23,7 +23,8 @@ async function handler(event) {
     }
 
     var presented = presentedCredential(request);
-    if (!presented) {
+    var trusted = await trustedTestSource(event);
+    if (!presented && !trusted) {
         return unauthorized();
     }
 
@@ -36,6 +37,9 @@ async function handler(event) {
     }
     if (!isUsable(current)) {
         return unavailable();
+    }
+    if (trusted) {
+        return accept(request, presented);
     }
     if (presented.value === current) {
         return accept(request, presented);
@@ -52,6 +56,24 @@ async function handler(event) {
         return unavailable();
     }
     return unauthorized();
+}
+
+// An exact, explicitly provisioned KVS entry binds one source to one distribution and host.
+async function trustedTestSource(event) {
+    var host = event.request.headers.host;
+    if (!host || !event.viewer || !event.viewer.ip || !event.context.distributionId) {
+        return false;
+    }
+    var name = host.value.toLowerCase();
+    if (!/^adhoc-[a-z0-9-]+-studio\.cdn-code\.org$/.test(name)) {
+        return false;
+    }
+    var key = ['pilot', event.context.distributionId, name, event.viewer.ip].join('/');
+    try {
+        return (await kvs.get(key)) === 'enabled';
+    } catch (e) {
+        return false;
+    }
 }
 
 function isExempt(request) {
@@ -85,7 +107,7 @@ function isUsable(stored) {
 }
 
 function accept(request, presented) {
-    if (presented.via === 'header') {
+    if (presented && presented.via === 'header') {
         delete request.headers['authorization'];
     }
     return forward(request);

@@ -60,6 +60,21 @@ class TestEdgeAuthFunction < Minitest::Test
     assert_match(/\ABasic realm=/, result.dig('headers', 'www-authenticate', 'value'))
   end
 
+  def test_trusted_source_requires_an_exact_distribution_host_and_peer_address
+    host = 'adhoc-example-studio.cdn-code.org'
+    key = "pilot/PILOT/#{host}/192.0.2.1"
+    request = {headers: {'host' => {value: host}}}
+    data = BOTH.merge(key => 'enabled')
+    [false, true].each do |normalize|
+      results = run_function([request, request.merge(viewerIp: '192.0.2.2'), request.merge(distributionId: 'OTHER')], store: {data: data}, normalize: normalize)
+      assert_forwarded results.first
+      results.drop(1).each {|result| assert_status 401, result}
+    end
+    assert_status 503, run_one(request, store: {data: {key => 'enabled'}})
+    assert_status 401, run_one(request, store: {data: data, failing: [key]})
+    assert_forwarded run_one(request.merge(headers: request[:headers].merge(auth(CURRENT))), store: {data: data, failing: [key]})
+  end
+
   def test_incorrect_credential_is_rejected
     assert_status 401, run_one({headers: auth(WRONG)})
   end

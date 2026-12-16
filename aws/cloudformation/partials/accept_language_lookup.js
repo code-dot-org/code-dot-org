@@ -8,7 +8,7 @@
   Section 5.3, Request Header Fields: Content Negotiation
   Quality Values, Section 5.3.1 (https://datatracker.ietf.org/doc/html/rfc7231#section-5.3.1)
   Accept-Language, Section 5.3.5 (https://datatracker.ietf.org/doc/html/rfc7231#section-5.3.5)
-  
+
   Matching of Language Tags, RFC 4647
   Types of Matching: Lookup, Section 3.4 (https://datatracker.ietf.org/doc/html/rfc4647#section-3.4)
  */

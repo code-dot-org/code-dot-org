@@ -39,9 +39,6 @@ module Cdo::CloudFormation
     # number of seconds to configure as Time To Live for DNS record
     DNS_TTL = 60
 
-    # Environments whose CloudFront distributions sit behind the shared Basic Auth gate.
-    EDGE_AUTH_ENVIRONMENTS = %i[levelbuilder test staging adhoc].freeze
-
     attr_reader :daemon
 
     # Struct providing arbitrary configuration options used by the template.
@@ -69,15 +66,14 @@ module Cdo::CloudFormation
       options.database      ||= [:staging, :test, :levelbuilder, :production].include?(rack_env)
       options.load_balancer ||= !rack_env?(:adhoc) || options.frontends
       options.alarms        ||= !rack_env?(:adhoc)
-      # Adhocs default to CloudFront because the edge auth gate runs there.
-      options.cdn_enabled = true if options.cdn_enabled.nil?
+      options.cdn_enabled = (!rack_env?(:adhoc) || !!options.edge_auth) if options.cdn_enabled.nil?
       options.branch        ||= (rack_env?(:adhoc) ? RakeUtils.git_branch : rack_env)
       options.commit        ||= `git ls-remote origin #{branch}`.split.first
       options.domain        ||= DOMAIN
       options.console       ||= rack_env?(:production)
-      apply_edge_auth_defaults!(existing_stack: existing_op_tags.any?)
 
       stack_name << "-#{branch}" if stack_name == 'adhoc'
+      apply_edge_auth_defaults!
       raise "Stack name must not include 'dashboard'" if stack_name.include?('dashboard')
       # Keeps derived S3 bucket names within the 63-character limit.
       raise "Stack name must be at most 30 characters" if stack_name.length > 30
@@ -267,24 +263,12 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
       {}
     end
 
-    private def apply_edge_auth_defaults!(existing_stack:)
-      unless EDGE_AUTH_ENVIRONMENTS.include?(rack_env.to_sym)
-        raise "Edge auth is not available in the #{rack_env} environment" if options.edge_auth
-        options.edge_auth = false
-        return
-      end
-
-      if options.edge_auth == false
-        raise 'EDGE_AUTH=off is permitted only for adhoc stacks' unless rack_env?(:adhoc)
-        CDO.log.warn "#{stack_name}: edge auth is off; this adhoc is reachable without the shared credential."
-        return
-      end
-      options.edge_auth = true
-      return if options.cdn_enabled
-
-      message = "#{stack_name}: edge auth requires CloudFront, but CDN_ENABLED is off."
-      raise "#{message} Enable the CDN, or set EDGE_AUTH=off to create an ungated adhoc." unless existing_stack
-      CDO.log.warn "#{message} This existing stack stays ungated; run `rake adhoc:cdn:start` to gate it."
+    private def apply_edge_auth_defaults!
+      options.edge_auth = !!options.edge_auth
+      return unless options.edge_auth
+      raise 'The edge auth pilot is restricted to adhocs' unless rack_env?(:adhoc)
+      raise 'The Bugcrowd research adhoc is excluded from the pilot' if stack_name == 'adhoc-bugcrowd'
+      raise 'The edge auth pilot requires CloudFront' unless options.cdn_enabled
     end
 
     private def get_binding
