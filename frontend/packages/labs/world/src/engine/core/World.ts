@@ -1381,6 +1381,40 @@ export class World {
     }
   }
 
+  /**
+   * Play a one-shot effect over the whole screen from its start, take it off
+   * when it is over, and then run `then`, as {@link playEffect} does for an
+   * actor. It goes on across a scene change.
+   */
+  playScreenEffect(
+    path: string,
+    document: AppliedEffectSpec['document'],
+    values?: AppliedEffectSpec['values'],
+    then?: () => void,
+  ): void {
+    if (takeMine()) {
+      this.countRun('block', PLAYED_EFFECT, undefined, []);
+    }
+    const at = this.screenEffectList.findIndex(effect => effect.path === path);
+    const spec: AppliedEffectSpec = {
+      path,
+      document,
+      ...(values ? {values} : {}),
+      plays: (at >= 0 ? (this.screenEffectList[at].plays ?? 0) : 0) + 1,
+    };
+    if (at >= 0) {
+      this.screenEffectList[at] = spec;
+    } else {
+      this.screenEffectList.push(spec);
+    }
+    const seconds = oneShotSeconds(document, values);
+    if (seconds === undefined) {
+      then?.();
+      return;
+    }
+    this.oneShots.push({path, left: seconds, then});
+  }
+
   private advanceOneShots(delta: number): void {
     if (this.oneShots.length === 0) {
       return;
@@ -1393,7 +1427,11 @@ export class World {
         other => other.actor === one.actor && other.path === one.path,
       );
       if (!again) {
-        one.actor.removeEffect(one.path);
+        if (one.actor) {
+          one.actor.removeEffect(one.path);
+        } else {
+          this.removeScreenEffect(one.path);
+        }
       }
       one.then?.();
     }
@@ -1411,7 +1449,8 @@ export class World {
   private readonly leaving = new Set<Actor>();
   /** One-shot effects still playing, and what each is followed by. */
   private oneShots: Array<{
-    actor: Actor;
+    /** None for one played on the screen. */
+    actor?: Actor;
     path: string;
     left: number;
     then?: () => void;
@@ -2838,7 +2877,9 @@ export class World {
     this.unloadSpace(world);
     // What followed a one-shot belonged to the scene that is going, unless
     // it was on something that goes along.
-    this.oneShots = this.oneShots.filter(one => carried.includes(one.actor));
+    this.oneShots = this.oneShots.filter(
+      one => !one.actor || carried.includes(one.actor),
+    );
     this.carrying = carried;
     const held =
       path !== undefined ? this.scenes.get(path) : (scene as WorldScene);

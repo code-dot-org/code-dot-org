@@ -63,6 +63,7 @@ const RUNTIME_ONLY: Record<string, string> = {
   isButtonDown: 'the same, for the mouse',
   mousePosition: 'the pointer is somewhere on a screen there is not one of yet',
   showHint: 'a hint is shown in a game being played, over an actor in it',
+  playScreenEffect: 'the screen is only there in a game being played',
   query: 'a query reads a running world',
   gameCamera: 'a Viewport has its camera once the world is built',
   zoomCamera: 'the same: there is no camera yet to zoom',

@@ -41,7 +41,13 @@ export type EffectParameterType =
    * the game has none, and reads see-through until given one of the
    * project's pictures.
    */
-  | 'picture';
+  | 'picture'
+  /**
+   * Where an actor is drawn, as a `vec2` to the shader: 0 to 1 across what
+   * the effect is drawn on, measured as UV is. The game writes it each frame
+   * from the actor a block names; with none, it is the default, the middle.
+   */
+  | 'actor';
 
 /**
  * What a function may return.

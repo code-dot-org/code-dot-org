@@ -29,39 +29,51 @@ opening gives it to the player in every kind of game.
 
 ## An effect that follows an actor
 
-PROPOSED. A new effect setting type, `actor`. The effect reads it as a
-point, in pixels of what it is drawn on; the driver writes where the actor
-is drawn each frame, so it follows a camera that is still moving. Empty, it
-is the middle of what the effect is drawn on. In the effect editor's
-preview it follows the mouse.
+BUILT (2026-12-15). An effect setting of type `actor` is a `vec2` to the
+shader: where an actor is drawn, 0 to 1 across what the effect is drawn on,
+measured as UV is (so y counts up from the bottom). The game writes it
+each frame (`EffectRegistry.placed`), so it follows a camera still moving.
+With no actor named, or one that is gone, it is the default, the middle.
 
-Iris Wipe gains `center` of this type. Iris Close and Iris Open are two
-stock one-shots of it, one closing and one opening.
+A block gives it an actor id (`WorldLab.followed`): the first actor of
+whatever is plugged in, so a kind means the first of that kind when the
+block runs.
+
+Iris Wipe has `center` of this type, and its circle reaches the corner
+farthest from the center. Iris Close and Iris Open are Iris Wipe with its
+ends set, on the shelf "Between scenes".
 
 A `play` block grows one socket per actor setting of the chosen effect,
-named by the setting, and none for an effect without one. The sockets are
-saved with the block. Switching to an effect without the setting pops out
-what was plugged in. A socket takes an actor, or a kind, which is the first
-of that kind when it plays.
+named by the setting, through the mutator `add effect` uses
+(`effectParamsMutator`); its other settings stay as the effect sets them.
+The sockets are saved with the block, and sit above an `afterwards do`.
+
+Not built: the effect editor's preview does not follow the mouse, and the
+effect chooser does not say which effects follow an actor.
 
 ## Screen one-shots
 
-PROPOSED. `play ⟨effect⟩ on the screen`, and its form with `afterwards`,
-timed as an actor's one-shots are.
+BUILT (2026-12-15). `play ⟨effect⟩ on the screen`, and its form with
+`afterwards do`, offer the stock one-shots made for the screen
+(`World.playScreenEffect`). Timed as an actor's: on for its seconds, then
+off and followed. It goes on across a scene change.
 
 A transition is written out:
 
-    play ⟨Iris Close⟩ on the screen, center ⟨subject actor⟩, afterwards
-      start scene ⟨Level 2⟩
+    play ⟨Iris Close⟩ on the screen, center ⟨subject actor⟩
+    afterwards do
+      start the next scene
       play ⟨Iris Open⟩ on the screen, center ⟨subject actor⟩
 
-Nothing is drawn between the end of the first and the start of the second,
-because `afterwards` and what it starts run in one step. Because the hero
-goes to the next scene, `subject actor` is still it there.
+Nothing is drawn between the two: the first comes off, and what follows it
+starts the scene and the second, in one step. Because the hero goes to the
+next scene, `subject actor` is still it there.
 
-The simple lab's Do drawer holds that stack ready-made.
+The simple lab's Do drawer holds that stack ready-made, and Iris Open on
+its own. The screen blocks choose from a list, not the effect chooser.
 
 ## Accessibility
 
 Not done: a screen reader hears nothing when the scene changes, nor its
-name. With reduced motion, a transition should be a short plain fade.
+name. Reduced motion does not yet change a transition; it should be a short
+plain fade.

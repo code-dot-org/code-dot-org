@@ -28,6 +28,7 @@ const PARAMETER_TYPES: readonly EffectParameterType[] = [
   'vec3',
   'vec4',
   'picture',
+  'actor',
 ];
 
 /** Fallback range for a whole-number knob, when none has been set. */

@@ -43,7 +43,25 @@ export const showsCode = (tier: StarterTier | undefined): boolean =>
 /** A block a starter drawer offers: its type, or the block as a toolbox holds it. */
 export type StarterBlock =
   | string
-  | {kind: 'block'; type: string; inputs: object};
+  | {
+      kind: 'block';
+      type: string;
+      inputs: object;
+      fields?: object;
+      extraState?: object;
+    };
+
+/** An iris, closing or opening on the subject (`effect/stock/transitions`). */
+const iris = (type: string, effect: string, inputs: object = {}) => ({
+  type,
+  fields: {EFFECT: effect},
+  extraState: {
+    params: [
+      {id: 'center', name: 'center', type: 'actor', defaultValue: [0.5, 0.5]},
+    ],
+  },
+  inputs: {EPARAM_0_0: {shadow: {type: 'world_subject_actor'}}, ...inputs},
+});
 
 /** A block whose ACTOR starts on the subject: the game's code has no `this actor`. */
 const subjectOf = (type: string) => ({
@@ -149,6 +167,20 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         type: 'world_play_effect_then',
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
+      // Ready-made: the screen closes on the subject, the next scene starts,
+      // and it opens on the subject there (specs/SCENE_TRANSITIONS_PLAN.md).
+      {
+        kind: 'block',
+        ...iris('world_play_screen_effect_then', 'irisClose', {
+          DO: {
+            block: {
+              type: 'world_start_next_scene',
+              next: {block: iris('world_play_screen_effect', 'irisOpen')},
+            },
+          },
+        }),
+      },
+      {kind: 'block', ...iris('world_play_screen_effect', 'irisOpen')},
       'world_do_Health_HealAction',
       'world_do_Health_TakeDamageAction',
       'world_do_Goals_WinTheGameAction',

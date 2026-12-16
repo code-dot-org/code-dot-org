@@ -20,7 +20,7 @@ import type {EffectDocument} from '../model/types';
 export const irisWipeEffect: EffectDocument = {
   ...emptyEffectDocument('Iris Wipe'),
   description:
-    'Closes the picture down to a circle in the middle, like the end of an old cartoon. Swap from and to and it opens instead. Made for the screen, between levels.',
+    'Closes the picture down to a circle around its center, like the end of an old cartoon. Swap from and to and it opens instead. Made for the screen, between levels.',
   testTexture: 'checker',
   // Partly closed: its first frame is the picture untouched.
   stillTime: 0.6,
@@ -61,6 +61,14 @@ export const irisWipeEffect: EffectDocument = {
       type: 'vec4',
       defaultValue: [0, 0, 0, 1],
       description: 'The color outside the circle.',
+    },
+    {
+      id: 'center',
+      name: 'center',
+      type: 'actor',
+      defaultValue: [0.5, 0.5],
+      description:
+        'What the circle closes on: an actor, followed as it moves. With none, the middle.',
     },
   ],
   nodes: [
@@ -118,14 +126,32 @@ export const irisWipeEffect: EffectDocument = {
       id: 'divide-2',
       type: 'divide',
       position: {x: -600, y: 400},
-      params: {a: 0.5},
-      note: 'Half the picture’s width and height in pixels: its middle.',
+      note: 'The center counted in pixels.',
+    },
+    {
+      id: 'size-1',
+      type: 'divide',
+      position: {x: -600, y: 520},
+      params: {a: 1},
+      note: 'The picture’s width and height in pixels.',
+    },
+    {
+      id: 'subtract-1',
+      type: 'subtract',
+      position: {x: -420, y: 520},
+      note: 'How far the center is from the right and bottom edges.',
+    },
+    {
+      id: 'maximum-1',
+      type: 'maximum',
+      position: {x: -420, y: 400},
+      note: 'The farther of each pair of edges: the way to the farthest corner.',
     },
     {
       id: 'length-1',
       type: 'length',
-      position: {x: -420, y: 400},
-      note: 'How far a corner is from the middle. A circle this big shows the whole picture.',
+      position: {x: -240, y: 440},
+      note: 'How far the farthest corner is from the center. A circle this big shows the whole picture.',
     },
     {
       id: 'multiply-1',
@@ -182,8 +208,17 @@ export const irisWipeEffect: EffectDocument = {
       {node: 'divide-1', port: 'a'},
     ),
     edge({node: 'pixelSize-1', port: 'out'}, {node: 'divide-1', port: 'b'}),
+    edge(
+      {node: parameterNodeId('center'), port: GHOST_PORT},
+      {node: 'divide-2', port: 'a'},
+    ),
     edge({node: 'pixelSize-1', port: 'out'}, {node: 'divide-2', port: 'b'}),
-    edge({node: 'divide-2', port: 'out'}, {node: 'length-1', port: 'in'}),
+    edge({node: 'pixelSize-1', port: 'out'}, {node: 'size-1', port: 'b'}),
+    edge({node: 'size-1', port: 'out'}, {node: 'subtract-1', port: 'a'}),
+    edge({node: 'divide-2', port: 'out'}, {node: 'subtract-1', port: 'b'}),
+    edge({node: 'divide-2', port: 'out'}, {node: 'maximum-1', port: 'a'}),
+    edge({node: 'subtract-1', port: 'out'}, {node: 'maximum-1', port: 'b'}),
+    edge({node: 'maximum-1', port: 'out'}, {node: 'length-1', port: 'in'}),
     edge({node: 'mix-open', port: 'out'}, {node: 'divide-3', port: 'a'}),
     edge({node: 'divide-3', port: 'out'}, {node: 'multiply-1', port: 'a'}),
     edge({node: 'length-1', port: 'out'}, {node: 'multiply-1', port: 'b'}),

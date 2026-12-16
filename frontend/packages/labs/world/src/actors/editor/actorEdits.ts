@@ -710,6 +710,10 @@ export function effectSettings(effect: ActorEffect): EffectSetting[] {
   const inputs = (row?.inputs ?? {}) as Record<string, unknown>;
   return params.flatMap((param, index) =>
     paramSockets(param.type).flatMap((socket, at) => {
+      if (socket.kind === 'actor') {
+        // Set by a block as the game runs, not on the card.
+        return [];
+      }
       const held = socketValue(inputs[socketName(index, at)]);
       return held
         ? [

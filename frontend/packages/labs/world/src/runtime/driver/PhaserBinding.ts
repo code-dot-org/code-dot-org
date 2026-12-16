@@ -1524,6 +1524,7 @@ export class PhaserBinding {
       // The spaces, BEFORE the actors: an actor in one goes into its
       // container, so that has to exist (specs/VIEWPORT_PLAN.md).
       const byId = new Map(snapshot.map(state => [state.actor.id, state]));
+      effectRegistry.locateActor = id => byId.get(id);
       const liveSpaces = new Set<string>();
       const owners = new Set<unknown>();
       const spaces = world.spaceSnapshot();

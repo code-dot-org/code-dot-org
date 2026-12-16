@@ -334,6 +334,14 @@ export function firstOf(value: ActorSource): readonly Actor[] {
 }
 
 /**
+ * The id of the first actor a value holds, or empty: what an effect's actor
+ * setting is given, for the driver to find where that actor is drawn.
+ */
+export function followed(value: ActorSource): string {
+  return firstOf(value)[0]?.id ?? '';
+}
+
+/**
  * The actors a value holds that are in the space of the thing in hand —
  * `⟨…⟩ in this space`.
  *

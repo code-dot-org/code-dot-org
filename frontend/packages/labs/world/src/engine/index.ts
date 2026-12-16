@@ -44,6 +44,7 @@ export {
   extreme,
   filtered,
   firstOf,
+  followed,
   inThisSpace,
   actorsHere,
   firstWhere,

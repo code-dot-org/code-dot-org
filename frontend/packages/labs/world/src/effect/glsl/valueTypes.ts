@@ -36,6 +36,9 @@ export function parameterValueType(type: EffectParameterType): EffectValueType {
   if (type === 'picture') {
     return 'sampler2D';
   }
+  if (type === 'actor') {
+    return 'vec2';
+  }
   return type === 'bool' || type === 'int' || type === 'angle' ? 'float' : type;
 }
 
@@ -69,6 +72,9 @@ export function defaultParameterValue(
 ): EffectLiteral {
   if (type === 'picture') {
     return 0;
+  }
+  if (type === 'actor') {
+    return [0.5, 0.5];
   }
   return type === 'bool' ? 1 : defaultLiteral(parameterValueType(type));
 }

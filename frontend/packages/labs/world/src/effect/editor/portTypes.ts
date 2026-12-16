@@ -53,6 +53,7 @@ const PARAMETER_TYPE_LABELS: Record<EffectParameterType, string> = {
   vec3: 'color (RGB)',
   vec4: 'color (RGBA)',
   picture: 'picture',
+  actor: 'an actor’s place',
 };
 
 export function parameterTypeLabel(type: EffectParameterType): string {

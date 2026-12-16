@@ -25,6 +25,7 @@ import {
   IMPORT_BACKGROUND_VALUE,
   IMPORT_SPRITE_VALUE,
 } from '../appearance/appearanceImport';
+import type {EffectParameter} from '../effect/model/types';
 import {STOCK_EFFECTS, stockEffect} from '../effect/stock';
 import {
   DEFAULT_BACKDROP_COLOR,
@@ -707,6 +708,15 @@ const paramValueCode = (
       return `WorldLab.rgba(${socket(0)})`;
     case 'vec2':
       return `[${socket(0)}, ${socket(1)}]`;
+    case 'actor': {
+      // Empty is the effect's own default, the middle.
+      const held = generator.valueToCode(
+        block,
+        `EPARAM_${index}_0`,
+        Order.NONE,
+      );
+      return held ? `WorldLab.followed(${held})` : "''";
+    }
     default:
       return socket(0);
   }
@@ -727,7 +737,11 @@ const effectParamValuesCode = (
     (block as unknown as {effectParams_?: EffectParamState[]}).effectParams_ ??
     [];
   const entries = params.map((parameter, index) => {
-    if (parameter.type === 'vec3' || parameter.type === 'vec4') {
+    if (
+      parameter.type === 'vec3' ||
+      parameter.type === 'vec4' ||
+      parameter.type === 'actor'
+    ) {
       addImport(
         generator,
         'world_lab',
@@ -851,19 +865,122 @@ const playEffectCode = (
     `const ${name} = ${JSON.stringify(stock.document)};`,
   );
   const target = actorTarget(block, generator, Order.NONE);
-  const after = then ? `, undefined, () => {\n${then}}` : '';
+  const values = effectParamValuesCode(block, generator);
+  const after = then ? `, () => {\n${then}}` : '';
+  const rest = values || after ? `, ${values || 'undefined'}${after}` : '';
   return `${asMine(
     generator,
     `world.playEffectOn(WorldLab.all(${target.code}), ${str(
       `stock/effects/${stock.id}`,
-    )}, ${name}${after})`,
+    )}, ${name}${rest})`,
   )};\n`;
 };
+
+/**
+ * On `play`, only a stock effect's actor settings become sockets: the rest
+ * stay as the effect sets them, so the block stays short.
+ */
+const playEffectParamsExtension = defineExtension('play_effect_params', {
+  extension() {
+    (
+      this as unknown as {paramsFor_: (id: string) => EffectParameter[]}
+    ).paramsFor_ = (id: string) =>
+      (stockEffect(id)?.document.parameters ?? []).filter(
+        parameter => parameter.type === 'actor',
+      );
+  },
+});
 
 const playEffectArgs = (): BlockArgDefinition[] => [
   {type: 'field_dropdown', name: 'EFFECT', options: playEffectOptions},
   {type: 'input_value', name: 'ACTOR', check: 'Actor'},
 ];
+
+/** The stock one-shots made for the screen. */
+export const playScreenEffectOptions = (): Array<[string, string]> => {
+  const held = STOCK_EFFECTS.filter(
+    stock =>
+      stock.document.oneShot &&
+      stock.fits?.includes('scene') &&
+      !withheldEffects.has(stock.id),
+  );
+  return held.length
+    ? held.map(stock => [stock.document.name, stock.id])
+    : [['(none yet)', '']];
+};
+
+/** `world.playScreenEffect(…)` for a stock one-shot. */
+const playScreenEffectCode = (
+  block: Block,
+  generator: JavascriptGenerator,
+  then: string,
+): string => {
+  const stock = stockEffect(block.getFieldValue('EFFECT'));
+  if (!stock?.document.oneShot) {
+    return then;
+  }
+  const name = `stockEffect_${stock.id.replace(/\W/g, '_')}`;
+  addImport(
+    generator,
+    `stockEffect:${stock.id}`,
+    `const ${name} = ${JSON.stringify(stock.document)};`,
+  );
+  const values = effectParamValuesCode(block, generator);
+  const after = then ? `, () => {\n${then}}` : '';
+  const rest = values || after ? `, ${values || 'undefined'}${after}` : '';
+  return `${asMine(
+    generator,
+    `world.playScreenEffect(${str(`stock/effects/${stock.id}`)}, ${name}${rest})`,
+  )};\n`;
+};
+
+/** Play a stock one-shot over the whole screen. */
+const worldPlayScreenEffect = defineBlock({
+  type: 'world_play_screen_effect',
+  message0: 'play %1 on the screen',
+  args0: [
+    {type: 'field_dropdown', name: 'EFFECT', options: playScreenEffectOptions},
+  ],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  mutator: effectParamsMutator,
+  extensions: [playEffectParamsExtension, effectParamsInitExtension],
+  style: 'default',
+  tooltip:
+    'Play an effect over the whole screen once. The blocks below run straight away.',
+  generator: {
+    javascript: (block, generator) =>
+      playScreenEffectCode(block, generator, ''),
+  },
+});
+
+/** The same, and what is inside it runs when the effect is over. */
+const worldPlayScreenEffectThen = defineBlock({
+  type: 'world_play_screen_effect_then',
+  message0: 'play %1 on the screen',
+  args0: [
+    {type: 'field_dropdown', name: 'EFFECT', options: playScreenEffectOptions},
+  ],
+  message1: 'afterwards do %1',
+  args1: [{type: 'input_statement', name: 'DO'}],
+  inputsInline: true,
+  previousStatement: true,
+  nextStatement: true,
+  mutator: effectParamsMutator,
+  extensions: [playEffectParamsExtension, effectParamsInitExtension],
+  style: 'default',
+  tooltip:
+    'Play an effect over the whole screen once. What is inside runs when it is over, which is when to start another scene.',
+  generator: {
+    javascript: (block, generator) =>
+      playScreenEffectCode(
+        block,
+        generator,
+        generator.statementToCode(block, 'DO'),
+      ),
+  },
+});
 
 /** Play a stock one-shot on an actor; the blocks below do not wait for it. */
 const worldPlayEffect = defineBlock({
@@ -873,7 +990,12 @@ const worldPlayEffect = defineBlock({
   inputsInline: true,
   previousStatement: true,
   nextStatement: true,
-  extensions: [playEffectPickFieldExtension],
+  mutator: effectParamsMutator,
+  extensions: [
+    playEffectPickFieldExtension,
+    playEffectParamsExtension,
+    effectParamsInitExtension,
+  ],
   style: 'default',
   tooltip:
     'Play an effect on an actor once. The blocks below run straight away.',
@@ -892,7 +1014,12 @@ const worldPlayEffectThen = defineBlock({
   inputsInline: true,
   previousStatement: true,
   nextStatement: true,
-  extensions: [playEffectPickFieldExtension],
+  mutator: effectParamsMutator,
+  extensions: [
+    playEffectPickFieldExtension,
+    playEffectParamsExtension,
+    effectParamsInitExtension,
+  ],
   style: 'default',
   tooltip:
     'Play an effect on an actor once. What is inside runs when it is over; the blocks below run straight away.',
@@ -10807,6 +10934,8 @@ export const DOMAIN_BLOCKS = [
   worldRemoveEffect,
   worldPlayEffect,
   worldPlayEffectThen,
+  worldPlayScreenEffect,
+  worldPlayScreenEffectThen,
   worldSetEffectKnob,
   worldEffectKnob,
   worldAddPlaceEffect,
@@ -11244,6 +11373,8 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // Offered here so the simple lab's Do drawer can hold them (`onlyBlocks`).
       'world_play_effect',
       'world_play_effect_then',
+      'world_play_screen_effect',
+      'world_play_screen_effect_then',
       'world_set_effect_knob',
       'world_effect_knob',
       'world_this_actor',

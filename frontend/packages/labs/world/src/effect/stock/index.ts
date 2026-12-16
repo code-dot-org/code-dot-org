@@ -81,6 +81,7 @@ import {snowEffect} from './snow';
 import {spotlightEffect} from './spotlight';
 import {swirlEffect} from './swirl';
 import {tintEffect} from './tint';
+import {irisCloseEffect, irisOpenEffect} from './transitions';
 import {underwaterEffect} from './underwater';
 import {vignetteEffect} from './vignette';
 import {waveEffect} from './wave';
@@ -259,6 +260,15 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
       {id: 'jolt', document: joltEffect, fits: ['actor']},
       {id: 'vanish', document: vanishEffect, fits: ['actor']},
       {id: 'appear', document: appearEffect, fits: ['actor']},
+    ],
+  },
+  {
+    // One-shots for the screen, as one scene ends and the next begins
+    // (`transitions.ts`).
+    name: 'Between scenes',
+    effects: [
+      {id: 'irisClose', document: irisCloseEffect, fits: ['scene']},
+      {id: 'irisOpen', document: irisOpenEffect, fits: ['scene']},
     ],
   },
 ];

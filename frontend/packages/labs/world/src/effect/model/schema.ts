@@ -58,6 +58,7 @@ const parameterSchema = z.object({
     'vec4',
     'angle',
     'picture',
+    'actor',
   ]),
   defaultValue: literalSchema,
   min: z.number().optional(),

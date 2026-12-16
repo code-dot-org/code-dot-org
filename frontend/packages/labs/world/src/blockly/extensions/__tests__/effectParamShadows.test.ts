@@ -152,7 +152,7 @@ describe('socketShadow, for a color socket', () => {
       toParamState(parameter({type: 'vec3', defaultValue})),
       {kind: 'color'},
       0,
-    );
+    )!;
 
   it('seeds the picker with the effect’s declared default', () => {
     // Tint declares a salmon; the socket must open showing that, not the

@@ -52,6 +52,8 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     // The simple lab's; no lesson teaches a one-shot yet.
     'world_play_effect',
     'world_play_effect_then',
+    'world_play_screen_effect',
+    'world_play_screen_effect_then',
     'world_actor_kind',
     'world_ordered_actors',
     'world_take_actors',

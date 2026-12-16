@@ -41,6 +41,7 @@ const SOCKET_CHECK: Record<ParamSocketKind, string> = {
   boolean: 'Boolean',
   color: COLOUR_CHECK,
   picture: PICTURE_CHECK,
+  actor: 'Actor',
 };
 
 /** What a getter of a knob of this type reports. */

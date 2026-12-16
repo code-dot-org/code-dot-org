@@ -113,6 +113,9 @@ export class EffectRegistry {
   private readonly attached = new WeakMap<object, Map<string, LiveEffect>>();
   private readonly phaser: PhaserNamespace;
   private readonly onError: EffectErrorReporter;
+  /** Where an actor is, in the world, by id: set by the driver each frame. */
+  locateActor: (id: string) => {x: number; y: number} | undefined = () =>
+    undefined;
 
   constructor(
     phaser: PhaserNamespace,
@@ -188,8 +191,17 @@ export class EffectRegistry {
     object: FilterableGameObject,
     effects: readonly AppliedEffectSpec[],
   ): void {
-    this.reconcileInto(scene, object, effects, (registered, values) =>
-      applyEffectToActor(this.phaser, object, registered, values),
+    const box = (
+      object as {
+        getBounds?: () => {x: number; y: number; width: number; height: number};
+      }
+    ).getBounds?.();
+    this.reconcileInto(
+      scene,
+      object,
+      this.placed(effects, box),
+      (registered, values) =>
+        applyEffectToActor(this.phaser, object, registered, values),
     );
   }
 
@@ -226,9 +238,50 @@ export class EffectRegistry {
     camera: Phaser.Cameras.Scene2D.Camera,
     effects: readonly AppliedEffectSpec[],
   ): void {
-    this.reconcileInto(scene, camera, effects, (registered, values) =>
-      applyEffectToWorld(this.phaser, camera, registered, values),
+    this.reconcileInto(
+      scene,
+      camera,
+      this.placed(effects, camera.worldView),
+      (registered, values) =>
+        applyEffectToWorld(this.phaser, camera, registered, values),
     );
+  }
+
+  /**
+   * Each actor setting's actor id turned into where that actor is across
+   * `box`, 0 to 1 as UV is; the setting's default where none is named or
+   * found.
+   */
+  private placed(
+    effects: readonly AppliedEffectSpec[],
+    box: {x: number; y: number; width: number; height: number} | undefined,
+  ): readonly AppliedEffectSpec[] {
+    return effects.map(effect => {
+      const following = (effect.document.parameters ?? []).filter(
+        parameter => parameter.type === 'actor',
+      );
+      if (!following.length) {
+        return effect;
+      }
+      const values: Record<string, number | number[] | boolean | string> = {
+        ...effect.values,
+      };
+      for (const parameter of following) {
+        const id = values[parameter.id];
+        const at =
+          typeof id === 'string' && id && box && box.width && box.height
+            ? this.locateActor(id)
+            : undefined;
+        values[parameter.id] = at
+          ? [
+              (at.x - box!.x) / box!.width,
+              // UV counts up from the bottom; the world counts down.
+              1 - (at.y - box!.y) / box!.height,
+            ]
+          : (parameter.defaultValue as number[]);
+      }
+      return {...effect, values};
+    });
   }
 
   private reconcileInto(

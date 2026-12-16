@@ -77,7 +77,12 @@ const PARAM_INPUT = 'EPARAM_';
  * `vec4` takes the same single socket, whose shadow is `world_color_alpha`:
  * the picker with an opacity slider, as `#rrggbbaa`.
  */
-export type ParamSocketKind = 'number' | 'boolean' | 'color' | 'picture';
+export type ParamSocketKind =
+  | 'number'
+  | 'boolean'
+  | 'color'
+  | 'picture'
+  | 'actor';
 
 export interface ParamSocket {
   kind: ParamSocketKind;
@@ -97,6 +102,8 @@ const SOCKETS: Record<EffectParameterType, readonly ParamSocket[]> = {
   vec3: [{kind: 'color'}],
   vec4: [{kind: 'color'}],
   picture: [{kind: 'picture'}],
+  // Empty is the middle of what the effect is drawn on.
+  actor: [{kind: 'actor'}],
 };
 
 /** The sockets a parameter of this type occupies. */
@@ -149,6 +156,7 @@ const SOCKET_CHECK: Record<ParamSocketKind, string> = {
   boolean: 'Boolean',
   color: COLOUR_CHECK,
   picture: PICTURE_CHECK,
+  actor: 'Actor',
 };
 
 /**
@@ -169,7 +177,10 @@ export const socketShadow = (
   parameter: EffectParamState,
   socket: ParamSocket,
   socketIndex: number,
-): Blockly.serialization.blocks.State => {
+): Blockly.serialization.blocks.State | null => {
+  if (socket.kind === 'actor') {
+    return null;
+  }
   if (socket.kind === 'color' && parameter.type === 'vec4') {
     return {
       type: 'world_color_alpha',
@@ -247,9 +258,17 @@ export const effectParamsMutator = defineMutator(EFFECT_PARAMS_MUTATOR, {
     this.rebuildEffectParams_();
   },
 
+  /**
+   * The parameters a block shows for the effect `path` names: a project
+   * file's, unless the block says otherwise (`play`, a stock one's actors).
+   */
+  paramsFor_: function (path: string): EffectParameter[] {
+    return effectParameters(path);
+  },
+
   /** Re-read the chosen effect's parameters from the project and reshape. */
   syncEffectParams_: function (path: string): void {
-    const next = effectParameters(path).map(toParamState);
+    const next = this.paramsFor_(path).map(toParamState);
     const before = this.saveExtraState();
     this.effectParams_ = next;
     this.rebuildEffectParams_();
@@ -350,7 +369,7 @@ export const effectParamsMutator = defineMutator(EFFECT_PARAMS_MUTATOR, {
     const restore = (
       connection: Blockly.Connection | null,
       key: string,
-      fallback: Blockly.serialization.blocks.State,
+      fallback: Blockly.serialization.blocks.State | null,
     ): void => {
       if (!connection) {
         return;
@@ -381,6 +400,10 @@ export const effectParamsMutator = defineMutator(EFFECT_PARAMS_MUTATOR, {
           `${parameter.id}:${socketIndex}`,
           socketShadow(parameter, socket, socketIndex),
         );
+        // Above an `afterwards do`, which reads as the end of the block.
+        if (this.getInput('DO')) {
+          this.moveInputBefore(input.name, 'DO');
+        }
       });
     });
 
@@ -407,6 +430,7 @@ export const effectParamsInitExtension: Extension = defineExtension(
         effectParams_?: EffectParamState[];
         rebuildEffectParams_: () => void;
         syncEffectParams_: (path: string) => void;
+        paramsFor_: (path: string) => EffectParameter[];
         getField: (name: string) => Blockly.Field | null;
         getFieldValue: (name: string) => string;
       };
@@ -428,9 +452,9 @@ export const effectParamsInitExtension: Extension = defineExtension(
       // A block restored from a workspace already has its list (loadExtraState
       // ran); only a fresh one needs seeding from the project.
       if (block.effectParams_ === undefined) {
-        block.effectParams_ = effectParameters(
-          block.getFieldValue('EFFECT'),
-        ).map(toParamState);
+        block.effectParams_ = block
+          .paramsFor_(block.getFieldValue('EFFECT'))
+          .map(toParamState);
       }
       block.rebuildEffectParams_();
     },
