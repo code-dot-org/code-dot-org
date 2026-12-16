@@ -1545,6 +1545,13 @@ export const SceneStage = ({
       ? routeOf(selectedActor, selectedSchema)
       : undefined;
   useEffect(() => setRoutePoint(null), [selectedId]);
+  /** What the keys do to a route, said only while one is selected. */
+  const routeKeys =
+    selectedRoute && !isReadOnly
+      ? ' The selected one walks a route: P takes its next point in hand, ' +
+        'Shift and an arrow moves that point, Insert adds one after it, ' +
+        'Delete removes it, and Escape lets go of it.'
+      : '';
   /** Where the selected actor's route starts: where it stands. */
   const routeStart = (): Vec | undefined => {
     const actor = sceneRef.current.actors.find(one => one.id === selectedId);
@@ -5383,14 +5390,16 @@ export const SceneStage = ({
             : starter
               ? 'Stage. Arrow keys move between the actors on it. Shift and ' +
                 'an arrow moves the selected one, and Delete removes it. Its ' +
-                'size and which way it faces are chosen after the stage.'
+                'size and which way it faces are chosen after the stage.' +
+                routeKeys
               : 'Scene. Arrow keys move between the actors on it. Shift and an ' +
                 'arrow moves the selected one, Alt and an arrow resizes it, and ' +
                 'the square brackets turn it. Enter opens its code, and Delete ' +
                 'removes it.' +
                 (propertiesSlot !== undefined
                   ? ' I goes to its properties, and Escape lets go of it.'
-                  : '')
+                  : '') +
+                routeKeys
         }
       />
       {(() => {

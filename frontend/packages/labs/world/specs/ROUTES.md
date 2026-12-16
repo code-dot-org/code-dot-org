@@ -44,7 +44,8 @@ For the selected placement only:
   The last point cannot be removed.
 
 Keys: P takes the next point in hand; Shift and an arrow moves it a tile;
-Insert or + adds one a tile past it; Delete removes it; Escape lets go.
+Insert or + adds one a tile past it; Delete removes it; Escape lets go. The
+canvas's spoken name says so while a route is selected.
 
 The full lab's inspector lists the points as x and y rows, with Add a point
 and Remove.

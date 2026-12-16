@@ -1230,8 +1230,8 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
 - **Keys:** P takes a route point in hand and each change is announced
   ("Point 2 of 3", "added", "removed", where it moved to). Shift and an
   arrow, Insert, Delete and Escape act on it.
-- **Gap: the canvas's spoken name does not mention P.** A screen reader user
-  learns it only from the announcement when they press it.
+- **The canvas's spoken name** says what the route keys do while the
+  selected actor has a route, and nothing about them otherwise.
 - **Gap: the line and squares are one color** (light blue), with the held
   square white. No pattern tells a held point from another for someone who
   cannot tell those apart; the announcement does.
