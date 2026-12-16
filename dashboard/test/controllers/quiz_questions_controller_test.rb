@@ -328,6 +328,54 @@ class QuizQuestionsControllerTest < ActionController::TestCase
     assert_equal @question.id, @quiz.placements.reload.sole.quiz_question_id
   end
 
+  describe '#update' do
+    context 'when the question is used in a published unit' do
+      let(:standard) {create(:standard)}
+      let(:unchanged_params) do
+        {
+          id: @question.id,
+          questionName: @question.name, questionTitle: 'What is 2 + 2?',
+          choices: [{id: 'a', text: '3'}, {id: 'b', text: '4'}, {id: 'c', text: '5'}], correctChoiceId: 'b'
+        }
+      end
+      let(:standards_params) do
+        {standards: [{frameworkShortcode: standard.framework.shortcode, shortcode: standard.shortcode}]}
+      end
+
+      before do
+        unit = create(:unit)
+        create(:single_unit_course, unit: unit, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.stable)
+        create(:script_level, script: unit, levels: [@quiz])
+      end
+
+      it 'changes standards alone in place' do
+        _ {put :update, params: unchanged_params.merge(standards_params)}.wont_change 'QuizQuestion.count'
+
+        _(response).must_be :successful?
+        _(JSON.parse(response.body)['id']).must_equal @question.id
+        _(@question.reload.standards.to_a).must_equal [standard]
+      end
+
+      it 'does not fork when the content is sent back unchanged' do
+        _ {put :update, params: unchanged_params}.wont_change 'QuizQuestion.count'
+
+        _(JSON.parse(response.body)['id']).must_equal @question.id
+      end
+
+      it 'forks when the content changes, giving the fork the new standards' do
+        params = unchanged_params.merge(standards_params, questionTitle: 'What is 2 + 3?')
+
+        _ {put :update, params: params}.must_differ 'QuizQuestion.count', 1
+
+        forked = QuizQuestion.find(JSON.parse(response.body)['id'])
+        _(forked.fork_parent).must_equal @question
+        _(forked.standards.to_a).must_equal [standard]
+        _(@question.reload.standards).must_be_empty
+        _(@question.content['question_title']).must_equal 'What is 2 + 2?'
+      end
+    end
+  end
+
   test "update forks when the client explicitly sends editMode: fork, even if not published" do
     assert_difference 'QuizQuestion.count', 1 do
       put :update, params: {
@@ -460,6 +508,33 @@ class QuizQuestionsControllerTest < ActionController::TestCase
 
     assert_response :success
     assert_equal [], @question.reload.standards
+  end
+
+  describe '#update' do
+    context 'when only the standards change' do
+      let(:standard) {create(:standard)}
+      let(:params) do
+        {
+          id: @question.id,
+          questionName: @question.name, questionTitle: 'Title',
+          choices: [{id: 'a', text: '1'}, {id: 'b', text: '2'}], correctChoiceId: 'a'
+        }
+      end
+
+      # Brings the content in line with params, so the next update changes only standards.
+      before {put :update, params: params}
+
+      it "rewrites the question's file" do
+        File.expects(:write).with(
+          Rails.root.join("config/quiz_questions/#{@question.key}.json"),
+          regexp_matches(/"shortcode": "#{standard.shortcode}"/)
+        )
+
+        put :update, params: params.merge(standards: [{frameworkShortcode: standard.framework.shortcode, shortcode: standard.shortcode}])
+
+        _(response).must_be :successful?
+      end
+    end
   end
 
   test "update edits the question in place when no quizLevelId is given" do

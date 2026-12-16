@@ -8,7 +8,7 @@
   "properties": {
     "require_edit_to_continue": "false",
     "encrypted": "false",
-    "long_instructions": "<div style=\"background-color: #D5EFFF; border-radius: 10px; padding: 16px 18px; margin: 16px 0;\">\r\n  <div style=\"font-size: 16px; color: #06338D; line-height: 1.6;\">\r\n    <strong>&#8505; Teacher context:</strong> this is the berry classifier widget from Lesson 9. Students use it together with the <a href=\"https://docs.google.com/document/d/1pKPWUtMn1pJg4rVCihWpw77FoOBzjFRiST8qgA-ylS4/edit?tab=t.0#heading=h.o3eqdgjuqhzb\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color: #1F1976; font-weight: bold;\">Berry Picking Activity Guide</a> to complete the activities. You can follow the guide yourself if you'd like.\r\n  </div>\r\n</div>\r\n\r\nYou're tuning a classifier to identify toxic berries. A ranger wants to make sure people don't accidentally eat toxic berries.\r\n\r\n**☑️ Do This:**\r\n- Find the threshold that maximizes the model's accuracy.\r\n- Find the threshold that maximizes the model's recall.\r\n- Find the threshold that maximizes the model's precision.\r\n- Find the best threshold for the model. Be ready to justify your choice.",
+    "long_instructions": "This is the berry classifier widget from Lesson 9. Students use it together with the <a href=\"https://docs.google.com/document/d/1pKPWUtMn1pJg4rVCihWpw77FoOBzjFRiST8qgA-ylS4/edit?tab=t.0#heading=h.o3eqdgjuqhzb\" target=\"_blank\" rel=\"noopener noreferrer\" style=\" font-weight: bold;\">Berry Picking Activity Guide</a> to complete the activities. You can follow the guide yourself if you'd like.\r\n\r\n---\r\n\r\nYou're tuning a classifier to identify toxic berries. A ranger wants to make sure people don't accidentally eat toxic berries.\r\n\r\n**☑️ Do This:**\r\n- Find the threshold that maximizes the model's accuracy.\r\n- Find the threshold that maximizes the model's recall.\r\n- Find the threshold that maximizes the model's precision.\r\n- Find the best threshold for the model. Be ready to justify your choice.",
     "offer_browser_tts": "false",
     "submittable": "false",
     "disable_edit_run_for_submission": "false",
@@ -210,6 +210,6 @@
     "showcase_view": "false",
     "hide_ai_tutor": "false"
   },
-  "audit_log": "[{\"changed_at\":\"2026-11-25T19:03:46.575+00:00\",\"changed\":[\"cloned from \\\"aif-y2-machine-learning-fundamentals-lesson9-level1-choice1-2026\\\"\"],\"cloned_from\":\"aif-y2-machine-learning-fundamentals-lesson9-level1-choice1-2026\"},{\"changed_at\":\"2026-11-25 19:13:43 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-11-25T19:03:46.575+00:00\",\"changed\":[\"cloned from \\\"aif-y2-machine-learning-fundamentals-lesson9-level1-choice1-2026\\\"\"],\"cloned_from\":\"aif-y2-machine-learning-fundamentals-lesson9-level1-choice1-2026\"},{\"changed_at\":\"2026-11-25 19:13:43 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"},{\"changed_at\":\"2026-12-15 16:26:26 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"}]"
 }]]></config>
 </Weblab2>

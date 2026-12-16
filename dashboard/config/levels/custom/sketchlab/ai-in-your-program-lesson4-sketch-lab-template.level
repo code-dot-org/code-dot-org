@@ -17,7 +17,7 @@
             "type": "shape",
             "data": {
               "shapeType": "diamond",
-              "label": "question (yes/no)",
+              "label": "Decision (yes/no)",
               "backgroundColor": "var(--sketchlab-bg-blue)"
             },
             "position": {
@@ -37,8 +37,8 @@
             "type": "shape",
             "data": {
               "shapeType": "rectangle",
-              "label": "action / description",
-              "backgroundColor": "var(--sketchlab-bg-green)"
+              "label": "Steps or Actions",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
             },
             "position": {
               "x": 2224.233925182957,
@@ -58,7 +58,7 @@
             "data": {
               "shapeType": "circle",
               "label": "Start / End",
-              "backgroundColor": "var(--sketchlab-bg-yellow)"
+              "backgroundColor": "var(--sketchlab-bg-green)"
             },
             "position": {
               "x": 2222.6643972848615,
@@ -140,7 +140,7 @@
             "data": {
               "shapeType": "circle",
               "label": "Start / End",
-              "backgroundColor": "var(--sketchlab-bg-yellow)"
+              "backgroundColor": "var(--sketchlab-bg-green)"
             },
             "position": {
               "x": 2443.62880179123,
@@ -159,8 +159,8 @@
             "type": "shape",
             "data": {
               "shapeType": "rectangle",
-              "label": "action / description",
-              "backgroundColor": "var(--sketchlab-bg-green)"
+              "label": "Steps or Actions",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
             },
             "position": {
               "x": 2445.733925182957,
@@ -179,8 +179,8 @@
             "type": "shape",
             "data": {
               "shapeType": "rectangle",
-              "label": "action / description",
-              "backgroundColor": "var(--sketchlab-bg-green)"
+              "label": "Steps or Actions",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
             },
             "position": {
               "x": 2667.233925182957,
@@ -199,8 +199,8 @@
             "type": "shape",
             "data": {
               "shapeType": "rectangle",
-              "label": "action / description",
-              "backgroundColor": "var(--sketchlab-bg-green)"
+              "label": "Steps or Actions",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
             },
             "position": {
               "x": 2223.7019381534183,
@@ -219,8 +219,8 @@
             "type": "shape",
             "data": {
               "shapeType": "rectangle",
-              "label": "action / description",
-              "backgroundColor": "var(--sketchlab-bg-green)"
+              "label": "Steps or Actions",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
             },
             "position": {
               "x": 2445.2019381534183,
@@ -239,7 +239,7 @@
             "type": "shape",
             "data": {
               "shapeType": "diamond",
-              "label": "question (yes/no)",
+              "label": "Decision (yes/no)",
               "backgroundColor": "var(--sketchlab-bg-blue)"
             },
             "position": {
@@ -259,7 +259,7 @@
             "type": "shape",
             "data": {
               "shapeType": "diamond",
-              "label": "question (yes/no)",
+              "label": "Decision (yes/no)",
               "backgroundColor": "var(--sketchlab-bg-blue)"
             },
             "position": {
@@ -279,7 +279,7 @@
             "type": "shape",
             "data": {
               "shapeType": "diamond",
-              "label": "question (yes/no)",
+              "label": "Decision (yes/no)",
               "backgroundColor": "var(--sketchlab-bg-blue)"
             },
             "position": {
@@ -299,7 +299,7 @@
             "type": "shape",
             "data": {
               "shapeType": "diamond",
-              "label": "question (yes/no)",
+              "label": "Decision (yes/no)",
               "backgroundColor": "var(--sketchlab-bg-blue)"
             },
             "position": {
@@ -359,8 +359,8 @@
             "type": "shape",
             "data": {
               "shapeType": "rectangle",
-              "label": "action / description",
-              "backgroundColor": "var(--sketchlab-bg-green)"
+              "label": "Steps or Actions",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
             },
             "position": {
               "x": 2666.7019381534183,
@@ -379,7 +379,7 @@
             "type": "shape",
             "data": {
               "shapeType": "diamond",
-              "label": "question (yes/no)",
+              "label": "Decision (yes/no)",
               "backgroundColor": "var(--sketchlab-bg-blue)"
             },
             "position": {
@@ -1149,14 +1149,14 @@
           }
         ],
         "viewport": {
-          "x": -221.95461139987094,
-          "y": -49.08801841839909,
-          "zoom": 0.5743491774985177
+          "x": -227.219876340699,
+          "y": -71.514317118789,
+          "zoom": 0.5743491774985178
         }
       }
     }
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-12-11 15:39:27 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 15:43:51 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:41:39 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:49:44 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:51:15 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:56:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:56:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:57:01 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-12-11 15:39:27 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 15:43:51 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:41:39 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:49:44 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:51:15 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:56:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:56:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:57:01 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 19:10:41 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
 }]]></config>
 </Sketchlab>

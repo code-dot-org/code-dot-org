@@ -16,7 +16,7 @@ describe('AddParentEmailModal', () => {
     return render(<AddParentEmailModal {...DEFAULT_PROPS} {...props} />);
   };
 
-  // The DSCO TextField renders its error/helper text inside the field's <label>,
+  // TextField renders its error/helper text inside the field's <label>,
   // so the accessible name is "<label> <error>" when an error is shown. Anchor
   // to the start of the label; also note the parent-email label is a prefix of
   // the confirmed-email label, so a plain substring match would be ambiguous.
