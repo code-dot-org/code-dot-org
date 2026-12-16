@@ -83,22 +83,25 @@ class SequelTest < Minitest::Test
   end
 
   PROXYSQL_URI = 'mysql://dashboard:not-a-secret@127.0.0.1:6033/dashboard_production'.freeze
+  PEGASUS_PROXYSQL_URI = 'mysql://dashboard:not-a-secret@127.0.0.1:6033/pegasus'.freeze
   RDS_PROXY_WRITER = 'rds-proxy-writer.example.com'.freeze
   DATABASE_WRITER = 'database-writer.example.com'.freeze
 
-  # Stub the settings `Cdo::Sequel.dashboard_writer_uri` composes from. `db_proxy_admin` stands in for ProxySQL being
-  # installed, which is what `Cdo::DatabaseProxy` reconciles the configured proxy against.
+  # Stub the settings the writer URIs compose from. `db_proxy_admin` stands in for ProxySQL being installed, which is
+  # what `Cdo::DatabaseProxy` reconciles the configured proxy against.
   def stub_endpoints(db_proxy:, execution_context: nil, proxysql_installed: false)
     CDO.stubs(:db_proxy).returns(db_proxy)
     CDO.stubs(:execution_context).returns(execution_context)
     CDO.stubs(:db_proxy_admin).returns(proxysql_installed ? 'mysql://admin:not-a-secret@127.0.0.1:6032/' : nil)
     CDO.stubs(:dashboard_db_writer).returns(PROXYSQL_URI)
+    CDO.stubs(:pegasus_db_writer).returns(PEGASUS_PROXYSQL_URI)
     CDO.stubs(:db_endpoint_proxy_writer).returns(RDS_PROXY_WRITER)
     CDO.stubs(:db_endpoint_proxy_writer_port).returns(3306)
     CDO.stubs(:db_endpoint_writer).returns(DATABASE_WRITER)
     CDO.stubs(:db_endpoint_writer_port).returns(3306)
     CDO.stubs(:db_credential_writer).returns({'username' => 'writer', 'password' => 'not-a-secret'})
     CDO.stubs(:dashboard_db_name).returns('dashboard_production')
+    CDO.stubs(:pegasus_db_name).returns('pegasus')
   end
 
   def test_dashboard_writer_uri_connects_through_proxysql
@@ -136,6 +139,22 @@ class SequelTest < Minitest::Test
       assert_equal '/dashboard_production', uri.path
       assert_equal 'writer', uri.user
     end
+  end
+
+  def test_pegasus_writer_uri_connects_through_proxysql
+    stub_endpoints(db_proxy: 'proxysql', proxysql_installed: true)
+    assert_equal PEGASUS_PROXYSQL_URI, Cdo::Sequel.pegasus_writer_uri
+  end
+
+  def test_pegasus_writer_uri_connects_through_rds_proxy_only_from_the_web_application
+    [[:web_application, RDS_PROXY_WRITER], [:active_job_worker, DATABASE_WRITER], [nil, DATABASE_WRITER]].
+      each do |context, host|
+        stub_endpoints(db_proxy: 'rdsproxy', execution_context: context)
+        uri = URI.parse(Cdo::Sequel.pegasus_writer_uri)
+        assert_equal host, uri.host, "#{context.inspect} connects to the wrong endpoint"
+        assert_equal '/pegasus', uri.path
+        assert_equal 'writer', uri.user
+      end
   end
 
   # Nitro v6 instances drop the server's replies on TCP flows idle for 350s.
