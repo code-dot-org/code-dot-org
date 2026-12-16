@@ -71,6 +71,7 @@ module ViewOptionsHelper
     :start_blocks,
     :toolbox_blocks,
     :edit_blocks,
+    :widget2_id,
     :is_editing_exemplar,
     :is_viewing_exemplar,
     :exemplar_sources,

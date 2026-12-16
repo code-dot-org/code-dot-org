@@ -1,10 +1,10 @@
 name 'computer-systems-preassessment-question14_v2_2026-dev'
 title 'Computer Systems and Devices Pre-Assessment: Question 14'
 
-right 'To collect feedback for improvements'
-wrong 'To make a product more expensive'
-wrong 'To reduce the number of users'
-wrong 'To keep technology secret'
+right 'It shows how real people use a product.'
+wrong 'It finds every bug in a product before it launches.'
+wrong 'It teaches users how to use each feature.'
+wrong 'It checks that the code runs fast.'
 
 allow_multiple_attempts true
 

@@ -2,14 +2,19 @@ require 'csv'
 
 class AilabDatasetsController < ApplicationController
   # Students load the files of a stored dataset, so `csv` and `metadata` need no sign-in.
-  before_action :authenticate_user!, only: [:new, :create, :edit]
-  before_action :require_levelbuilder_mode, only: [:new, :create, :edit]
-  authorize_resource class: false, only: [:new, :create, :edit]
-  before_action :require_stored_dataset, only: [:edit, :csv, :metadata]
+  before_action :authenticate_user!, except: [:csv, :metadata]
+  before_action :require_levelbuilder_mode, except: [:csv, :metadata]
+  authorize_resource class: false, except: [:csv, :metadata]
+  before_action :require_stored_dataset, only: [:edit, :destroy, :csv, :metadata]
 
   # The files go into the repository, so a very large upload is refused.
   MAX_CSV_BYTES = 5.megabytes
   MIN_ROW_COUNT = 2
+
+  # GET /ailab_datasets
+  def index
+    @datasets = AilabDatasets.stored_entries.map {|dataset| list_entry(dataset)}
+  end
 
   # GET /ailab_datasets/new
   def new
@@ -39,6 +44,18 @@ class AilabDatasetsController < ApplicationController
     render json: AilabDatasets.stored(params[:id])
   end
 
+  # DELETE /ailab_datasets/:id
+  def destroy
+    dataset = AilabDatasets.stored(params[:id])
+    blocker = deletion_blocker(dataset)
+    if blocker
+      redirect_to ailab_datasets_path, alert: "#{dataset['name']} was not deleted. #{blocker}"
+    else
+      AilabDatasets.delete(params[:id])
+      redirect_to ailab_datasets_path, notice: "#{dataset['name']} was deleted."
+    end
+  end
+
   # GET /ailab_datasets/:id/csv
   def csv
     send_dataset_file AilabDatasets.csv_file(params[:id]), 'text/csv'
@@ -47,6 +64,20 @@ class AilabDatasetsController < ApplicationController
   # GET /ailab_datasets/:id/metadata
   def metadata
     send_dataset_file AilabDatasets.metadata_file(params[:id]), 'application/json'
+  end
+
+  private def levels_naming(dataset_id)
+    @levels_by_dataset_id ||= Ailab.levels_by_dataset_id
+    @levels_by_dataset_id.fetch(dataset_id, [])
+  end
+
+  private def deletion_blocker(dataset)
+    'A level names this dataset. Remove it from that level first.' if levels_naming(dataset['id']).any?
+  end
+
+  private def list_entry(dataset)
+    levels = levels_naming(dataset['id']).map {|level| {'name' => level.name, 'editPath' => edit_level_path(level)}}
+    dataset.merge('levels' => levels, 'deletionBlocker' => deletion_blocker(dataset))
   end
 
   private def dataset_names
