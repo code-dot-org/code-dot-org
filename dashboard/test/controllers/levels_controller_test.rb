@@ -216,6 +216,21 @@ class LevelsControllerTest < ActionController::TestCase
     assert_equal exemplar_sources, javalab_level.exemplar_sources
   end
 
+  test "levelbuilder can update exemplar on a spritelab level" do
+    CDO.stubs(:properties_encryption_key).returns(STUB_ENCRYPTION_KEY)
+    exemplar_sources = {"source" => {"blocks" => {"languageVersion" => 0}}, "scenes" => []}
+    spritelab_level = create(:spritelab)
+    assert_nil spritelab_level.exemplar_sources
+
+    post :update_exemplar_code,
+      params: {id: spritelab_level.id},
+      body: {exemplar_sources: exemplar_sources}.to_json
+
+    assert_response :success
+    spritelab_level.reload
+    assert_equal exemplar_sources, spritelab_level.exemplar_sources
+  end
+
   test "teacher cannot update exemplar" do
     teacher = create(:teacher)
     sign_out(@levelbuilder)
