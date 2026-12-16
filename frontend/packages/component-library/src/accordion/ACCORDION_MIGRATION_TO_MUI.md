@@ -14,9 +14,10 @@ by hand in one stacked PR.
 
 Each item stops being a native `<details>`/`<summary>`. It becomes MUI's
 root, a summary `<button type="button" aria-expanded>`, and a collapse panel
-that keeps closed content mounted. The wrapper turns off three MUI behaviors
+that keeps closed content mounted. The wrapper turned off three MUI behaviors
 the legacy component lacks: the `<h3>` around the summary, `role="region"` on
-the panel, and the height animation. Each is deferred to a later PR.
+the panel, and the height animation. Each was deferred to a later PR;
+[Deferred changes](#deferred-changes) lists those still off.
 
 The target is what DSCO renders today, within 0.005 mismatch per story. Six
 legacy defects are fixed on purpose. Two of them change an open-state
@@ -330,7 +331,7 @@ Not fixed:
   the consumers' `<pre>`.
 - The focus ring needs `:has`. Every supported browser has it, and a ring on
   the summary would change the focused render.
-- Item `id` stays off the DOM. Ids land with the region row below, from
+- Item `id` stays off the DOM. Ids landed with the region in RE-233, from
   `useId`: item ids repeat across accordions on one page (the FAQ stories
   share `what-is-code-org`).
 - No open/close animation: kept, see Deferred changes.
@@ -346,12 +347,11 @@ Not fixed:
 
 ## Deferred changes
 
-The wrapper keeps these legacy behaviors through `slotProps`. Each row is
-one later PR, after lifecycle step 4 deletes the legacy source; it removes
-one slot prop from `Accordion.tsx` and deletes its row. The status row
-becomes **Migrated** when the table is empty. No UI-test file selects on
-this component, so none is at risk; the risk is page CSS and screen-reader
-output.
+Empty since RE-234: RE-232, RE-233 and RE-234 handed all three behaviors
+to MUI. The wrapper kept these legacy behaviors through `slotProps`; each
+row was one PR after lifecycle step 4, removing one slot prop from
+`Accordion.tsx` and its row. No UI-test file selects on this component;
+the risk was page CSS and screen-reader output.
 
 | Behavior | Legacy today | With MUI | UI tests at risk | After | Moves DOM | Ticket |
 | -------- | ------------ | -------- | ---------------- | ----- | --------- | ------ |
@@ -552,6 +552,9 @@ No UI test selected on the panel.
 Open/close animation handed to MUI (RE-234, step 5): the wrapper drops
 `slotProps.transition`, so each panel's `Collapse` animates its height for
 a time MUI computes from that height (`timeout: 'auto'`), and a closing
-panel stays visible until the animation ends. The `ExpandedLightAndDark`
+panel stays visible until the animation ends. MUI's `Collapse` ignores
+`prefers-reduced-motion`, so under `reduce` the wrapper passes
+`slotProps.transition.timeout: 0` and opens and closes at once, as the
+legacy `<details>` did. The `ExpandedLightAndDark`
 play waits for every panel to finish opening, and no UI test opens an
 accordion. The Deferred changes table is empty.

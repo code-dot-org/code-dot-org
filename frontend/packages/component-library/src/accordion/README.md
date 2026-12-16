@@ -21,20 +21,25 @@ The default export of `accordion` is `Accordion`, and that of
 
 Each summary `<button>` sits in MUI's `<h3>`, so every item is a heading
 in the page outline, named by its label. Place the accordion under an
-`<h2>`. MUI's `all: unset` keeps the global `h3` styles off it, but a
-page rule such as `.x h3` outranks that reset and reaches the item.
+`<h2>`. MUI's `all: unset` keeps a bare `h3` rule off it where MUI's
+styles are unlayered, as in apps/; a scoped rule such as `.x h3` still
+reaches the item. Under `enableCssLayer`, as in studio's layered mode,
+any unlayered `h3` rule wins over the reset.
 
 Each panel is MUI's `role="region"`, labelled by its summary through ids
 the wrapper generates, so an open item is a landmark named by its label.
 A closed panel is hidden and is no landmark. Keep labels unique on a
 page: two open items with one label are two landmarks of one name, which
-axe reports as `landmark-unique`.
+axe reports as `landmark-unique`. The generated ids are not a selector
+contract; find an item by its role and name.
 
 Each panel opens and closes with MUI's `Collapse` height animation, timed
 from the panel's height: about 240ms for a 100px panel. `aria-expanded`
-flips at once, but a closing panel stays visible until the animation
-ends. A test or screenshot taken right after a click must wait for the
-closed panel to be hidden, or for an open one's `.MuiCollapse-entered`.
+flips at once, but a closing panel stays visible and focusable until the
+animation ends. A test or screenshot taken right after a click must wait
+for the closed panel to be hidden, or for an open one's
+`.MuiCollapse-entered`. Under `prefers-reduced-motion: reduce` the
+wrapper opens and closes at once.
 
 `MuiAccordion` is not one of these wrappers: it names MUI's own part,
 imported as `import {Accordion as MuiAccordion} from '@mui/material'`.
@@ -71,11 +76,12 @@ import {
 </MuiAccordion>
 ```
 
-The bare one behaves as the wrapper does: the summary sits in MUI's
-`<h3>`, the panel is a `role="region"`, and it animates open and closed.
-MUI names the region only from the summary's `id` and `aria-controls`.
-The wrapper generates both; a bare one without them has an unnamed
-region. See
+Like the wrapper, the bare one puts the summary in MUI's `<h3>` and the
+panel in a `role="region"`, and animates open and closed; unlike the
+wrapper, it animates under `prefers-reduced-motion: reduce` too. MUI
+names the region only from the summary's `id` and `aria-controls`. The
+wrapper generates both; a bare one without them has an unnamed region.
+See
 [ACCORDION_MIGRATION_TO_MUI.md](ACCORDION_MIGRATION_TO_MUI.md) for the
 migration plan.
 

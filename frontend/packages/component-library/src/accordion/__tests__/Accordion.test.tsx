@@ -219,6 +219,44 @@ describe('Accordion Component', () => {
     }
   });
 
+  it('opens and closes at once under prefers-reduced-motion: reduce', async () => {
+    const clientHeight = vi
+      .spyOn(Element.prototype, 'clientHeight', 'get')
+      .mockReturnValue(100);
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    try {
+      render(<Accordion items={mockAccordionItems} />);
+      const summary = getSummary('First Accordion');
+      const content = screen.getByText('This is the first accordion content.');
+      const collapse = content.closest<HTMLElement>(
+        `.${collapseClasses.root}`,
+      )!;
+
+      fireEvent.click(summary);
+      expect(collapse.style.transitionDuration).toBe('0ms');
+      await waitFor(() =>
+        expect(collapse).toHaveClass(collapseClasses.entered),
+      );
+
+      fireEvent.click(summary);
+      expect(collapse.style.transitionDuration).toBe('0ms');
+      await waitFor(() => expect(content).not.toBeVisible());
+    } finally {
+      vi.unstubAllGlobals();
+      clientHeight.mockRestore();
+    }
+  });
+
   it('stops Tab once per item and skips links in closed content', async () => {
     const user = userEvent.setup();
     render(
@@ -361,8 +399,8 @@ describe('Accordion Component', () => {
   it('keeps ids unique across accordions that share item ids', () => {
     const {container} = render(
       <>
-        <Accordion id="first-root" items={mockAccordionItems} />
-        <Accordion id="second-root" items={mockAccordionItems} />
+        <Accordion id="root-a" items={mockAccordionItems} />
+        <Accordion id="root-b" items={mockAccordionItems} />
       </>,
     );
 
@@ -372,7 +410,7 @@ describe('Accordion Component', () => {
     expect(ids).toHaveLength(2 + 2 * 2 * mockAccordionItems.length);
     expect(new Set(ids).size).toBe(ids.length);
     mockAccordionItems.forEach(({id}) => {
-      expect(ids).not.toContain(id);
+      expect(ids.filter(domId => domId.includes(id))).toEqual([]);
     });
     screen.getAllByRole('button').forEach(summary => {
       const panel = document.getElementById(

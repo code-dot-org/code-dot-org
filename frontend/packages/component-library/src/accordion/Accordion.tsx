@@ -1,8 +1,10 @@
 import {
   Accordion as MuiAccordion,
   AccordionDetails,
+  AccordionProps as MuiAccordionProps,
   AccordionSummary,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import classNames from 'classnames';
 import {HTMLAttributes, ReactNode, useId} from 'react';
@@ -25,12 +27,18 @@ export type AccordionItem = {
 
 export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
   /** Items in order. All start closed; each opens and closes on its own, on click, Enter or Space,
-   *  and MUI animates its panel's height over a time that grows with the content. */
+   *  and MUI animates its panel's height over a time that grows with the content. Under
+   *  `prefers-reduced-motion: reduce` it opens and closes at once. */
   items: AccordionItem[];
   /** Class for the root `<div>`, applied after the module class. The root carries no MUI styles,
    *  so a consumer class meets only the 1rem column layout. */
   className?: string;
 }
+
+// MUI's Collapse ignores prefers-reduced-motion.
+const REDUCED_MOTION_SLOT_PROPS: MuiAccordionProps['slotProps'] = {
+  transition: {timeout: 0},
+};
 
 /**
  * ###  Status: ```Ready for dev```
@@ -38,8 +46,8 @@ export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
  * Design System: Accordion on MUI `Accordion`, one disclosure per item, with
  * the DSCO `items` API. Each summary sits in MUI's `<h3>`, so the accordion
  * belongs under an `<h2>`. Each open panel is a `region` landmark named by
- * its label. The look comes from the `MuiAccordion`,
- * `MuiAccordionSummary` and `MuiAccordionDetails` theme entries. `MuiAccordion`
+ * its label. The look comes from the `MuiAccordion`, `MuiAccordionSummary`
+ * and `MuiAccordionDetails` theme entries. `MuiAccordion`
  * names MUI's own part (`import {Accordion as MuiAccordion} from '@mui/material'`),
  * never this wrapper.
  */
@@ -49,6 +57,7 @@ const Accordion: React.FC<AccordionProps> = ({
   ...HTMLAttributes
 }) => {
   const idPrefix = useId();
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   return (
     <div
@@ -56,7 +65,10 @@ const Accordion: React.FC<AccordionProps> = ({
       {...HTMLAttributes}
     >
       {items.map(({id, label, content}, index) => (
-        <MuiAccordion key={id}>
+        <MuiAccordion
+          key={id}
+          slotProps={reduceMotion ? REDUCED_MOTION_SLOT_PROPS : undefined}
+        >
           <AccordionSummary
             // MUI names the panel's region only from these two props.
             id={`${idPrefix}-${index}-summary`}
