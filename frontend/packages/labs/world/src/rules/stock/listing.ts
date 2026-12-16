@@ -105,7 +105,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   surfaces: {
     name: 'Surfaces',
-    version: 'ab93c90e',
+    version: 'a3e49073',
     requires: ['motion', 'solid', 'collisions'],
   },
   turning: {

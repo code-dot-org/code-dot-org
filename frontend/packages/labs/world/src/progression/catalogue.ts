@@ -1605,6 +1605,9 @@ export const TILES: readonly Tile[] = [
       {kind: 'asset', id: 'conveyor'},
       {kind: 'asset', id: 'ice'},
       {kind: 'asset', id: 'sludge'},
+      // …and the Ice and Conveyor Belt made of them.
+      {kind: 'actor', id: 'ice'},
+      {kind: 'actor', id: 'conveyor'},
     ],
     check: {
       kind: 'outcome',

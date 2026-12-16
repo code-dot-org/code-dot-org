@@ -120,6 +120,10 @@ const conveys = rule
   .trait('Conveys')
   .describe('Is a belt that carries along whatever stands on it.');
 conveys.uses(CanCollide);
+conveys.expects(
+  rule.traitRef('Stands on Surfaces'),
+  'can walk on special floors',
+);
 /**
  * Units a second, signed: positive carries to the right.
  *
@@ -143,11 +147,19 @@ const slippery = rule
   .trait('Slippery')
   .describe('Is ice: whatever stands on it cannot stop or turn.');
 slippery.uses(CanCollide);
+slippery.expects(
+  rule.traitRef('Stands on Surfaces'),
+  'can walk on special floors',
+);
 
 const slows = rule
   .trait('Slows')
   .describe('Is sludge: whatever walks over it is slowed down.');
 slows.uses(CanCollide);
+slows.expects(
+  rule.traitRef('Stands on Surfaces'),
+  'can walk on special floors',
+);
 /**
  * The fraction of the walker's own speed that survives, per frame.
  *

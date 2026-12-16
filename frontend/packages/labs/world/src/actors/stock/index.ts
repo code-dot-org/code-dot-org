@@ -15,11 +15,13 @@ import type {ActorPurpose} from '../actorPurpose';
 
 import {buttonActor} from './button';
 import {COIN_ANIMATION, coinActor} from './coin';
+import {CONVEYOR_SPRITE, conveyorActor} from './conveyor';
 import {DOOR_SPRITE, doorActor} from './door';
 import {dropdownActor} from './dropdown';
 import {ENERGY_ORB_SPRITE, energyOrbActor} from './energyOrb';
 import {GROUND_SPRITE, groundActor} from './ground';
 import {healthBarActor} from './healthBar';
+import {ICE_SPRITE, iceActor} from './ice';
 import {imageActor} from './image';
 import {KEY_SPRITE, keyActor} from './key';
 import {labelActor} from './label';
@@ -418,6 +420,26 @@ export const STOCK_ACTORS: readonly StockActor[] = [
     requires: ['Climbing', 'Gravity'],
     sprites: [LADDER_SPRITE],
     contents: ladderActor,
+  },
+  {
+    id: 'ice',
+    for: 'game',
+    name: 'Ice',
+    description:
+      'Floor that holds things up and cannot be stopped or turned on: whatever walks on special floors keeps sliding after the key is let go.',
+    requires: ['Gravity', 'Solid', 'Surfaces'],
+    sprites: [ICE_SPRITE],
+    contents: iceActor,
+  },
+  {
+    id: 'conveyor',
+    for: 'game',
+    name: 'Conveyor Belt',
+    description:
+      'Floor that carries along whatever walks on special floors while it stands there. Set its belt speed negative and it runs the other way.',
+    requires: ['Gravity', 'Solid', 'Surfaces'],
+    sprites: [CONVEYOR_SPRITE],
+    contents: conveyorActor,
   },
   {
     id: 'ruby',
