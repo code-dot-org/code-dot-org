@@ -58,10 +58,10 @@ module Cdo
         @timeout = timeout
       end
 
-      # Named like the cluster's other instances, e.g. autoscale-prod-maintenance, so dashboards that match instance
+      # Named like the cluster's other instances, e.g. autoscale-prod-temp, so dashboards that match instance
       # ids by prefix include it.
       def temporary_instance_id
-        "#{cluster_id.delete_suffix('-cluster')}-maintenance"
+        "#{cluster_id.delete_suffix('-cluster')}-temp"
       end
 
       # Print the remaining steps and, unless dry_run, carry them out. Returns the steps.
