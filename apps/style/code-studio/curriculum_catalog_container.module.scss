@@ -2,6 +2,8 @@ $container-width: 309px;
 
 :global(#curriculum-catalog-container) {
   background-color: var(--background-neutral-secondary);
+  // The catalog and its filters are sized in em against 16px; studio's body is 13px.
+  font-size: 16px;
 }
 
 .catalogContentContainer {

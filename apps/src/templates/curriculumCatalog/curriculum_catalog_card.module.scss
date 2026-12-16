@@ -10,6 +10,8 @@ $container-width: 309px;
   background-color: var(--background-neutral-primary);
   border-radius: $border-radius;
   width: $container-width;
+  // The card's em sizes assume 16px, whatever the page's base.
+  font-size: 16px;
 
   img {
     height: 140px;
@@ -44,7 +46,11 @@ $container-width: 309px;
   }
 
   h4 {
+    margin-top: 0;
     margin-bottom: 0.75em;
+    font-size: 1.5em;
+    font-weight: 500;
+    line-height: 1.2;
     color: var(--text-neutral-primary);
 
     // Shows max two lines before truncating with ellipsis
