@@ -952,7 +952,7 @@ export default class SpriteLab2Engine extends SpriteLab {
       return !refusal;
     };
     const promptLayers = new PromptLayers();
-    // A prompt block does nothing when the AI is unavailable, as ask AI does.
+    // We only support the prompt blocks when AI is available.
     const promptCommand =
       method =>
       (...args) => {
