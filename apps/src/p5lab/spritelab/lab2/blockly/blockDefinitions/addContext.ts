@@ -9,7 +9,7 @@ const definition: BlockJson = {
   type: ADD_CONTEXT_BLOCK_TYPE,
   message0: 'add context %1 %2',
   args0: [
-    {type: 'field_input', name: 'LABEL', text: 'score'},
+    {type: 'field_input', name: 'LABEL'},
     {type: 'input_value', name: 'VALUE'},
   ],
   inputsInline: true,
