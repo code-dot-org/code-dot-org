@@ -267,7 +267,7 @@ affected.uses(CanMove);
 affected.uses(CanCollide);
 // Simple, with words, so a starter level's card and blocks say how fast it
 // falls without a number.
-const gravityScale = affected.number('gravity scale', 1, {
+export const gravityScale = affected.number('gravity scale', 1, {
   simple: true,
   words: {slow: 0.5, medium: 1, fast: 2},
 });

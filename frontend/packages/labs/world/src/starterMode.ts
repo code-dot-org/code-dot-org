@@ -482,6 +482,20 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'solid',
   },
   {
+    id: 'carries',
+    sentence: 'Carries what stands on it',
+    told: whom => `Carries ${whom}`,
+    question: 'Carries whom?',
+    about: 'A moving platform: what stands on it goes along with it.',
+    demo: 'carry',
+  },
+  {
+    id: 'rides',
+    sentence: 'Rides moving platforms',
+    about: 'It goes along with the moving platform it stands on.',
+    demo: 'carry',
+  },
+  {
     id: 'can-stack',
     sentence: 'Can stack',
     about: 'It rests on top of anything else that can stack.',

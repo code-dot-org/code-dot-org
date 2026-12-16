@@ -2518,6 +2518,57 @@ describe('Carrying', () => {
 
     expect(spot(rider).x).toBeCloseTo(160, 0);
   });
+
+  /** A falling platform with a rider on it, each with its own gravity scale. */
+  const drop = (platformScale: number) => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([
+        rule('rules/motion'),
+        rule('rules/collisions'),
+        rule('rules/solid'),
+        rule('rules/gravity'),
+        rule('rules/carry'),
+      ])
+      .instantiate();
+    const falls = of('rules/gravity', 'AffectedByGravityTrait');
+    const scale = of('rules/gravity', 'GravityScaleProperty');
+    const platform = new ActorBuilder({id: 'platform', name: 'platform'})
+      .useTraits([
+        of('rules/isSolid', 'SolidTrait'),
+        of('rules/gravity', 'ActsAsGroundTrait'),
+        of('rules/carry', 'CarriesTrait'),
+        falls,
+      ])
+      .set(scale, platformScale)
+      .set(PositionProperty, at(160, 200))
+      .instantiate('platform');
+    const rider = new ActorBuilder({id: 'rider', name: 'rider'})
+      .useTraits([falls, of('rules/carry', 'RidesTrait')])
+      .set(PositionProperty, at(160, 168))
+      .instantiate('rider');
+    world.addActor(platform);
+    world.addActor(rider);
+    run(world, 0.5);
+    return {
+      platform,
+      rider,
+      apart: () => spot(platform).y - spot(rider).y,
+    };
+  };
+
+  it('rides a platform that falls as fast as it does', () => {
+    const {platform, apart} = drop(1);
+
+    expect(spot(platform).y).toBeGreaterThan(220);
+    expect(apart()).toBeLessThan(33);
+  });
+
+  it('is left behind by a platform that falls faster than it does', () => {
+    const {platform, apart} = drop(2);
+
+    expect(spot(platform).y).toBeGreaterThan(220);
+    expect(apart()).toBeGreaterThan(40);
+  });
 });
 
 describe('Goals', () => {

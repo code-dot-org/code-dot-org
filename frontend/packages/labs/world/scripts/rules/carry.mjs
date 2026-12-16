@@ -9,16 +9,24 @@ import {
   filter,
   forEach,
   hasTrait,
+  lessThan,
   minus,
   moduleFor,
   moreThan,
+  n,
   not,
   note,
   thisActor,
   vector,
   when,
   yes,
+  times,
 } from './dsl.mjs';
+import {
+  AffectedByGravity,
+  directionOfGravity,
+  gravityScale,
+} from './gravity.mjs';
 
 const rule = defineRule({
   name: 'Carrying',
@@ -76,6 +84,9 @@ Give the platform **Carries** and the things that ride it **Rides**.`,
 // to copy, and a rider is already touching the thing by the time this runs.`,
 });
 rule.uses('Collisions');
+// For one question only: whether a falling platform drops away from a rider
+// that falls slower than it does.
+rule.uses('Gravity');
 
 // ── The platform ─────────────────────────────────────────────────────────────
 
@@ -150,6 +161,34 @@ rides.uses(CanCollide);
 
 const floor = rule.local('floor', 'Actor');
 
+/**
+ * A platform falling with a larger gravity scale than this rider's drops out
+ * from under it: the rider is left to fall at its own pace.
+ */
+const fallsAway = platform =>
+  both(
+    both(
+      hasTrait(platform, AffectedByGravity),
+      hasTrait(thisActor(), AffectedByGravity),
+    ),
+    both(
+      lessThan(gravityScale.of(thisActor()), gravityScale.of(platform)),
+      moreThan(
+        add(
+          times(
+            axisOf('x', movedBy.of(platform)),
+            axisOf('x', directionOfGravity.of()),
+          ),
+          times(
+            axisOf('y', movedBy.of(platform)),
+            axisOf('y', directionOfGravity.of()),
+          ),
+        ),
+        n(0),
+      ),
+    ),
+  );
+
 rides.step('ride along', 'adjust', [
   doc(
     'What am I standing on? Something I am touching, that carries, and whose middle is below mine. Collisions already worked out what I am touching, so this looks at those and not at everything.',
@@ -158,8 +197,11 @@ rides.step('ride along', 'adjust', [
     from: filter(floor, {
       from: contacts.of(thisActor()),
       where: both(
-        hasTrait(floor.get(), rule.traitRef('Carries')),
-        moreThan(position.y(floor.get()), position.y(thisActor())),
+        both(
+          hasTrait(floor.get(), rule.traitRef('Carries')),
+          moreThan(position.y(floor.get()), position.y(thisActor())),
+        ),
+        not(fallsAway(floor.get())),
       ),
     }),
     body: [
