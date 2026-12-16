@@ -41,6 +41,9 @@ export default function VersionUnitDropdowns({
     selectedCourseVersionObject?.units,
     'position'
   );
+  const selectableUnits = orderedUnits.filter(
+    unit => !unit.hide_within_course || unit.id === sectionCourse?.unitId
+  );
 
   const selectedUnitId = sectionCourse?.unitId
     ? sectionCourse.unitId
@@ -75,8 +78,8 @@ export default function VersionUnitDropdowns({
             />
           )}
         {sectionCourse?.versionId &&
-          orderedUnits &&
-          Object.entries(orderedUnits).length > 1 && (
+          orderedUnits.length > 1 &&
+          selectableUnits.length > 0 && (
             <span className={moduleStyles.unitDropdown}>
               <div className={moduleStyles.unitDropdownLabel}>
                 {i18n.startWithUnit()}
@@ -86,7 +89,7 @@ export default function VersionUnitDropdowns({
                 value={selectedUnitId}
                 onChange={onChangeUnit}
               >
-                {Object.values(orderedUnits).map(unit => (
+                {selectableUnits.map(unit => (
                   <option key={unit.id} value={unit.id}>
                     {unit.name}
                   </option>

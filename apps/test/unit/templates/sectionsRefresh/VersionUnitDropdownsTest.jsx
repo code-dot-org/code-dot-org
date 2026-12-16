@@ -79,4 +79,41 @@ describe('VersionUnitDropdowns', () => {
       textToSpeechEnabled: true,
     });
   });
+
+  it('hides hidden units unless they are already assigned', () => {
+    const courseOffering = {
+      course_versions: [
+        [
+          1,
+          {
+            id: 1,
+            units: {
+              10: {
+                id: 10,
+                name: 'Hidden unit',
+                position: 1,
+                hide_within_course: true,
+              },
+              20: {id: 20, name: 'Visible unit', position: 2},
+            },
+          },
+        ],
+      ],
+    };
+    const sectionCourse = {versionId: 1, unitId: 20};
+    const wrapper = setUpMount({courseOffering, sectionCourse});
+
+    expect(wrapper.find('option').map(option => option.text())).toEqual([
+      'Visible unit',
+      '',
+    ]);
+
+    wrapper.setProps({sectionCourse: {...sectionCourse, unitId: 10}});
+    expect(wrapper.find('select').prop('value')).toBe(10);
+    expect(wrapper.find('option').map(option => option.text())).toEqual([
+      'Hidden unit',
+      'Visible unit',
+      '',
+    ]);
+  });
 });

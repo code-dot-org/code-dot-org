@@ -139,12 +139,12 @@ function updateSectionCourse(updateCourse, course) {
 export function defaultUnitFields(courseVersion) {
   // Same order as the unit dropdown in VersionUnitDropdowns.
   const orderedUnits = _.orderBy(courseVersion?.units, 'position');
-  const firstUnit = orderedUnits[0];
+  const firstUnit = orderedUnits.find(unit => !unit.hide_within_course);
   // The unit dropdown is shown only for multi-unit courses.
   const isMultiUnit = orderedUnits.length > 1;
 
   return {
-    unitId: isMultiUnit ? firstUnit.id : null,
+    unitId: isMultiUnit ? firstUnit?.id ?? null : null,
     lessonExtrasAvailable: firstUnit?.lesson_extras_available,
     textToSpeechEnabled: firstUnit?.text_to_speech_enabled,
   };
