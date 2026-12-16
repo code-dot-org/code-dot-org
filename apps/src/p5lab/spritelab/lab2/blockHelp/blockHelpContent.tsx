@@ -107,6 +107,32 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
       'Try a personality, like **Talk like a pirate.** Put it before any ' +
       '**ask AI** blocks.',
   },
+  spritelab2_setPersona: {
+    title: 'Set persona',
+    summary: 'Gives the AI a character to answer as.',
+    body:
+      'Try **a grumpy wizard.** Setting it again replaces the character it ' +
+      'had before.',
+  },
+  spritelab2_addContext: {
+    title: 'Add context',
+    summary: 'Tells the AI a fact about your game, under a label you pick.',
+    body:
+      'Plug in a variable, such as the score, to tell it something that ' +
+      'changes while the game runs.',
+  },
+  spritelab2_setOutputFormat: {
+    title: 'Set output format',
+    summary: 'Tells the AI how to shape its answer.',
+    body: 'Try **one short sentence**, or **three words**.',
+  },
+  spritelab2_addConstraint: {
+    title: 'Add constraint',
+    summary: 'Adds a rule the AI has to follow.',
+    body:
+      'Every rule you add stays, so you can stack a few, like **Never ' +
+      'mention cats**.',
+  },
   spritelab2_playSound: {
     title: 'Play sound',
     animation: {src: animPlaySound, alt: 'The play sound block in action.'},

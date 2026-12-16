@@ -19,6 +19,7 @@ import {
   askAiRefusal,
   askAiText,
   AskAiError,
+  PromptLayers,
 } from './ai/text/askAi';
 import {SPRITELAB2_HELPER_CODE} from './blockly/blockDefinitions';
 import {burstBoxes} from './bursts';
@@ -950,12 +951,20 @@ export default class SpriteLab2Engine extends SpriteLab {
       }
       return !refusal;
     };
-    let systemPrompt = '';
-    library.commands.setSystemPrompt = promptText => {
-      if (canAskAi()) {
-        systemPrompt = String(promptText ?? '');
-      }
-    };
+    const promptLayers = new PromptLayers();
+    // A prompt block does nothing when the AI is unavailable, as ask AI does.
+    const promptCommand =
+      method =>
+      (...args) => {
+        if (canAskAi()) {
+          promptLayers[method](...args);
+        }
+      };
+    library.commands.setSystemPrompt = promptCommand('setSystemPrompt');
+    library.commands.setPersona = promptCommand('setPersona');
+    library.commands.addContext = promptCommand('addContext');
+    library.commands.setOutputFormat = promptCommand('setOutputFormat');
+    library.commands.addConstraint = promptCommand('addConstraint');
     const askAi = (variableName, setterCallback, request) => {
       if (pending.has(variableName) || !canAskAi()) {
         return;
@@ -992,7 +1001,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     };
     library.commands.askAI = (promptText, variableName, setterCallback) =>
       askAi(variableName, setterCallback, () =>
-        askAiText(String(promptText ?? ''), systemPrompt)
+        askAiText(String(promptText ?? ''), promptLayers.text)
       );
     library.commands.askAIWithChoices = (
       promptText,
@@ -1006,8 +1015,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       const choices = toChoices(choice1, choice2, choice3);
       askAi(variableName, setterCallback, () =>
         choices.length
-          ? askAiChoice(question, choices, systemPrompt)
-          : askAiText(question, systemPrompt)
+          ? askAiChoice(question, choices, promptLayers.text)
+          : askAiText(question, promptLayers.text)
       );
     };
     return library;
