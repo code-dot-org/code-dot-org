@@ -173,14 +173,16 @@ module ShareFiltering
 
     # Scenes inside `source` win over scenes beside it, as in the lab.
     inside_scenes = project['source']['scenes'] if project['source'].is_a?(Hash)
-    scenes = inside_scenes.is_a?(Array) ? inside_scenes : project['scenes']
+    inside = inside_scenes.is_a?(Array)
+    scenes = inside ? inside_scenes : project['scenes']
     scenes = scenes.is_a?(Array) ? scenes.select {|scene| scene.is_a?(Hash)} : []
     # A file with no scenes runs its top-level `source` as its one scene.
     scenes = [{'source' => project['source']}] if scenes.empty?
     texts = []
     scenes.each do |scene|
-      # Scenes saved inside `source` keep their program under `workspace`.
-      source = scene['workspace'].is_a?(Hash) ? scene['workspace'] : scene['source']
+      # The program the lab runs: a scene inside `source` keeps it under
+      # `workspace` when it has that key, any other scene under `source`.
+      source = inside && scene.key?('workspace') ? scene['workspace'] : scene['source']
       next unless source.is_a?(Hash)
       blocks = source['blocks'].is_a?(Hash) ? source['blocks']['blocks'] : nil
       blocks.each {|block| traverse_block(block, texts)} if blocks.is_a?(Array)

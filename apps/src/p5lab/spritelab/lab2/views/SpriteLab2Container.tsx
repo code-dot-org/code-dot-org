@@ -26,7 +26,7 @@ import {
 } from '../blockly/setup';
 import defaultSources from '../defaultSources.json';
 import {unpackSources} from '../packedWorld';
-import {fromSaved, isStudentEdit} from '../savedProject';
+import {fromSaved, isStudentEdit, updateSaved} from '../savedProject';
 import type {SpriteLab2LevelProperties, Sources} from '../types';
 
 import SpriteLab2View from './SpriteLab2View';
@@ -157,9 +157,7 @@ const SpriteLab2Container: React.FunctionComponent<
         return;
       }
       updateStoredSources(
-        typeof next === 'function'
-          ? prev => next(unpackSources(fromSaved(prev)))
-          : next,
+        typeof next === 'function' ? prev => updateSaved(prev, next) : next,
         forceSave
       );
     },

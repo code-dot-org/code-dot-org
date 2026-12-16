@@ -4,6 +4,7 @@
 
 import type {WorkspaceSerialization} from '@cdo/apps/blockly/types';
 
+import {unpackSources} from './packedWorld';
 import type {Scene, Sources} from './types';
 
 type SavedScene = Omit<Scene, 'source'> & {
@@ -46,6 +47,18 @@ export function fromSaved(saved: Sources): Sources {
     return saved;
   }
   return {...saved, source: NO_PROGRAM, scenes: toLabScenes(source.scenes)};
+}
+
+/** Runs `update` on the project in the lab's shape. When the update changes
+    nothing, returns the stored project rather than the converted copy, so
+    nothing is saved. */
+export function updateSaved(
+  saved: Sources,
+  update: (sources: Sources) => Sources
+): Sources {
+  const sources = unpackSources(fromSaved(saved));
+  const updated = update(sources);
+  return updated === sources ? saved : updated;
 }
 
 // Keys that are not considered student edits.

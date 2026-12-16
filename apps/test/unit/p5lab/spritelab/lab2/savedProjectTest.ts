@@ -2,6 +2,7 @@ import {WorkspaceSerialization} from '@cdo/apps/blockly/types';
 import {
   fromSaved,
   isStudentEdit,
+  updateSaved,
 } from '@cdo/apps/p5lab/spritelab/lab2/savedProject';
 import type {Scene, Sources} from '@cdo/apps/p5lab/spritelab/lab2/types';
 
@@ -59,6 +60,27 @@ describe('fromSaved', () => {
       })
     );
     expect(sources.scenes).toEqual(scenesOf());
+  });
+});
+
+describe('updateSaved', () => {
+  it('returns the stored project when an update returns what it was given', () => {
+    for (const stored of [
+      loaded({source: {scenes: savedScenesOf()}}),
+      loaded({source: program('whenRun'), scenes: scenesOf()}),
+    ]) {
+      expect(updateSaved(stored, sources => sources)).toBe(stored);
+    }
+  });
+
+  it('runs the update on the lab shape and returns its result', () => {
+    const stored = loaded({source: {scenes: savedScenesOf()}});
+    const next = updateSaved(stored, sources => ({
+      ...sources,
+      chosenBlocks: ['x'],
+    }));
+    expect(next.chosenBlocks).toEqual(['x']);
+    expect(next.scenes).toEqual(scenesOf());
   });
 });
 
