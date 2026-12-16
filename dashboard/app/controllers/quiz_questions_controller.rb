@@ -95,8 +95,9 @@ class QuizQuestionsController < ApplicationController
   # Content params follow the type param, or the question's own type if
   # none is given. Only choice types can switch, to each other.
   #
-  # editMode: 'fork' forces a fork explicitly; used_in_published_unit? and a type
-  # change also forces one. Placements are left alone.
+  # editMode: 'fork' and a type change force a fork. A question used in a
+  # published unit forks when its name, content or explanation changes; a
+  # change to its standards alone is made in place. Placements are left alone.
   # A type change deletes the original only if nothing references it yet.
   def update
     question = QuizQuestion.find(params[:id])
@@ -105,15 +106,17 @@ class QuizQuestionsController < ApplicationController
     if type_changed && !(question.is_a?(ChoiceQuestion) && target_class.include?(ChoiceQuestion))
       raise ArgumentError, "a #{question.type} can't become a #{target_class.name}"
     end
-    should_fork = type_changed || question.used_in_published_unit? || quiz_question_params[:editMode] == 'fork'
+    attributes = {
+      name: quiz_question_params[:questionName],
+      content: target_class.content_from_builder_params(quiz_question_params),
+      explanation: quiz_question_params[:explanation],
+    }
+    should_fork = type_changed || quiz_question_params[:editMode] == 'fork' ||
+      (question.used_in_published_unit? && attributes_change?(question, attributes))
     target = should_fork ? target_class.new(key: SecureRandom.uuid, fork_parent: question) : question
 
     ActiveRecord::Base.transaction(requires_new: true) do
-      target.update!(
-        name: quiz_question_params[:questionName],
-        content: target_class.content_from_builder_params(quiz_question_params),
-        explanation: quiz_question_params[:explanation]
-      )
+      target.update!(attributes)
 
       target.standards =
         if quiz_question_params.key?(:standards)
@@ -128,6 +131,13 @@ class QuizQuestionsController < ApplicationController
     render json: quiz_question_json(target)
   rescue StandardError => exception
     render status: :bad_request, json: {error: exception.message}
+  end
+
+  private def attributes_change?(question, attributes)
+    question.assign_attributes(attributes)
+    question.changed?
+  ensure
+    question.restore_attributes
   end
 
   # Resolves quizLevelId into its Quiz; raises RecordNotFound if missing.

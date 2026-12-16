@@ -106,11 +106,27 @@ describe('DatasetWizard', () => {
   it.each([
     ['too few rows', 'Pet,Legs\nRex,4', 'The CSV needs at least 2 rows'],
     ['too few columns', 'Pet\nRex\nTweety', 'The CSV needs at least 2 columns'],
+    [
+      'a repeated column name',
+      'Pet,Pet\nRex,Dog\nTweety,Bird',
+      'Each column in the CSV needs a different name',
+    ],
   ])('reports a CSV with %s', async (_, csv, error) => {
     renderWizard()(csv, 'bad.csv');
 
     expect(await screen.findByText(new RegExp(error))).toBeInTheDocument();
     expect(screen.queryByText('2. Dataset details')).not.toBeInTheDocument();
+  });
+
+  it('counts a row with missing trailing cells, as AI Lab does', async () => {
+    renderWizard()(
+      'Pet,Legs,Color\nRex,4,Brown\nTweety,2\nNemo,0,Orange',
+      'pets.csv'
+    );
+
+    expect(
+      await screen.findByText('This CSV has 3 rows and 3 columns.')
+    ).toBeInTheDocument();
   });
 
   it('refuses a CSV over the size limit without reading it', async () => {

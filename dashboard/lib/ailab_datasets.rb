@@ -63,6 +63,14 @@ module AilabDatasets
     end
   end
 
+  def self.delete(id)
+    with_lock do
+      # The manifest goes first, because reading an entry whose files are gone raises.
+      write_manifest(fresh_manifest_entries.reject {|entry| entry['id'] == id})
+      FileUtils.rm_f([csv_file(id), metadata_file(id)])
+    end
+  end
+
   def self.reset_cache!
     @cache.clear
   end

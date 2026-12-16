@@ -30670,6 +30670,22 @@ en:
               name: Lesson 9
             lesson-10:
               name: Lesson 10
+            lesson-11:
+              name: Lesson 11
+            lesson-12:
+              name: Lesson 12
+            lesson-13:
+              name: Lesson 13
+            lesson-14:
+              name: Lesson 14
+            lesson-15:
+              name: Lesson 15
+            lesson-16:
+              name: Lesson 16
+            lesson-17:
+              name: Lesson 17
+            lesson-18:
+              name: Lesson 18
           lesson_groups: {}
           name: csp-unit3-dev-27-28
           title: Unit 3 - Developing with Abstraction Using Lists and Procedures
