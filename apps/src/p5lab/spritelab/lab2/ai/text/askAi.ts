@@ -31,8 +31,6 @@ const ASK_AI_CHOICE_METRIC = 'spritelab-lab2.ask_ai_choice';
 
 export const ASK_AI_TIMEOUT_MS = 15000;
 
-const MAX_PROMPT_CHARACTERS = 1000;
-
 // The say bubble limits to 150 characters, which is the most common
 // place to put the answer.
 const MAX_ANSWER_CHARACTERS = 150;
@@ -166,10 +164,6 @@ function aichatContext() {
     scriptId: state.progress.scriptId ?? null,
     channelId: Lab2Registry.getInstance().getProjectManager()?.getChannelId(),
   };
-}
-
-function clipPrompt(text: string): string {
-  return text.slice(0, MAX_PROMPT_CHARACTERS);
 }
 
 const systemPromptVerdicts = new Map<string, boolean>();
@@ -310,13 +304,11 @@ async function ask({
 }
 
 export function askAiText(prompt: string, systemPrompt = ''): Promise<string> {
-  const question = clipPrompt(prompt);
-  const studentSystemPrompt = clipPrompt(systemPrompt);
   return ask({
     metric: ASK_AI_METRIC,
-    question,
-    systemPrompt: studentSystemPrompt,
-    generate: () => requestAnswer(question, studentSystemPrompt),
+    question: prompt,
+    systemPrompt,
+    generate: () => requestAnswer(prompt, systemPrompt),
     judgeAnswer: true,
   });
 }
@@ -330,18 +322,15 @@ export function askAiChoice(
   if (options.length === 1) {
     return Promise.resolve(options[0]);
   }
-  const numbered = options.map(
-    (option, i) => `${i + 1}. ${option.slice(0, MAX_ANSWER_CHARACTERS)}`
-  );
-  const question =
-    `Question: ${clipPrompt(prompt)}\n` +
-    `Answer choices:\n${numbered.join('\n')}`;
-  const studentSystemPrompt = clipPrompt(systemPrompt);
+  const numbered = options.map((option, i) => `${i + 1}. ${option}`);
+  const question = `Question: ${prompt}\nAnswer choices:\n${numbered.join(
+    '\n'
+  )}`;
   return ask({
     metric: ASK_AI_CHOICE_METRIC,
     question,
-    systemPrompt: studentSystemPrompt,
-    generate: () => requestChoice(question, options, studentSystemPrompt),
+    systemPrompt,
+    generate: () => requestChoice(question, options, systemPrompt),
     judgeAnswer: false,
   });
 }

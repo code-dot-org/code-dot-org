@@ -152,11 +152,6 @@ describe('askAiText', () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
-  it('truncates a very long question', async () => {
-    await askAiText('x'.repeat(5000));
-    expect(generateText.mock.calls[0][0].prompt).toHaveLength(1000);
-  });
-
   it("uses the lab's system prompt alone when the student set none", async () => {
     await askAiText('hello');
     expect(generateText.mock.calls[0][0].system).toBe(SYSTEM_PROMPT);
@@ -197,13 +192,6 @@ describe('askAiText', () => {
       expect.any(String),
       1,
       {result: 'system_prompt_flagged'}
-    );
-  });
-
-  it('truncates a very long system prompt', async () => {
-    await askAiText('hello', 'x'.repeat(5000));
-    expect(generateText.mock.calls[0][0].system).toBe(
-      buildSystemPrompt('x'.repeat(1000))
     );
   });
 });
@@ -267,26 +255,6 @@ describe('askAiChoice', () => {
       'spritelab-lab2.ask_ai_choice',
       1,
       {result: 'error'}
-    );
-  });
-
-  it('caps what the model sees, but answers with the full choice', async () => {
-    const long = 'y'.repeat(500);
-    generateText.mockResolvedValue({output: {answer: '1'}});
-    await expect(askAiChoice('x'.repeat(5000), [long, 'no'])).resolves.toBe(
-      long
-    );
-    expect(generateText.mock.calls[0][0].prompt).toBe(
-      `Question: ${'x'.repeat(1000)}\n` +
-        `Answer choices:\n1. ${'y'.repeat(150)}\n2. no`
-    );
-  });
-
-  it('tells apart long choices that start the same', async () => {
-    const first = `${'y'.repeat(150)} first`;
-    const second = `${'y'.repeat(150)} second`;
-    await expect(askAiChoice('pick one', [first, second])).resolves.toBe(
-      second
     );
   });
 
