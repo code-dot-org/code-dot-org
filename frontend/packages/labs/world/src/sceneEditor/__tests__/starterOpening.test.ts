@@ -99,20 +99,28 @@ describe('a first scene', () => {
 });
 
 describe('the camera of a game the opening makes', () => {
-  it.each(GAME_KINDS)('follows the hero in a %s game', kind => {
-    const made = withOpening(EMPTY, kind, SCENE);
-    const camera = {
-      kind: 'camera' as const,
-      path: MAIN_SCREEN_PATH,
-      name: 'Camera',
-    };
-    const follows = starterVerbsFor(made, camera).find(
-      verb => verb.id === 'camera-follows',
-    );
+  it.each(GAME_KINDS)(
+    'follows the hero, inside the scene, in a %s game',
+    kind => {
+      const made = withOpening(EMPTY, kind, SCENE);
+      const camera = {
+        kind: 'camera' as const,
+        path: MAIN_SCREEN_PATH,
+        name: 'Camera',
+      };
+      const follows = starterVerbsFor(made, camera).find(
+        verb => verb.id === 'camera-follows',
+      );
 
-    expect(follows?.has).toBe(true);
-    expect(cameraAt(made, camera)?.values).toContainEqual(
-      expect.objectContaining({value: refAt(made, OPENING_HERO.path)}),
-    );
-  });
+      expect(follows?.has).toBe(true);
+      expect(
+        starterVerbsFor(made, camera).find(
+          verb => verb.id === 'camera-confined',
+        )?.has,
+      ).toBe(true);
+      expect(cameraAt(made, camera)?.values).toContainEqual(
+        expect.objectContaining({value: refAt(made, OPENING_HERO.path)}),
+      );
+    },
+  );
 });

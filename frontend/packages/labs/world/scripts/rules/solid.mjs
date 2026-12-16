@@ -191,14 +191,26 @@ const overlapsNow = (which, body, solid) =>
     n(0),
   );
 
-/** …and going by where it was before it moved this frame. */
+/**
+ * Where a solid was before this frame's moving: a solid that also moves,
+ * such as a falling crate, has moved since, and a body it fell onto did not
+ * come in from the side.
+ */
+const solidWas = (which, solid) =>
+  pick(
+    hasTrait(solid.get(), CanMove),
+    which === 'x'
+      ? positionBefore.x(solid.get())
+      : positionBefore.y(solid.get()),
+    position.axis(which, solid.get()),
+  );
+
+/** …and going by where both were before they moved this frame. */
 const overlappedBefore = (which, solid) =>
   moreThan(
     minus(
       axisOf(which, reach.get()),
-      absolute(
-        minus(axisOf(which, was.get()), position.axis(which, solid.get())),
-      ),
+      absolute(minus(axisOf(which, was.get()), solidWas(which, solid))),
     ),
     n(0),
   );
@@ -258,7 +270,12 @@ const pushOutSideways = rule.block({
     ),
     when([
       [
-        both(overlapsNow('x', body, solid), overlappedBefore('y', solid)),
+        both(
+          both(overlapsNow('x', body, solid), overlappedBefore('y', solid)),
+          // Already across it, it did not come in from the side: what rests
+          // in a column sinks into the one below by a little every frame.
+          not(overlappedBefore('x', solid)),
+        ),
         [
           ...sayBumped(body, solid),
           note('Put it back against the face it came in through, and stop it.'),

@@ -211,6 +211,7 @@ export function withOpening(
   }
   // Seen once the scene is bigger than the view, or the camera zooms in.
   next = withStarterVerb(next, CAMERA, 'camera-follows', OPENING_HERO.path);
+  next = withStarterVerb(next, CAMERA, 'camera-confined');
   return withGameKind(next, kind);
 }
 

@@ -145,7 +145,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   solid: {
     name: 'Solid Bodies',
-    version: '1e502d00',
+    version: '102b7696',
     requires: ['motion', 'collisions', 'isSolid'],
   },
   wrap: {
