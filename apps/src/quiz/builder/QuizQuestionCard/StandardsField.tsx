@@ -131,7 +131,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
   } else if (query && results.length === 0) {
     message = 'No results';
   } else if (!query && standards.length === 0) {
-    message = 'Search by ID or description to find standards.';
+    message = 'Search by shortcode or description to find standards.';
   }
   const status =
     message ??
@@ -148,7 +148,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
           ref={searchRef}
           type="search"
           className={styles.search}
-          placeholder="Search by ID or description"
+          placeholder="Search by shortcode or description"
           aria-label="Search standards"
           value={search}
           onChange={e => setSearch(e.target.value)}
