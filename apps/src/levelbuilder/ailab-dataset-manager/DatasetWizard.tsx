@@ -1,0 +1,287 @@
+import Alert from '@code-dot-org/component-library/alert';
+import {Button, Typography} from '@mui/material';
+import React, {useEffect, useRef, useState} from 'react';
+
+import {
+  type CsvResult,
+  type DataRow,
+  type DatasetError,
+  MIN_CSV_COLUMNS,
+  MIN_CSV_ROWS,
+  parseCsvFile,
+} from '@cdo/apps/ailab/engine';
+
+import ColumnFields from './ColumnFields';
+import {type CsvTable, readCsvTable} from './csvTable';
+import {fetchSavedDataset} from './datasetApi';
+import DatasetDetailsFields, {
+  type ExistingDataset,
+} from './DatasetDetailsFields';
+import {
+  type DatasetDraft,
+  draftFromCsv,
+  draftFromSaved,
+  type SavedDataset,
+  withRows,
+} from './datasetDraft';
+import MetadataPreview from './MetadataPreview';
+import SaveDataset from './SaveDataset';
+
+import styles from './dataset-wizard.module.scss';
+
+interface DatasetWizardProps {
+  existingDatasets: ExistingDataset[];
+  maxCsvBytes: number;
+  savedDataset?: SavedDataset;
+  isBundled?: boolean;
+  legacyLevelNames?: string[];
+}
+
+interface Upload {
+  file: File;
+  table: CsvTable;
+  rows: DataRow[];
+  removedRowsCount: number;
+  draft: DatasetDraft;
+}
+
+type CsvReadError = DatasetError | 'duplicateColumns';
+
+const PARSE_ERRORS: Record<CsvReadError, string> = {
+  tooFewRows: `The CSV needs at least ${MIN_CSV_ROWS} rows with no empty cells.`,
+  tooFewColumns: `The CSV needs at least ${MIN_CSV_COLUMNS} columns.`,
+  duplicateColumns: 'Each column in the CSV needs a different name.',
+  loadFailed: 'The wizard could not read this file.',
+};
+
+const BYTES_PER_MB = 2 ** 20;
+
+const rowsText = (count: number) => (count === 1 ? '1 row' : `${count} rows`);
+
+type CsvRead =
+  | (Extract<CsvResult, {ok: true}> & {table: CsvTable})
+  | {ok: false; reason: CsvReadError};
+
+async function readCsv(file: File): Promise<CsvRead> {
+  const [table, csv] = await Promise.all([
+    readCsvTable(file),
+    parseCsvFile(file),
+  ]);
+  if (!table) {
+    return {ok: false, reason: 'loadFailed'};
+  }
+  if (new Set(table.columns).size < table.columns.length) {
+    return {ok: false, reason: 'duplicateColumns'};
+  }
+  return csv.ok ? {...csv, table} : csv;
+}
+
+async function readSavedDataset(dataset: SavedDataset): Promise<Upload> {
+  const {file, metadata} = await fetchSavedDataset(dataset);
+  const csv = await readCsv(file);
+  if (!csv.ok) {
+    throw new Error(csv.reason);
+  }
+  return {
+    file,
+    table: csv.table,
+    rows: csv.rows,
+    removedRowsCount: csv.removedRowsCount,
+    draft: draftFromSaved(dataset, metadata, csv.rows),
+  };
+}
+
+const WizardSection: React.FunctionComponent<{
+  title: string;
+  children: React.ReactNode;
+}> = ({title, children}) => (
+  <section className={styles.section}>
+    <Typography component="h2" variant="h5">
+      {title}
+    </Typography>
+    {children}
+  </section>
+);
+
+const DatasetWizard: React.FunctionComponent<DatasetWizardProps> = ({
+  existingDatasets,
+  maxCsvBytes,
+  savedDataset,
+  isBundled = false,
+  legacyLevelNames = [],
+}) => {
+  const [datasets, setDatasets] = useState(existingDatasets);
+  const [upload, setUpload] = useState<Upload>();
+  const [uploadError, setUploadError] = useState<string>();
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [savingMakesCopy, setSavingMakesCopy] = useState(isBundled);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (savedDataset) {
+      readSavedDataset(savedDataset).then(setUpload, () => setLoadFailed(true));
+    }
+  }, [savedDataset]);
+
+  const readFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files![0];
+    // Lets the same file be chosen again after it changes on disk.
+    event.target.value = '';
+    if (file.size > maxCsvBytes) {
+      setUploadError(
+        `The CSV must be ${maxCsvBytes / BYTES_PER_MB} MB or less.`
+      );
+      return;
+    }
+    const csv = await readCsv(file);
+    if (!csv.ok) {
+      setUploadError(PARSE_ERRORS[csv.reason]);
+      return;
+    }
+    setUploadError(undefined);
+    setUpload(current => ({
+      file,
+      table: csv.table,
+      rows: csv.rows,
+      removedRowsCount: csv.removedRowsCount,
+      draft: savedDataset
+        ? withRows(current!.draft, csv.rows)
+        : draftFromCsv(file.name, csv.rows),
+    }));
+  };
+
+  const setDraft = (draft: DatasetDraft) => setUpload({...upload!, draft});
+
+  const addSavedDataset = ({id, name}: DatasetDraft) => {
+    setDatasets(known => [
+      ...known.filter(dataset => dataset.id !== id),
+      {id, name: name.trim()},
+    ]);
+    setSavingMakesCopy(false);
+  };
+  const otherDatasets = datasets.filter(({id}) => id !== savedDataset?.id);
+  const isOpeningSavedDataset = !!savedDataset && !upload;
+  const saveEffect = savingMakesCopy
+    ? 'Saving makes a saved copy of this bundled dataset, which lab2 levels use in its place.'
+    : 'Saving replaces the files of this dataset.';
+
+  return (
+    <div className={styles.wizard}>
+      <header className={styles.header}>
+        <Typography component="h1" variant="h3">
+          {savedDataset ? `Edit ${savedDataset.name}` : 'AI Lab dataset wizard'}
+        </Typography>
+        <Typography variant="body2">
+          {savedDataset
+            ? `Change the values or upload a corrected CSV, then save. ${saveEffect}`
+            : 'Upload a CSV. The wizard fills in what it can work out from the file. Check and change the values, then save the dataset.'}
+        </Typography>
+        {legacyLevelNames.length > 0 && (
+          <Alert
+            type="warning"
+            size="s"
+            isImmediateImportance={false}
+            text={`Legacy levels keep the bundled version of this dataset: ${legacyLevelNames.join(
+              ', '
+            )}.`}
+            className={styles.alert}
+          />
+        )}
+      </header>
+
+      <WizardSection title="1. Upload a CSV">
+        {isOpeningSavedDataset &&
+          (loadFailed ? (
+            <Alert
+              type="danger"
+              size="s"
+              text="The wizard could not load this dataset. Reload the page to try again."
+              className={styles.alert}
+            />
+          ) : (
+            <Typography variant="body3">Loading the dataset...</Typography>
+          ))}
+        {!isOpeningSavedDataset && (
+          <div className={styles.upload}>
+            <Button
+              variant="outlined"
+              color="secondary"
+              onClick={() => fileInputRef.current!.click()}
+            >
+              {upload ? 'Upload a different CSV' : 'Upload a CSV'}
+            </Button>
+            {upload && (
+              <Typography variant="body3">
+                {upload.file.name}.{' '}
+                {savedDataset
+                  ? 'A new upload keeps the details, and the settings of the columns it still has.'
+                  : 'A new upload replaces all values in the form.'}
+              </Typography>
+            )}
+            <input
+              ref={fileInputRef}
+              className={styles.fileInput}
+              type="file"
+              accept=".csv,text/csv"
+              onChange={readFile}
+            />
+          </div>
+        )}
+        {uploadError && (
+          <Alert
+            type="danger"
+            size="s"
+            text={
+              upload
+                ? `${uploadError} The form still shows ${upload.file.name}.`
+                : uploadError
+            }
+            className={styles.alert}
+          />
+        )}
+        {upload && upload.removedRowsCount > 0 && (
+          <Alert
+            type="warning"
+            size="s"
+            isImmediateImportance={false}
+            text={`AI Lab drops ${rowsText(
+              upload.removedRowsCount
+            )} with empty cells. The row count leaves them out.`}
+            className={styles.alert}
+          />
+        )}
+      </WizardSection>
+
+      {upload && (
+        <>
+          <WizardSection title="2. Dataset details">
+            <DatasetDetailsFields
+              draft={upload.draft}
+              rows={upload.rows}
+              existingDatasets={otherDatasets}
+              isIdLocked={!!savedDataset}
+              onChange={setDraft}
+            />
+          </WizardSection>
+          <WizardSection title="3. Columns">
+            <ColumnFields
+              draft={upload.draft}
+              rows={upload.rows}
+              onChange={setDraft}
+            />
+          </WizardSection>
+          <WizardSection title="4. Review and save">
+            <MetadataPreview draft={upload.draft} />
+            <SaveDataset
+              csv={upload.file}
+              draft={upload.draft}
+              onSaved={addSavedDataset}
+            />
+          </WizardSection>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default DatasetWizard;

@@ -1,0 +1,10 @@
+name 'ai-in-your-program-lesson4-sketch-lab-choice'
+display_name 'Flowchart a Scenario'
+description 'Choose one of the scenarios below. In Sketch Lab, you and your partner will design a flowchart that represents that scenario as accurately as possible.'
+
+sublevels
+level 'ai-in-your-program-lesson4-sketch-lab-1'
+level 'ai-in-your-program-lesson4-sketch-lab-2'
+level 'ai-in-your-program-lesson4-sketch-lab-3'
+
+uses_lab2

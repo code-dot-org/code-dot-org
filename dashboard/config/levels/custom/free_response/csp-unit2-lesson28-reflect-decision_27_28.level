@@ -1,0 +1,26 @@
+<FreeResponse>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 52,
+  "created_at": "2026-12-02T07:25:15.000Z",
+  "level_num": "custom",
+  "user_id": 16889,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "> What is one design decision you made while planning or building your Recommender, and why did you make it?",
+    "stay_on_level_after_submit": "false",
+    "submittable": "false",
+    "allow_multiple_attempts": "true",
+    "allow_user_uploads": "false",
+    "peer_reviewable": "false",
+    "optional": "false",
+    "skip_dialog": true,
+    "skip_sound": true,
+    "placeholder": "Type your response here",
+    "encrypted_solution": "R069iPonRucdGqApY/lyR+DJBsI8SqyXtBO6Dg5avaFZKL6XBLa7znggdbmR\n6ZaogKx69fQLwaNo3QCULNOCxAWXPGk1++7TXVvk7I2eUWOvhyynJXs22FYC\nHsylEpswtMAit+5RpVjrX5BbFmYA3r6MEX1akB484cx5kf6lgh2AfTUpq2DH\n4DZMW/H8+OQRBuL/jSk+y+filnPh1RfaRj4woMzGxayHRReQH5WxL59ipGuB\nXXNF+0TzT4zOrEnu\n"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-02T07:25:15.753+00:00\",\"changed\":[\"cloned from \\\"ai-generated-design-lesson13-level7a-reflection_2026\\\"\"],\"cloned_from\":\"ai-generated-design-lesson13-level7a-reflection_2026\"},{\"changed_at\":\"2026-12-02 07:26:02 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-02 07:30:40 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+</FreeResponse>

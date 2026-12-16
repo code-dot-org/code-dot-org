@@ -1,0 +1,83 @@
+name 'pl-aif-y2-u3-3-l1-course-overview'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Unit 3 Curriculum Overview
+
+Unit 3: Working with Data introduces students to the work that sits behind every AI system: asking a question, collecting and preparing data, analyzing it in Python, and communicating what the data shows. It builds on the data ideas students met in Unit 2.
+
+They learn to organize data in tables and CSV files, read it with Python, summarize categorical and numerical data, build clear and honest visualizations, collect and clean their own data, and complete two projects.
+
+<div style="background: #FFFFFF; border: 1px solid #E4E2F8; padding: 20px; border-radius: 10px; line-height: 1.6; max-width: 800px; margin: 20px auto;">
+  <h2>Students will:</h2>
+  <ul style="list-style-type: disc; padding-left: 20px; font-size: 16px;">
+    <li>Describe the data analysis process and use it to turn a question into an answer backed by data.</li><br>
+    <li>Organize data in tables and CSV files, and write Python programs that read them.</li><br>
+    <li>Analyze categorical data with frequency distributions and anomaly detection, and numerical data with mean, range, and standard deviation.</li><br>
+    <li>Create matplotlib visualizations that are clear, accessible, and honest, and evaluate whether a data story is misleading.</li><br>
+    <li>Plan data collection that avoids bias and respects privacy, clean messy data, then apply it all in two projects: analyzing a dataset and answering a research question of their own.</li>
+  </ul>
+</div>
+
+---
+
+## Unit Calendar
+
+Take a quick look at the lessons included in this unit using the calendar below. This unit spans 3 weeks of 45-minute class periods, with two project lessons that run across multiple days.
+
+<div role="table" aria-label="Unit 3 lesson calendar across 3 weeks" style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 860px; margin: 0 auto; border-radius: 10px; overflow: hidden; border: 1.5px solid #ACA8EA;">
+
+  <!-- Week 1 -->
+  <div role="row" style="display: flex; align-items: stretch; border-bottom: 2px solid #fff;">
+    <div role="rowheader" style="background: #4C42CF; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; min-width: 72px; padding: 16px 10px; text-align: center;">Week 1</div>
+    <div style="display: flex; flex: 1; flex-wrap: wrap; background: #E4E2F8; gap: 6px; padding: 10px;">
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 1</span>What is Data Analysis?</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 2</span>Exploring Structured Data</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 3</span>Working with Data Files</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 4</span>Analyzing Categorical Data</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 5</span>Analyzing Numerical Data</div>
+    </div>
+  </div>
+
+  <!-- Week 2 -->
+  <div role="row" style="display: flex; align-items: stretch; border-bottom: 2px solid #fff;">
+    <div role="rowheader" style="background: #4C42CF; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; min-width: 72px; padding: 16px 10px; text-align: center;">Week 2</div>
+    <div style="display: flex; flex: 1; flex-wrap: wrap; background: #E4E2F8; gap: 6px; padding: 10px;">
+      <div role="cell" style="background: #fff; border: 2px solid #4C42CF; border-radius: 6px; padding: 10px; flex: 2 1 260px; min-width: 240px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4; font-weight: 600;">
+        <span style="display:block; font-size:16px; font-weight:700; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 6 &middot; Spans 2 class periods</span>Analyze a Dataset Project</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 7</span>Visualizing Data (Part 1)</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 8</span>Visualizing Data (Part 2)</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 9</span>Telling Stories with Data</div>
+    </div>
+  </div>
+
+  <!-- Week 3 -->
+  <div role="row" style="display: flex; align-items: stretch;">
+    <div role="rowheader" style="background: #4C42CF; color: #fff; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; min-width: 72px; padding: 16px 10px; text-align: center;">Week 3</div>
+    <div style="display: flex; flex: 1; flex-wrap: wrap; background: #E4E2F8; gap: 6px; padding: 10px;">
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 10</span>Collecting Data</div>
+      <div role="cell" style="background: #fff; border: 1.5px solid #ACA8EA; border-radius: 6px; padding: 10px; flex: 1 1 130px; min-width: 130px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4;">
+        <span style="display:block; font-size:16px; font-weight:600; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 11</span>Preparing Data</div>
+      <div role="cell" style="background: #fff; border: 2px solid #4C42CF; border-radius: 6px; padding: 10px; flex: 3 1 340px; min-width: 300px; font-size: 16px; color: #1F1976; text-align: center; line-height: 1.4; font-weight: 600;">
+        <span style="display:block; font-size:16px; font-weight:700; color:#4C42CF; margin-bottom:4px; text-transform:uppercase;">Lesson 12 &middot; Spans 3 class periods</span>Data Research Project</div>
+    </div>
+  </div>
+
+</div>
+
+<br>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+<p>➡️ Explore the full unit curriculum in the <a href="PASTE_BUILDING_AI_SYSTEMS_UNIT_3_COURSE_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Building AI Systems, Unit 3 course</a>.</p>
+</div>
+MARKDOWN

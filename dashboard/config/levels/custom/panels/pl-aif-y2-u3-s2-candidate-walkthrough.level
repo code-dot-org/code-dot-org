@@ -1,0 +1,48 @@
+<Panels>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 73,
+  "created_at": "2026-12-01T16:10:47.000Z",
+  "level_num": "custom",
+  "user_id": 18605,
+  "properties": {
+    "encrypted": "false",
+    "panels": [
+      {
+        "text": "## Candidate walkthrough\n\nYour students start Unit 3 by playing Candidate. \n\nThey run for student government, ask two yes-or-no questions, collect data, and decide which policy to run on. \n\nThis walkthrough follows one student's game, so you know what you'll see in your room.",
+        "imageUrl": "https://images.code.org/01c81e93d1f5e0c391639ff18dc025c5-image-1797004786013.png",
+        "key": "sp-pl-DS-pythonLab_tour-62a7ff61-8b6a-4901-8cb3-26fcd990f873",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## The setup \n\nEach student draws a secret Persona Card.\n\nThe icon on it shows the policy that persona votes for. \n\nStudents choose their own policy to run on. It doesn't have to match their persona's vote. \n\nThe goal is to pick the policy most popular across the class's personas",
+        "imageUrl": "https://images.code.org/34dd0c90a3cb0acaa4312ae1f7a05997-image-1797004822470.png",
+        "key": "pl-aif-y2-u3-s2-candidate-walkthrough-c2b60d0e-77cb-4075-9c1a-fc01ed178ba9",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## Round 1 \n#### Ask and Collect\n\nIn Round 1, each student writes one yes-or-no question, such as 'Are you busy after school?' \n\nThen everyone passes their Activity Guide left. Each classmate answers from their Persona Card and marks Yes, No, or Unsure. \n\nIn this group, three said yes, one said no, and one was unsure.",
+        "imageUrl": "https://images.code.org/968f16670387c84e091df6693c140199-image-1797004934149.png",
+        "key": "pl-aif-y2-u3-s2-candidate-walkthrough-ab90d2e1-5559-41f5-8cc1-3c8cde872912",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## Reading the Data\n\nWith three yeses to 'Are you busy after school?', the student thinks busy students would like better homework timing, a study period, and more buses. \n\nA good question points at a theme that touches several policies, so one answer helps rank more than one.",
+        "imageUrl": "https://images.code.org/38630a7af0138bfe3f15164246d42e14-image-1797005145201.png",
+        "key": "pl-aif-y2-u3-s2-candidate-walkthrough-4b688d66-8ad7-47ac-8f11-ecf97fd93956",
+        "layout": "text-bottom-right"
+      },
+      {
+        "text": "## Round 2\n#### The Decision\n\nIn Round 2, the student asks 'Do you ride the bus?' Four of five say yes.\n\n Combined with Round 1, the student runs on more buses. \n\nThen the class tallies how many students chose each policy, and the personas' votes show who read the data best. \n\nNext, you'll try a simulated version of this. ",
+        "imageUrl": "https://images.code.org/e105ddeff6d4b7e5b7d5c5d14e8c63b6-image-1797005245213.png",
+        "key": "pl-aif-y2-u3-s2-candidate-walkthrough-f1d6d756-ba2c-436f-8c38-379a2893dfd7",
+        "layout": "text-bottom-right"
+      }
+    ],
+    "name_suffix": "_2024",
+    "offer_browser_tts": "false",
+    "use_links": "false"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T16:10:47.494+00:00\",\"changed\":[\"cloned from \\\"pl-aif-y2-u2-l7-rubric-panel\\\"\"],\"cloned_from\":\"pl-aif-y2-u2-l7-rubric-panel\"},{\"changed_at\":\"2026-12-11 15:59:25 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"},{\"changed_at\":\"2026-12-11 16:12:56 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"},{\"changed_at\":\"2026-12-11 16:14:23 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":19028,\"changed_by_email\":\"amanda.dennard@code.org\"}]"
+}]]></config>
+</Panels>

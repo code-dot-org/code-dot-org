@@ -41,7 +41,7 @@ class Quiz < Level
 
   attr_accessor :serialized_placements
 
-  PURPOSES = %w(exam exam_simulation practice check_for_understanding).freeze
+  PURPOSES = SharedConstants::QUIZ_PURPOSES
   validates :purpose, inclusion: {in: PURPOSES}, allow_nil: true
   # nil/blank means "no time limit" - only a set value has to be a real
   # positive duration.

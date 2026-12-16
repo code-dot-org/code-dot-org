@@ -101,7 +101,16 @@ export function placeholderOutline(this: BlocklyCore.Block) {
       {id},
       defs
     );
-    BlocklyCore.utils.dom.createSvgElement('use', {href: `#${id}-path`}, clip);
+    const copy = BlocklyCore.utils.dom.createSvgElement(
+      'use',
+      {href: `#${id}-path`},
+      clip
+    );
+    // Blockly mirrors the path when right-to-left. The clip's copy would be
+    // mirrored twice: once as a copy, once with the path it clips.
+    if (this.RTL) {
+      copy.setAttribute('transform', 'scale(-1 1)');
+    }
     path.setAttribute('clip-path', `url(#${id})`);
     queueMicrotask(() =>
       sizeLike(this as BlocklyCore.BlockSvg & PlaceholderBlock)

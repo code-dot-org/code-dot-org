@@ -21,7 +21,7 @@ Here's what makes the two notes distinguishable: their spectrograms, visualizati
 </div>
 
 <div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
-  <p>&#128161; <strong>Teacher tip:</strong> these are slides 23 and 31's real Praat spectrogram screenshots. The violin's is visibly darker overall with more stacked bands, that's the real visual difference the teaching guide asks students to notice.</p>
+  <p>&#128161; <strong>Teacher tip:</strong> these are slides 23 and 31's screenshots. The violin's is visibly darker overall with more stacked bands, that's the real visual difference the teaching guide asks students to notice.</p>
 </div>
 
 Violins tend to play higher, brighter notes than cellos. "Higher" shows up as frequency; "brighter" shows up as more, more tightly stacked bands in the spectrogram. Those two qualities, frequency and brightness, become the features a classifier can use.

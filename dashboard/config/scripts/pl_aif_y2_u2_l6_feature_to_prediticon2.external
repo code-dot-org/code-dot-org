@@ -1,0 +1,48 @@
+name 'pl-aif-y2-u2-l6-feature-to-prediticon2'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# From a Note to a Prediction
+
+To describe a note with more than one feature at once, Python uses a dictionary: a collection of named values bundled under one variable. The code under the sliders was a dictionary, and it changed every time you moved one.
+
+<div style="border-radius: 10px; overflow: hidden; margin: 12px 0 16px 0; border: 1px solid #E4E2F8;">
+  <div style="background-color: #1F1976; padding: 16px 20px; font-family: 'Consolas', 'Courier New', monospace; font-size: 16px; color: #E4E2F8; line-height: 1.8;">
+note = {<br>
+&nbsp;&nbsp;"frequency": 300,<br>
+&nbsp;&nbsp;"volume": 60,<br>
+&nbsp;&nbsp;"brightness": 20<br>
+}
+  </div>
+</div>
+
+<div style="line-height: 2;">
+  <div style="font-size: 16px; line-height: 1.5;">Keys, like <code style="font-size: 16px; line-height: 1; padding: 0 4px;">"frequency"</code> and <code style="font-size: 16px; line-height: 1; padding: 0 4px;">"volume"</code>, name each feature. Values, like <code style="font-size: 16px; line-height: 1; padding: 0 4px;">300</code> and <code style="font-size: 16px; line-height: 1; padding: 0 4px;">60</code>, hold each feature's number. To read a value back out, write the key's name in square brackets after the dictionary's name: <code style="font-size: 16px; line-height: 1; padding: 0 4px;">note["frequency"]</code> gives back <code style="font-size: 16px; line-height: 1; padding: 0 4px;">300</code>.</div>
+</div>
+
+A dictionary only holds information, so it doesn't predict anything by itself. That's what a conditional does, the same tool from the thermostat in Unit 1, Lesson 6, just checking a feature instead of a temperature. Step through two conditionals below. Switch between the cello and the violin to see how the same code treats each one.
+
+---
+
+<div style="width:100%; border-radius:10px; overflow:hidden; margin:20px 0;">
+  <iframe
+    src="https://amandadennard-dotcom.github.io/AIFY2/unit-2/note-classifier-walkthrough.html"
+    width="100%"
+    height="1000"
+    frameborder="0"
+    scrolling="no"
+    title="Step through a conditional and a nested conditional that classify a cello or violin note from its dictionary">
+  </iframe>
+</div>
+
+---
+
+The number a conditional compares against is called a cutoff. Notice that frequency alone can't separate these two notes, because they share the same frequency, which is why the lab asks students to nest a conditional and check brightness too.
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;">&#128161; <strong>Teacher tip:</strong> frequency, volume, and brightness are features, the same term from Lesson 8's classifiers. This lesson doesn't redefine it, but it's worth reminding students that the vocabulary carries over: a feature is still just a piece of information used to make a prediction.</div>
+</div>
+
+In the next level, students will use features read straight out of a dictionary like this one to write their first classifier that tells a cello from a violin.
+MARKDOWN
