@@ -98,7 +98,7 @@ function renderOfferings(
   });
 }
 
-function updateSectionCourse(updateCourse, course) {
+export function updateSectionCourse(updateCourse, course) {
   let courseVersionId;
   const courseVersions = {};
   // The structure of cv is an array with the first item an id and the second

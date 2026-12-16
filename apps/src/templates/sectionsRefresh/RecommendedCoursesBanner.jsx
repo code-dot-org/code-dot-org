@@ -12,6 +12,8 @@ const MAX_RECOMMENDED_COURSES = 3;
 export default function RecommendedCoursesBanner({
   recommendedCourses,
   isEnglish,
+  assignedCourseOfferingId,
+  onAssignClick,
 }) {
   // The catalog skips these too: a card needs grades and a course page.
   const displayableCourses = recommendedCourses
@@ -51,6 +53,10 @@ export default function RecommendedCoursesBanner({
             isSignedOut={false}
             isTeacher
             isRecommendedCard
+            isRecommendedCardAssigned={
+              course.course_offering_id === assignedCourseOfferingId
+            }
+            onRecommendedAssignClick={() => onAssignClick(course)}
           />
         ))}
       </div>
@@ -62,4 +68,6 @@ RecommendedCoursesBanner.propTypes = {
   // Course hashes from CourseOffering#summarize_for_catalog.
   recommendedCourses: PropTypes.arrayOf(PropTypes.object).isRequired,
   isEnglish: PropTypes.bool.isRequired,
+  assignedCourseOfferingId: PropTypes.number,
+  onAssignClick: PropTypes.func.isRequired,
 };

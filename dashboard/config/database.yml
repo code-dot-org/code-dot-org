@@ -2,14 +2,8 @@
 require 'cdo/database_proxy'
 require 'dynamic_config/dcdo'
 
-# Legacy database connection configuration settings. The Chef recipe that conditionally installs ProxySQL modifies
-# these settings at build time to set the host name and port in these URIs to the localhost and port where ProxySQL
-# is installed and listening for client database connections.
-writer = URI.parse(CDO.dashboard_db_writer) if CDO.dashboard_db_writer
-reader = URI.parse(CDO.dashboard_db_reader) if CDO.dashboard_db_reader
-
 # Client database connection configuration settings for the primary (writer instance), replica (read replica instances), and reporting (reporting instances).
-# Each defaults to its RDS Proxy endpoint; the overrides below select ProxySQL or a direct database connection where the deployment, or this process, calls for one.
+# Each defaults to its RDS Proxy endpoint; the overrides below select a direct database connection where the deployment, or this process, calls for one.
 db_connection_settings = {
   primary: {
     database: CDO.dashboard_db_name,
@@ -38,21 +32,6 @@ db_connection_settings = {
   writer_endpoint = {host: CDO.db_endpoint_writer, port: CDO.db_endpoint_writer_port}
 
   case Cdo::DatabaseProxy.selected
-  when Cdo::DatabaseProxy::PROXYSQL
-    hash[:primary] = {
-      database: writer.path.sub(%r{^/}, ""),
-      host: writer.host,
-      port: writer.port || 3306,
-      username: writer.user,
-      password: writer.password,
-    }
-    hash[:primary_replica] = {
-      database: reader.path.sub(%r{^/}, ""),
-      host: reader.host,
-      port: reader.port || 3306,
-      username: reader.user,
-      password: reader.password,
-    }
   when Cdo::DatabaseProxy::NONE
     hash[:primary] = hash[:primary].merge(writer_endpoint)
     hash[:primary_replica] = hash[:primary_replica].merge(writer_endpoint)
