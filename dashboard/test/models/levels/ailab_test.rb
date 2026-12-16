@@ -204,6 +204,19 @@ class AilabTest < ActiveSupport::TestCase
     assert_includes Ailab.dataset_ids, 'shapes_v1_toy'
   end
 
+  test 'levels_by_dataset_id finds the lab2 and legacy levels that name each dataset in one query' do
+    lab2_level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+    legacy_level = create(:ailab, mode: '{"datasets": ["zoo", "shapes_v1_toy"]}')
+    students_choose_level = create(:ailab, uses_lab2: 'true', mode: '{"hideSave": true}')
+
+    levels = nil
+    assert_queries(1) {levels = Ailab.levels_by_dataset_id}
+    assert_includes levels['zoo'], lab2_level
+    assert_includes levels['zoo'], legacy_level
+    assert_includes levels['shapes_v1_toy'], legacy_level
+    refute_includes levels.values.flatten, students_choose_level
+  end
+
   test 'lab2 level can use a dataset that a levelbuilder saved' do
     with_stored_datasets('birds') do
       level = build(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
