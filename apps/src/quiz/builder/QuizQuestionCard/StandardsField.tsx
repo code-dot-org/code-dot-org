@@ -1,6 +1,7 @@
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {useDropdownContext} from '@code-dot-org/component-library/common/contexts';
 import {CustomDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button} from '@mui/material';
 import {visuallyHidden} from '@mui/utils';
 import React, {useEffect, useId, useRef, useState} from 'react';
@@ -109,16 +110,36 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
   }, [query]);
 
   const selectedKeys = new Set(standards.map(standardKey));
-  const toggle = (standard: StandardSummary) =>
+  const toggle = (standard: StandardSummary) => {
+    const isSelected = selectedKeys.has(standardKey(standard));
     onChange(
-      selectedKeys.has(standardKey(standard))
+      isSelected
         ? standards.filter(s => standardKey(s) !== standardKey(standard))
         : [...standards, standard]
     );
+    // Unchecking with no query removes the focused row from the list.
+    if (isSelected && !query) {
+      searchRef.current?.focus();
+    }
+  };
+
+  const clearAll = () => {
+    onChange([]);
+    // Clear all disables itself, so it can't keep focus.
+    searchRef.current?.focus();
+  };
 
   const close = () => {
     setActiveDropdownName('');
     document.getElementById(`${dropdownName}-dropdown-button`)?.focus();
+  };
+
+  // CustomDropdown's own Escape handler hides the menu but leaves it marked open.
+  const closeOnEscape = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+    }
   };
 
   // With no query, the selected standards, so they can be unchecked.
@@ -142,11 +163,14 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
       : '');
 
   return (
-    <div className={styles.menu}>
+    <div className={styles.menu} onKeyDown={closeOnEscape}>
       <div className={styles.searchRow}>
-        <input
+        <MuiTextField
           ref={searchRef}
-          type="search"
+          name={`${dropdownName}-search`}
+          inputType="text"
+          size="s"
+          color="gray"
           className={styles.search}
           placeholder="Search by shortcode or description"
           aria-label="Search standards"
@@ -199,7 +223,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
           variant="text"
           color="secondary"
           size="extraSmall"
-          onClick={() => onChange([])}
+          onClick={clearAll}
           disabled={disabled || standards.length === 0}
         >
           Clear all

@@ -41,7 +41,7 @@ function renderField(standards: StandardSummary[] = []) {
 }
 
 async function search(text: string) {
-  fireEvent.change(screen.getByRole('searchbox', {name: 'Search standards'}), {
+  fireEvent.change(screen.getByRole('textbox', {name: 'Search standards'}), {
     target: {value: text},
   });
   await act(async () => {
@@ -105,6 +105,9 @@ describe('StandardsField', () => {
     fireEvent.click(checkbox);
 
     expect(onChange).toHaveBeenCalledWith([AP_01]);
+    expect(
+      screen.getByRole('textbox', {name: 'Search standards'})
+    ).toHaveFocus();
   });
 
   it('tells apart standards that share a shortcode across frameworks', async () => {
@@ -129,12 +132,27 @@ describe('StandardsField', () => {
     expect(screen.getByText('No results', {selector: 'p'})).toBeInTheDocument();
   });
 
+  it('closes and returns focus to the field when Escape is pressed', () => {
+    renderField();
+
+    fireEvent.keyDown(screen.getByRole('textbox', {name: 'Search standards'}), {
+      key: 'Escape',
+    });
+
+    expect(
+      screen.getByRole('button', {name: 'Standards: none selected'})
+    ).toHaveFocus();
+  });
+
   it('clears every selected standard', () => {
     const {onChange} = renderField([CS_01, AP_01]);
 
     fireEvent.click(screen.getByRole('button', {name: 'Clear all'}));
 
     expect(onChange).toHaveBeenCalledWith([]);
+    expect(
+      screen.getByRole('textbox', {name: 'Search standards'})
+    ).toHaveFocus();
   });
 
   it('names the field after its selection for screen readers', () => {
