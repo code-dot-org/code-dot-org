@@ -892,7 +892,8 @@ module SharedConstants
     AI_CHAT_LAB: "ai-chat-lab",
     # AI Tutor in levels and on standalone projects.
     AI_TUTOR: "ai-tutor",
-    FLOW_LAB: "flow-lab",
+    # For features being tried out. A request with this client type is allowed whatever the user's AI chat access level.
+    EXPERIMENTAL: "experimental",
     LESSON_DEEP_DIVE: "lesson-deep-dive",
     # The adaptive pathway shell's own generation calls (instructions, validation, routing).
     ADAPTIVE: "adaptive",
@@ -904,10 +905,15 @@ module SharedConstants
     SPRITELAB_ASK_AI: "spritelab-ask-ai",
   }
 
+  # Prompts the adaptive shell may fetch; AdaptivePromptsController maps each to a Langfuse prompt.
+  ADAPTIVE_PROMPT_KEYS = {
+    STEP_INSTRUCTIONS: "step-instructions",
+  }.freeze
+
   AI_CHAT_READ_TIMEOUTS = {
     AI_CHAT_CLIENT_TYPES[:AI_CHAT_LAB] => 30,
     AI_CHAT_CLIENT_TYPES[:AI_TUTOR] => 30,
-    AI_CHAT_CLIENT_TYPES[:FLOW_LAB] => 60,
+    AI_CHAT_CLIENT_TYPES[:EXPERIMENTAL] => 60,
     AI_CHAT_CLIENT_TYPES[:LESSON_DEEP_DIVE] => 60,
     AI_CHAT_CLIENT_TYPES[:ADAPTIVE] => 30,
     AI_CHAT_CLIENT_TYPES[:THEATER_DESCRIPTION] => 30,
@@ -1224,4 +1230,15 @@ module SharedConstants
 
   # Raster formats that are safe to process with ImageMagick, supported in assets, and supported by Azure AI Content Safety.
   SAFE_AND_SUPPORTED_IMAGE_TYPES = %w(image/gif image/jpeg image/png image/webp).freeze
+
+  # STI class names of every concrete quiz question subtype.
+  QUIZ_QUESTION_TYPES = %w(MultipleChoiceQuestion FreeResponseQuestion MultipleSelectQuestion MatchQuestion).freeze
+
+  QUIZ_PURPOSES = %w(exam exam_simulation practice check_for_understanding).freeze
+
+  # Most questions one question bank search returns.
+  QUIZ_QUESTION_BANK_MAX_LIMIT = 80
+
+  # A shorter autocomplete search matches nothing.
+  AUTOCOMPLETE_MIN_WORD_LENGTH = 3
 end

@@ -18,7 +18,9 @@ import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
-import {isAdaptiveAiEnabled} from '../ai/access';
+import {isAdaptiveAiAvailable, isAdaptiveAiEnabled} from '../ai/access';
+import {INSTRUCTIONS_PROMPT_KEY} from '../ai/instructionsPrompt';
+import {fetchPromptTemplate} from '../ai/langfuse/prompt';
 import {
   sendAdaptiveEvent,
   sendFinalProjectClicked,
@@ -109,6 +111,12 @@ const PathwayApp: React.FunctionComponent<PathwayAppProps> = ({
       }),
     [pathway.id, progressKey.levelId, progressKey.scriptId]
   );
+  // A level step's lab waits on instructions, which need this template.
+  useEffect(() => {
+    if (isAdaptiveAiAvailable()) {
+      void fetchPromptTemplate(INSTRUCTIONS_PROMPT_KEY, progressKey.levelId);
+    }
+  }, [progressKey.levelId]);
   const reportLevelStep = useCallback(
     (levelId: number, appType: string, result: number, timeMs: number) =>
       dispatch(sendAdaptiveStepReport(levelId, appType, result, timeMs)),

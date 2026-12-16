@@ -1,0 +1,110 @@
+name 'pl-aif-y2-u3-s2-faciltate-lesson-2'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Facilitating Exploring Structured Data
+
+## What's Actually Happening in This Lesson
+
+<div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Warm-up:</strong> students organize school bus data on a blank sheet of paper however makes sense to them, then explain why they chose that structure</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Exploring Tabular Data:</strong> students choose a dataset in Level 1, answer questions about it, and then pose questions of their own</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Creating CSV Files:</strong> after a discussion about storing tables in text, students convert a spreadsheet to a CSV file in Python Lab (Level 2) and complete a Check for Understanding (Level 3)</div>
+  </div>
+</div>
+
+<hr>
+
+## Watch for: Unsure How to Organize the Data
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Waits for the Right Way</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"I don't know how you want me to organize it."</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Organizes for a Purpose</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"I made a table with one row per bus, so I can compare the two buses easily."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "There isn't one correct way. What would make it easy to answer questions about this data later?"</div>
+</div>
+
+## Watch for: Overwhelmed by the Dataset
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Doesn't Know Where to Look</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">"What does 43 mean?" or scanning the whole dataset without finding the answer.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Uses Headings and Rows</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">"The heading says distance, so 43 is miles. I only need the Monday rows."</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "What does the heading at the top of that column say?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Which column tells you the date? Which rows are relevant to your question?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; For the last question, "If you were collecting this data yourself, what other information would be helpful to gather?"</div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Teacher tip:</strong> Have students work in pairs or check answers with a neighbor after Level 1. It helps them confirm that they read the right row and column.</div>
+</div>
+
+## Watch for: Building the CSV File
+
+<div style="display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 250px; background-color: #FFE3CE; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #611D00; margin-bottom: 10px;">Stuck: Skips the Header or the Commas</div>
+    <div style="font-size: 16px; color: #611D00; line-height: 1.6;">Starts with data in the first line, or leaves out a comma between two values.</div>
+  </div>
+  <div style="flex: 1; min-width: 250px; background-color: #CCF1D0; border-radius: 10px; padding: 16px 18px;">
+    <div style="font-size: 16px; font-weight: bold; color: #003F25; margin-bottom: 10px;">Strong: Mirrors the Spreadsheet</div>
+    <div style="font-size: 16px; color: #003F25; line-height: 1.6;">The first line lists the column names with commas between them, and each row after it follows the same pattern.</div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><strong>&#128161; Language to borrow:</strong></div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Look at the spreadsheet. What columns does it have? Those are the first line of your file."</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "Press Run. Does the visual look like what you expect?"</div>
+  <div style="font-size: 16px; color: #222222;">&bull; "You only need three rows. You don't have to copy the whole spreadsheet."</div>
+</div>
+
+## Two Discussions Worth Protecting
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Warm-up, "Why did you organize the data the way you did?":</strong> there is no single correct answer. Strong responses explain how the data was organized and why that helps with reading or using it later. A table with one row per bus makes it easy to compare buses, and a table with one row per day makes it easy to compare days. Lists and graphics are fair answers too.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 16px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Before the CSV Python Lab, "Is aligning columns with spaces a good way to store a table in text?":</strong> strong responses name strengths, weaknesses, or both. It is easy to read, but each line needs a different amount of space, adding a longer word means re-spacing every other line, and a column name like "Fuel Used" could be read as two columns. If students are stuck, ask "What would need to happen to add a new row for Wednesday?"</div>
+</div>
+
+## Assessment: Thinking Like a Computer
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 18px 18px; margin-top: 20px;">
+  <div style="font-size: 16px; color: #06338D; line-height: 1.6;"><strong>&#8505; Level 3 Check for Understanding:</strong> students take the computer's perspective and explain how it would tell rows from columns in a CSV file. If students struggle, show the CSV example again and remind them that line breaks separate rows and commas separate columns.</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="font-size: 16px;">
+    <p>&#10145;&#65039; Find the full details in the <a href="PASTE_UNIT_3_LESSON_2_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 2 lesson plan: Exploring Structured Data</a></p>
+  </div>
+</div>
+MARKDOWN

@@ -1,0 +1,35 @@
+<Quiz>
+  <config><![CDATA[{
+  "game_id": 76,
+  "created_at": "2026-12-01T21:56:54.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "AI Trust Judgment",
+    "custom_intro_text": "Using your activity guide — your recorded results and the differences/similarities you noted across Levels 2, 3, and 4 — answer the following. (Revisit your code directly only if you need to check something your notes don't cover.)",
+    "show_intro_screen": true,
+    "purpose": "check_for_understanding",
+    "allow_multiple_attempts": true,
+    "show_questions_after_submit": true
+  },
+  "published": true,
+  "placements": [
+    {
+      "page": 1,
+      "position": 1,
+      "question_key": "2b3b8fbc-8c31-4283-a748-4004811dc7fa"
+    },
+    {
+      "page": 1,
+      "position": 2,
+      "question_key": "44fb33e0-755d-4e40-a659-423c11280bff"
+    },
+    {
+      "page": 1,
+      "position": 3,
+      "question_key": "e887d03e-ca99-4140-8290-50e671657c99"
+    }
+  ]
+}]]></config>
+</Quiz>

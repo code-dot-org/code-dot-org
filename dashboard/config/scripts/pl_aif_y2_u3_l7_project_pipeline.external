@@ -1,0 +1,54 @@
+name 'pl-aif-y2-u3-l7-project-pipeline'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>The Data Research Project Pipeline</h1>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+  <div style="font-size: 16px; color: #222222;">📖 <b>Hypothesis:</b> an informed guess about the answer to a question. Your students write one at the end of Day 1, after they've collected data but before they analyze it.</div>
+</div>
+
+<h2>Four Steps, Three Days</h2>
+
+<div style="font-size: 16px; color: #222222; margin-bottom: 14px;">Your students follow the same data analysis process they've practiced all unit. Each step hands something concrete to the next one.</div>
+
+<div style="background-color: #FFFFFF; border: 1px solid #ACA8EA; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px;">
+  <div style="font-size: 16px; color: #222222;"><span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; background-color: #4C42CF; color: #FFFFFF; border-radius: 50%; font-weight: bold; margin-right: 10px;">1</span><b>Ask a question.</b> Students ask about the relationship between two numerical variables, such as hours of homework and hours of sleep. Then they write one survey question per variable, each answerable with a single number.</div>
+</div>
+
+<div style="background-color: #FFFFFF; border: 1px solid #ACA8EA; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px;">
+  <div style="font-size: 16px; color: #222222;"><span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; background-color: #4C42CF; color: #FFFFFF; border-radius: 50%; font-weight: bold; margin-right: 10px;">2</span><b>Collect data.</b> In groups of about six, students pass their Project Planning Guides to the left and answer each other's two questions. By the end, every student holds a small table of their own data.</div>
+</div>
+
+<div style="background-color: #FFFFFF; border: 1px solid #ACA8EA; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px;">
+  <div style="font-size: 16px; color: #222222;"><span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; background-color: #4C42CF; color: #FFFFFF; border-radius: 50%; font-weight: bold; margin-right: 10px;">3</span><b>Prepare and visualize.</b> Students type their table into a CSV file, read each column back with a helper function, and plot the two columns against each other.</div>
+</div>
+
+<div style="background-color: #FFFFFF; border: 1px solid #ACA8EA; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+  <div style="font-size: 16px; color: #222222;"><span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; background-color: #4C42CF; color: #FFFFFF; border-radius: 50%; font-weight: bold; margin-right: 10px;">4</span><b>Communicate.</b> Students polish the plot using the clarity, accessibility, and honesty principles from Lesson 8. Then they write a short summary, name a limitation of their analysis, and share it all in a gallery walk.</div>
+</div>
+
+<h2>The Handoff That Trips Students Up</h2>
+
+<div style="font-size: 16px; color: #222222; margin-bottom: 10px;">Step 3 is where paper becomes code. Your students type their survey results into a CSV, then read the columns back by name:</div>
+
+<div style="background-color: #F7F7FB; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-family: monospace; font-size: 14px; color: #222222;">
+  <div>video_games,board_games</div>
+  <div>2,4</div>
+  <div>4,4</div>
+  <div>3,3</div>
+  <div style="margin-top: 8px;">video_games = read_column("data.csv", "video_games")</div>
+</div>
+
+<div style="font-size: 16px; color: #222222; margin-bottom: 16px;">The header names have to match what students pass to <code style="font-size: 14px;">read_column</code>, and the values need commas, not spaces. That's why Day 2 opens with a broken CSV for students to fix before they write their own.</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+  <div style="font-size: 16px; color: #1F1976; font-weight: bold; margin-bottom: 6px;">💡 Teacher tip: Set topic boundaries early</div>
+  <div style="font-size: 16px; color: #222222;">Before students brainstorm, name the topics that are off limits, such as classmates' health information or details of home life. Repeat the boundary when students write survey questions. Students are asking real peers real questions, so it's worth a minute up front.</div>
+</div>
+
+<div style="background-color: #D5EFFF; border-radius: 8px; padding: 12px 16px;">
+  <div style="font-size: 16px; color: #06338D;">ℹ️ <b>Heads up:</b> A group of six gives students only a handful of data points. If time allows on Day 1, have groups swap guides with another group for more rows. A few more points make the scatter plot far easier to read.</div>
+</div>
+MARKDOWN

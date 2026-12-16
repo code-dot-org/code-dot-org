@@ -209,7 +209,7 @@ $border-subtle: chrome.$border-subtle;
   touch-action: none;
 
   &:focus-visible {
-    outline: 2px solid var(--dialog-focus-ring);
+    outline: 2px solid var(--text-neutral-primary);
     outline-offset: 3px;
   }
 }
@@ -421,7 +421,7 @@ $palette-row: $palette-columns * $palette-swatch + ($palette-columns - 1) * $pal
     touch-action: none;
 
     &:focus-visible {
-      outline: 2px solid var(--dialog-focus-ring);
+      outline: 2px solid var(--text-neutral-primary);
       outline-offset: 2px;
     }
   }
