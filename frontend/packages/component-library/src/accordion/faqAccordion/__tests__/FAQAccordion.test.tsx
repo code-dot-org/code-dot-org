@@ -61,6 +61,9 @@ describe('FAQAccordion Component', () => {
     expect(
       screen.getByText('Code.org is a nonprofit organization.'),
     ).toBeVisible();
+    expect(screen.getByRole('region')).toHaveAccessibleName(
+      'What is Code.org?',
+    );
   });
 
   it('renders the FAQPage JSON-LD script as the root next sibling', () => {
