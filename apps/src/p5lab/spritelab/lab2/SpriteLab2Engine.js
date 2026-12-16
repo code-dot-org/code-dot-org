@@ -19,8 +19,8 @@ import {
   askAiRefusal,
   askAiText,
   AskAiError,
-  PromptLayers,
 } from './ai/text/askAi';
+import {PromptLayers} from './ai/text/promptLayers';
 import {SPRITELAB2_HELPER_CODE} from './blockly/blockDefinitions';
 import {burstBoxes} from './bursts';
 import {
