@@ -11,15 +11,7 @@ export interface StudentPrompt {
   format?: string;
 }
 
-/**
- * The student's prompt, written by the prompt blocks in layers. The lines
- * are in a fixed order:
- *
- *   instructions: <set system prompt text>
- *                 PERSONA: ...
- *                 CONSTRAINT: ...
- *   facts:        <label> = <value>
- */
+// The student's prompt, written by the prompt blocks in layers.
 export class PromptLayers {
   private systemPrompt = '';
   private persona = '';
