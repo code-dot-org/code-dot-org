@@ -179,6 +179,77 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "index lists each stored dataset with the levels that name it and why it cannot be deleted" do
+    save_dataset('birds')
+    save_dataset('ants')
+    level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets'
+    assert_response :success
+
+    ants, birds = listed_datasets
+    assert_equal AilabDatasets.stored('ants'), ants.except('levels', 'deletionBlocker')
+    assert_equal [{'name' => level.name, 'editPath' => edit_level_path(level)}], ants['levels']
+    assert_equal 'A level names this dataset. Remove it from that level first.', ants['deletionBlocker']
+    assert_empty birds['levels']
+    assert_nil birds['deletionBlocker']
+  end
+
+  test "destroy deletes a dataset that no level uses" do
+    save_dataset('birds')
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/ailab_datasets'
+    assert_equal 'Birds was deleted.', flash[:notice]
+    assert_nil AilabDatasets.stored('birds')
+  end
+
+  test "destroy refuses a dataset that a level uses" do
+    save_dataset('birds')
+    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/ailab_datasets'
+    assert_equal 'Birds was not deleted. A level names this dataset. Remove it from that level first.', flash[:alert]
+    refute_nil AilabDatasets.stored('birds')
+  end
+
+  test "destroy 404s for a dataset that is not stored" do
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/zoo'
+    assert_response :not_found
+  end
+
+  test "index and destroy require a levelbuilder in levelbuilder mode" do
+    save_dataset('birds')
+    get '/ailab_datasets'
+    assert_redirected_to '/users/sign_in'
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/users/sign_in'
+
+    sign_in create(:teacher)
+    get '/ailab_datasets'
+    assert_response :forbidden
+    delete '/ailab_datasets/birds'
+    assert_response :forbidden
+
+    sign_in create(:levelbuilder)
+    Rails.application.config.stubs(:levelbuilder_mode).returns(false)
+    get '/ailab_datasets'
+    assert_response :forbidden
+    delete '/ailab_datasets/birds'
+    assert_response :forbidden
+    refute_nil AilabDatasets.stored('birds')
+  end
+
+  private def save_dataset(id)
+    AilabDatasets.save(id: id, name: 'Birds', is_toy: false, row_count: 2, csv: CSV, metadata: METADATA.merge(name: id))
+  end
+
+  private def listed_datasets
+    JSON.parse(css_select('script[data-datasets]').first['data-datasets'])
+  end
+
   private def upload(text)
     file = @dir.join("upload-#{SecureRandom.hex(4)}.csv")
     file.write(text)
