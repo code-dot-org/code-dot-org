@@ -8,6 +8,7 @@ import type {
   LocalizeSetLanguageData,
 } from '@cdo/apps/localization/Localize';
 import getScriptData from '@cdo/apps/util/getScriptData';
+import {languageOf} from '@cdo/apps/util/locale';
 import {DefaultLocale} from '@cdo/generated-scripts/sharedConstants';
 
 declare global {
@@ -17,6 +18,9 @@ declare global {
 }
 
 export const RTLLocales = ['fa'];
+
+/** The language LocalizeJS reports when it shows the untranslated page. */
+export const LOCALIZE_SOURCE_LANGUAGE = 'source';
 
 export type TranslatableHash = {[key: string]: string};
 
@@ -186,6 +190,35 @@ export class Localization extends TypedEventEmitter<LocalizationEventMap> {
     }
 
     return await this.loader;
+  }
+
+  /**
+   * Waits until LocalizeJS has the dictionary for the current language.
+   *
+   * @returns false, at once, when LocalizeJS is not on the page or shows the
+   *   source language: nothing will be translated.
+   */
+  async waitForDictionary(): Promise<boolean> {
+    if (!(await this.waitUntilLoaded())) return false;
+    const language = this.locale;
+    if (
+      language === LOCALIZE_SOURCE_LANGUAGE ||
+      languageOf(language) === languageOf(DefaultLocale)
+    ) {
+      return false;
+    }
+
+    return new Promise(resolve => {
+      // 'change' fires once a dictionary for the current language arrives;
+      // `on` also calls the listener at once, for one that is already here.
+      const onChange = () => {
+        if (this.localeLoaded[this.locale]) {
+          this.off('change', onChange);
+          resolve(true);
+        }
+      };
+      this.on('change', onChange);
+    });
   }
 
   /**
