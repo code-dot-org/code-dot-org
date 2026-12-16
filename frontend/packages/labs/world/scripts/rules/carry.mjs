@@ -97,6 +97,7 @@ carries.uses(Positional);
 // Collidable, because "standing on it" is answered from the rider's contacts,
 // and a platform nothing can touch is a platform nobody can stand on.
 carries.uses(CanCollide);
+carries.expects(rule.traitRef('Rides'), 'can ride moving platforms');
 
 /**
  * How far this platform moved during the last frame.

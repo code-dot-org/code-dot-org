@@ -484,8 +484,6 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'carries',
     sentence: 'Carries what stands on it',
-    told: whom => `Carries ${whom}`,
-    question: 'Carries whom?',
     about: 'A moving platform: what stands on it goes along with it.',
     demo: 'carry',
   },
@@ -498,16 +496,12 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'slippery',
     sentence: 'Is slippery',
-    told: whom => `Is slippery for ${whom}`,
-    question: 'Who walks on it?',
     about: 'Ice: what walks on it keeps sliding after the key is let go.',
     demo: 'surfaces',
   },
   {
     id: 'conveys',
     sentence: 'Is a conveyor belt',
-    told: whom => `Is a conveyor belt for ${whom}`,
-    question: 'Who walks on it?',
     about: 'It carries along whatever stands on it.',
     demo: 'surfaces',
   },

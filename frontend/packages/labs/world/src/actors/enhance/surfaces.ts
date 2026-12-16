@@ -12,19 +12,12 @@
 // which is why a refusal is given the project to read.
 //
 // AND THE WALKER HAS TO NOTICE. `Stands on Surfaces` is what makes any of this
-// visible, and it names no floor, so one walker notices every kind. Each row
-// asks who walks on it and writes that trait into their file, the way the
-// moving platform names its passenger (`enhance/carries`) — a floor made
-// slippery in a game where nothing stands on surfaces is a floor that behaves
-// exactly as it did.
-//
-// …AND THE OTHER END HAS ITS OWN ROW. A learner making the PLAYER in a project
-// that already has ice takes "Walks on special floors", which is one trait and
-// no question, and is offered only once there is a special floor to walk on.
+// visible, and it names no floor, so one walker notices every kind. It has its
+// own row, "Walks on special floors", and each floor's trait hints that nothing
+// can walk on it until something does.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import {actorChoices, targetOf} from './actorChoices';
 import {actorAt, editActor, importRules} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
 import {electTraits, wears} from './patch';
@@ -39,16 +32,6 @@ const CALLED: Record<string, string> = {
   [CONVEYS]: 'a conveyor belt',
   [SLIPPERY]: 'slippery',
   [SLOWS]: 'slow going',
-};
-
-/** Whether the walker named by `answer` notices floors at all. */
-const notices = (
-  source: MultiFileSource,
-  _target: EnhanceTarget,
-  answer: string,
-): boolean => {
-  const actor = actorAt(source, targetOf(answer));
-  return wears(actor, STANDS);
 };
 
 /**
@@ -70,7 +53,7 @@ const floorRow = (
     subject: 'actor',
     name,
     description,
-    brings: [name.replace(/^Is /, ''), 'Stands on Surfaces, on the walker'],
+    brings: [name.replace(/^Is /, '')],
     refuse(source: MultiFileSource, target: EnhanceTarget) {
       const actor = actorAt(source, target);
       const worn = others.find(one => wears(actor, one));
@@ -78,29 +61,12 @@ const floorRow = (
         ? `This floor is already ${CALLED[worn]}, and a floor is one kind.`
         : undefined;
     },
-    asks: {
-      label: 'Walked on by',
-      options: actorChoices,
+    applied(source: MultiFileSource, target: EnhanceTarget) {
+      return wears(actorAt(source, target), trait);
     },
-    applied(source: MultiFileSource, target: EnhanceTarget, answer?: string) {
-      const actor = actorAt(source, target);
-      return (
-        wears(actor, trait) &&
-        (answer === undefined || notices(source, target, answer))
-      );
-    },
-    apply(source: MultiFileSource, target: EnhanceTarget, answer?: string) {
-      if (answer === undefined) {
-        return source;
-      }
-      let current = importRules(source, ['Surfaces']);
-
-      current = editActor(current, target, data => electTraits(data, [trait]));
-
-      current = editActor(current, targetOf(answer), data =>
-        electTraits(data, [STANDS]),
-      );
-      return current;
+    apply(source: MultiFileSource, target: EnhanceTarget) {
+      const current = importRules(source, ['Surfaces']);
+      return editActor(current, target, data => electTraits(data, [trait]));
     },
   };
 };

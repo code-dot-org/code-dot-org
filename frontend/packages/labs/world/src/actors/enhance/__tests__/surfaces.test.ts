@@ -48,13 +48,14 @@ const at = (source: Source, path: string) => {
 const project = () => withActors('ground', 'player');
 
 describe('floors that do something', () => {
-  it('writes the floor its kind and the walker its noticing', () => {
-    const after = slipperyEnhancement.apply(project(), GROUND, 'actors/player');
+  it('writes the floor its kind, and leaves the walker to its own row', () => {
+    const after = slipperyEnhancement.apply(project(), GROUND);
 
+    expect(slipperyEnhancement.asks).toBeUndefined();
     expect(at(after, 'actors/ground.actor')).toContain(
       'Surfaces#SlipperyTrait',
     );
-    expect(at(after, 'actors/player.actor')).toContain(
+    expect(at(after, 'actors/player.actor')).not.toContain(
       'Surfaces#StandsOnSurfacesTrait',
     );
     expect(at(after, 'rules/surfaces.rule')).toBeTruthy();
@@ -63,7 +64,7 @@ describe('floors that do something', () => {
   it('refuses a floor that is already another kind, and says which', () => {
     // A tile takes ONE of the three. Two would be two rules arguing over the
     // same walker every frame.
-    const icy = slipperyEnhancement.apply(project(), GROUND, 'actors/player');
+    const icy = slipperyEnhancement.apply(project(), GROUND);
 
     expect(conveysEnhancement.refuse!(icy, GROUND)).toMatch(/already slippery/);
     expect(slowsEnhancement.refuse!(icy, GROUND)).toMatch(/already slippery/);
@@ -81,20 +82,11 @@ describe('floors that do something', () => {
     }
   });
 
-  it('is not done until the walker notices', () => {
-    const after = conveysEnhancement.apply(project(), GROUND, 'actors/player');
+  it('is done once the floor is its kind', () => {
+    const after = conveysEnhancement.apply(project(), GROUND);
 
-    expect(conveysEnhancement.applied(after, GROUND, 'actors/player')).toBe(
-      true,
-    );
-    expect(conveysEnhancement.applied(project(), GROUND, 'actors/player')).toBe(
-      false,
-    );
-  });
-
-  it('does nothing without an answer', () => {
-    const before = project();
-    expect(slowsEnhancement.apply(before, GROUND)).toBe(before);
+    expect(conveysEnhancement.applied(after, GROUND)).toBe(true);
+    expect(conveysEnhancement.applied(project(), GROUND)).toBe(false);
   });
 });
 
@@ -104,7 +96,7 @@ describe('noticing them, from the walker', () => {
   });
 
   it('is offered once some floor is special', () => {
-    const icy = slipperyEnhancement.apply(project(), GROUND, 'actors/player');
+    const icy = slipperyEnhancement.apply(project(), GROUND);
 
     expect(walksOnSurfacesEnhancement.offered!(icy, PLAYER)).toBe(true);
   });
@@ -225,7 +217,10 @@ describe('the surface rows, played', () => {
     // when it is asked; "further along than the same player on stone" does
     // not.
     const onBelt = await landed(
-      conveysEnhancement.apply(project(), GROUND, 'actors/player'),
+      walksOnSurfacesEnhancement.apply(
+        conveysEnhancement.apply(project(), GROUND),
+        PLAYER,
+      ),
     );
     const onStone = await landed(
       walksOnSurfacesEnhancement.apply(project(), PLAYER),

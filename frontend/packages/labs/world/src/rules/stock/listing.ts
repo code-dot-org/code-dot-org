@@ -250,7 +250,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   carry: {
     name: 'Carrying',
-    version: '756da880',
+    version: 'c7f4f08f',
     requires: ['collisions', 'gravity'],
   },
   goals: {

@@ -92,7 +92,12 @@ const OPENINGS: Readonly<Record<GameKind, Opening>> = {
     walls: platforms,
     hero: (_width, height) => [1, height - 2],
     gives: {
-      hero: ['platformer-controls', 'goes-to-next-scene', 'rides'],
+      hero: [
+        'platformer-controls',
+        'goes-to-next-scene',
+        'rides',
+        'walks-on-surfaces',
+      ],
       wall: ['holds-things-up'],
       game: ['game-gravity'],
     },

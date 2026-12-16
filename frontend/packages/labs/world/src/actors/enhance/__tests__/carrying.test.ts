@@ -3,8 +3,7 @@
 // `Carrying` is two traits on two actors: the platform `Carries` and its
 // passenger `Rides`. Either end can be the one a learner is making, so each
 // gets a row — and the interesting claims are about the pairing rather than
-// about either trait. That a platform row writes into somebody else's file.
-// That the passenger row is not offered where there is nothing to ride. And,
+// about either trait. That the passenger row is not offered where there is nothing to ride. And,
 // because reading cannot tell whether the blocks make a thing move, that a
 // player standing on a patrolling lift goes along with it.
 
@@ -42,48 +41,26 @@ const at = (source: Source, path: string) => {
 describe('carrying, from the platform', () => {
   const project = () => withActors('ground', 'coin');
 
-  it('writes into the passenger as well as the platform', () => {
-    // THE WHOLE REASON IT ASKS. A row that elected only `Carries` would leave
-    // a platform behaving exactly as before — blocks written, nothing changed.
-    const after = carriesEnhancement.apply(project(), GROUND, 'actors/coin');
+  it('makes the platform, and leaves the passenger to its own row', () => {
+    const after = carriesEnhancement.apply(project(), GROUND);
 
+    expect(carriesEnhancement.asks).toBeUndefined();
     expect(at(after, 'actors/ground.actor')).toContain('Carrying#CarriesTrait');
-    expect(at(after, 'actors/coin.actor')).toContain('Carrying#RidesTrait');
+    expect(at(after, 'actors/coin.actor')).not.toContain('Carrying#RidesTrait');
     expect(at(after, 'rules/carry.rule')).toBeTruthy();
   });
 
-  it('offers every actor but the platform itself', () => {
-    const offered = carriesEnhancement
-      .asks!.options(project(), GROUND)
-      .map(choice => choice.value);
+  it('is done once the platform carries', () => {
+    const after = carriesEnhancement.apply(project(), GROUND);
 
-    expect(offered).toContain('actors/coin');
-    expect(offered).not.toContain('actors/ground');
+    expect(carriesEnhancement.applied(after, GROUND)).toBe(true);
+    expect(carriesEnhancement.applied(project(), GROUND)).toBe(false);
   });
 
-  it('does nothing without an answer', () => {
-    const before = project();
-    expect(carriesEnhancement.apply(before, GROUND)).toBe(before);
-  });
-
-  it('is not done until both ends wear their half', () => {
-    // A platform that carries nobody is a row half done, and saying it was
-    // done would leave it that way for good.
-    const after = carriesEnhancement.apply(project(), GROUND, 'actors/coin');
-
-    expect(carriesEnhancement.applied(after, GROUND, 'actors/coin')).toBe(true);
-    expect(carriesEnhancement.applied(project(), GROUND, 'actors/coin')).toBe(
-      false,
-    );
-  });
-
-  it('does nothing the second time it is asked the same thing', () => {
-    const once = carriesEnhancement.apply(project(), GROUND, 'actors/coin');
+  it('does nothing the second time', () => {
+    const once = carriesEnhancement.apply(project(), GROUND);
     expect(
-      at(
-        carriesEnhancement.apply(once, GROUND, 'actors/coin'),
-        'actors/ground.actor',
-      ),
+      at(carriesEnhancement.apply(once, GROUND), 'actors/ground.actor'),
     ).toBe(at(once, 'actors/ground.actor'));
   });
 });
@@ -99,7 +76,6 @@ describe('carrying, from the passenger', () => {
     const withLift = carriesEnhancement.apply(
       withActors('ground', 'coin'),
       GROUND,
-      'actors/coin',
     );
 
     expect(ridesEnhancement.offered!(withLift, COIN)).toBe(true);
@@ -194,10 +170,11 @@ describe('the carrying rows, played', () => {
   it('takes a passenger along with the platform', async () => {
     // A lift that patrols, with a coin resting on it. Without `Rides` the coin
     // stays put and the lift slides out from under it — which is the bug the
-    // rule exists for, and the reason the row writes into both files.
+    // rule exists for, and the reason the passenger has a row of its own.
     let source = withActors('ground', 'coin');
     source = patrolsEnhancement.apply(source, GROUND);
-    source = carriesEnhancement.apply(source, GROUND, 'actors/coin');
+    source = carriesEnhancement.apply(source, GROUND);
+    source = ridesEnhancement.apply(source, COIN);
 
     const {world} = await compileProject(
       projectFiles(
