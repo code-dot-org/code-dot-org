@@ -11,12 +11,14 @@ import {
 import {
   getAppOptionsEditBlocks,
   getAppOptionsEditingExemplar,
+  getAppOptionsViewingExemplar,
 } from '../projects/utils';
 import {LevelProperties} from '../types';
 
 const isStartMode = getAppOptionsEditBlocks() === START_SOURCES;
 const isToolboxMode = getAppOptionsEditBlocks() === TOOLBOX_BLOCKS;
 const isEditingExemplar = getAppOptionsEditingExemplar();
+const isViewingExemplar = getAppOptionsViewingExemplar();
 
 export type GetUpdatedProperties<T extends LevelProperties> = (
   mode: 'start' | 'exemplar' | 'toolbox'
@@ -26,7 +28,8 @@ export type GetUpdatedProperties<T extends LevelProperties> = (
 
 /**
  * Hook that displays the save button for levelbuilder workspaces editing and
- * returns a workspace alert if a workspace edit mode is active.
+ * returns a workspace alert if a workspace edit mode is active. A teacher
+ * viewing an exemplar gets the alert but no save button.
  */
 export default function <T extends LevelProperties>(
   levelId: number,
@@ -51,7 +54,9 @@ export default function <T extends LevelProperties>(
   }, [getUpdatedProperties, levelId]);
 
   const WorkspaceAlert = useMemo(() => {
-    const text = isEditingExemplar
+    const text = isViewingExemplar
+      ? WARNING_BANNER_MESSAGES.VIEWING_EXEMPLAR
+      : isEditingExemplar
       ? WARNING_BANNER_MESSAGES.EXEMPLAR_MODE
       : isToolboxMode
       ? WARNING_BANNER_MESSAGES.TOOLBOX_MODE
