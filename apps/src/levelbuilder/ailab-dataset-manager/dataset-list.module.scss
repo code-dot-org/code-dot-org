@@ -1,8 +1,9 @@
 .list {
-  display: flex;
-  flex-direction: column;
+  // One grid column widens to fit the table, so the filters span its width.
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr);
   gap: var(--spacing-p-m);
-  max-width: 960px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: var(--spacing-p-s) var(--spacing-p-xs) var(--spacing-p-xl);
   color: var(--text-neutral-primary);
@@ -16,10 +17,17 @@
 }
 
 .filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--spacing-p-xs);
+  padding: var(--spacing-p-xs) 0;
+  // Inset, so the measured height that places the sticky table header includes it.
+  box-shadow: inset 0 -1px 0 var(--borders-neutral-primary);
+  background-color: var(--background-neutral-primary);
 }
 
 .search {
@@ -33,23 +41,29 @@
 
 .datasets {
   width: 100%;
-  border-collapse: collapse;
+  // A sticky header cell keeps its border only when borders are not collapsed.
+  border-collapse: separate;
+  border-spacing: 0;
 
   // Resets the site-wide th style.
   th,
   td {
-    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    padding: var(--spacing-p-xs) calc(var(--spacing-p-s) / 2);
     border: none;
     border-bottom: 1px solid var(--borders-neutral-primary);
     background-color: transparent;
     font-size: var(--font-size-body-sm);
     line-height: 1.57;
-    text-align: left;
+    text-align: center;
     vertical-align: middle;
   }
 
   th {
+    position: sticky;
+    top: var(--filters-height);
+    z-index: 1;
     border-bottom-color: var(--borders-neutral-solid);
+    background-color: var(--background-neutral-primary);
     color: var(--text-neutral-secondary);
     font-weight: var(--font-weight-semi-bold);
   }
@@ -59,10 +73,11 @@
 .actions {
   display: flex;
   gap: var(--spacing-p-xs);
+  align-items: center;
+  justify-content: center;
 }
 
-.levels {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+// The theme fixes the height of a button, so a label that wraps would spill out of it.
+.actions {
+  white-space: nowrap;
 }
