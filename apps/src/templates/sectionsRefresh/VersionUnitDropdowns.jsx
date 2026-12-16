@@ -6,6 +6,8 @@ import i18n from '@cdo/locale';
 
 import AssignmentVersionSelector from '../teacherDashboard/AssignmentVersionSelector';
 
+import {defaultUnitFields} from './QuickAssignTableHelpers';
+
 import moduleStyles from './sections-refresh.module.scss';
 
 export default function VersionUnitDropdowns({
@@ -14,14 +16,14 @@ export default function VersionUnitDropdowns({
   sectionCourse,
 }) {
   const VERSION_ID = 'versionId';
-  const UNIT_ID = 'unitId';
   const noAssignment = '__noAssignment__';
 
-  // When selecting a new version, remove the outdated assigned unit
   const updateCourseVersion = id => {
-    sectionCourse[VERSION_ID] = id;
-    sectionCourse[UNIT_ID] = null;
-    updateCourse(sectionCourse);
+    updateCourse({
+      ...sectionCourse,
+      [VERSION_ID]: id,
+      ...defaultUnitFields(prepareCourseVersions()[id]),
+    });
   };
 
   const prepareCourseVersions = () => {
@@ -38,6 +40,9 @@ export default function VersionUnitDropdowns({
   const orderedUnits = _.orderBy(
     selectedCourseVersionObject?.units,
     'position'
+  );
+  const selectableUnits = orderedUnits.filter(
+    unit => !unit.hide_within_course || unit.id === sectionCourse?.unitId
   );
 
   const selectedUnitId = sectionCourse?.unitId
@@ -73,8 +78,8 @@ export default function VersionUnitDropdowns({
             />
           )}
         {sectionCourse?.versionId &&
-          orderedUnits &&
-          Object.entries(orderedUnits).length > 1 && (
+          orderedUnits.length > 1 &&
+          selectableUnits.length > 0 && (
             <span className={moduleStyles.unitDropdown}>
               <div className={moduleStyles.unitDropdownLabel}>
                 {i18n.startWithUnit()}
@@ -84,7 +89,7 @@ export default function VersionUnitDropdowns({
                 value={selectedUnitId}
                 onChange={onChangeUnit}
               >
-                {Object.values(orderedUnits).map(unit => (
+                {selectableUnits.map(unit => (
                   <option key={unit.id} value={unit.id}>
                     {unit.name}
                   </option>
