@@ -104,7 +104,7 @@ class Projects
     raise NotFound, "channel `#{channel_id}` not found in your storage" unless owner == @storage_id
 
     new_name = value['name']
-    project = @table.where(id: project_id).first
+    project = @table.first(id: project_id)
     old_name = JSON.parse(project[:value])['name']
     if new_name != old_name
       share_failure = title_profanity_privacy_violation(new_name, locale)
@@ -228,7 +228,7 @@ class Projects
 
   def users_paired_on_level?(project_id, current_user_id, owner_user_id, owner_storage_id)
     channel_tokens_table = DASHBOARD_DB[:channel_tokens]
-    level_id_row = channel_tokens_table.where(storage_app_id: project_id, storage_id: owner_storage_id).first
+    level_id_row = channel_tokens_table.first(storage_app_id: project_id, storage_id: owner_storage_id)
     return false if level_id_row.nil?
     level_id = level_id_row[:level_id]
 
@@ -237,7 +237,7 @@ class Projects
     current_user_level_id = user_levels_table.select(:id).where(user_id: current_user_id, level_id: level_id)
 
     paired_user_levels_table = DASHBOARD_DB[:paired_user_levels]
-    paired_level_row = paired_user_levels_table.where(driver_user_level_id: owner_user_level_id, navigator_user_level_id: current_user_level_id).first
+    paired_level_row = paired_user_levels_table.first(driver_user_level_id: owner_user_level_id, navigator_user_level_id: current_user_level_id)
     return false if paired_level_row.nil?
 
     return true
@@ -366,9 +366,9 @@ class Projects
   def self.remix_ancestry(channel_id, depth: 1)
     [].tap do |ancestors|
       _, project_id = get_storage_id_and_project_id(channel_id)
-      next_row = Projects.table.where(id: project_id).first
+      next_row = Projects.table.first(id: project_id)
       while next_row&.[](:remix_parent_id)
-        next_row = Projects.table.where(id: next_row[:remix_parent_id]).first
+        next_row = Projects.table.first(id: next_row[:remix_parent_id])
         ancestors.push get_project_channel_id(next_row[:storage_id], next_row[:id]) if next_row
         break if ancestors.size >= depth
       end
@@ -379,13 +379,17 @@ class Projects
 
   def self.get_abuse(channel_id)
     _, project_id = get_storage_id_and_project_id(channel_id)
-    project_info = Projects.table.where(id: project_id).first
+    project_info = ActiveRecord::Base.connected_to(role: :reading) do
+      Projects.table.first(id: project_id)
+    end
     project_info[:abuse_score]
   end
 
   # Returns projects with id in ids
   def self.get_by_ids(ids)
-    Projects.table.where(id: ids)
+    ActiveRecord::Base.connected_to(role: :reading) do
+      Projects.table.where(id: ids)
+    end
   end
 
   def self.table
