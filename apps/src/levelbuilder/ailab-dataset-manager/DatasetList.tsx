@@ -1,5 +1,5 @@
 import {Dialog} from '@code-dot-org/component-library/dialog';
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import Link from '@code-dot-org/component-library/link';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button, Tooltip, Typography} from '@mui/material';
