@@ -5,7 +5,6 @@ import {describe, expect, it} from 'vitest';
 import {ActorBuilder} from '../builders/ActorBuilder';
 import {WorldBuilder} from '../builders/WorldBuilder';
 import {onSquare, placeFrom} from '../core/places';
-import {PositionProperty} from '../rules/spatial';
 
 const TILE = {width: 32, height: 16};
 
@@ -35,8 +34,9 @@ describe('a world’s places', () => {
   const world = () => {
     const made = new WorldBuilder({id: 'w', name: 'W'}).instantiate();
     made.define('actors/box', new ActorBuilder({id: 'box', name: 'box'}));
-    const at = (id: string, x: number, y: number) => ({
-      type: 'actors/box',
+    made.define('actors/gem', new ActorBuilder({id: 'gem', name: 'gem'}));
+    const at = (id: string, x: number, y: number, type = 'actors/box') => ({
+      type,
       id,
       properties: {positional: {position: {x, y}}},
     });
@@ -45,7 +45,11 @@ describe('a world’s places', () => {
       {
         size: {width: 10, height: 10},
         tile: {width: 32, height: 32},
-        actors: [at('a', 48, 48), at('b', 80, 48)],
+        actors: [
+          at('a', 48, 48),
+          at('b', 80, 48),
+          at('g', 54, 48, 'actors/gem'),
+        ],
       },
       'One',
       true,
@@ -61,16 +65,19 @@ describe('a world’s places', () => {
     expect([right.x, right.y]).toEqual([80, 48]);
   });
 
-  it('finds the one actor on a tile, and none on an empty one', () => {
+  it('finds what is on a tile, nearest first, and none on an empty one', () => {
     const made = world();
     expect(
-      named(
-        made.firstActorAt(made.placeFrom({x: 48, y: 48}, 'right', 1, 'tiles')),
-      ),
+      named(made.actorsAt(made.placeFrom({x: 48, y: 48}, 'right', 1, 'tiles'))),
     ).toEqual(['b']);
-    expect(named(made.firstActorAt({x: 50, y: 40}))).toEqual(['a']);
-    expect(made.firstActorAt({x: 144, y: 48})).toEqual([]);
-    const a = made.firstActorAt({x: 48, y: 48})[0];
-    expect(a.get(PositionProperty)).toEqual(expect.objectContaining({x: 48}));
+    expect(named(made.actorsAt({x: 48, y: 40}))).toEqual(['a', 'g']);
+    expect(named(made.actorsAt({x: 56, y: 40}))).toEqual(['g', 'a']);
+    expect(made.actorsAt({x: 144, y: 48})).toEqual([]);
+  });
+
+  it('gives only the kind asked for', () => {
+    const made = world();
+    expect(named(made.actorsAt({x: 48, y: 48}, 'actors/gem'))).toEqual(['g']);
+    expect(named(made.actorsAt({x: 48, y: 48}, 'actors/box'))).toEqual(['a']);
   });
 });

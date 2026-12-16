@@ -69,7 +69,7 @@ const RUNTIME_ONLY: Record<string, string> = {
   zoomCamera: 'the same: there is no camera yet to zoom',
   offerAction: 'an offer lasts one frame, and a world being described has none',
   placeFrom: 'a tile is the loaded scene’s, and none is loaded yet',
-  firstActorAt: 'what stands on a tile is asked of a game being played',
+  actorsAt: 'what stands on a tile is asked of a game being played',
   textWidth:
     'a world still being described has no canvas behind it — the driver lends ' +
     'the measuring tape once it is built (`World.useTextMetrics`)',

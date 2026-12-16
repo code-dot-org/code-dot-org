@@ -226,7 +226,7 @@ export const STARTER_BLOCKS: ReadonlyArray<{
       'world_actor_kind',
       {
         kind: 'block',
-        type: 'world_first_actor_at',
+        type: 'world_actors_at',
         inputs: {
           PLACE: {
             shadow: {

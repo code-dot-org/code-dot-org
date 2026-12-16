@@ -166,6 +166,9 @@ import {
   type DropdownOptions,
   actorImportOptionsExtension,
   actorOptionsExtension,
+  ANY_KIND,
+  anyKindOptions,
+  anyKindOptionsExtension,
   actorTypeOptionsExtension,
   effectFileImportOptions,
   effectFileImportOptionsExtension,
@@ -6627,30 +6630,47 @@ const worldStepFrom = defineBlock({
   },
 });
 
-/** `first actor at ⟨place⟩` — what is on a square, as one actor or none. */
-const worldFirstActorAt = defineBlock({
-  type: 'world_first_actor_at',
-  message0: 'first actor at %1',
-  args0: [{type: 'input_value', name: 'PLACE', check: 'Vector'}],
+/**
+ * `first ⟨actor⟩ at ⟨place⟩` — what is on a tile, nearest its middle first.
+ *
+ * Every one of them, as `every ⟨Kind⟩` is; its word follows its socket the
+ * same way (`extensions/kindWord`), so it reads `every` where all are used.
+ */
+const worldActorsAt = defineBlock({
+  type: 'world_actors_at',
+  message0: '%1 %2 at %3',
+  args0: [
+    {type: 'field_label', name: KIND_WORD_FIELD, text: 'every'},
+    {type: 'field_dropdown', name: 'ACTOR', options: anyKindOptions},
+    {type: 'input_value', name: 'PLACE', check: 'Vector'},
+  ],
   inputsInline: true,
   output: 'Actor',
-  extensions: [worldContextExtension, valueShadowExtension],
+  extensions: [
+    kindWordExtension,
+    anyKindOptionsExtension,
+    worldContextExtension,
+    valueShadowExtension,
+  ],
   style: 'sprite_blocks',
   tooltip:
-    'The actor standing on the tile at a place, nearest its middle first. ' +
-    'When nothing is there it answers with no actors, so a statement using ' +
-    'it does nothing.',
+    'The actors on the tile at a place, of one kind or any, nearest its ' +
+    'middle first. Where one actor is wanted it is the first of them; ' +
+    'when none are there it is no actors, and a statement using it does ' +
+    'nothing.',
   generator: {
     javascript(block, generator) {
       const at = generator.valueToCode(block, 'PLACE', Order.NONE) || 'null';
-      return [`world.firstActorAt(${at})`, Order.FUNCTION_CALL] as [
+      const kind = block.getFieldValue('ACTOR');
+      const only = kind && kind !== ANY_KIND ? `, ${str(kind)}` : '';
+      return [`world.actorsAt(${at}${only})`, Order.FUNCTION_CALL] as [
         string,
         number,
       ];
     },
   },
 });
-registerValueShadows('world_first_actor_at', [
+registerValueShadows('world_actors_at', [
   {name: 'PLACE', shadow: {type: 'world_vector_of'}},
 ]);
 
@@ -11163,7 +11183,7 @@ export const DOMAIN_BLOCKS = [
   worldLocationOf,
   worldPlaceFrom,
   worldStepFrom,
-  worldFirstActorAt,
+  worldActorsAt,
   worldCreateActor,
   worldShowHint,
   worldLayer,
@@ -11510,7 +11530,7 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // (`core/spatialIndex`).
       'world_near_place_kind',
       'world_near_place_trait',
-      'world_first_actor_at',
+      'world_actors_at',
       'world_ordered_actors',
       'world_take_actors',
       'world_first_actor',

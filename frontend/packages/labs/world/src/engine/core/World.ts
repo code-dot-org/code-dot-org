@@ -3339,10 +3339,10 @@ export class World {
   }
 
   /**
-   * `first actor at ⟨place⟩`: the nearest actor whose middle is on the square
-   * around it, as a list of it or of none.
+   * `first ⟨actor⟩ at ⟨place⟩`: the actors whose middle is on the square around
+   * it, nearest first, of one kind or of any.
    */
-  firstActorAt(at: VectorLike): Actor[] {
+  actorsAt(at: VectorLike, type?: string): Actor[] {
     const tile = this.sceneTile;
     const found = this.positional();
     if (!found || !at) {
@@ -3352,12 +3352,15 @@ export class World {
       const middle = actor.get(found.position) as VectorLike;
       return Math.hypot(middle.x - at.x, middle.y - at.y);
     };
-    const on = this.actorsNear(at, Math.hypot(tile.width, tile.height))
+    return this.actorsNear(
+      at,
+      Math.hypot(tile.width, tile.height),
+      type ? {type} : undefined,
+    )
       .filter(actor =>
         onSquare(actor.get(found.position) as VectorLike, at, tile),
       )
       .sort((a, b) => distance(a) - distance(b));
-    return on.slice(0, 1);
   }
 
   /**

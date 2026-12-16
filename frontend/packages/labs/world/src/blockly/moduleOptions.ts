@@ -827,6 +827,23 @@ export const actorOptionsExtension = liveDropdown(
   actorFieldOptions,
 );
 
+/** The value `actor` stands for: no kind, so every actor. */
+export const ANY_KIND = '*';
+
+/** `actor`, then the kinds: a question that need not name one. */
+export function anyKindOptions(field?: unknown): DropdownOptions {
+  return [
+    [localizeText('actor'), ANY_KIND],
+    ...actorFieldOptions(field).filter(([, value]) => value !== NONE_VALUE),
+  ];
+}
+
+export const anyKindOptionsExtension = liveDropdown(
+  'world_any_kind_options',
+  'ACTOR',
+  anyKindOptions,
+);
+
 /**
  * The same list plus an `(import…)` row, for the two blocks that PLACE an actor.
  *

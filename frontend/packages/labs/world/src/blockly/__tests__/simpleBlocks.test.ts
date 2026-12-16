@@ -57,7 +57,7 @@ describe('a rule’s simple members', () => {
       'world_place_from',
       ...simple.where.map(typeOf),
     ]);
-    expect(held('What')).toEqual(['world_actor_kind', 'world_first_actor_at']);
+    expect(held('What')).toEqual(['world_actor_kind', 'world_actors_at']);
     for (const name of ['Do', 'Ask']) {
       const held = drawers.find(drawer => drawer.name === name)!.blocks;
       expect(held.map(typeOf)).not.toContain('world_location_of');

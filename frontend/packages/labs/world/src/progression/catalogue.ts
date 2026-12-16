@@ -3448,7 +3448,7 @@ export const TILES: readonly Tile[] = [
       // is the form anything searching somewhere it is not has to use.
       {kind: 'block', type: 'world_near_place_kind'},
       {kind: 'block', type: 'world_near_place_trait'},
-      {kind: 'block', type: 'world_first_actor_at'},
+      {kind: 'block', type: 'world_actors_at'},
     ],
     check: {
       kind: 'outcome',
