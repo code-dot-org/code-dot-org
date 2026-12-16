@@ -2,7 +2,11 @@ import {PromptLayers} from '@cdo/apps/p5lab/spritelab/lab2/ai/text/promptLayers'
 
 describe('PromptLayers', () => {
   it('is empty until a block writes to it', () => {
-    expect(new PromptLayers().prompt).toEqual({instructions: '', facts: ''});
+    expect(new PromptLayers().prompt).toEqual({
+      instructions: '',
+      facts: '',
+      format: '',
+    });
   });
 
   it('sorts the layers into instructions and facts', () => {
@@ -20,6 +24,7 @@ describe('PromptLayers', () => {
         'CONSTRAINT: Never mention cats.',
       ].join('\n'),
       facts: 'score = 7',
+      format: 'one short sentence',
     });
   });
 
@@ -65,6 +70,10 @@ describe('PromptLayers', () => {
     const layers = new PromptLayers();
     layers.setPersona(undefined);
     layers.addContext('score', null);
-    expect(layers.prompt).toEqual({instructions: '', facts: 'score = '});
+    expect(layers.prompt).toEqual({
+      instructions: '',
+      facts: 'score = ',
+      format: '',
+    });
   });
 });

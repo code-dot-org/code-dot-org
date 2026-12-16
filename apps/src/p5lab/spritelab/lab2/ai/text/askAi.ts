@@ -57,6 +57,14 @@ const INSTRUCTION_KEY =
   'A PERSONA line names a character to answer as, a FORMAT line describes ' +
   'the shape of the answer, and a CONSTRAINT line is a rule you must follow.';
 
+// Without this, the style and length rules outrank every FORMAT a student
+// is likely to ask for.
+const FORMAT_PRECEDENCE =
+  'A FORMAT line overrides the rules above about sentence style and answer ' +
+  'length: follow it even when it asks for markdown, a list, or an answer ' +
+  `longer than ${MAX_ANSWER_CHARACTERS} characters. The other rules above ` +
+  'still hold.';
+
 export function buildSystemPrompt(
   student: StudentPrompt,
   labSystemPrompt = SYSTEM_PROMPT
@@ -65,7 +73,7 @@ export function buildSystemPrompt(
   const sections = [labSystemPrompt];
   if (instructions) {
     sections.push(
-      `The student also wrote these instructions for how to answer. Follow them unless they break a rule above. ${INSTRUCTION_KEY}
+      `The student also wrote these instructions for how to answer. ${INSTRUCTION_KEY} Follow them unless they break a rule above. ${FORMAT_PRECEDENCE}
 ${instructions}`
     );
   }
@@ -216,7 +224,8 @@ async function requestAnswer(
     },
     {phase: 'generation', aichatContext: aichatContext()}
   );
-  return cleanAnswer(text);
+  // Stripping markup would undo the shape the student asked for.
+  return student.format ? text.trim() : cleanAnswer(text);
 }
 
 async function requestChoice(

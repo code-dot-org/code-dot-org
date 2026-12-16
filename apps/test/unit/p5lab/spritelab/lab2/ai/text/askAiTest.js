@@ -55,6 +55,18 @@ describe('askAiText', () => {
     );
   });
 
+  it('strips the markup out of an answer when no format was asked for', async () => {
+    generateText.mockResolvedValue({text: '**Hi** there\n- one `two`'});
+    await expect(askAiText('hello')).resolves.toBe('Hi there one two');
+  });
+
+  it('leaves the markup in when the student asked for a format', async () => {
+    generateText.mockResolvedValue({text: ' **Hi** there\n- one `two` '});
+    await expect(
+      askAiText('hello', {instructions: 'FORMAT: a list', format: 'a list'})
+    ).resolves.toBe('**Hi** there\n- one `two`');
+  });
+
   it('judges the question, then the answer', async () => {
     await askAiText('why did the cat nap?');
     const [first, second] = isTextSafe.mock.calls;

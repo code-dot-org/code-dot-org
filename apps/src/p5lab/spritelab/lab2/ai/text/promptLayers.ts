@@ -11,6 +11,11 @@ export interface StudentPrompt {
   instructions?: string;
   /** One `label = value` line per fact, in the order the labels arrived. */
   facts?: string;
+  /**
+   * The shape the student asked for, repeated from the FORMAT line so the
+   * answer's own markup can be left alone when they asked for some.
+   */
+  format?: string;
 }
 
 /**
@@ -71,6 +76,10 @@ export class PromptLayers {
     const facts: string[] = [];
     this.context.forEach((value, label) => facts.push(`${label} = ${value}`));
 
-    return {instructions: instructions.join('\n'), facts: facts.join('\n')};
+    return {
+      instructions: instructions.join('\n'),
+      facts: facts.join('\n'),
+      format: this.format,
+    };
   }
 }
