@@ -31,7 +31,7 @@ import {
   type World,
 } from '../../engine';
 import {keyName} from '../../engine/core/keys';
-import {RotationProperty} from '../../engine/rules/spatial';
+import {RotationProperty, ScaleProperty} from '../../engine/rules/spatial';
 import {
   DEMO_SIZE,
   RULE_DEMOS,
@@ -3496,6 +3496,18 @@ describe('Surfaces', () => {
     // Two units a second is 200 pixels a second, so half a second is a
     // hundred — and the walker asked for none of it.
     expect(across(walker) - from).toBeCloseTo(100, 0);
+  });
+
+  it('carries the other way on a belt turned to face left', () => {
+    const {world, tile, walker} = standing([
+      of('rules/surfaces', 'ConveysTrait'),
+    ]);
+    tile.set(ScaleProperty, new Vector(-1, 1));
+    const from = across(walker);
+
+    hold(world, 0.5);
+
+    expect(across(walker) - from).toBeCloseTo(-100, 0);
   });
 
   it('lets a walker make headway against one, slowly', () => {

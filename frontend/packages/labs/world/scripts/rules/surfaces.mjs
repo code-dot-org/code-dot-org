@@ -1,4 +1,4 @@
-import {position, setPosition} from './builtins.mjs';
+import {position, scale, setPosition} from './builtins.mjs';
 import {CanCollide, contacts} from './collisions.mjs';
 import {
   axisOf,
@@ -18,6 +18,7 @@ import {
   note,
   pixelsPerUnit,
   thisActor,
+  signOf,
   times,
   vector,
   when,
@@ -125,7 +126,8 @@ conveys.expects(
   'can walk on special floors',
 );
 /**
- * Units a second, signed: positive carries to the right.
+ * Units a second, signed: positive carries the way the belt faces, which is
+ * right unless it has been turned to face left.
  *
  * The floor's own speed, not the walker's, so walking against a belt is slow
  * and walking with it is fast without either number knowing about the other —
@@ -318,7 +320,15 @@ stands.step('ride the belt', 'adjust', [
     from: standingOn(),
     body: [
       when([
-        [hasTrait(floor.get(), Conveys), [belt.set(beltSpeed.of(floor.get()))]],
+        [
+          hasTrait(floor.get(), Conveys),
+          [
+            note('A belt turned to face left runs left.'),
+            belt.set(
+              times(beltSpeed.of(floor.get()), signOf(scale.x(floor.get()))),
+            ),
+          ],
+        ],
       ]),
     ],
   }),
