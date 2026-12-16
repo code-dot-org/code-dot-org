@@ -79,6 +79,12 @@ class Weblab2 < Level
     true
   end
 
+  # A widget runs the level's code, or a widget2's, and never the viewer's own.
+  def uses_projects?
+    return false if widget_view.to_s == 'true' || (widget2.is_a?(Hash) && widget2['id'].present?)
+    super
+  end
+
   def add_starter_asset!(_, _)
     true
   end

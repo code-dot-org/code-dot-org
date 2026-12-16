@@ -486,6 +486,16 @@ class Level < ApplicationRecord
     project_template_level || free_response_upload || game.channel_backed? || dance_party_free_play
   end
 
+  # Whether a Lab2 client loads and saves a project for this level. A level
+  # whose code the user can never change has nothing to save.
+  def uses_projects?
+    return true if try(:is_project_level)
+    return false if predict_level? && properties.dig('predict_settings', 'codeEditableAfterSubmit').blank?
+    # channel_backed? can return the project template level itself, and this
+    # value is sent to the client.
+    channel_backed?.present?
+  end
+
   def key
     if level_num == 'custom' || level_num.nil?
       name
@@ -1032,7 +1042,7 @@ class Level < ApplicationRecord
     properties_camelized[:type] = type
     properties_camelized[:appName] = game&.app
     properties_camelized[:useRestrictedSongs] = game.use_restricted_songs?
-    properties_camelized[:usesProjects] = try(:is_project_level) || channel_backed?
+    properties_camelized[:usesProjects] = uses_projects?
     properties_camelized[:finishUrl] = script_level.next_level_or_redirect_path_for_user(current_user, unit_group_unit: unit_group_unit) if script_level
     properties_camelized[:baseAssetUrl] = Blockly.base_url
     properties_camelized[:isAssessment] = script_level&.assessment
