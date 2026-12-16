@@ -153,6 +153,21 @@ describe('resolveCallout', () => {
     expect(warn).toHaveBeenCalledWith('toolbox-block callout names no block');
     warn.mockRestore();
   });
+
+  it('resolves a block fallback with the same per-poll lookup', () => {
+    const callout: LevelCallout = {
+      target: 'workspace-block',
+      block: 'play_sound',
+      fallback: {target: 'toolbox-block', block: 'play_sound'},
+    };
+    const onCode = resolveCallout(callout, 'Code');
+    expect(typeof onCode.fallback?.selector).toBe('function');
+    expect(onCode.fallback?.direction).toBe('left');
+    // Off the Code tab the whole arrow is at the Code tab's button.
+    expect(resolveCallout(callout, 'Images')).toEqual({
+      selector: '#editor-switch-code',
+    });
+  });
 });
 
 describe('clickedCallout', () => {

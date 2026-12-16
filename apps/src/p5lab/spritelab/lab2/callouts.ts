@@ -146,7 +146,10 @@ export interface ResolvedCallout {
       re-creates, such as blocks. */
   selector: string | (() => Element | null);
   direction?: CalloutDirection;
-  fallback?: {selector: string; direction?: CalloutDirection};
+  fallback?: {
+    selector: string | (() => Element | null);
+    direction?: CalloutDirection;
+  };
 }
 
 /** The first block of the type, in the toolbox's flyout or the workspace. */
@@ -171,38 +174,48 @@ const blockHome = (target: CalloutTarget) =>
     ? 'workspace'
     : undefined;
 
-/**
- * What the arrow component renders for a level callout. A block callout
- * points at the Code tab's button until the student is on the Code tab (a
- * hidden pane's blocks still have on-page rectangles), and once there it
- * looks the block up per poll.
- */
-export function resolveCallout(
-  callout: LevelCallout,
+/** A spot's selector and direction: a chrome spot by its CSS selector, a
+    block spot by per-poll lookup on the Code tab and at the Code tab's
+    button on any other. */
+function resolveSpot(
+  spot: CalloutSpot,
   tab: Tab
-): ResolvedCallout {
-  const fallback = callout.fallback && {
-    selector: calloutSelector(callout.fallback),
-    direction: callout.fallback.direction,
-  };
-  const home = blockHome(callout.target);
+): Omit<ResolvedCallout, 'fallback'> {
+  const home = blockHome(spot.target);
   if (home === undefined) {
-    return {
-      selector: calloutSelector(callout),
-      direction: callout.direction,
-      fallback,
-    };
+    return {selector: calloutSelector(spot), direction: spot.direction};
   }
-  if (callout.block === undefined) {
-    console.warn(`${callout.target} callout names no block`);
+  if (spot.block === undefined) {
+    console.warn(`${spot.target} callout names no block`);
   }
   if (tab !== 'Code') {
     return codeTabSpot;
   }
   return {
-    selector: blockByType(home, callout.block ?? ''),
-    direction: callout.direction ?? 'left',
-    fallback,
+    selector: blockByType(home, spot.block ?? ''),
+    direction: spot.direction ?? 'left',
+  };
+}
+
+/**
+ * What the arrow component renders for a level callout. A block spot points
+ * at the Code tab's button until the student is on the Code tab (a hidden
+ * pane's blocks still have on-page rectangles), and once there it looks the
+ * block up per poll — as a fallback too, so an arrow at a workspace block
+ * can fall back to the toolbox copy while none is placed yet.
+ */
+export function resolveCallout(
+  callout: LevelCallout,
+  tab: Tab
+): ResolvedCallout {
+  const spot = resolveSpot(callout, tab);
+  if (spot === codeTabSpot) {
+    // The Code tab's button is always on the page: no fallback would show.
+    return spot;
+  }
+  return {
+    ...spot,
+    fallback: callout.fallback && resolveSpot(callout.fallback, tab),
   };
 }
 
