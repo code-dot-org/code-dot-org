@@ -32,7 +32,6 @@ import {ToolboxInfo} from './types';
 // toolbox fills them: block type -> input name -> shadow block type.
 const SPRITE_SHADOWS: {[type: string]: {[input: string]: string}} = {
   [BURST_BLOCK_TYPE]: {ORIGIN: 'gamelab_allSpritesWithAnimation'},
-  [SPRITE_SAY_VALUE_BLOCK_TYPE]: {SPRITE: 'gamelab_allSpritesWithAnimation'},
 };
 
 function withSpriteShadows(def: ToolboxInfo): ToolboxInfo {
