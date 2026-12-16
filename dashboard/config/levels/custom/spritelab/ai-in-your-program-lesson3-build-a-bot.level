@@ -1,0 +1,377 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-09T03:51:13.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "header_label": "Introduction",
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "embed": "false",
+    "instructions_important": "false",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "062cad9f-f598-497a-b801-560b7cb514cc"
+        ],
+        "propsByKey": {
+          "062cad9f-f598-497a-b801-560b7cb514cc": {
+            "name": "Sprite 1",
+            "sourceUrl": "/level_starter_assets/prototype-ai-in-your-program-sprite-lab/uuid/d45fc0e9-67f6-426c-993f-d3ac6adb5152.png",
+            "frameSize": {
+              "x": 90,
+              "y": 90
+            },
+            "frameCount": 5,
+            "looping": true,
+            "frameDelay": 20,
+            "categories": [
+
+            ],
+            "pixelGridSize": 1,
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": true,
+            "poses": {
+              "stand-right": {
+                "start": 0,
+                "count": 2,
+                "frameDelay": 20
+              },
+              "walk-right": {
+                "start": 1,
+                "count": 2,
+                "frameDelay": 8
+              },
+              "jump-right": {
+                "start": 3,
+                "count": 2,
+                "frameDelay": 8
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "a635a125-70ec-4baa-bc9d-c5ce0b96b28e",
+          "name": "Start Scene",
+          "source": {
+            "variables": [
+              {
+                "name": "aiAnswer",
+                "id": "var-aiAnswer"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Background 1\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                            "POSITION": "<field name=\"POSITION\">center</field>"
+                          },
+                          "id": "b1641ce56e"
+                        }
+                      },
+                      "id": "b163u9zsqz"
+                    }
+                  },
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "id": "b162t6lghf"
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "fields": {
+                    "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "fields": {
+                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                        },
+                        "id": "b16671f38q"
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                            },
+                            "id": "b1680pnuq7"
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "var-aiAnswer",
+                                "name": "aiAnswer",
+                                "type": ""
+                              }
+                            },
+                            "id": "b169fmha7f"
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": 20
+                            },
+                            "id": "b170g67xm7"
+                          }
+                        }
+                      },
+                      "id": "b1675pj4qt"
+                    }
+                  },
+                  "x": 20,
+                  "y": 300,
+                  "id": "b165t6ryf0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "long_instructions": "#### Build a bot\r\n\r\nBuild a bot with one job. Pick an idea card or make up your own.",
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "id": "b1712e2m0z",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "id": "b172ysj9ny",
+          "fields": {
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "<field name=\"POSITION\">center</field>"
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_askAI",
+          "id": "b173yl7ndq",
+          "inputs": {
+            "PROMPT": {
+              "block": {
+                "type": "text",
+                "fields": {
+                  "TEXT": "____"
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-aiAnswer",
+                    "name": "aiAnswer",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "AIDSC2Blocks_addContext",
+          "id": "b176sgs25w",
+          "fields": {
+            "LABEL": "Info:"
+          },
+          "inputs": {
+            "VALUE": {
+              "block": {
+                "type": "text",
+                "fields": {
+                  "TEXT": "____"
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "AIDSC2Blocks_turnOnMemory",
+          "id": "b178z8wnv8",
+          "inputs": {
+            "MESSAGES": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 6
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteClicked",
+          "id": "yfE+I*crAq,@y~we(cKF",
+          "fields": {
+            "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+          },
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_whenPromptAnswered",
+          "id": "dRW~lg1s8GB}LEgN2#[;",
+          "inputs": {
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-aiAnswer",
+                    "name": "aiAnswer",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          },
+          "enabled": true
+        }
+      ],
+      "kind": "flyoutToolbox"
+    },
+    "teacher_markdown": "BUILD NOTE (delete before launch). Image: stage with a single spotlight; students pick one of four sprites (hamster, baby dragon, soccer ball, space cat). Starter: when run and click stack only. Idea cards: Pet Advisor, Class Trivia, Game-Day Helper. Use made-up names and facts.",
+    "objectives": {
+      "title": "**Build a bot**",
+      "items": [
+        {
+          "text": "Add ask AI under when run and write your question.",
+          "check": {
+            "kind": "block",
+            "type": "spritelab2_askAI",
+            "under": "spritelab2_whenRun"
+          }
+        },
+        {
+          "text": "Add add context or turn on memory.",
+          "check": {
+            "kind": "block",
+            "type": [
+              "AIDSC2Blocks_addContext",
+              "AIDSC2Blocks_turnOnMemory"
+            ],
+            "under": "spritelab2_whenRun"
+          }
+        },
+        {
+          "text": "Run your program, then click the sprite.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-09T03:51:13.920+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-spritlab2-template\\\"\"],\"cloned_from\":\"ai-in-your-program-spritlab2-template\"},{\"changed_at\":\"2026-12-09 03:59:14 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:21:11 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:21:12 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:21:39 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:24:27 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:24:27 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:35:50 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:35:50 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 04:35:50 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:37 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:37 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:37 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 05:32:55 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 20:14:18 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

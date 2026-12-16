@@ -1,5 +1,6 @@
 <Music>
   <config><![CDATA[{
+  "published": true,
   "game_id": 70,
   "created_at": "2026-03-24T13:06:49.000Z",
   "level_num": "custom",
@@ -62,7 +63,7 @@
                                 "disableNextConnection": false
                               },
                               "fields": {
-                                "sound": "shakira_whenever_wherever/drum_fill_1"
+                                "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                               },
                               "next": {
                                 "shadow": {
@@ -74,7 +75,7 @@
                                     "disableNextConnection": true
                                   },
                                   "fields": {
-                                    "sound": "shakira_whenever_wherever/drum_fill_1"
+                                    "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                                   }
                                 }
                               }
@@ -91,7 +92,7 @@
                               "disableNextConnection": true
                             },
                             "fields": {
-                              "sound": "shakira_whenever_wherever/bass_intro"
+                              "sound": "chainsmokers_coldplay_something_just_like_this/bass_sub"
                             }
                           }
                         }
@@ -128,7 +129,7 @@
                                     "disableNextConnection": false
                                   },
                                   "fields": {
-                                    "sound": "shakira_whenever_wherever/drum_fill_1"
+                                    "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                                   },
                                   "next": {
                                     "shadow": {
@@ -140,7 +141,7 @@
                                         "disableNextConnection": true
                                       },
                                       "fields": {
-                                        "sound": "shakira_whenever_wherever/drum_fill_1"
+                                        "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                                       }
                                     }
                                   }
@@ -157,7 +158,7 @@
                                   "disableNextConnection": true
                                 },
                                 "fields": {
-                                  "sound": "shakira_whenever_wherever/bass_intro"
+                                  "sound": "chainsmokers_coldplay_something_just_like_this/bass_sub"
                                 }
                               }
                             }
@@ -194,7 +195,7 @@
                                         "disableNextConnection": false
                                       },
                                       "fields": {
-                                        "sound": "shakira_whenever_wherever/drum_fill_1"
+                                        "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                                       },
                                       "next": {
                                         "shadow": {
@@ -206,7 +207,7 @@
                                             "disableNextConnection": true
                                           },
                                           "fields": {
-                                            "sound": "shakira_whenever_wherever/drum_fill_1"
+                                            "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
                                           }
                                         }
                                       }
@@ -223,7 +224,7 @@
                                       "disableNextConnection": true
                                     },
                                     "fields": {
-                                      "sound": "shakira_whenever_wherever/bass_intro"
+                                      "sound": "chainsmokers_coldplay_something_just_like_this/bass_sub"
                                     }
                                   }
                                 }
@@ -265,7 +266,7 @@
                 "disableNextConnection": false
               },
               "fields": {
-                "sound": "shakira_whenever_wherever/bass_intro"
+                "sound": "chainsmokers_coldplay_something_just_like_this/bass_sub"
               }
             },
             {
@@ -282,7 +283,7 @@
                 "disableNextConnection": false
               },
               "fields": {
-                "sound": "shakira_whenever_wherever/drum_fill_1"
+                "sound": "chainsmokers_coldplay_something_just_like_this/drums_fill"
               }
             },
             {
@@ -323,11 +324,11 @@
         }
       },
       "allowChangeStartingPlayheadPosition": true,
-      "packId": "shakira_whenever_wherever",
+      "packId": "chainsmokers_coldplay_something_just_like_this",
       "sounds": {
-        "shakira_whenever_wherever": [
-          "drum_fill_1",
-          "bass_intro"
+        "chainsmokers_coldplay_something_just_like_this": [
+          "drums_fill",
+          "bass_sub"
         ]
       }
     },
@@ -400,10 +401,10 @@
     "submittable": "false",
     "disable_edit_run_for_submission": "false",
     "ai_tutor_available": "true",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-03-24T13:06:49.768+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-loops-practice-formative_v2\\\"\"],\"cloned_from\":\"test-music-lab-loops-practice-formative_v2\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-03-24T13:06:49.768+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-loops-practice-formative_v2\\\"\"],\"cloned_from\":\"test-music-lab-loops-practice-formative_v2\"},{\"changed_at\":\"2026-12-07 23:25:09 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

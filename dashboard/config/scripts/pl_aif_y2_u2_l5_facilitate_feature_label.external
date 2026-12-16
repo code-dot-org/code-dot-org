@@ -10,7 +10,7 @@ markdown <<MARKDOWN
 <div style="background-color: #F7F7FB; border-radius: 10px; padding: 18px 20px; margin: 16px 0;">
   <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
     <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 12px; width: 24px; height: 24px; min-width: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
-    <div style="font-size: 16px; line-height: 1.5;"><strong>Exploring Nearest Neighbors:</strong> students find Today's nearest past day by hand using the Activity Guide, using the majority label among three neighbors</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>Exploring Nearest Neighbors:</strong> Students classify a day’s mail as late or on time by considering which previous days are most similar to the current day, then picking the majority label among them</div>
   </div>
   <div style="display: flex; align-items: flex-start; gap: 12px;">
     <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 12px; width: 24px; height: 24px; min-width: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
