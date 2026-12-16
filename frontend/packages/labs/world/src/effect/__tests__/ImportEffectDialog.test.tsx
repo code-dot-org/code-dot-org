@@ -24,11 +24,12 @@ describe('ImportEffectDialog', () => {
     for (const effect of STOCK_EFFECTS) {
       expect(
         // Anchored at both ends of the name: "Ripple" is inside "Radial
-        // Ripple", and "Rain" begins "Rainbow".
-        screen.getByRole('button', {
+        // Ripple", and "Rain" begins "Rainbow". "Fade" still begins "Fade
+        // Out", so more than one may answer.
+        screen.getAllByRole('button', {
           name: new RegExp(`^${effect.document.name}(?![a-z])`),
         }),
-      ).toBeInTheDocument();
+      ).not.toHaveLength(0);
     }
   });
 

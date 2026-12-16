@@ -81,7 +81,16 @@ import {snowEffect} from './snow';
 import {spotlightEffect} from './spotlight';
 import {swirlEffect} from './swirl';
 import {tintEffect} from './tint';
-import {irisCloseEffect, irisOpenEffect} from './transitions';
+import {
+  diamondCloseEffect,
+  diamondOpenEffect,
+  fadeInEffect,
+  fadeOutEffect,
+  irisCloseEffect,
+  irisOpenEffect,
+  wipeInEffect,
+  wipeOutEffect,
+} from './transitions';
 import {underwaterEffect} from './underwater';
 import {vignetteEffect} from './vignette';
 import {waveEffect} from './wave';
@@ -269,6 +278,12 @@ export const STOCK_GROUPS: readonly StockGroup[] = [
     effects: [
       {id: 'irisClose', document: irisCloseEffect, fits: ['scene']},
       {id: 'irisOpen', document: irisOpenEffect, fits: ['scene']},
+      {id: 'diamondClose', document: diamondCloseEffect, fits: ['scene']},
+      {id: 'diamondOpen', document: diamondOpenEffect, fits: ['scene']},
+      {id: 'fadeOut', document: fadeOutEffect, fits: ['scene']},
+      {id: 'fadeIn', document: fadeInEffect, fits: ['scene']},
+      {id: 'wipeOut', document: wipeOutEffect, fits: ['scene']},
+      {id: 'wipeIn', document: wipeInEffect, fits: ['scene']},
     ],
   },
 ];

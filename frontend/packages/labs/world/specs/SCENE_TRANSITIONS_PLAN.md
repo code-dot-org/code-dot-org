@@ -40,8 +40,20 @@ whatever is plugged in, so a kind means the first of that kind when the
 block runs.
 
 Iris Wipe has `center` of this type, and its circle reaches the corner
-farthest from the center. Iris Close and Iris Open are Iris Wipe with its
-ends set, on the shelf "Between scenes".
+farthest from the center.
+
+The shelf "Between scenes" holds the transitions, each a pair that covers
+the screen and uncovers it:
+
+| Pair                        | Follows an actor |
+| --------------------------- | ---------------- |
+| Iris Close, Iris Open       | yes              |
+| Diamond Close, Diamond Open | yes              |
+| Fade Out, Fade In           | no               |
+| Wipe Out, Wipe In           | no               |
+
+A wipe runs left to right both ways: Wipe Out covers from the left, Wipe In
+uncovers toward the right.
 
 A `play` block grows one socket per actor setting of the chosen effect,
 named by the setting, through the mutator `add effect` uses
@@ -81,5 +93,5 @@ the game starts in its first. The game sends the name to the page as it
 changes (`FromPreviewMessage.SCENE`), and the preview speaks it politely.
 
 An effect may carry a `calmer` document, drawn in its place for a viewer who
-asks for less motion. Iris Close and Iris Open carry a plain dim to black
-and back, of the same length, so `afterwards do` runs when it would have.
+asks for less motion. Every transition that moves carries Fade Out or
+Fade In, of the same length, so `afterwards do` runs when it would have.

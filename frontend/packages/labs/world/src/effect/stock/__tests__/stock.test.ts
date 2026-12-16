@@ -254,7 +254,19 @@ describe('the library as a whole', () => {
       // Each a loop above with its clock changed to count once through.
       ['Once', ['pop', 'sparkle', 'jolt', 'vanish', 'appear']],
       // Iris Wipe with its ends set, for the screen between scenes.
-      ['Between scenes', ['irisClose', 'irisOpen']],
+      [
+        'Between scenes',
+        [
+          'irisClose',
+          'irisOpen',
+          'diamondClose',
+          'diamondOpen',
+          'fadeOut',
+          'fadeIn',
+          'wipeOut',
+          'wipeIn',
+        ],
+      ],
     ]);
   });
 
