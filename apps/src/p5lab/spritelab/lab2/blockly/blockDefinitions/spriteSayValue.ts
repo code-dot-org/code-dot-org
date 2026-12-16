@@ -19,21 +19,16 @@ const definition: BlockJson = {
   previousStatement: null,
   nextStatement: null,
   style: BlockStyles.DEFAULT,
-  tooltip: 'Show a speech bubble holding whatever is plugged in.',
+  tooltip: 'Show a speech bubble with the given text.',
 };
 
-const generator: GeneratorFunction = (block, javascript) =>
-  `spriteSayValue(${
-    javascript.valueToCode(block, 'SPRITE', Order.COMMA) || '{}'
-  }, ${javascript.valueToCode(block, 'SPEECH', Order.COMMA) || "''"});\n`;
+// join() says nothing for a variable never set, where String() would say the
+// word "undefined". It also reads the socket once, so plugging in something
+// like a random number does not run it twice.
+const generator: GeneratorFunction = (block, javascript) => {
+  const sprite = javascript.valueToCode(block, 'SPRITE', Order.COMMA) || '{}';
+  const speech = javascript.valueToCode(block, 'SPEECH', Order.COMMA) || "''";
+  return `spriteSay(${sprite}, [${speech}].join(''));\n`;
+};
 
-const helperCode = [
-  'function spriteSayValue(sprite, speech) {',
-  '  spriteSay(',
-  '    sprite,',
-  "    speech === undefined || speech === null ? '' : String(speech)",
-  '  );',
-  '}',
-].join('\n');
-
-export default {definition, generator, helperCode};
+export default {definition, generator};

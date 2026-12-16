@@ -1,43 +1,58 @@
 import spriteSayValue from '@cdo/apps/p5lab/spritelab/lab2/blockly/blockDefinitions/spriteSayValue';
 
-// The block's runtime half is interpreted ES5 source, so the tests run the
-// shipped string against a stubbed spriteSay.
-function sayWith(speech: unknown): unknown {
+function generate(spriteCode: string, speechCode: string): string {
+  const javascript = {
+    valueToCode: (_block: unknown, name: string) =>
+      name === 'SPRITE' ? spriteCode : speechCode,
+  };
+  return spriteSayValue.generator({} as never, javascript as never) as string;
+}
+
+// The generated code is interpreted ES5, so the tests run it with a stubbed
+// spriteSay and whatever else the speech expression names.
+function say(
+  speechCode: string,
+  globals: Record<string, unknown> = {}
+): unknown {
   let said: unknown;
-  new Function(
-    'spriteSay',
-    `${spriteSayValue.helperCode}\nreturn spriteSayValue;`
-  )((_sprite: unknown, text: unknown) => {
-    said = text;
-  })({}, speech);
+  const names = Object.keys(globals);
+  new Function('spriteSay', ...names, generate('{}', speechCode))(
+    (_sprite: unknown, text: unknown) => {
+      said = text;
+    },
+    ...names.map(name => globals[name])
+  );
   return said;
 }
 
 describe('spritelab2_spriteSayValue', () => {
-  it('calls spriteSayValue with the sprite and the plugged-in speech', () => {
-    const javascript = {
-      valueToCode: (_block: unknown, name: string) =>
-        name === 'SPRITE' ? "{costume: 'cat'}" : 'answer',
-    };
-    expect(spriteSayValue.generator({} as never, javascript as never)).toBe(
-      "spriteSayValue({costume: 'cat'}, answer);\n"
+  it('says the sprite and the speech plugged in', () => {
+    expect(generate("{costume: 'cat'}", 'answer')).toBe(
+      "spriteSay({costume: 'cat'}, [answer].join(''));\n"
     );
   });
 
   it('falls back to any sprite and empty speech for empty sockets', () => {
     const javascript = {valueToCode: () => ''};
     expect(spriteSayValue.generator({} as never, javascript as never)).toBe(
-      "spriteSayValue({}, '');\n"
+      "spriteSay({}, [''].join(''));\n"
     );
   });
 
   it('says a value as the text it prints as', () => {
-    expect(sayWith('hello')).toBe('hello');
-    expect(sayWith(42)).toBe('42');
+    expect(say("'hello'")).toBe('hello');
+    expect(say('42')).toBe('42');
+    expect(say('0')).toBe('0');
   });
 
   it('says nothing rather than "undefined" for a variable never set', () => {
-    expect(sayWith(undefined)).toBe('');
-    expect(sayWith(null)).toBe('');
+    expect(say('undefined')).toBe('');
+    expect(say('null')).toBe('');
+  });
+
+  it('reads the speech socket once', () => {
+    let calls = 0;
+    expect(say('next()', {next: () => ++calls})).toBe('1');
+    expect(calls).toBe(1);
   });
 });
