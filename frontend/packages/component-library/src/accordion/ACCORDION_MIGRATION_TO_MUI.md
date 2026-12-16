@@ -334,7 +334,8 @@ Not fixed:
 - Item `id` stays off the DOM. Ids landed with the region in RE-233, from
   `useId`: item ids repeat across accordions on one page (the FAQ stories
   share `what-is-code-org`).
-- No open/close animation: kept, see Deferred changes.
+- Open/close animation: handed to MUI in RE-234, except under reduced
+  motion.
 - The DSCO story titles break `DesignSystem/<Component>/<Name>`. Renaming
   them changes the ids the gate and Eyes key on; the twins use conforming
   titles, and step 4 retires the DSCO stories.
@@ -350,7 +351,8 @@ Not fixed:
 Empty since RE-234: RE-232, RE-233 and RE-234 handed all three behaviors
 to MUI. The wrapper kept these legacy behaviors through `slotProps`; each
 row was one PR after lifecycle step 4, removing one slot prop from
-`Accordion.tsx` and its row. No UI-test file selects on this component;
+`Accordion.tsx` and its row. Under reduced motion the wrapper still
+opens and closes at once. No UI-test file selects on this component;
 the risk was page CSS and screen-reader output.
 
 | Behavior | Legacy today | With MUI | UI tests at risk | After | Moves DOM | Ticket |
@@ -555,6 +557,6 @@ a time MUI computes from that height (`timeout: 'auto'`), and a closing
 panel stays visible until the animation ends. MUI's `Collapse` ignores
 `prefers-reduced-motion`, so under `reduce` the wrapper passes
 `slotProps.transition.timeout: 0` and opens and closes at once, as the
-legacy `<details>` did. The `ExpandedLightAndDark`
-play waits for every panel to finish opening, and no UI test opens an
-accordion. The Deferred changes table is empty.
+legacy `<details>` did. The `ExpandedLightAndDark` play waits for every
+panel to finish opening, and no UI test opens an accordion. The Deferred
+changes table is empty.
