@@ -7,7 +7,7 @@ class QuizQuestionAutocomplete < AutocompleteHelper
   # Higher ceiling than the shared AutocompleteHelper::MAX_LIMIT (40) - this
   # backs a scrollable browse list, not a type-ahead dropdown, so a larger
   # page is reasonable.
-  MAX_LIMIT = 80
+  MAX_LIMIT = SharedConstants::QUIZ_QUESTION_BANK_MAX_LIMIT
 
   # sort: 'name' for alphabetical by name, anything else (including unset)
   # for most-recently-created first.

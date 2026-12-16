@@ -1,0 +1,28 @@
+<FreeResponse>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 52,
+  "created_at": "2026-12-14T21:08:33.000Z",
+  "level_num": "custom",
+  "user_id": 18603,
+  "properties": {
+    "encrypted": "false",
+    "title": "Check for Understanding",
+    "long_instructions": "##Evaluating a Flowchart\r\n\r\nThe coach says, \"If there's a thunderstorm, practice is canceled.\" Follow a thunderstorm through the flowchart. What message does the app send? What would you change so the app sends the right message?\r\n\r\n![](https://images.code.org/26e54a9d654b4b08f2d6dcf2e64fc412-image-1797281932414.jpg)\r\n\r\n",
+    "stay_on_level_after_submit": "false",
+    "height": "100",
+    "placeholder": "enter response here...",
+    "allow_user_uploads": "false",
+    "submittable": "false",
+    "peer_reviewable": "false",
+    "optional": "false",
+    "allow_multiple_attempts": "false",
+    "skip_dialog": true,
+    "skip_sound": true,
+    "teacher_markdown": "A thunderstorm follows Yes at \"Is it raining?\" and the app sends \"Practice is in the gym,\" which is wrong. A strong answer adds a decision before the rain question, Is there a thunderstorm?, with Yes leading to \"Practice is canceled.\" Accept any change that gives the thunderstorm its own path with the right message."
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-14 21:09:17 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+</FreeResponse>

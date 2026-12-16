@@ -39,12 +39,21 @@ const PETS_METADATA = {
   ],
 };
 
-function renderWizard(savedDataset?: SavedDataset) {
+type BundledProps = Pick<
+  React.ComponentProps<typeof DatasetWizard>,
+  'isBundled' | 'legacyLevelNames'
+>;
+
+function renderWizard(
+  savedDataset?: SavedDataset,
+  bundledProps?: BundledProps
+) {
   const {container} = render(
     <DatasetWizard
       existingDatasets={[{id: 'pets', name: 'Pets'}]}
       maxCsvBytes={5 * 2 ** 20}
       savedDataset={savedDataset}
+      {...bundledProps}
     />
   );
   return (csv: string, fileName: string) => {
@@ -106,11 +115,27 @@ describe('DatasetWizard', () => {
   it.each([
     ['too few rows', 'Pet,Legs\nRex,4', 'The CSV needs at least 2 rows'],
     ['too few columns', 'Pet\nRex\nTweety', 'The CSV needs at least 2 columns'],
+    [
+      'a repeated column name',
+      'Pet,Pet\nRex,Dog\nTweety,Bird',
+      'Each column in the CSV needs a different name',
+    ],
   ])('reports a CSV with %s', async (_, csv, error) => {
     renderWizard()(csv, 'bad.csv');
 
     expect(await screen.findByText(new RegExp(error))).toBeInTheDocument();
     expect(screen.queryByText('2. Dataset details')).not.toBeInTheDocument();
+  });
+
+  it('counts a row with missing trailing cells, as AI Lab does', async () => {
+    renderWizard()(
+      'Pet,Legs,Color\nRex,4,Brown\nTweety,2\nNemo,0,Orange',
+      'pets.csv'
+    );
+
+    expect(
+      await screen.findByText('This CSV has 3 rows and 3 columns.')
+    ).toBeInTheDocument();
   });
 
   it('refuses a CSV over the size limit without reading it', async () => {
@@ -216,11 +241,11 @@ describe('DatasetWizard', () => {
   describe('editing a saved dataset', () => {
     const savedCsv = new File([PETS_CSV], 'pets.csv', {type: 'text/csv'});
 
-    const renderEditor = () => {
+    const renderEditor = (bundledProps?: BundledProps) => {
       jest
         .mocked(fetchSavedDataset)
         .mockResolvedValue({file: savedCsv, metadata: PETS_METADATA});
-      return renderWizard(SAVED_PETS);
+      return renderWizard(SAVED_PETS, bundledProps);
     };
 
     it('fills every field from the saved files and locks the ID', async () => {
@@ -277,6 +302,38 @@ describe('DatasetWizard', () => {
         corrected,
         expect.objectContaining({id: 'pets', source: 'A zoo', rowCount: 3})
       );
+    });
+
+    it('says that saving a bundled dataset makes a saved copy, and then replaces its files', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      renderEditor({isBundled: true});
+      await screen.findByRole('textbox', {name: /^Dataset ID/});
+
+      expect(
+        screen.getByText(/Saving makes a saved copy of this bundled dataset/)
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Legacy levels/)).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', {name: 'Save dataset'}));
+      await screen.findByText(/The dataset is saved/);
+
+      expect(
+        screen.getByText(/Saving replaces the files of this dataset/)
+      ).toBeInTheDocument();
+    });
+
+    it('lists the legacy levels that keep the bundled version of a saved copy', async () => {
+      renderEditor({legacyLevelNames: ['Pets Intro', 'Pets Quiz']});
+      await screen.findByRole('textbox', {name: /^Dataset ID/});
+
+      expect(
+        screen.getByText(
+          'Legacy levels keep the bundled version of this dataset: Pets Intro, Pets Quiz.'
+        )
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Saving replaces the files of this dataset/)
+      ).toBeInTheDocument();
     });
 
     it('reports a dataset that could not be loaded', async () => {

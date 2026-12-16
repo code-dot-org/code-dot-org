@@ -3,40 +3,39 @@ title 'title'
 description 'description here'
 
 markdown <<MARKDOWN
-# Wrap Up
+# Lesson 1: Sorting by Rules
 
-You've finished the first professional learning section. You now have the big picture of Data Makes AI:
+Before students ever see a model, they do what a model does: sort things into groups and explain how they decided. The activity below mirrors the main activity in Lesson 1, just virtually instead of physical cards. Try it yourself, then read on for what to watch for.
 
-* How the unit moves from working by hand, to AI Studio, to a model students build themselves
-* Why students take on the role of data scientists
-* The key terms students will use, and how vocabulary practice works
-* The four concepts behind the unit, and what students' open responses can show you
-* What to prepare before you teach
+<iframe src="https://atrejo-code.github.io/AID_26-27/unit-2/data-makes-ai-monster-sorter.html" title="Monster Sorter interactive" width="100%" height="720" style="border: none;"></iframe>
 
-## Reflect
+<iframe src="https://micahkennedy.github.io/pulse_check/?Script=AID2&Version_Year=2026&Unit=unit1&Level=les2lev2&Activity_Type=activity" title="Pulse check" width="480" height="56" style="border: none;"></iframe>
 
-Take a moment to think about your own classroom before you move on.
-
-<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0px 24px 0px; font-size: 16px;">
-  <p style="margin: 0;">Which of the four concepts do you think your students will find most challenging? Why?</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Data Curation Reasoning</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Algorithm Tracing</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Fairness and Impact</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Design Reasoning</span>
-  </div>
+<hr style="border: none; border-top: 1px solid #D3D6DA; margin: 24px 0;">
+<div style="float: right; width: 260px; max-width: 42%; margin: 4px 0 16px 24px; padding: 16px; background-color: #CCF1D0; border-left: 4px solid #34BD43; border-radius: 10px;">
+<img src="https://images.code.org/f1ea10814d8e257762d80d7d287d2196-image-1796766022207.png" alt="" style="display: block; width: 56px; height: 56px; object-fit: contain; margin: 0 0 8px 0;">
+<p style="margin: 0 0 2px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #003F25;">Concept thread</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #003F25;">Data Curation Reasoning</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">This is where it starts. Students choose which features matter, and that choice shapes the result. Later, they'll make the same kind of choice about which data a model learns from.</p>
 </div>
 
-## Your Resources
+## 💡 The Big Idea
 
-Keep these handy as you plan and teach.
+When we sort things into groups, we look at **features**, the characteristics we can observe about something. Sorting something into a category based on its features is called **classification**, and it's the same job a model does with data. Lesson 1 lets students practice it by hand, so the idea feels familiar before any technology shows up.
 
-<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0px 24px 0px; font-size: 16px;">
-  <a href="https://docs.google.com/document/d/1pO8DS6jI-Khl3c7ObBoTpAZM6sFhB3vxxfRrVAGoXto/preview" target="_blank" rel="noopener noreferrer" style="flex: 1 1 220px; display: block; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px; color: #121212; text-decoration: none;">
-    <span style="display: block; font-weight: 700; color: #4C42CF;">Vocabulary One-Pager &rarr;</span>
-    <span style="display: block; margin-top: 6px;">Every term in the unit, key terms first.</span>
-  </a>
-  <a href="https://docs.google.com/document/d/1yx3QpyslOCttsTSias0PdIn1UYGJQzFE1YWJD6O2ovI/preview" target="_blank" rel="noopener noreferrer" style="flex: 1 1 220px; display: block; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px; color: #121212; text-decoration: none;">
-    <span style="display: block; font-weight: 700; color: #4C42CF;">Materials Checklist &rarr;</span>
-    <span style="display: block; margin-top: 6px;">What to print, cut, and set up for
+## 🔑 The Key Moment
+
+The rule swap in step 2 helps to illuminate one of the key ideas of the lesson. When groups try to guess each other's question, two different rules often fit the same cards. That's the moment students see that how you sort depends on which features you pay attention to, and that sometimes you need more data to know which rule is the real one. 
+
+<br>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+<p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 700; color: #1F1976;">In Your Classroom</p>
+<p style="margin: 0 0 8px 0; font-size: 16px; color: #121212;">Some students will spot patterns right away, and others will need a way in. If a group is stuck, try:</p>
+<ul style="margin: 0; padding-left: 20px; font-size: 16px; color: #121212;">
+<li>"What's one thing you can see on every card?"</li>
+<li>"Pick two cards. How are they the same? How are they different?"</li>
+<li>"What do all the cards in the Yes pile have in common?"</li>
+</ul>
+</div>
 MARKDOWN
