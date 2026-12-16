@@ -72,11 +72,13 @@ describe('PromptLayers', () => {
     expect(layers.prompt.instructions).toBe('');
   });
 
-  it('leaves out a fact with nothing against its label', () => {
+  it('leaves out a fact missing either half', () => {
     const layers = new PromptLayers();
     layers.addContext('score', 7);
     layers.addContext('lives', null);
     layers.addContext('name', '   ');
+    layers.addContext('', 9);
+    layers.addContext(null, null);
     expect(layers.prompt.facts).toBe('score = 7');
   });
 

@@ -11,7 +11,7 @@ export interface StudentPrompt {
   instructions?: string;
   /**
    * One `label = value` line per fact, in the order the labels arrived. A
-   * label whose value is empty states nothing, and is left out.
+   * line missing either half states nothing, and is left out.
    */
   facts?: string;
   /**
@@ -76,10 +76,10 @@ export class PromptLayers {
     }
     this.constraints.forEach(rule => instructions.push(`CONSTRAINT: ${rule}`));
 
-    // A label with nothing against it states no fact.
+    // A half-empty line states no fact.
     const facts: string[] = [];
     this.context.forEach((value, label) => {
-      if (value) {
+      if (label && value) {
         facts.push(`${label} = ${value}`);
       }
     });
