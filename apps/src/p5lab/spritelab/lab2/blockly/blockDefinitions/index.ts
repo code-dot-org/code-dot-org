@@ -28,6 +28,8 @@ import setPlatformJumpHeight from './setPlatformJumpHeight';
 import setSystemPrompt from './setSystemPrompt';
 import setWeather from './setWeather';
 import showTitle from './showTitle';
+import spriteSayValue from './spriteSayValue';
+import textContains from './textContains';
 import thePlayer from './thePlayer';
 import thePlayer2 from './thePlayer2';
 import whenPlayer from './whenPlayer';
@@ -63,6 +65,8 @@ const labBlockDefinitions: {
   setWeather,
   burst,
   showTitle,
+  spriteSayValue,
+  textContains,
   thePlayer,
   thePlayer2,
   touchedSprite,
