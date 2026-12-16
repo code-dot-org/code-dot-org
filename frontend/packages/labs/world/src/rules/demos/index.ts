@@ -52,6 +52,7 @@ import {switchesDemo} from './switches';
 import {tabNavigationDemo} from './tabNavigation';
 import {teleportDemo} from './teleport';
 import {timeDemo} from './time';
+import {touchDemo} from './touch';
 import {turningDemo} from './turning';
 import {turnMovesDemo} from './turnMoves';
 import {turnsDemo} from './turns';
@@ -89,6 +90,7 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   arrows: arrowsDemo,
   gravity: gravityDemo,
   stacks: stacksDemo,
+  touch: touchDemo,
   jump: jumpDemo,
   jetpack: jetpackDemo,
   climb: climbDemo,

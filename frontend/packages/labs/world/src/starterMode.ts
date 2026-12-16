@@ -494,6 +494,12 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
     demo: 'collect',
   },
   {
+    id: 'can-be-touched',
+    sentence: 'Can be touched',
+    about: 'Things run into it, and your code hears when.',
+    demo: 'touch',
+  },
+  {
     id: 'can-be-collected',
     sentence: 'Can be picked up',
     about: 'Anything that collects things takes it.',

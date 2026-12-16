@@ -118,6 +118,13 @@ describe('Gravity', () => {
   });
 });
 
+describe('Can be touched', () => {
+  it('hears a walker run into it, with nothing else given', () => {
+    const {cast} = play(RULE_DEMOS.touch);
+    expect(cast.lit).toBeDefined();
+  });
+});
+
 describe('Stacks', () => {
   it('keeps every block of a fast-falling column, whatever the frame', () => {
     const paths = RULE_DEMOS.stacks.rules;

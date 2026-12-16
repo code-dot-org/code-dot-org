@@ -104,6 +104,7 @@ export const ABILITY_TAGS: Readonly<Record<string, AbilityTag>> = {
   'holds-things-up': {group: 'moving', suits: S},
   'can-stack': {group: 'moving', suits: S},
   collects: {group: 'things', suits: GAME_KINDS},
+  'can-be-touched': {group: 'things', suits: GAME_KINDS},
   'can-be-collected': {group: 'things', suits: GAME_KINDS},
   'goes-in-the-bag': {group: 'things', suits: GAME_KINDS},
   'is-a-lever': {group: 'things', suits: GAME_KINDS},
