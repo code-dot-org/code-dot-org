@@ -100,9 +100,48 @@ describe('CurriculumQuickAssign', () => {
   describe('recommended courses', () => {
     const RECOMMENDED_URL = '/course_offerings/recommended_course_offerings';
 
-    const RECOMMENDED_COURSES = [
-      {key: 'ai-discoveries', display_name: 'AI Discoveries'},
-    ];
+    const OFFERED = {
+      key: 'ai-discoveries',
+      display_name: 'AI Discoveries',
+      course_offering_id: 73,
+    };
+    const NOT_OFFERED = {
+      key: 'not-offered',
+      display_name: 'Not Offered',
+      course_offering_id: 99,
+    };
+
+    const offerings = () => ({
+      middle: {
+        Course: {
+          'Year Long': [
+            {
+              id: 73,
+              key: 'ai-discoveries',
+              display_name: 'AI Discoveries',
+              course_versions: [
+                [
+                  700,
+                  {
+                    id: 700,
+                    key: '2026',
+                    name: 'AI Discoveries (2026)',
+                    type: 'UnitGroup',
+                    is_stable: true,
+                    is_recommended: true,
+                    locale_codes: ['en-US'],
+                    units: {
+                      900: {id: 900, name: 'U1', position: 1},
+                      901: {id: 901, name: 'U2', position: 2},
+                    },
+                  },
+                ],
+              ],
+            },
+          ],
+        },
+      },
+    });
 
     let originalFetch, fetchSpy, experimentsSpy;
     beforeEach(() => {
@@ -112,7 +151,7 @@ describe('CurriculumQuickAssign', () => {
         Promise.resolve({
           json: () =>
             Promise.resolve(
-              url === RECOMMENDED_URL ? RECOMMENDED_COURSES : undefined
+              url === RECOMMENDED_URL ? [OFFERED, NOT_OFFERED] : offerings()
             ),
         })
       );
@@ -127,20 +166,63 @@ describe('CurriculumQuickAssign', () => {
     const fetchedRecommendations = () =>
       fetchSpy.mock.calls.some(([url]) => url === RECOMMENDED_URL);
 
-    it('fetches and shows them when the DCDO and experiment flags are on', async () => {
+    const renderWithBanner = async props => {
       DCDO.set('curriculum-quick-assign-recs-enabled', true);
       experimentsSpy.mockReturnValue(true);
 
-      const wrapper = render({
-        updateSection: () => {},
-        sectionCourse: {},
-        isNewSection: true,
-      });
+      const wrapper = render({isNewSection: true, ...props});
       const banner = () => wrapper.find('RecommendedCoursesBanner');
       await settle(wrapper, () => banner().length > 0);
+      return {wrapper, banner};
+    };
+
+    it('fetches and shows the offered ones when the DCDO and experiment flags are on', async () => {
+      const {banner} = await renderWithBanner({
+        updateSection: () => {},
+        sectionCourse: {},
+      });
 
       expect(fetchedRecommendations()).toBe(true);
-      expect(banner().prop('recommendedCourses')).toEqual(RECOMMENDED_COURSES);
+      expect(banner().prop('recommendedCourses')).toEqual([OFFERED]);
+    });
+
+    it('assigns a course from its card without opening its grade band', async () => {
+      const updateSection = jest.fn();
+      const setIsEditInProgress = jest.fn();
+      const {wrapper, banner} = await renderWithBanner({
+        updateSection,
+        setIsEditInProgress,
+        sectionCourse: {},
+      });
+
+      act(() => banner().prop('onAssignClick')(OFFERED));
+      wrapper.update();
+
+      expect(updateSection).toHaveBeenCalledWith(
+        'course',
+        expect.objectContaining({
+          courseOfferingId: 73,
+          versionId: 700,
+          unitId: 900,
+        })
+      );
+      expect(setIsEditInProgress).toHaveBeenCalledWith(true);
+      expect(wrapper.find('QuickAssignTable')).toHaveLength(0);
+      expect(wrapper.text()).toContain(i18n.clearAssignedCurriculum());
+    });
+
+    it('un-assigns the course when its card is already assigned', async () => {
+      const updateSection = jest.fn();
+      const {wrapper, banner} = await renderWithBanner({
+        updateSection,
+        sectionCourse: {courseOfferingId: 73, versionId: 700, unitId: 900},
+      });
+      expect(banner().prop('assignedCourseOfferingId')).toBe(73);
+
+      act(() => banner().prop('onAssignClick')(OFFERED));
+      wrapper.update();
+
+      expect(updateSection).toHaveBeenCalledWith('course', {});
     });
 
     it('does not fetch them when editing an existing section', () => {
