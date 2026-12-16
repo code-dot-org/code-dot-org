@@ -198,6 +198,44 @@ export const STARTER_BLOCKS: ReadonlyArray<{
         type: 'world_location_of',
         inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
       },
+      'world_vector_of',
+      {
+        kind: 'block',
+        type: 'world_step_from',
+        inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+      },
+      {
+        kind: 'block',
+        type: 'world_place_from',
+        inputs: {
+          PLACE: {
+            shadow: {
+              type: 'world_location_of',
+              inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+            },
+          },
+        },
+      },
+    ],
+  },
+  {
+    // Which actors: every one of a kind, or what is on a tile.
+    name: 'What',
+    icon: 'masks-theater',
+    blocks: [
+      'world_actor_kind',
+      {
+        kind: 'block',
+        type: 'world_first_actor_at',
+        inputs: {
+          PLACE: {
+            shadow: {
+              type: 'world_step_from',
+              inputs: {ACTOR: {shadow: {type: 'world_subject_actor'}}},
+            },
+          },
+        },
+      },
     ],
   },
   {

@@ -40,22 +40,24 @@ describe('a rule’s simple members', () => {
     ).toBeUndefined();
   });
 
-  it('put a rule’s places under Where, not Do or Ask', () => {
+  it('put places under Where and which actors under What', () => {
     const grid = projectRuleMetas(
       projectFiles(importRules(EMPTY_APP_PROJECT, ['Grid'])),
     );
     const simple = simpleBlocksOf(grid);
     const drawers = withSimpleBlocks(STARTER_BLOCKS, simple);
-    const where = drawers.find(drawer => drawer.name === 'Where')!;
+    const held = (name: string) =>
+      drawers.find(drawer => drawer.name === name)!.blocks.map(typeOf);
 
-    expect(simple.where).not.toHaveLength(0);
-    expect(where.blocks.map(typeOf)).toEqual(
-      expect.arrayContaining([
-        'world_move_to_place',
-        'world_location_of',
-        ...simple.where.map(typeOf),
-      ]),
-    );
+    expect(held('Where')).toEqual([
+      'world_move_to_place',
+      'world_location_of',
+      'world_vector_of',
+      'world_step_from',
+      'world_place_from',
+      ...simple.where.map(typeOf),
+    ]);
+    expect(held('What')).toEqual(['world_actor_kind', 'world_first_actor_at']);
     for (const name of ['Do', 'Ask']) {
       const held = drawers.find(drawer => drawer.name === name)!.blocks;
       expect(held.map(typeOf)).not.toContain('world_location_of');

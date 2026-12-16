@@ -70,6 +70,7 @@ import {takeMine} from './learner';
 import {asList, isListType} from './lists';
 import {parentingKeys} from './parenting';
 import {phaseIndex} from './phases';
+import {onSquare, placeFrom} from './places';
 import {ruleContentHash} from './ruleIds';
 import {DEFAULT_SCENE_COLOR} from './sceneColor';
 import {SceneStartsEvent} from './sceneEvents';
@@ -3323,7 +3324,40 @@ export class World {
     size?: {width: number; height: number};
     tile?: {width: number; height: number};
   }): void {
+    if (scene.tile) {
+      this.sceneTile = {...scene.tile};
+    }
     this.growSpaceToFit(this.rootSpace, scene);
+  }
+
+  /** The loaded scene's square, which `tiles` in a place block counts in. */
+  sceneTile: {width: number; height: number} = {width: 32, height: 32};
+
+  /** `⟨1⟩ ⟨tiles⟩ ⟨right⟩ from ⟨place⟩`. */
+  placeFrom(at: VectorLike, way: string, amount: number, unit: string): Vector {
+    return placeFrom(at, way, amount, unit, this.sceneTile);
+  }
+
+  /**
+   * `first actor at ⟨place⟩`: the nearest actor whose middle is on the square
+   * around it, as a list of it or of none.
+   */
+  firstActorAt(at: VectorLike): Actor[] {
+    const tile = this.sceneTile;
+    const found = this.positional();
+    if (!found || !at) {
+      return [];
+    }
+    const distance = (actor: Actor) => {
+      const middle = actor.get(found.position) as VectorLike;
+      return Math.hypot(middle.x - at.x, middle.y - at.y);
+    };
+    const on = this.actorsNear(at, Math.hypot(tile.width, tile.height))
+      .filter(actor =>
+        onSquare(actor.get(found.position) as VectorLike, at, tile),
+      )
+      .sort((a, b) => distance(a) - distance(b));
+    return on.slice(0, 1);
   }
 
   /**

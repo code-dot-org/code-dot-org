@@ -356,31 +356,6 @@ goal.step('see what rests on it', 'react', [
   ]),
 ]);
 
-const place = param('place', 'vector');
-/** The scene editor's square: the blocks below have no mover to ask. */
-const SQUARE = 32;
-for (const [word, across, down] of [
-  ['above', 0, -1],
-  ['below', 0, 1],
-  ['left of', -1, 0],
-  ['right of', 1, 0],
-]) {
-  rule.block({
-    returns: 'vector',
-    simple: true,
-    description: `The place one square ${word} another, on the scene editor's grid.`,
-    say: ['the square', word, place],
-    body: refs => [
-      give(
-        vectorPlus(
-          refs.place.get(),
-          vector(n(across * SQUARE), n(down * SQUARE)),
-        ),
-      ),
-    ],
-  });
-}
-
 /** `when ⟨Player⟩ finishes a step` — raised on arrival, where it comes to rest. */
 const arrives = mover.event(['finishes a step']);
 

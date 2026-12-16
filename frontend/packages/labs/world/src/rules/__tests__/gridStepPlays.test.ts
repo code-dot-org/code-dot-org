@@ -463,8 +463,12 @@ describe('creating an actor', () => {
                       },
                       PLACE: {
                         block: {
-                          type: 'world_query_Grid_TheSquareRightOfQuery',
+                          type: 'world_place_from',
+                          fields: {UNIT: 'tiles', WAY: 'right'},
                           inputs: {
+                            AMOUNT: {
+                              block: {type: 'math_number', fields: {NUM: 1}},
+                            },
                             PLACE: {
                               block: {
                                 type: 'world_location_of',

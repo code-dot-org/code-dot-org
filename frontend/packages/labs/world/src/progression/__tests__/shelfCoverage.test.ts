@@ -81,6 +81,8 @@ const NOT_TAUGHT: Record<string, readonly string[]> = {
     'world_move_to',
     'world_move_to_place',
     'world_location_of',
+    'world_step_from',
+    'world_place_from',
     'world_create_actor',
     'world_show_hint',
     'world_layer_of',

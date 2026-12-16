@@ -6553,6 +6553,107 @@ const worldLocationOf = defineBlock({
   },
 });
 
+const WAYS: [string, string][] = [
+  ['right', 'right'],
+  ['left', 'left'],
+  ['up', 'up'],
+  ['down', 'down'],
+];
+
+/** `⟨1⟩ ⟨tiles⟩ ⟨right⟩ from ⟨place⟩` — a place counted out from another. */
+const worldPlaceFrom = defineBlock({
+  type: 'world_place_from',
+  message0: '%1 %2 %3 from %4',
+  args0: [
+    {type: 'input_value', name: 'AMOUNT', check: 'Number'},
+    {
+      type: 'field_dropdown',
+      name: 'UNIT',
+      options: [
+        ['tiles', 'tiles'],
+        ['pixels', 'pixels'],
+      ],
+    },
+    {type: 'field_dropdown', name: 'WAY', options: WAYS},
+    {type: 'input_value', name: 'PLACE', check: 'Vector'},
+  ],
+  inputsInline: true,
+  output: 'Vector',
+  extensions: [worldContextExtension, valueShadowExtension],
+  style: 'location_blocks',
+  tooltip:
+    'A place so many tiles or pixels left, right, up or down from another. ' +
+    "A tile is the scene's square.",
+  generator: {
+    javascript(block, generator) {
+      const amount = generator.valueToCode(block, 'AMOUNT', Order.NONE) || '0';
+      const at = generator.valueToCode(block, 'PLACE', Order.NONE) || 'null';
+      const way = str(block.getFieldValue('WAY'));
+      const unit = str(block.getFieldValue('UNIT'));
+      return [
+        `world.placeFrom(${at}, ${way}, ${amount}, ${unit})`,
+        Order.FUNCTION_CALL,
+      ] as [string, number];
+    },
+  },
+});
+registerValueShadows('world_place_from', [
+  {name: 'AMOUNT', shadow: {type: 'math_number', fields: {NUM: 1}}},
+  {name: 'PLACE', shadow: {type: 'world_vector_of'}},
+]);
+
+/** `⟨right⟩ from ⟨actor⟩` — the square next to an actor. */
+const worldStepFrom = defineBlock({
+  type: 'world_step_from',
+  message0: '%1 from %2',
+  args0: [
+    {type: 'field_dropdown', name: 'WAY', options: WAYS},
+    {type: 'input_value', name: 'ACTOR', check: 'Actor'},
+  ],
+  inputsInline: true,
+  output: 'Vector',
+  extensions: [worldContextExtension, actorInputExtension],
+  style: 'location_blocks',
+  tooltip: 'The place one tile left, right, up or down from an actor.',
+  generator: {
+    javascript(block, generator) {
+      const who = generator.valueToCode(block, 'ACTOR', Order.NONE) || 'actor';
+      const way = str(block.getFieldValue('WAY'));
+      return [
+        `world.placeFrom(WorldLab.one(${who})?.get(WorldLab.PositionProperty), ${way}, 1, 'tiles')`,
+        Order.FUNCTION_CALL,
+      ] as [string, number];
+    },
+  },
+});
+
+/** `first actor at ⟨place⟩` — what is on a square, as one actor or none. */
+const worldFirstActorAt = defineBlock({
+  type: 'world_first_actor_at',
+  message0: 'first actor at %1',
+  args0: [{type: 'input_value', name: 'PLACE', check: 'Vector'}],
+  inputsInline: true,
+  output: 'Actor',
+  extensions: [worldContextExtension, valueShadowExtension],
+  style: 'sprite_blocks',
+  tooltip:
+    'The actor standing on the tile at a place, nearest its middle first. ' +
+    'When nothing is there it answers with no actors, so a statement using ' +
+    'it does nothing.',
+  generator: {
+    javascript(block, generator) {
+      const at = generator.valueToCode(block, 'PLACE', Order.NONE) || 'null';
+      return [`world.firstActorAt(${at})`, Order.FUNCTION_CALL] as [
+        string,
+        number,
+      ];
+    },
+  },
+});
+registerValueShadows('world_first_actor_at', [
+  {name: 'PLACE', shadow: {type: 'world_vector_of'}},
+]);
+
 /** `move ⟨actor⟩ to ⟨place⟩` — to a place, where `move to` goes to an actor. */
 const worldMoveToPlace = defineBlock({
   type: 'world_move_to_place',
@@ -11060,6 +11161,9 @@ export const DOMAIN_BLOCKS = [
   worldMoveTo,
   worldMoveToPlace,
   worldLocationOf,
+  worldPlaceFrom,
+  worldStepFrom,
+  worldFirstActorAt,
   worldCreateActor,
   worldShowHint,
   worldLayer,
@@ -11406,6 +11510,7 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // (`core/spatialIndex`).
       'world_near_place_kind',
       'world_near_place_trait',
+      'world_first_actor_at',
       'world_ordered_actors',
       'world_take_actors',
       'world_first_actor',
@@ -11495,6 +11600,9 @@ const TOOLBOX_HEAD: ToolboxCategory[] = [
       // …or to a place, and the place an actor is.
       'world_move_to_place',
       'world_location_of',
+      // …and places counted out from another, in tiles or pixels.
+      'world_step_from',
+      'world_place_from',
       // A new actor, named for the blocks inside, in the middle of the scene.
       'world_create_actor',
       // A kind's picture over an actor: what a locked door needs.

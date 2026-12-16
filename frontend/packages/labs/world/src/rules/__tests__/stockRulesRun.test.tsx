@@ -40,6 +40,7 @@ import {
   type RuleDemo,
 } from '../demos';
 import {KNOWN} from '../demos/record/font';
+import {demoWorld} from '../demos/types';
 
 import {
   ALL_STOCK_SOURCES,
@@ -118,6 +119,57 @@ describe('Gravity', () => {
 });
 
 describe('Stacks', () => {
+  it('keeps every block of a fast-falling column, whatever the frame', () => {
+    const paths = RULE_DEMOS.stacks.rules;
+    const falls = of('rules/gravity', 'AffectedByGravityTrait');
+    const stacks = of('rules/gravity', 'StacksTrait');
+    const scale = of('rules/gravity', 'GravityScaleProperty');
+    // Uneven frames, as a browser gives, from a fixed sequence.
+    let seed = 7;
+    const frame = () => {
+      seed = (seed * 16807) % 2147483647;
+      return 1 / 60 + ((seed % 1000) / 1000) * (1 / 60);
+    };
+    for (let round = 0; round < 6; round++) {
+      const world = demoWorld('stacking', modules, paths, {
+        columns: 12,
+        rows: 12,
+      });
+      const columns = [0, 1, 2, 3, 4].map(column =>
+        [0, 1, 2, 3, 4, 5].map(row => {
+          const block = new ActorBuilder({id: 'block', name: 'block'})
+            .useTraits([falls, stacks])
+            .set(scale, 2)
+            .set(PositionProperty, at(40 + column * 48, 40 + row * 32))
+            .instantiate(`b${column}-${row}`);
+          world.addActor(block);
+          return block;
+        }),
+      );
+      const floor = new ActorBuilder({id: 'floor', name: 'floor'})
+        .useTraits([
+          of('rules/gravity', 'ActsAsGroundTrait'),
+          of('rules/isSolid', 'SolidTrait'),
+        ])
+        .set(PositionProperty, at(192, 360))
+        .set(of('rules/collisions', 'SizeProperty'), at(400, 16))
+        .instantiate('floor');
+      world.addActor(floor);
+      for (let tick = 0; tick < 180; tick++) {
+        world.tick(frame());
+      }
+      for (const column of columns) {
+        const ys = column
+          .map(block => (block.get(PositionProperty) as Vector).y)
+          .sort((a, b) => a - b);
+        const gaps = ys.slice(1).map((y, index) => y - ys[index]);
+        // None fell into another; a fast column squeezes by a pixel or two.
+        expect(Math.min(...gaps)).toBeGreaterThan(gaps[0] / 2);
+        expect(Math.abs(gaps.at(-1)! - gaps[0])).toBeLessThan(3);
+      }
+    }
+  });
+
   it('rests each on the one below, and lets what does not stack through', () => {
     const {cast} = play(RULE_DEMOS.stacks);
     const y = (who: unknown) =>
