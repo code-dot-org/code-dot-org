@@ -1,0 +1,81 @@
+name 'pl-aif-y2-u3-s5-reading-documentation'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Reading the Documentation</h1>
+
+<p>Your students won't memorize these functions. They look them up in a one-page handout, the way programmers use real documentation. Here's what's on it and how to read an entry.</p>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>documentation:</strong> information about how to use code.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📖 <strong>keyword argument:</strong> an argument matched to a parameter by name, rather than by position.</p>
+</div>
+</div>
+
+<h2>Anatomy of an Entry</h2>
+
+<p>Every entry on the handout follows the same shape. This is the one for <code style="font-size: 14px;">plt.scatter</code>.</p>
+
+<div style="border: 1px solid #ACA8EA; border-radius: 10px; padding: 14px 18px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">1</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>The name and its required parameters:</strong> <code style="font-size: 14px;">plt.scatter(x, y, …)</code>. The <code style="font-size: 14px;">x</code> and <code style="font-size: 14px;">y</code> are lists of numbers, and the <code style="font-size: 14px;">…</code> means more parameters follow.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">2</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>The optional parameters:</strong> <code style="font-size: 14px;">color</code> and <code style="font-size: 14px;">marker</code>, each a string. A plot works without them, so they customize it.</div>
+  </div>
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <div style="background-color: #4C42CF; color: #FFFFFF; font-weight: bold; font-size: 16px; width: 28px; height: 28px; min-width: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center;">3</div>
+    <div style="font-size: 16px; line-height: 1.5;"><strong>An example:</strong> <code style="font-size: 14px;">plt.scatter(x, y, color="blue", marker="*")</code>. Students can copy its shape.</div>
+  </div>
+</div>
+
+<h2>Positional or Keyword?</h2>
+
+<p>Look at <code style="font-size: 14px;">plt.title("Title", size="large")</code>. The text <code style="font-size: 14px;">"Title"</code> is matched to its parameter by position: it's first. The <code style="font-size: 14px;">"large"</code> is a keyword argument, matched to <code style="font-size: 14px;">size</code> by name. Optional parameters like <code style="font-size: 14px;">size</code>, <code style="font-size: 14px;">color</code>, and <code style="font-size: 14px;">marker</code> are written as name equals value.</p>
+
+<h2>Where Each Goal Lives</h2>
+
+<div style="overflow-x: auto; margin: 16px 0;">
+  <div role="table" aria-label="Which handout functions serve which goal" style="min-width: 460px; border: 1px solid #ACA8EA; border-radius: 8px; overflow: hidden; font-size: 16px;">
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #E4E2F8; color: #1F1976; font-weight: bold;">
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Goal</div>
+        <div role="columnheader" style="flex: 2; padding: 8px 10px;">What students use</div>
+        <div role="columnheader" style="flex: 1; padding: 8px 10px;">Handout section</div>
+      </div>
+    </div>
+    <div role="rowgroup">
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Clarity</div><div role="cell" style="flex: 2; padding: 8px 10px;"><code style="font-size: 14px;">plt.title</code>, <code style="font-size: 14px;">plt.xlabel</code>, <code style="font-size: 14px;">plt.ylabel</code>, <code style="font-size: 14px;">plt.legend</code></div><div role="cell" style="flex: 1; padding: 8px 10px;">Labels</div></div>
+      <div role="row" style="display: flex; background-color: #F7F7FB; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Accessibility</div><div role="cell" style="flex: 2; padding: 8px 10px;"><code style="font-size: 14px;">plt.scatter</code> with <code style="font-size: 14px;">color</code> and <code style="font-size: 14px;">marker</code></div><div role="cell" style="flex: 1; padding: 8px 10px;">Plot Style</div></div>
+      <div role="row" style="display: flex; background-color: #FFFFFF; border-top: 1px solid #E4E2F8;"><div role="cell" style="flex: 1; padding: 8px 10px; font-weight: bold;">Honesty</div><div role="cell" style="flex: 2; padding: 8px 10px;"><code style="font-size: 14px;">plt.xlim</code>, <code style="font-size: 14px;">plt.ylim</code></div><div role="cell" style="flex: 1; padding: 8px 10px;">Limits</div></div>
+    </div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px; color: #222222;">
+<p><strong>💡 Teacher tip:</strong> Two order rules trip students up. Labeling calls must come before <code style="font-size: 14px;">plt.show</code>, which stays the last function in the program. And <code style="font-size: 14px;">plt.legend</code> must come after the <code style="font-size: 14px;">plt.scatter</code> calls it describes. Limits take a tuple, which is like a list of fixed length, so they're written with parentheses: <code style="font-size: 14px;">plt.ylim((0, 10))</code>.</p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>📄 Read the full <a href="https://docs.google.com/document/d/1fCLA7koa4gnc_CgM5dtWizylK8edbny6oFVjwe3O4-Q/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">matplotlib documentation handout</a></p>
+</div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+<div style="font-size: 16px;">
+<p>➡️ Find the full details in the <a href="PASTE_UNIT_3_LESSON_8_PLAN_URL_HERE" target="_blank" rel="noopener noreferrer" style="font-weight: bold;">Lesson 8 lesson plan: Visualizing Data (Part 2)</a></p>
+</div>
+</div>
+MARKDOWN

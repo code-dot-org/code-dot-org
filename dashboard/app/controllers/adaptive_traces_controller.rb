@@ -30,6 +30,7 @@ class AdaptiveTracesController < ApplicationController
     return render status: :bad_request, json: {error: error} if error
 
     metadata = metadata_from(body['metadata'])
+    prompt = langfuse_prompt_from(body['langfusePrompt'])
     LangfuseHelper.trace_adaptive_generation(
       trace_id: body['traceId'],
       trace_name: body['traceName'],
@@ -44,8 +45,18 @@ class AdaptiveTracesController < ApplicationController
       session_id: session_id(metadata[:script_id], body['levelId']),
       start_time: Time.at(body['startedAt'] / 1000.0),
       end_time: Time.at(body['endedAt'] / 1000.0),
+      prompt_name: prompt&.fetch(:name),
+      prompt_version: prompt&.fetch(:version),
     )
     render json: {traceId: body['traceId']}
+  end
+
+  private def langfuse_prompt_from(prompt)
+    return nil unless prompt.is_a?(Hash)
+    name, version = prompt.values_at('name', 'version')
+    return nil unless AdaptivePromptsController::PROMPTS.value?(name)
+    return nil unless version.is_a?(Integer) && version > 0
+    {name: name, version: version}
   end
 
   # A refusal means the student got the shell without its AI parts.

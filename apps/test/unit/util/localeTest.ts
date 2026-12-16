@@ -1,10 +1,22 @@
 import {
   JS_DEFAULT_LOCALE,
   getJsLocaleCandidates,
+  languageOf,
   toJsLocale,
 } from '@cdo/apps/util/locale';
 
 describe('locale', () => {
+  describe('languageOf', () => {
+    it('reads the language from every locale spelling', () => {
+      expect(['es-MX', 'es_mx', 'ES', 'es'].map(languageOf)).toEqual([
+        'es',
+        'es',
+        'es',
+        'es',
+      ]);
+    });
+  });
+
   describe('toJsLocale', () => {
     it('converts I18n locale to js locale', () => {
       expect(toJsLocale('en-IN')).toBe('en_in');

@@ -558,7 +558,9 @@ class QuizAttemptsControllerTest < ActionController::TestCase
   end
 
   private def create_unit_with_lock_quiz(quiz)
-    quiz.update!(purpose: 'exam')
+    # An exam withholds feedback (Quiz#exam_hides_all_feedback), so clear the
+    # fixture's feedback flags as the purpose becomes exam.
+    quiz.update!(purpose: 'exam', show_correctness: false, show_questions_after_submit: false, reveal_answer_explanation: false)
     unit = create(:unit)
     lesson = create(:lesson, script: unit, lockable: true)
     create(:script_level, script: unit, lesson: lesson, levels: [quiz], assessment: true)

@@ -1,0 +1,40 @@
+name 'self-paced-DataMakesAI-L1-Vocab'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Vocabulary
+
+Domain-specific vocabulary is sprinkled heavily throughout Data Makes AI, but this doesn't mean students should be focused on memorizing definitions. The terms give students a precise way to talk about what a model is doing and why. 
+
+A student who says "the AI is broken" has identified an issue, but doesn't have a great starting place for solving it. Conversely, a student who says "the training data didn't include enough huskies" has a strong lead.
+
+## Key Terms
+
+Seven terms come up again and again across the unit. Flip through the flashcards below to see what they are. No need to internalize them just yet - we'll reintroduce these in later sections in the context of lesson material.
+
+<div style="width:100%; border-radius:10px; overflow:hidden; margin: 24px 0px 0px 0px;">
+  <iframe src="https://atrejo-code.github.io/AID_26-27/unit-2/data-makes-ai-key-terms.html" title="Flashcards: Data Makes AI key terms" width="100%" height="510" style="border:none;"></iframe>
+</div>
+
+<iframe src="https://micahkennedy.github.io/pulse_check/?Script=AID2&Version_Year=2026&Unit=unit1&Level=les1lev8&Activity_Type=activity" title="Was this activity helpful?" width="480" height="56" style="border:none;overflow:hidden;"></iframe>
+
+Students get the same kind of practice in Lesson 16, Vocabulary Flashcards. While it's structured as a lesson in the platform, you won't *actually be teaching it*. Instead, it's a review tool students can open at the end of any lesson. They choose the last lesson they completed, and the deck includes every term up to that point, with definitions or examples, so the review grows with the unit. 
+
+## Vocabulary One-Pager
+
+We've created a one-pager that may be useful for you to keep on hand to reference during your instruction. This one-pager lists every term in the unit on a single page: the key terms first, then the rest in the order students meet them. 
+
+<div style="text-align: center; margin: 24px 0px;">
+  <a href="https://docs.google.com/document/d/1pO8DS6jI-Khl3c7ObBoTpAZM6sFhB3vxxfRrVAGoXto/preview" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #4C42CF; color: #FFFFFF; font-size: 16px; font-weight: 600; padding: 10px 20px; border-radius: 8px; text-decoration: none;">Open the Vocabulary One-Pager &rarr;</a>
+</div>
+
+## Teaching Tips
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0px 24px 0px; font-size: 16px;">
+  <p style="margin: 0 0 10px 0;"><strong>Use the terms yourself.</strong> When you say "feature" and "label" instead of "detail" and "answer," students follow your lead.</p>
+  <p style="margin: 0 0 10px 0;"><strong>Connect each term to the activity.</strong> A definition sticks when students can point to the moment they used the idea.</p>
+  <p style="margin: 0 0 10px 0;"><strong>Review with Lesson 16.</strong> The Vocabulary Flashcards include every term up to the last lesson students completed. Students can practice with definitions or with examples, which helps students still building their English vocabulary.</p>
+  <p style="margin: 0;"><strong>Build a word wall.</strong> Add each term when its lesson introduces it, so the wall grows with the unit.</p>
+</div>
+MARKDOWN
