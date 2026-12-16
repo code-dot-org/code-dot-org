@@ -269,6 +269,7 @@ class ActivitiesController < ApplicationController
       end
 
       client_state.add_script(@script_level.script_id)
+      client_state.mark_progress_started
     end
   end
 end

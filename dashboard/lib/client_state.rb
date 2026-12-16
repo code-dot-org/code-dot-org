@@ -16,6 +16,7 @@ class ClientState
     cookies[:progress] = nil
     session[:videos_seen] = nil
     session[:callouts_seen] = nil
+    session[:progress_started_at] = nil
   end
 
   # Returns the progress value for the given level_id, or 0 if there
@@ -48,6 +49,17 @@ class ClientState
     s = scripts
     s << script_id.to_i unless s.include?(script_id)
     session[:scripts] = s
+  end
+
+  # Sign-up copies signed-out progress made since this time into the account.
+  def mark_progress_started
+    session[:progress_started_at] ||= Time.now.to_i
+  end
+
+  # @return [Time, nil]
+  def progress_started_at
+    started_at = session[:progress_started_at]
+    Time.zone.at(started_at) if started_at
   end
 
   # Returns an array of ids of the scripts completed in the current session.

@@ -35,6 +35,43 @@ module RegistrationsControllerTests
       created_user&.destroy!
     end
 
+    test "student sign-up carries signed-out level progress into the new account" do
+      script_level = create(:script_level)
+      post_signed_out_milestone(script_level)
+
+      email = Faker::Internet.unique.email
+      post '/users/begin_sign_up', params: begin_sign_up_params(email, 'mypassword')
+      assert_creates(User) {finish_email_sign_up(User::TYPE_STUDENT, email)}
+
+      created_user = User.find signed_in_user_id
+      user_level = UserLevel.find_by(user: created_user, script: script_level.script, level: script_level.level)
+      assert_equal ActivityConstants::BEST_PASS_RESULT, user_level&.best_result
+    ensure
+      created_user&.destroy!
+    end
+
+    test "student sign-up leaves out signed-out level progress from before a unit reset" do
+      script = create(:unit)
+      lesson = create(:lesson, script: script, lesson_group: create(:lesson_group, script: script))
+      earlier_script_level = create(:script_level, script: script, lesson: lesson)
+      later_script_level = create(:script_level, script: script, lesson: lesson)
+
+      post_signed_out_milestone(earlier_script_level)
+      travel 1.minute
+      get "/s/#{script.name}/reset"
+      assert_response :success
+      post_signed_out_milestone(later_script_level)
+
+      email = Faker::Internet.unique.email
+      post '/users/begin_sign_up', params: begin_sign_up_params(email, 'mypassword')
+      assert_creates(User) {finish_email_sign_up(User::TYPE_STUDENT, email)}
+
+      created_user = User.find signed_in_user_id
+      assert_equal [later_script_level.level_id], UserLevel.where(user: created_user).pluck(:level_id)
+    ensure
+      created_user&.destroy!
+    end
+
     test "teacher in new sign-up" do
       email = Faker::Internet.unique.email
 
@@ -117,6 +154,18 @@ module RegistrationsControllerTests
         browser.host! host
         browser.https! if https?
       end
+    end
+
+    private def post_signed_out_milestone(script_level)
+      post "/milestone/0/#{script_level.id}/#{script_level.level_id}", params: {
+        attempt: '1',
+        result: 'true',
+        testResult: ActivityConstants::BEST_PASS_RESULT.to_s,
+        timeSinceLastMilestone: '20000',
+        app: 'test',
+        program: '<hey>',
+      }
+      assert_response :success
     end
 
     private def begin_sign_up_params(email, password)

@@ -183,6 +183,7 @@ class RegistrationsController < Devise::RegistrationsController
 
       storage_id = take_storage_id_ownership_from_cookie(current_user.id)
       current_user.generate_progress_from_storage_id(storage_id, locale: I18n.locale) if storage_id
+      carry_over_signed_out_progress
       PartialRegistration.delete session
       auto_verify_teacher! current_user
       if Policies::Lti.lti? current_user
@@ -479,6 +480,25 @@ class RegistrationsController < Devise::RegistrationsController
   def personalization_information
     # Add in once data is ready
     # @teacher_context = current_user.teacher_context || TeacherContext.new
+  end
+
+  private def carry_over_signed_out_progress
+    # The unit reset link clears the session but keeps anon_user_id, so on a
+    # shared computer earlier progress can be another student's.
+    since = client_state.progress_started_at
+    return unless since
+
+    Services::AnonymousLevel::ProgressCarryover.call(
+      user: current_user,
+      anon_user_id: request.anon_user_id,
+      since: since,
+    )
+  rescue => exception
+    # Sign-up must succeed even when the progress copy fails.
+    Observability::Errors.report(
+      exception,
+      error_message: 'Failed to carry signed-out progress into new account',
+    )
   end
 
   private def update_user_email

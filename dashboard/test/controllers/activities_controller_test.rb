@@ -655,6 +655,18 @@ class ActivitiesControllerTest < ActionController::TestCase
         assert_equal_expected_keys expected_response, JSON.parse(@response.body)
       end
 
+      it 'records in the session when progress started, once' do
+        freeze_time
+
+        post :milestone, params: @milestone_params.merge(user_id: 0)
+        _(session[:progress_started_at]).must_equal Time.now.to_i
+
+        started_at = session[:progress_started_at]
+        travel 1.minute
+        post :milestone, params: @milestone_params.merge(user_id: 0)
+        _(session[:progress_started_at]).must_equal started_at
+      end
+
       it 'tracks progress using anon_user_id cookie instead of Statsig stable ID' do
         stable_id = SecureRandom.uuid
         cookies[SharedConstants::STATSIG_STABLE_ID_KEY] = stable_id
