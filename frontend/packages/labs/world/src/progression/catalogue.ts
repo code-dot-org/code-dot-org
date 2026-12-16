@@ -1900,6 +1900,7 @@ export const TILES: readonly Tile[] = [
     requires: ['platformer/jump'],
     unlocks: [
       {kind: 'rule', id: 'patrol'},
+      {kind: 'rule', id: 'routes'},
       {kind: 'rule', id: 'carry'},
     ],
     check: {

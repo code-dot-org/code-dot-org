@@ -379,9 +379,16 @@ export interface PropertySchema {
      * rows — a Dropdown's `choices` is the first that wanted it.
      */
     | 'numbers'
-    | 'words';
+    | 'words'
+    /** Places as `{x, y}`, offsets from the actor when it has `path`. */
+    | 'points';
   /** A number shown and typed as a percent: 1 is 100. */
   unit?: 'percent';
+  /**
+   * Points the scene editor draws and drags as a path from the actor, closed
+   * back to it while the boolean `loops` names, in the same trait, is on.
+   */
+  path?: {loops?: string};
   /** Default value; a vector/point is `{x, y}`. */
   default: unknown;
   /**

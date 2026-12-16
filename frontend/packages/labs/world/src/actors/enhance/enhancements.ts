@@ -121,7 +121,7 @@ import {canBeCarriedEnhancement, carriesThingsEnhancement} from './inventory';
 import {isSolidEnhancement} from './isSolid';
 import {jetpackEnhancement} from './jetpack';
 import {isALadderEnhancement} from './ladder';
-import {patrolsEnhancement} from './patrols';
+import {patrolsEnhancement, walksALoopEnhancement} from './patrols';
 import {platformerControlsEnhancement} from './platformerControls';
 import {ridesEnhancement} from './rides';
 import {saysThingsEnhancement} from './saysThings';
@@ -405,6 +405,7 @@ const AS_WRITTEN: readonly EnhancementGroup[] = [
     name: 'Being an enemy',
     members: [
       patrolsEnhancement,
+      walksALoopEnhancement,
       turnsAtWallsEnhancement,
       turnsAtLedgesEnhancement,
       hopsEnhancement,

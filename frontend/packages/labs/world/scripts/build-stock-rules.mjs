@@ -57,6 +57,7 @@ const RULES = [
   'spawner',
   'score',
   'patrol',
+  'routes',
   'conversation',
   'speech',
   'camera',

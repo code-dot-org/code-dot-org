@@ -39,6 +39,8 @@ export type ActorLiteral =
   | {type: 'picture'; value: string}
   | {type: 'boolean'; value: boolean}
   | {type: 'list'; value: string[]}
+  /** Places, as a list of `x ⟨⟩ y ⟨⟩`: a route's points. */
+  | {type: 'points'; value: {x: number; y: number}[]}
   | {type: 'vector'; value: {x: number; y: number}};
 
 /** `set ⟨member⟩ of this actor to ⟨literal⟩`, by the setter's block type. */
@@ -268,17 +270,26 @@ function readLiteral(input: unknown): ActorLiteral | undefined {
       if (typeof count !== 'number') {
         return undefined;
       }
+      if (Object.keys(inputs).length !== count) {
+        return undefined;
+      }
+      const items = Array.from({length: count}, (_, at) => inputs[`ADD${at}`]);
+      const points = items.map(pointOf);
+      if (count > 0 && points.every(Boolean)) {
+        return {
+          type: 'points',
+          value: points as {x: number; y: number}[],
+        };
+      }
       const words: string[] = [];
-      for (let at = 0; at < count; at++) {
-        const word = readLiteral(inputs[`ADD${at}`]);
+      for (const item of items) {
+        const word = readLiteral(item);
         if (word?.type !== 'string') {
           return undefined;
         }
         words.push(word.value);
       }
-      return Object.keys(inputs).length === count
-        ? {type: 'list', value: words}
-        : undefined;
+      return {type: 'list', value: words};
     }
     default:
       return undefined;
@@ -316,9 +327,46 @@ function writeLiteral(literal: ActorLiteral): Record<string, unknown> {
           ),
         },
       };
+    case 'points':
+      return {
+        block: {
+          type: 'lists_create_with',
+          extraState: {itemCount: literal.value.length},
+          inputs: Object.fromEntries(
+            literal.value.map((at, index) => [
+              `ADD${index}`,
+              {
+                block: {
+                  type: 'world_vector_of',
+                  inputs: {
+                    X: {shadow: {type: 'math_number', fields: {NUM: at.x}}},
+                    Y: {shadow: {type: 'math_number', fields: {NUM: at.y}}},
+                  },
+                },
+              },
+            ]),
+          ),
+        },
+      };
     case 'vector':
       return {};
   }
+}
+
+/** `x ⟨n⟩ y ⟨n⟩` with two plain numbers in it, as a point, or nothing. */
+function pointOf(socket: unknown): {x: number; y: number} | undefined {
+  const held = isObject(socket)
+    ? ((socket.block ?? socket.shadow) as Record<string, unknown> | undefined)
+    : undefined;
+  if (!isObject(held) || held.type !== 'world_vector_of') {
+    return undefined;
+  }
+  const inputs = isObject(held.inputs) ? held.inputs : {};
+  const x = readLiteral(inputs.X);
+  const y = readLiteral(inputs.Y);
+  return x?.type === 'number' && y?.type === 'number'
+    ? {x: x.value, y: y.value}
+    : undefined;
 }
 
 /** `set ⟨member⟩ of this actor to ⟨literal⟩`, as data, or nothing. */
@@ -492,6 +540,13 @@ export interface RowMarks {
   words?: Record<string, number>;
   /** An event's: what its handler calls the actor it happened to. */
   subject?: string;
+  /** A list of points drawn from the actor, closed when `loops` is on. */
+  path?: PathMark;
+}
+
+/** What a `points` property's path mark says: the boolean that closes it. */
+export interface PathMark {
+  loops?: string;
 }
 
 /** The marks a row's `data` holds; none for a row with none, or with other data. */
@@ -517,6 +572,14 @@ export function marksOf(row: Block): RowMarks {
       ...(typeof held.subject === 'string' && held.subject
         ? {subject: held.subject}
         : {}),
+      ...(isObject(held.path)
+        ? {
+            path:
+              typeof held.path.loops === 'string'
+                ? {loops: held.path.loops}
+                : {},
+          }
+        : {}),
     };
   } catch {
     return {};
@@ -529,6 +592,7 @@ export function marksData(marks: RowMarks): {data?: string} {
     ...(marks.simple ? {simple: true} : {}),
     ...(marks.words ? {words: marks.words} : {}),
     ...(marks.subject ? {subject: marks.subject} : {}),
+    ...(marks.path ? {path: marks.path} : {}),
   };
   return Object.keys(said).length ? {data: JSON.stringify(said)} : {};
 }

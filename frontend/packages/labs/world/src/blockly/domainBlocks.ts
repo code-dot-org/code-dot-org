@@ -2649,7 +2649,7 @@ const isList = (property: PropertyMeta): boolean =>
 
 /** …and one that holds a list of plain values (specs/LISTS.md). */
 const isValueList = (property: PropertyMeta): boolean =>
-  ['numbers', 'words', 'vectors'].includes(property.type) &&
+  ['numbers', 'words', 'vectors', 'points'].includes(property.type) &&
   isGettable(property);
 
 const isGettable = (property: PropertyMeta): boolean =>
@@ -2873,6 +2873,7 @@ const typedValueCode = (
     case 'numbers':
     case 'words':
     case 'vectors':
+    case 'points':
       // An empty socket is an empty list, which is the only default a list has
       // — and the same answer `actors` gives one.
       return read(names.value) || '[]';
@@ -3234,6 +3235,7 @@ const typedValueInputs = (
     case 'numbers':
     case 'words':
     case 'vectors':
+    case 'points':
       // A list socket, and no shadow: an empty one is an empty list, and a
       // seeded literal would be a list a learner has to empty before they can
       // put their own in.
@@ -3333,7 +3335,10 @@ const outputForType = (type: PropertyType): string =>
               : // A list of plain values reports `List`, and a socket says no
                 // more than that: what it HOLDS is the property's business
                 // (specs/LISTS.md).
-                type === 'numbers' || type === 'words' || type === 'vectors'
+                type === 'numbers' ||
+                  type === 'words' ||
+                  type === 'vectors' ||
+                  type === 'points'
                 ? LIST_CHECK
                 : 'Number';
 

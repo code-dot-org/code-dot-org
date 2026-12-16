@@ -114,6 +114,16 @@ import {
   type Box,
   type ResizeHandle,
 } from './rotatedResize';
+import {
+  legNear,
+  pointNear,
+  routeOf,
+  spotsOf,
+  withPointAt,
+  withPointOn,
+  withoutPoint,
+  type Route,
+} from './routes';
 import styles from './sceneEditor.module.css';
 import {SceneInspector} from './SceneInspector';
 import {
@@ -304,6 +314,8 @@ const HOVER = 'rgba(77, 159, 255, 0.45)'; // lighter outline for the hovered act
 // paler blue: it is not a weaker selection, it is a different relationship, and
 // two shades of one color would read as two strengths of the same thing.
 const REFERENCE = '#ffb454';
+/** A route's line and the squares on its points. */
+const ROUTE = '#7fd4ff';
 /** The zone a dragged placement would dock in: the selection's blue, faint. */
 const DOCK_ZONE = 'rgba(77, 159, 255, 0.35)';
 /**
@@ -958,6 +970,13 @@ export const SceneStage = ({
   } | null>(null);
   /** The zone a dragged placement would dock in if let go now. */
   const [dockZone, setDockZone] = useState<DockZone | null>(null);
+  /** The selected actor's route point in hand, 1 being the first. */
+  const [routePoint, setRoutePoint] = useState<number | null>(null);
+  const routeDragRef = useRef<{
+    index: number;
+    pointerId: number;
+    moved: boolean;
+  } | null>(null);
   /** The line between two docked sides, while it is dragged. */
   const dividerRef = useRef<{
     line: Divider;
@@ -1520,6 +1539,55 @@ export const SceneStage = ({
   const selectedSchema: ActorSchema = selectedActor
     ? (schemas[selectedActor.type] ?? [])
     : [];
+  /** The selected actor's route, if its kind walks one. */
+  const selectedRoute: Route | undefined =
+    selectedActor && !(canDock && isDocked(scene, selectedActor.id))
+      ? routeOf(selectedActor, selectedSchema)
+      : undefined;
+  useEffect(() => setRoutePoint(null), [selectedId]);
+  /** Where the selected actor's route starts: where it stands. */
+  const routeStart = (): Vec | undefined => {
+    const actor = sceneRef.current.actors.find(one => one.id === selectedId);
+    return actor
+      ? worldTransformOf(actor, sceneRef.current.actors, scales).pos
+      : undefined;
+  };
+  /** Commit a route edit, and show it in the inspector's fields. */
+  const commitRoute = (points: Vec[]) => {
+    const next = withRoute(points);
+    sceneRef.current = next;
+    commit(next);
+    seedDraft(next.actors.find(one => one.id === selectedId) ?? null);
+  };
+  /** The scene with the selected actor's route points replaced. */
+  const withRoute = (points: Vec[]): SceneDoc => ({
+    ...sceneRef.current,
+    actors: sceneRef.current.actors.map(one =>
+      one.id === selectedId && selectedRoute
+        ? withProperty(one, selectedRoute.ownerId, selectedRoute.propId, points)
+        : one,
+    ),
+  });
+  /** The route as it is now, read from the scene being edited. */
+  const currentRoute = (): Route | undefined => {
+    const actor = sceneRef.current.actors.find(one => one.id === selectedId);
+    return actor && routeOf(actor, selectedSchema);
+  };
+  const routeWords = (index: number, count: number) =>
+    `Point ${index} of ${count}`;
+  const removeRoutePoint = (index: number) => {
+    const route = currentRoute();
+    if (!route) {
+      return;
+    }
+    if (route.points.length <= 1) {
+      say('A route keeps its last point');
+      return;
+    }
+    commitRoute(withoutPoint(route.points, index));
+    setRoutePoint(null);
+    say(`Point ${index} removed; ${route.points.length - 1} left`);
+  };
 
   const fieldKey = (prop: PropertySchema, axis?: 'x' | 'y') =>
     axis
@@ -1740,6 +1808,12 @@ export const SceneStage = ({
           const v = asVec(value) ?? {x: 0, y: 0};
           next[fieldKey(prop, 'x')] = String(v.x);
           next[fieldKey(prop, 'y')] = String(v.y);
+        } else if (prop.type === 'points') {
+          listItems(value).forEach((item, index) => {
+            const at = asVec(item) ?? {x: 0, y: 0};
+            next[`${itemKey(prop, index)}.x`] = String(at.x);
+            next[`${itemKey(prop, index)}.y`] = String(at.y);
+          });
         } else if (prop.type === 'words' || prop.type === 'numbers') {
           // One draft per row, so a row being typed into is not clobbered by
           // its neighbours being added or removed.
@@ -1804,6 +1878,25 @@ export const SceneStage = ({
     });
   };
 
+  // A ROUTE'S POINT, one axis of one row: a field edit, committed on blur.
+  const editPoint = (
+    prop: PropertySchema,
+    index: number,
+    axis: 'x' | 'y',
+    text: string,
+  ) => {
+    setDraft(d => ({...d, [`${itemKey(prop, index)}.${axis}`]: text}));
+    const n = Number(text);
+    if (text.trim() === '' || !Number.isFinite(n) || !selectedActor) {
+      return;
+    }
+    const items = listItems(valueOf(selectedActor, prop)).map(
+      item => asVec(item) ?? {x: 0, y: 0},
+    );
+    items[index] = {...items[index], [axis]: n};
+    setProperty(selectedActor.id, prop.ownerId, prop.propId, items);
+  };
+
   // A LIST OF WORDS OR NUMBERS (specs/LISTS.md), a row at a time. Editing a
   // row is a field edit and commits on blur like one; adding and removing
   // rows are discrete and commit at once, the way a checkbox does.
@@ -1844,9 +1937,15 @@ export const SceneStage = ({
     if (!selectedActor) {
       return;
     }
+    const items = listItems(valueOf(selectedActor, prop));
+    const last = asVec(items.at(-1)) ?? {x: 0, y: 0};
     setItems(prop, [
-      ...listItems(valueOf(selectedActor, prop)),
-      prop.type === 'numbers' ? 0 : '',
+      ...items,
+      prop.type === 'points'
+        ? {x: last.x + sceneRef.current.tile.width, y: last.y}
+        : prop.type === 'numbers'
+          ? 0
+          : '',
     ]);
   };
   const removeItem = (prop: PropertySchema, index: number) => {
@@ -2106,6 +2205,59 @@ export const SceneStage = ({
             }
           >
             {pickingThis ? 'Click an actor…' : 'Add'}
+          </Button>
+        </div>
+      );
+    }
+    if (prop.type === 'points') {
+      const items = selectedActor
+        ? listItems(valueOf(selectedActor, prop))
+        : [];
+      return (
+        <div key={fieldKey(prop)} className={styles.inspectorPick}>
+          <Typography variant="body3" component="span">
+            {capitalize(prop.name)}, from where it is placed
+          </Typography>
+          <ul className={styles.inspectorSetList}>
+            {items.map((_, index) => (
+              <li key={index} className={styles.inspectorSetItem}>
+                {(['x', 'y'] as const).map(axis => (
+                  <TextField
+                    key={axis}
+                    name={`prop-${itemKey(prop, index)}-${axis}`}
+                    label={`Point ${index + 1} ${axis.toUpperCase()}`}
+                    inputType="number"
+                    size="s"
+                    value={draft[`${itemKey(prop, index)}.${axis}`] ?? ''}
+                    disabled={locked}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                      editPoint(prop, index, axis, event.target.value)
+                    }
+                    onBlur={commitEdit}
+                    onKeyDown={blurOnEnter}
+                  />
+                ))}
+                <Button
+                  variant="text"
+                  size="extraSmall"
+                  // A route keeps one point.
+                  disabled={locked || items.length <= 1}
+                  aria-label={`Remove point ${index + 1}`}
+                  onClick={() => removeItem(prop, index)}
+                >
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <Button
+            variant="text"
+            size="extraSmall"
+            disabled={locked}
+            aria-label={`Add a point to ${prop.name}`}
+            onClick={() => addItem(prop)}
+          >
+            Add a point
           </Button>
         </div>
       );
@@ -2438,6 +2590,17 @@ export const SceneStage = ({
       );
       say(announceBox(selectedId ?? ''));
     }
+    const routeDrag = routeDragRef.current;
+    if (routeDrag) {
+      canvasRef.current?.releasePointerCapture(routeDrag.pointerId);
+      routeDragRef.current = null;
+      if (routeDrag.moved) {
+        commit(sceneRef.current);
+        seedDraft(
+          sceneRef.current.actors.find(one => one.id === selectedId) ?? null,
+        );
+      }
+    }
     const drag = dragRef.current;
     if (drag) {
       canvasRef.current?.releasePointerCapture(drag.pointerId);
@@ -2621,6 +2784,43 @@ export const SceneStage = ({
         return;
       }
     }
+    // A ROUTE POINT before the actor under it: the selected actor's route
+    // is drawn over everything, so a press on its square means that point.
+    const start = selectedRoute && !isReadOnly ? routeStart() : undefined;
+    if (selectedRoute && start) {
+      const index = pointNear(
+        spotsOf(start, selectedRoute.points),
+        world,
+        HANDLE_SIZE / view.scale,
+      );
+      if (index !== undefined) {
+        event.preventDefault();
+        setRoutePoint(index);
+        routeDragRef.current = {
+          index,
+          pointerId: event.pointerId,
+          moved: false,
+        };
+        canvasRef.current?.setPointerCapture(event.pointerId);
+        canvasRef.current?.focus();
+        say(routeWords(index, selectedRoute.points.length));
+        return;
+      }
+      // On its line: kept selected, so a second click can add a point there.
+      if (
+        legNear(
+          spotsOf(start, selectedRoute.points),
+          selectedRoute.loops,
+          world,
+          HANDLE_SIZE / view.scale,
+        )
+      ) {
+        event.preventDefault();
+        setRoutePoint(null);
+        return;
+      }
+    }
+    setRoutePoint(null);
     // Left button in SELECT mode: grab a placed actor, else deselect + pan.
     if (hit) {
       event.preventDefault();
@@ -2699,6 +2899,27 @@ export const SceneStage = ({
           minHeight: MIN_BOX,
         });
         sizeTo(next);
+      }
+      return;
+    }
+    const routeDrag = routeDragRef.current;
+    if (routeDrag) {
+      const start = routeStart();
+      const route = currentRoute();
+      if (start && route) {
+        routeDrag.moved = true;
+        const at = snap(
+          screenToWorld(event.clientX, event.clientY),
+          event.altKey,
+        );
+        preview(
+          withRoute(
+            withPointAt(route.points, routeDrag.index, {
+              x: at.x - start.x,
+              y: at.y - start.y,
+            }),
+          ),
+        );
       }
       return;
     }
@@ -3208,6 +3429,64 @@ export const SceneStage = ({
         return;
       }
     }
+    // P takes the next of the selected actor's route points in hand; with
+    // one in hand Shift and an arrow move it, Delete removes it, Insert adds
+    // one past it, and Escape lets go.
+    if (selectedRoute && !isReadOnly) {
+      const count = selectedRoute.points.length;
+      if (event.key.toLowerCase() === 'p' && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        const next =
+          routePoint === null || routePoint >= count ? 1 : routePoint + 1;
+        setRoutePoint(next);
+        say(
+          `${routeWords(next, count)}. Shift and an arrow moves it; Delete removes it; Insert adds one after it`,
+        );
+        return;
+      }
+      if (routePoint !== null && routePoint <= count) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setRoutePoint(null);
+          say('Point let go');
+          return;
+        }
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+          event.preventDefault();
+          removeRoutePoint(routePoint);
+          return;
+        }
+        const tile = sceneRef.current.tile;
+        if (event.key === 'Insert' || event.key === '+') {
+          event.preventDefault();
+          const from = selectedRoute.points[routePoint - 1];
+          const points = [
+            ...selectedRoute.points.slice(0, routePoint),
+            {x: from.x + tile.width, y: from.y},
+            ...selectedRoute.points.slice(routePoint),
+          ];
+          commitRoute(points);
+          setRoutePoint(routePoint + 1);
+          say(`${routeWords(routePoint + 1, points.length)} added`);
+          return;
+        }
+        if (step && event.shiftKey) {
+          event.preventDefault();
+          const from = selectedRoute.points[routePoint - 1];
+          const moved = {
+            x: from.x + step.dx * tile.width,
+            y: from.y + step.dy * tile.height,
+          };
+          commit(
+            withRoute(withPointAt(selectedRoute.points, routePoint, moved)),
+          );
+          say(
+            `${routeWords(routePoint, count)} at ${moved.x}, ${moved.y} from the actor`,
+          );
+          return;
+        }
+      }
+    }
     // Shift+arrow NUDGES the selection rather than cycling it.
     if (step && event.shiftKey && selectedId && !isReadOnly) {
       event.preventDefault();
@@ -3269,7 +3548,37 @@ export const SceneStage = ({
    * open — the scene's own is the toolbar's button.
    */
   const handleDoubleClick = (event: ReactMouseEvent) => {
-    if (selected || !view || !canOpenScript) {
+    if (selected || !view) {
+      return;
+    }
+    // On the selected actor's route line: a point there.
+    const start = selectedRoute && !isReadOnly ? routeStart() : undefined;
+    if (selectedRoute && start) {
+      const world = screenToWorld(event.clientX, event.clientY);
+      const spots = spotsOf(start, selectedRoute.points);
+      const leg = legNear(
+        spots,
+        selectedRoute.loops,
+        world,
+        HANDLE_SIZE / view.scale,
+      );
+      if (
+        leg &&
+        pointNear(spots, world, HANDLE_SIZE / view.scale) === undefined
+      ) {
+        const at = snap(world, event.altKey);
+        const points = withPointOn(selectedRoute.points, leg, {
+          x: at.x - start.x,
+          y: at.y - start.y,
+        });
+        commitRoute(points);
+        const index = leg[1] === 0 ? points.length : leg[0] + 1;
+        setRoutePoint(index);
+        say(`${routeWords(index, points.length)} added`);
+        return;
+      }
+    }
+    if (!canOpenScript) {
       return;
     }
     const hit = hitUnder(screenToWorld(event.clientX, event.clientY));
@@ -4065,6 +4374,36 @@ export const SceneStage = ({
         }
       }
     }
+    // The selected actor's route: a thick line from it through its points,
+    // and back to it if it loops, with a square on each point to drag.
+    if (selectedRoute && selectedTransform) {
+      const spots = spotsOf(selectedTransform.pos, selectedRoute.points);
+      ctx.save();
+      ctx.strokeStyle = ROUTE;
+      ctx.globalAlpha = 0.85;
+      ctx.lineWidth = 4 / view.scale;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      spots.forEach((spot, at) =>
+        at ? ctx.lineTo(spot.x, spot.y) : ctx.moveTo(spot.x, spot.y),
+      );
+      if (selectedRoute.loops && spots.length > 2) {
+        ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      const half = (HANDLE_SIZE * 0.75) / view.scale;
+      spots.slice(1).forEach((spot, at) => {
+        const held = routePoint === at + 1;
+        ctx.fillStyle = held ? '#ffffff' : ROUTE;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.lineWidth = (held ? 2.5 : 1.5) / view.scale;
+        ctx.fillRect(spot.x - half, spot.y - half, half * 2, half * 2);
+        ctx.strokeRect(spot.x - half, spot.y - half, half * 2, half * 2);
+      });
+      ctx.restore();
+    }
     // What the selected actor POINTS AT, before its own outline so that an
     // actor which is both selected and referenced reads as selected.
     //
@@ -4270,6 +4609,7 @@ export const SceneStage = ({
     // sandbox after the first paint has to repaint.
     selectedActor,
     selectedSchema,
+    routePoint,
     // …and the hover changes color while a reference is being pointed.
     picking,
     pickPlacement,
@@ -5053,6 +5393,39 @@ export const SceneStage = ({
                   : '')
         }
       />
+      {(() => {
+        // Beside the route point in hand: take it away. Not on the last one,
+        // which a route always keeps.
+        if (
+          !selectedRoute ||
+          !selectedActor ||
+          !view ||
+          isReadOnly ||
+          routePoint === null ||
+          routePoint > selectedRoute.points.length ||
+          selectedRoute.points.length <= 1
+        ) {
+          return null;
+        }
+        const start = worldTransformOf(selectedActor, scene.actors, scales).pos;
+        const offset = selectedRoute.points[routePoint - 1];
+        const at = worldToScreen(view, {
+          x: start.x + offset.x,
+          y: start.y + offset.y,
+        });
+        return (
+          <div
+            className={styles.routePointAction}
+            style={{left: at.x + HANDLE_SIZE + 4, top: at.y - 14}}
+          >
+            <IconAction
+              label={`Remove point ${routePoint}`}
+              icon="trash-can"
+              onClick={() => removeRoutePoint(routePoint)}
+            />
+          </div>
+        );
+      })()}
       <div
         className={styles.announcer}
         aria-live="polite"

@@ -131,9 +131,14 @@ function describeActor(
           default:
             property.type === 'vector' || property.type === 'point'
               ? {x: (base as {x: number}).x, y: (base as {y: number}).y}
-              : base,
+              : property.type === 'points'
+                ? (Array.isArray(base) ? base : []).map(
+                    (at: {x: number; y: number}) => ({x: at.x, y: at.y}),
+                  )
+                : base,
           ...(options ? {options} : {}),
           ...(property.unit ? {unit: property.unit} : {}),
+          ...(property.path ? {path: {...property.path}} : {}),
         };
       });
   // Every elected trait, even one with nothing to set: the scene editor knows a

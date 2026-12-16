@@ -144,6 +144,8 @@ export type PropertyType =
   | 'numbers'
   | 'words'
   | 'vectors'
+  /** Places, as `{x, y}`: a path's points, say. */
+  | 'points'
   /**
    * ONE actor, or none.
    *
@@ -188,6 +190,8 @@ export interface Property<T = unknown> {
   readonly name?: string;
   /** A number an editor shows and takes as a percent: 1 is 100. */
   readonly unit?: 'percent';
+  /** A `points` property the scene editor draws as a path from the actor. */
+  readonly path?: {readonly loops?: string};
   readonly scope: 'world' | 'actor';
   /**
    * Rule id (world-scoped), Trait id (actor-scoped), or the id of the actor

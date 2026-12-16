@@ -123,9 +123,9 @@ describe('EnhanceActorDialog', () => {
     const enhanced = onEnhance.mock.calls[0][0] as Source;
     const player = at(enhanced, 'actors/player.actor');
     expect(player).toContain('Health#HasHealthTrait');
-    expect(player).toContain('Patrol#PatrolsAcrossTrait');
+    expect(player).toContain('Routes#FollowsARouteTrait');
     // …and the rules they need came with them.
-    expect(at(enhanced, 'rules/patrol.rule')).toBeTruthy();
+    expect(at(enhanced, 'rules/routes.rule')).toBeTruthy();
   });
 
   it('lets a tick be taken back', () => {
@@ -142,7 +142,7 @@ describe('EnhanceActorDialog', () => {
       'actors/player.actor',
     );
     expect(player).not.toContain('Health#HasHealthTrait');
-    expect(player).toContain('Patrol#PatrolsAcrossTrait');
+    expect(player).toContain('Routes#FollowsARouteTrait');
   });
 
   it('offers the other end of a pair once its partner is ticked', () => {
@@ -179,7 +179,7 @@ describe('EnhanceActorDialog', () => {
     );
     expect(player).not.toContain('Carrying#CarriesTrait');
     expect(player).not.toContain('Carrying#RidesTrait');
-    expect(player).toContain('Patrol#PatrolsAcrossTrait');
+    expect(player).toContain('Routes#FollowsARouteTrait');
   });
 
   it('answers a row’s question on the tick, so the press is not held up', () => {

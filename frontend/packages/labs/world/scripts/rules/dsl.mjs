@@ -223,6 +223,12 @@ export const lastOf = list => ({
   inputs: {LIST: value(list)},
 });
 
+/** `item <n> of <list>`, one-based. */
+export const itemOf = (list, index) => ({
+  type: 'world_list_item',
+  inputs: {N: value(index), LIST: value(list)},
+});
+
 /** `an empty list` — what a list is set back to. */
 export const emptyList = () => ({type: 'lists_create_empty'});
 
@@ -775,12 +781,13 @@ const EMPTY_BY_NATURE = new Set([
   'numbers',
   'words',
   'vectors',
+  'points',
 ]);
 
 function property(
   ruleName,
   traitId,
-  {name, type, value: initial, readonly, simple, words},
+  {name, type, value: initial, readonly, simple, words, path},
 ) {
   const exportName = `${PASCAL(name)}Property`;
   const key = `${RULE_SLUG(ruleName)}_${exportName}`;
@@ -813,6 +820,9 @@ function property(
       // After the value, where reading the rule back puts them.
       ...(simple ? {simple: true} : {}),
       ...(words ? {words} : {}),
+      // Drawn in the scene editor from the actor, and closed back to it when
+      // the boolean it names is on.
+      ...(path ? {path} : {}),
     },
     /** `get <name> of <subject>` — for everything but a point. */
     of: who => withInputs({type: `world_get_${key}`}, {...subject(who)}),
@@ -835,7 +845,12 @@ function property(
   };
   self.x = who => self.axis('x', who);
   self.y = who => self.axis('y', who);
-  if (type === 'numbers' || type === 'words' || type === 'vectors') {
+  if (
+    type === 'numbers' ||
+    type === 'words' ||
+    type === 'vectors' ||
+    type === 'points'
+  ) {
     /** `add <value> to <name> of <subject>`. */
     self.push = (...args) => {
       const who = scoped ? args.shift() : undefined;
@@ -1227,6 +1242,8 @@ export function defineRule({name, ability, header, purpose}) {
           self.property({name: propName, type: 'words', value: '', ...opts}),
         vectors: (propName, opts) =>
           self.property({name: propName, type: 'vectors', value: '', ...opts}),
+        points: (propName, opts) =>
+          self.property({name: propName, type: 'points', value: '', ...opts}),
         /**
          * ONE actor, not a list — a camera's actor to follow. The difference
          * is what gets generated around it: a list also has `add`/`remove`,

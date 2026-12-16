@@ -60,7 +60,12 @@ export class Trait {
     id: string,
     type: PropertyType,
     defaultValue: T,
-    opts: {readonly?: boolean; name?: string; unit?: 'percent'} = {},
+    opts: {
+      readonly?: boolean;
+      name?: string;
+      unit?: 'percent';
+      path?: {loops?: string};
+    } = {},
   ): Property<T> {
     if (this.frozen) {
       frozenError(this.id);
@@ -72,6 +77,7 @@ export class Trait {
       readonly: opts.readonly ?? false,
       name: opts.name,
       ...(opts.unit ? {unit: opts.unit} : {}),
+      ...(opts.path ? {path: {...opts.path}} : {}),
       scope: 'actor',
       ownerId: this.id,
     };

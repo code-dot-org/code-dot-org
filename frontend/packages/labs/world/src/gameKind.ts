@@ -114,6 +114,7 @@ export const ABILITY_TAGS: Readonly<Record<string, AbilityTag>> = {
   'teleport-pad': {group: 'things', suits: GAME_KINDS},
   'uses-teleport-pads': {group: 'things', suits: GAME_KINDS},
   patrols: {group: 'enemies', suits: TS},
+  'walks-a-loop': {group: 'enemies', suits: TS},
   'turns-at-walls': {group: 'enemies', suits: TS},
   'turns-at-ledges': {group: 'enemies', suits: S},
   hops: {group: 'enemies', suits: S},

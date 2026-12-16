@@ -66,6 +66,7 @@ import {
   mouseRule,
   pathRule,
   patrolRule,
+  routesRule,
   scoreRule,
   zapsRule,
   isSolidRule,
@@ -230,6 +231,7 @@ export const ALL_STOCK_SOURCES: Record<string, string> = {
   'rules/steering': steeringRule,
   'rules/path': pathRule,
   'rules/patrol': patrolRule,
+  'rules/routes': routesRule,
   // Before Grid, which asks about its two traits.
   'rules/bounds': boundsRule,
   'rules/grid': gridRule,

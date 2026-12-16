@@ -203,6 +203,11 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
     version: '0e42b99c',
     requires: ['motion', 'solid'],
   },
+  routes: {
+    name: 'Routes',
+    version: 'e786213a',
+    requires: ['motion', 'solid'],
+  },
   conversation: {
     name: 'Conversation',
     version: 'f8402fc2',
@@ -316,6 +321,7 @@ export const STOCK_LOADERS: Readonly<Record<string, () => Promise<string>>> = {
   spawner: () => import('./spawner').then(loaded => loaded.spawnerRule),
   score: () => import('./score').then(loaded => loaded.scoreRule),
   patrol: () => import('./patrol').then(loaded => loaded.patrolRule),
+  routes: () => import('./routes').then(loaded => loaded.routesRule),
   conversation: () =>
     import('./conversation').then(loaded => loaded.conversationRule),
   speech: () => import('./speech').then(loaded => loaded.speechRule),

@@ -10,6 +10,7 @@
 
 import {
   marksData,
+  type PathMark,
   marksOf,
   readMember,
   writeMember,
@@ -32,6 +33,8 @@ export interface RuleProperty {
   simple?: true;
   /** A number's values by the words a starter level picks them by. */
   words?: Record<string, number>;
+  /** Points the scene editor draws as a path from the actor. */
+  path?: PathMark;
 }
 
 /**
@@ -168,7 +171,11 @@ function readProperty(row: Block): RuleProperty | undefined {
 
 const writeProperty = (property: RuleProperty): Block => ({
   type: PROPERTY,
-  ...marksData({simple: property.simple, words: property.words}),
+  ...marksData({
+    simple: property.simple,
+    words: property.words,
+    path: property.path,
+  }),
   fields: {
     TYPE: property.type,
     ACCESS: property.access,

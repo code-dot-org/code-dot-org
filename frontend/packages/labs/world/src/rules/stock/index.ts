@@ -169,6 +169,15 @@ const SHELF: ReadonlyArray<Omit<StockRule, 'contents'>> = [
     provides: ['Patrols Across', 'Patrols Down'],
   },
   {
+    id: 'routes',
+    name: 'Routes',
+    for: 'game',
+    ability: 'Follows a Route',
+    description:
+      'Walks an actor along points placed in the scene, from where it stands: out and back, or round and round. The points are dragged in the scene editor and move with the actor, which is what a guard\u2019s round and a moving platform\u2019s track both are.',
+    provides: ['Follows a Route'],
+  },
+  {
     id: 'carry',
     name: 'Carrying',
     for: 'game',

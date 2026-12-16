@@ -35,6 +35,7 @@ export {motionRule} from './motion';
 export {mouseRule} from './mouse';
 export {pathRule} from './path';
 export {patrolRule} from './patrol';
+export {routesRule} from './routes';
 export {prowlingRule} from './prowling';
 export {scoreRule} from './score';
 export {skyRule} from './sky';

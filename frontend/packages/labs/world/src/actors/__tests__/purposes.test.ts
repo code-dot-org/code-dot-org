@@ -69,6 +69,7 @@ describe('what the shelves hold is for', () => {
       'says-things': 'both',
       typesOutText: 'interface',
       patrols: 'game',
+      'walks-a-loop': 'game',
       'deals-damage': 'game',
       chases: 'game',
       prowls: 'game',

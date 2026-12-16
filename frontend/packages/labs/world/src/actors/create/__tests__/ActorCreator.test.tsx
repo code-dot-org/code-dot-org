@@ -398,7 +398,7 @@ describe('the abilities step', () => {
         {files: Record<string, {contents: string}>},
       ]
     )[0];
-    expect(written.files.made.contents).toContain('Patrol#PatrolsAcrossTrait');
+    expect(written.files.made.contents).toContain('Routes#FollowsARouteTrait');
     expect(written.files.made.contents).toContain('Damage');
   });
 
@@ -420,7 +420,7 @@ describe('the abilities step', () => {
       ]
     )[0];
     expect(written.files.made.contents).not.toContain(
-      'Patrol#PatrolsAcrossTrait',
+      'Routes#FollowsARouteTrait',
     );
   });
 
@@ -439,7 +439,7 @@ describe('the abilities step', () => {
             language: 'actor',
             contents: actorDocument({
               name: 'Chaser',
-              traits: ['Patrol#PatrolsAcrossTrait'],
+              traits: ['Routes#FollowsARouteTrait'],
             }),
             folderId: 'f1',
           },
@@ -548,12 +548,12 @@ describe('the abilities step', () => {
     // is a list you can scan.
     toAbilities();
     openGroup('Being an enemy');
-    expect(screen.queryByText(/pacing left and right/)).toBeNull();
+    expect(screen.queryByText(/back the way it came/)).toBeNull();
 
     fireEvent.click(
       screen.getByRole('button', {name: 'What Walks a beat does'}),
     );
-    expect(screen.getByText(/pacing left and right/)).toBeTruthy();
+    expect(screen.getByText(/back the way it came/)).toBeTruthy();
   });
 
   it('builds afresh when the answers behind it change', () => {

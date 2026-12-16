@@ -1,50 +1,65 @@
-// "Walks a beat" — the second thing a level needs after a player.
-//
-// A level whose only moving thing is the player is a level with nothing in it.
-// Steering is about YOU — it chases, it flees — and this is what an actor does
-// when you are not there: a guard pacing a corridor, a lift on its track, a
-// platform sliding back and forth (`rules/stock/patrol`).
-//
-// ONE TRAIT, which is the shortest row on this shelf and needs its case made.
-// The shelf's test is that an enhancement takes more than one edit, and this
-// takes one — so on the letter of it this belongs on the rule shelf. What the
-// rule shelf gives is the RULE: a `.rule` file in the project and a name in a
-// dropdown. Between that and a patrolling guard there is still a `use trait`
-// row to drag and the right trait to find among ninety, and the learner has to
-// know that "Patrol" is where walking-about lives before they can go looking.
-// A verb the actor did not have is the case `specs/ENHANCEMENTS.md` names, and
-// it is worth a row whether the verb costs one line or four.
-//
-// ACROSS, because that is the enemy a side-on level wants and the one the
-// stock Crawler is (the starter, `constants`). Down is a lift rather than a
-// guard — a different thing rather than the other half of this one — so the
-// description points at it instead of the row electing both and making every
-// patroller walk a rectangle.
-
 import type {MultiFileSource} from '@code-dot-org/core/api';
+
+import type {ActorData, ActorValue} from '../actorData';
 
 import {actorAt, editActor, importRules} from './actorPatch';
 import type {Enhancement, EnhanceTarget} from './enhancements';
-import {electTraits, wears} from './patch';
+import {electTraits, valueOf, wears, withValue} from './patch';
 
-const PATROLS_ACROSS = 'Patrol#PatrolsAcrossTrait';
+const ROUTE = 'Routes#FollowsARouteTrait';
+const PATH = 'world_set_Routes_PathProperty';
+const ROUND = 'world_set_Routes_GoesRoundProperty';
 
-export const patrolsEnhancement: Enhancement = {
-  id: 'patrols',
-  // The ACTOR's: walking a beat is a fact about the thing that walks, and it
-  // lands in the walker's own traits.
+/** One point, three tiles to the right: a route has at least one. */
+const FIRST_POINT: ActorValue = {
+  setter: PATH,
+  type: 'points',
+  value: [{x: 96, y: 0}],
+};
+
+const goesRound = (data: ActorData | undefined): boolean =>
+  valueOf(data, ROUND)?.value === true;
+
+const withRoute = (data: ActorData, round: boolean): ActorData => {
+  const routed = electTraits(data, [ROUTE]);
+  const pointed = valueOf(routed, PATH)
+    ? routed
+    : withValue(routed, FIRST_POINT);
+  return withValue(pointed, {setter: ROUND, type: 'boolean', value: round});
+};
+
+const routeAbility = (
+  id: string,
+  name: string,
+  description: string,
+  round: boolean,
+): Enhancement => ({
+  id,
+  // The walker's: its route is a fact about the thing that walks it.
   subject: 'actor',
-  name: 'Walks a beat',
-  description:
-    'Sets this actor pacing left and right on its own, turning round at the end of each leg — a guard on its beat, a platform on its track. How fast it walks and how long before it turns are blocks in its file, and the length of the beat is the two multiplied. An actor that should go up and down instead takes “Patrols Down”, and one that takes both walks a rectangle.',
-  brings: ['Patrols Across'],
+  name,
+  description,
+  brings: ['Follows a Route'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
-    return wears(actorAt(source, target), PATROLS_ACROSS);
+    const actor = actorAt(source, target);
+    return wears(actor, ROUTE) && goesRound(actor) === round;
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
-    const current = importRules(source, ['Patrol']);
-    return editActor(current, target, data =>
-      electTraits(data, [PATROLS_ACROSS]),
-    );
+    const current = importRules(source, ['Routes']);
+    return editActor(current, target, data => withRoute(data, round));
   },
-};
+});
+
+export const patrolsEnhancement = routeAbility(
+  'patrols',
+  'Walks a beat',
+  'Walks out along its points, from where it was placed, and back the way it came. Drag its points in the scene; double-click the line between two to add one.',
+  false,
+);
+
+export const walksALoopEnhancement = routeAbility(
+  'walks-a-loop',
+  'Walks a loop',
+  'Walks to each of its points, from where it was placed, and on from the last back to the start, round and round. Drag its points in the scene; double-click the line between two to add one.',
+  true,
+);

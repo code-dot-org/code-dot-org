@@ -551,8 +551,16 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   {
     id: 'patrols',
     sentence: 'Walks back and forth',
-    about: 'It walks one way, turns round, and walks back.',
-    demo: 'patrol',
+    settingsFrom: [{label: 'Speed', rule: 'Routes', property: 'route speed'}],
+    about: 'It walks out along its points and back the way it came.',
+    demo: 'routes',
+  },
+  {
+    id: 'walks-a-loop',
+    sentence: 'Walks a loop',
+    settingsFrom: [{label: 'Speed', rule: 'Routes', property: 'route speed'}],
+    about: 'It walks to each of its points and round to the start again.',
+    demo: 'routesLoop',
   },
   {
     id: 'turns-at-walls',

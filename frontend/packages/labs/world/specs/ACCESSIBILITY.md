@@ -1224,3 +1224,16 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   and back, for as long, so code waiting on them runs when it would have.
 - **Gap: the effect editor's pointer-following preview** has no keyboard
   way to move an actor setting's place; it stays at the middle.
+
+## Routes in the scene editor (2026-12-15)
+
+- **Keys:** P takes a route point in hand and each change is announced
+  ("Point 2 of 3", "added", "removed", where it moved to). Shift and an
+  arrow, Insert, Delete and Escape act on it.
+- **Gap: the canvas's spoken name does not mention P.** A screen reader user
+  learns it only from the announcement when they press it.
+- **Gap: the line and squares are one color** (light blue), with the held
+  square white. No pattern tells a held point from another for someone who
+  cannot tell those apart; the announcement does.
+- **The full lab's inspector** lists every point as two labeled number
+  fields, so a route can be built without the canvas.

@@ -16,7 +16,7 @@
 import {Vector, type VectorLike} from './Vector';
 
 /** The property types that hold a list. */
-const LIST_TYPES = new Set(['numbers', 'words', 'vectors']);
+const LIST_TYPES = new Set(['numbers', 'words', 'vectors', 'points']);
 
 /** Whether a property type holds a list of plain values. */
 export const isListType = (type: string): boolean => LIST_TYPES.has(type);
@@ -36,7 +36,7 @@ export function asList(type: string, value: unknown): unknown[] {
   // has `{x, y}` in it and a block hands over the real thing, and a property
   // whose items were sometimes one and sometimes the other would be a list that
   // works until somebody saves the project.
-  return type === 'vectors'
+  return type === 'vectors' || type === 'points'
     ? value.map(item => Vector.from(item as VectorLike))
     : [...value];
 }

@@ -118,6 +118,43 @@ describe('Gravity', () => {
   });
 });
 
+describe('Routes', () => {
+  const walker = (round: boolean) => {
+    const world = demoWorld(
+      'routes',
+      modules,
+      ['rules/motion', 'rules/collisions', 'rules/solid', 'rules/routes'],
+      {columns: 12, rows: 12},
+    );
+    const actor = new ActorBuilder({id: 'walker', name: 'walker'})
+      .useTraits([of('rules/routes', 'FollowsARouteTrait')])
+      .set(PositionProperty, at(32, 32))
+      .set(of('rules/routes', 'PathProperty'), [at(64, 0), at(64, 64)])
+      .set(of('rules/routes', 'GoesRoundProperty'), round)
+      .instantiate('walker');
+    world.addActor(actor);
+    // Which point it walks to, each time that changes, over twelve seconds.
+    const toward = () => actor.get(of('rules/routes', 'TowardProperty'));
+    const seen: unknown[] = [toward()];
+    for (let tick = 0; tick < 720; tick++) {
+      world.tick(1 / 60);
+      if (seen.at(-1) !== toward()) {
+        seen.push(toward());
+      }
+    }
+    return seen;
+  };
+
+  it('walks out to the last point and back the way it came', () => {
+    // 0 is where it was placed.
+    expect(walker(false).slice(0, 6)).toEqual([1, 2, 1, 0, 1, 2]);
+  });
+
+  it('carries on from the last point to the start, set to go round', () => {
+    expect(walker(true).slice(0, 5)).toEqual([1, 2, 0, 1, 2]);
+  });
+});
+
 describe('Can be touched', () => {
   it('hears a walker run into it, with nothing else given', () => {
     const {cast} = play(RULE_DEMOS.touch);

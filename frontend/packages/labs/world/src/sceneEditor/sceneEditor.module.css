@@ -1324,3 +1324,12 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
+
+/* The remove button beside a route point in hand, over the stage. */
+.routePointAction {
+  position: absolute;
+  z-index: 2;
+  background: var(--background-neutral-primary, #fff);
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}

@@ -56,6 +56,7 @@ export const PROPERTY_TYPES: readonly string[] = [
   'numbers',
   'words',
   'vectors',
+  'points',
 ];
 
 /** What a new property of each type starts at; a list starts empty. */

@@ -40,6 +40,7 @@ import {pathDemo} from './path';
 import {patrolDemo} from './patrol';
 import {physicsDemo} from './physics';
 import {prowlingDemo} from './prowling';
+import {routesDemo, routesLoopDemo} from './routes';
 import {scoreDemo} from './score';
 import {solidDemo} from './solid';
 import {spawnerDemo} from './spawner';
@@ -91,6 +92,8 @@ export const RULE_DEMOS: Readonly<Record<string, RuleDemo>> = {
   gravity: gravityDemo,
   stacks: stacksDemo,
   touch: touchDemo,
+  routes: routesDemo,
+  routesLoop: routesLoopDemo,
   jump: jumpDemo,
   jetpack: jetpackDemo,
   climb: climbDemo,

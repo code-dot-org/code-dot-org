@@ -136,6 +136,8 @@ export interface PropertyMeta {
   readonly simple?: boolean;
   /** A number's values by the words a starter level picks them by, in order. */
   readonly words?: ReadonlyArray<readonly [string, number]>;
+  /** Points the scene editor draws as a path, closed by the boolean named. */
+  readonly path?: {readonly loops?: string};
 }
 
 /**
@@ -564,6 +566,7 @@ export const PROPERTY_TYPES: ReadonlySet<string> = new Set([
   'numbers',
   'words',
   'vectors',
+  'points',
   // What a rule works out about who is where (specs/COLLISION.md). Not offered
   // as a query's return type below: a query reports a single value, and this is
   // one or many.
@@ -617,6 +620,7 @@ export const STARTS_EMPTY: ReadonlySet<string> = new Set([
   'numbers',
   'words',
   'vectors',
+  'points',
 ]);
 
 export const propertyDefault = (
@@ -635,6 +639,7 @@ export const propertyDefault = (
     case 'numbers':
     case 'words':
     case 'vectors':
+    case 'points':
       return [];
     // No actor — an empty list, because that is how one is stored too.
     case 'actor':
@@ -739,6 +744,7 @@ export function ruleMetaOf(modulePath: string, data: RuleData): RuleMeta {
       ref: ref(`${pascal(name)}Property`),
       ...(property.simple ? {simple: true} : {}),
       ...(wordsOf(property.words) ? {words: wordsOf(property.words)} : {}),
+      ...(type === 'points' && property.path ? {path: property.path} : {}),
     });
   };
 
@@ -1167,9 +1173,11 @@ export function ruleMetaToModule(
     const target = owner ?? 'rule';
     // `readonly` reaches the engine, which is what actually refuses a write —
     // the missing `set` block only keeps a learner from trying.
-    const options = property.readonly
-      ? `{name: ${q(property.name)}, readonly: true}`
-      : `{name: ${q(property.name)}}`;
+    const options = `{${[
+      `name: ${q(property.name)}`,
+      ...(property.readonly ? ['readonly: true'] : []),
+      ...(property.path ? [`path: ${JSON.stringify(property.path)}`] : []),
+    ].join(', ')}}`;
     body.push(
       `export const ${property.ref.exportName} = ${target}.addProperty(${q(property.id)}, ${q(property.type)}, ${defaultLiteral(property)}, ${options});`,
     );
