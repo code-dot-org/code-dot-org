@@ -5,7 +5,7 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import $ from 'jquery';
 import React from 'react';
-import {Button, ButtonToolbar, DropdownButton, MenuItem} from 'react-bootstrap'; // eslint-disable-line no-restricted-imports
+import {Button, ButtonToolbar} from 'react-bootstrap'; // eslint-disable-line no-restricted-imports
 import {connect} from 'react-redux';
 
 import {RouterContext} from '@cdo/apps/code-studio/legacyDashboardRoutingCompatibility';
@@ -13,7 +13,10 @@ import {
   DATE_ORDER_ASC,
   DATE_ORDER_DESC,
 } from '@cdo/apps/code-studio/pd/constants';
-import {WorkshopCourseConfigs} from '@cdo/apps/generated/pd/sharedWorkshopConstants';
+import {
+  CourseBuildYourOwn,
+  WorkshopCourseConfigs,
+} from '@cdo/apps/generated/pd/sharedWorkshopConstants';
 
 import ServerSortWorkshopTable from './components/server_sort_workshop_table';
 import {
@@ -27,6 +30,11 @@ import {
 import SubmissionsDownloadForm from './reports/foorm/submissions_download_form';
 
 const FILTER_API_URL = '/api/v1/pd/workshops/filter';
+// Other courses keep their configs so existing workshops stay editable, but
+// new workshops are always Build Your Own.
+const NEW_WORKSHOP_PATH = `/workshops/new/${
+  WorkshopCourseConfigs.find(({label}) => label === CourseBuildYourOwn).slug
+}`;
 const defaultFilters = {
   limit: 5,
 };
@@ -57,9 +65,9 @@ export class WorkshopIndex extends React.Component {
     window.scrollTo(0, 0);
   }
 
-  handleNewWorkshopClick = (e, slug) => {
+  handleNewWorkshopClick = e => {
     e.preventDefault();
-    this.context.router.push(`/workshops/new/${slug}`);
+    this.context.router.push(NEW_WORKSHOP_PATH);
   };
 
   handleAttendanceReportsClick = e => {
@@ -109,27 +117,15 @@ export class WorkshopIndex extends React.Component {
         <h1>Your Workshops</h1>
         <ButtonToolbar>
           {canCreate && (
-            <DropdownButton
+            <Button
               id="new-workshop-button"
-              title={
-                <span>
-                  New Workshop&nbsp;&nbsp; <FontAwesomeV6Icon iconName="plus" />
-                </span>
-              }
               bsStyle="primary"
-              noCaret
               className="newWorkshopButton"
+              href={this.context.router.createHref(NEW_WORKSHOP_PATH)}
+              onClick={this.handleNewWorkshopClick}
             >
-              {WorkshopCourseConfigs.map(({label, slug, icon}) => (
-                <MenuItem
-                  key={slug}
-                  href={`/pd/workshop_dashboard/workshops/new/${slug}`}
-                  onClick={e => this.handleNewWorkshopClick(e, slug)}
-                >
-                  <FontAwesomeV6Icon iconName={icon} /> {label}
-                </MenuItem>
-              ))}
-            </DropdownButton>
+              New Workshop&nbsp;&nbsp; <FontAwesomeV6Icon iconName="plus" />
+            </Button>
           )}
 
           {canSeeAttendanceReports && (
