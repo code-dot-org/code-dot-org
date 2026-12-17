@@ -4,7 +4,8 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';
 
-import {useLocalization} from '@cdo/apps/localization';
+import localization, {useLocalization} from '@cdo/apps/localization';
+import {watchTranslation} from '@cdo/apps/localization/watchTranslation';
 import {useBrowserTextToSpeech} from '@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper';
 import {
   isBrowserTtsEnabledForLocale,
@@ -69,6 +70,9 @@ class InlineAudio extends React.Component {
     speechFallbackEnabled: PropTypes.bool,
     speechLocale: PropTypes.string,
     speechText: PropTypes.string,
+    // For text LocalizeJS left in English on a page in another language.
+    sourceSpeechEnabled: PropTypes.bool,
+    sourceSpeechText: PropTypes.string,
     speak: PropTypes.func,
     cancelSpeech: PropTypes.func,
   };
@@ -89,6 +93,8 @@ class InlineAudio extends React.Component {
 
   componentDidMount() {
     this.getAudioElement();
+    // LocalizeJS has not reached the DOM React just committed: this is the English.
+    this.recordSourceText();
     if (this.props.ttsAutoplayEnabled && !this.state.autoplayed) {
       const {autoplayTriggerElementId} = this.props;
       this.autoplayTriggerElement = autoplayTriggerElementId
@@ -96,8 +102,34 @@ class InlineAudio extends React.Component {
         : document;
 
       const {addToQueue} = this.context;
-      addToQueue(this);
+      const content = this.props.contentRef?.current;
+      if (this.sourceText !== undefined && content) {
+        // Autoplay speaks the text as the student will read it.
+        this.stopWatchingTranslation = watchTranslation(
+          content,
+          this.sourceText,
+          () => {
+            this.stopWatchingTranslation = null;
+            addToQueue(this);
+          }
+        );
+      } else {
+        addToQueue(this);
+      }
     }
+  }
+
+  recordSourceText() {
+    const content = this.props.contentRef?.current;
+    this.sourceText =
+      localization.isLocalizeJS() && content
+        ? content.textContent.trim()
+        : undefined;
+  }
+
+  stopTranslationWatch() {
+    this.stopWatchingTranslation?.();
+    this.stopWatchingTranslation = null;
   }
 
   componentWillUnmount() {
@@ -109,6 +141,7 @@ class InlineAudio extends React.Component {
       audio.load();
     }
     this.cancelOwnSpeech();
+    this.stopTranslationWatch();
     this.setState({
       audio: undefined,
       playing: false,
@@ -135,6 +168,8 @@ class InlineAudio extends React.Component {
         audio.load();
       }
       this.cancelOwnSpeech();
+      this.stopTranslationWatch();
+      this.recordSourceText();
       this.context.releasePlayback(this.yieldPlayback);
 
       this.setState(
@@ -186,20 +221,34 @@ class InlineAudio extends React.Component {
     }
   }
 
+  // The server rendered English; on a LocalizeJS page it stays English until translated.
+  showsSourceText() {
+    const text = this.props.contentRef?.current?.textContent;
+    return this.sourceText !== undefined && text?.trim() === this.sourceText;
+  }
+
+  getSpeechLocale() {
+    return this.showsSourceText() ? DefaultLocale : this.props.speechLocale;
+  }
+
   getSpeechText() {
-    const text =
-      this.props.speechText ?? this.props.contentRef?.current?.textContent;
+    const override = this.showsSourceText()
+      ? this.props.sourceSpeechText
+      : this.props.speechText;
+    const text = override ?? this.props.contentRef?.current?.textContent;
     return text?.trim().replaceAll('"???"', 'the question marks');
   }
 
   canSpeak() {
-    return this.props.speechFallbackEnabled && !!this.getSpeechText();
+    const enabled = this.showsSourceText()
+      ? this.props.sourceSpeechEnabled
+      : this.props.speechFallbackEnabled;
+    return enabled && !!this.getSpeechText();
   }
 
   // Recordings use the page language's voice, whatever language the text is in.
   isSpeechInAnotherLanguage() {
-    const {locale, speechLocale} = this.props;
-    return languageOf(speechLocale) !== languageOf(locale);
+    return languageOf(this.getSpeechLocale()) !== languageOf(this.props.locale);
   }
 
   speechReplacesMp3() {
@@ -215,7 +264,7 @@ class InlineAudio extends React.Component {
   speakText() {
     const utterance = this.props.speak(
       this.getSpeechText(),
-      this.props.speechLocale
+      this.getSpeechLocale()
     );
     this.utterance = utterance;
     const whileOwned = handler => event => {
@@ -457,6 +506,10 @@ function InlineAudioWithBrowserSpeech({ttsOverride, ...props}) {
       }
       speechLocale={speechLocale}
       speechText={speechText}
+      sourceSpeechEnabled={
+        isTtsAvailable && isBrowserTtsEnabledForLocale(DefaultLocale)
+      }
+      sourceSpeechText={ttsOverride}
       speak={speak}
       cancelSpeech={cancel}
     />

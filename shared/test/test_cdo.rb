@@ -16,7 +16,7 @@ class CdoTest < Minitest::Test
     assert_equal true, CDO.with_default(true).sdfsdf
 
     # non-boolean delegates
-    assert_equal CDO.pegasus_db_writer, CDO.with_default(false).pegasus_db_writer
-    assert_equal CDO.pegasus_db_writer, CDO.with_default(true).pegasus_db_writer
+    assert_equal CDO.dashboard_db_name, CDO.with_default(false).dashboard_db_name
+    assert_equal CDO.dashboard_db_name, CDO.with_default(true).dashboard_db_name
   end
 end
