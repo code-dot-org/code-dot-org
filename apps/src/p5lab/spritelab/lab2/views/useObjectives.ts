@@ -36,6 +36,8 @@ export interface ObjectivesState extends ObjectivesChecklist {
 /** A frame's move past the player's speed by this much is a teleport. */
 const TELEPORT_SLACK_PX = 4;
 
+const NO_IMAGES: ReadonlySet<string> = new Set();
+
 /** What the engine reports about the running player. */
 export interface PlayerProgressReport {
   image: string;
@@ -60,7 +62,9 @@ export interface PlayerProgressReport {
  */
 export function usePlayProgress(
   playing: boolean,
-  needs: RuntimeNeeds
+  needs: RuntimeNeeds,
+  /** Names of the sprite images that are objects. */
+  objectImages: ReadonlySet<string> = NO_IMAGES
 ): {
   runtime: RuntimeProgress;
   everPlayed: boolean;
@@ -80,6 +84,8 @@ export function usePlayProgress(
   const [everPlayed, setEverPlayed] = useState(false);
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  const objectImagesRef = useRef(objectImages);
+  objectImagesRef.current = objectImages;
 
   useEffect(() => {
     if (!playing) {
@@ -96,7 +102,12 @@ export function usePlayProgress(
         return;
       }
       if (needs.touch && report.touching.length) {
-        const names = [report.image, ...report.touching];
+        const metCharacter = report.touching.some(
+          name => !objectImagesRef.current.has(name)
+        );
+        const names = metCharacter
+          ? [report.image, ...report.touching]
+          : report.touching;
         setTouched(current => {
           if (names.every(name => current.has(name))) {
             return current;

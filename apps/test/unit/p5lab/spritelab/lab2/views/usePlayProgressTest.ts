@@ -122,6 +122,57 @@ describe('usePlayProgress', () => {
     ]);
   });
 
+  it('counts a touch for the player only when it touches a character', () => {
+    const view = renderHook(() =>
+      usePlayProgress(true, {touch: true, move: false}, new Set(['gem']))
+    );
+    const report = (touching: string[]) =>
+      act(() => {
+        view.result.current.onPlayerProgress?.({
+          image: 'friend',
+          touching,
+          height: 0,
+          x: 100,
+          speed: 15,
+        });
+      });
+    report(['gem']);
+    expect([...view.result.current.runtime.touched]).toEqual(['gem']);
+    report(['gem', 'hero']);
+    expect([...view.result.current.runtime.touched].sort()).toEqual([
+      'friend',
+      'gem',
+      'hero',
+    ]);
+  });
+
+  it('reads which images are objects as of each touch', () => {
+    const view = renderHook(
+      (props: {objects: string[]}) =>
+        usePlayProgress(
+          true,
+          {touch: true, move: false},
+          new Set(props.objects)
+        ),
+      {initialProps: {objects: ['gem']}}
+    );
+    const touchGem = () =>
+      act(() => {
+        view.result.current.onPlayerProgress?.({
+          image: 'friend',
+          touching: ['gem'],
+          height: 0,
+          x: 100,
+          speed: 15,
+        });
+      });
+    touchGem();
+    expect(view.result.current.runtime.touched.has('friend')).toBe(false);
+    view.rerender({objects: []});
+    touchGem();
+    expect(view.result.current.runtime.touched.has('friend')).toBe(true);
+  });
+
   it('asks the engine for reports only when the checklist reads them', () => {
     const none = renderHook(() =>
       usePlayProgress(true, {...NEEDS, move: false})

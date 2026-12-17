@@ -177,6 +177,7 @@ import DiscoverBlocksButton, {
 } from './DiscoverBlocksButton';
 import FreeplayIntroDialog from './FreeplayIntroDialog';
 import ImagesTab, {UploadWarningSettings} from './images/ImagesTab';
+import {listProjectImages} from './images/projectImages';
 import useUploadDrawingsOnSave from './images/useUploadDrawingsOnSave';
 import {createNamedAnimation} from './imageSave';
 import {
@@ -902,7 +903,16 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     () => runtimeNeeds(levelProperties.objectives),
     [levelProperties.objectives]
   );
-  const playProgress = usePlayProgress(playing, needs);
+  const objectImages = useMemo(
+    () =>
+      new Set(
+        listProjectImages(animationList)
+          .filter(image => image.subject === 'object')
+          .map(image => image.name)
+      ),
+    [animationList]
+  );
+  const playProgress = usePlayProgress(playing, needs, objectImages);
   const {onPlayerProgress, onSceneLanded} = playProgress;
   // The images made on this level, by type. A level that makes one image
   // for a role also counts that image when it was made on an earlier
