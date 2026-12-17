@@ -140,7 +140,6 @@ export const InfoPanel: React.FunctionComponent<InfoPanelProps> = ({
     }
   };
 
-  // The widget2 editor has no instructions of its own, so its panel starts collapsed.
   const isEditingWidget2 = !!getAppOptionsWidget2Id();
 
   const documentationUrl = useMemo(() => {

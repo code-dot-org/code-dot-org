@@ -1,6 +1,7 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
 
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
+import {getIsEditingStartCode} from '@cdo/apps/lab2/projects/utils';
 import {RootState} from '@cdo/apps/types/redux';
 import {AppDispatch} from '@cdo/apps/util/reduxHooks';
 
@@ -38,6 +39,8 @@ export const fetchUserChatHistory = createAsyncThunk(
   ) => {
     // A signed-out viewer has no history to fetch.
     if (!userId) return;
+    // Start code pages have no script, channel or lesson to key history by.
+    if (getIsEditingStartCode()) return;
     const state = thunkAPI.getState() as RootState;
     // Post teacher's student's user id to backend and retrieve student's chat history.
     try {

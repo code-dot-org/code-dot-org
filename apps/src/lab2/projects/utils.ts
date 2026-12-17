@@ -68,6 +68,12 @@ export function getAppOptionsWidget2Id(): string | undefined {
   }
 }
 
+/** Whether a levelbuilder is editing start code, either a level's (start mode)
+    or a widget2's. Neither page has a channel. */
+export function getIsEditingStartCode() {
+  return getIsStartMode() || !!getAppOptionsWidget2Id();
+}
+
 /** Whether a levelbuilder is editing the level's start sources, toolbox or
     exemplar, rather than a student working in a project. */
 export function getIsLevelEditMode() {

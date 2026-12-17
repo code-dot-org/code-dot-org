@@ -17,6 +17,11 @@ jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
   },
 }));
 
+let mockIsEditingStartCode = false;
+jest.mock('@cdo/apps/lab2/projects/utils', () => ({
+  getIsEditingStartCode: () => mockIsEditingStartCode,
+}));
+
 const mockGetUserChatHistory = getUserChatHistory as jest.MockedFunction<
   typeof getUserChatHistory
 >;
@@ -32,12 +37,23 @@ const makeStore = () =>
 describe('fetchUserChatHistory', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsEditingStartCode = false;
     mockGetUserChatHistory.mockResolvedValue([]);
   });
 
   it('does not request history for a signed-out viewer', async () => {
     const result = await makeStore().dispatch(
       fetchUserChatHistory({userId: null, isOwnHistory: true, levelId: 7})
+    );
+
+    expect(fetchUserChatHistory.fulfilled.match(result)).toBe(true);
+    expect(mockGetUserChatHistory).not.toHaveBeenCalled();
+  });
+
+  it('does not request history when editing start code', async () => {
+    mockIsEditingStartCode = true;
+    const result = await makeStore().dispatch(
+      fetchUserChatHistory({userId: 5, isOwnHistory: true, levelId: 7})
     );
 
     expect(fetchUserChatHistory.fulfilled.match(result)).toBe(true);

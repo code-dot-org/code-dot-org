@@ -8,6 +8,7 @@ import {
   Notification,
 } from '@cdo/apps/aichat/types/chatEvents';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
+import {getIsEditingStartCode} from '@cdo/apps/lab2/projects/utils';
 import {
   markProjectEdited,
   setAiTutorVersionFiles,
@@ -56,7 +57,8 @@ export const acceptAiTutorVersion = createAsyncThunk<
     const state = thunkAPI.getState();
     const sources = state.lab2Project.projectSources;
     const channelId = state.lab.channel?.id;
-    if (!channelId || !sources) {
+    const isEditingStartCode = getIsEditingStartCode();
+    if ((!channelId && !isEditingStartCode) || !sources) {
       Lab2Registry.getInstance()
         .getMetricsReporter()
         .logError(
@@ -106,6 +108,11 @@ export const acceptAiTutorVersion = createAsyncThunk<
       ...sources,
       source: updatedSource,
     };
+    // Start code has no project versions; the levelbuilder Save button writes it.
+    if (isEditingStartCode) {
+      thunkAPI.dispatch(setSource(updatedSource));
+      return;
+    }
     // Save sources before AI Tutor version if there were any changes to the project since the last saved version.
     await thunkAPI.dispatch(
       setAndSaveProjectSources(

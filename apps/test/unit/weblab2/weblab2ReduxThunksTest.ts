@@ -22,6 +22,10 @@ jest.mock('@cdo/apps/lab2/Lab2Registry', () => ({
   }),
 }));
 jest.mock('@cdo/apps/util/HttpClient', () => ({post: jest.fn()}));
+let mockIsEditingStartCode = false;
+jest.mock('@cdo/apps/lab2/projects/utils', () => ({
+  getIsEditingStartCode: () => mockIsEditingStartCode,
+}));
 
 const file = {id: '1', name: 'main.py', contents: 'new', folderId: '0'};
 const labConfig = {miniApp: {name: 'neighborhood'}};
@@ -49,6 +53,7 @@ describe('acceptAiTutorVersion', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockProjectManager = undefined;
+    mockIsEditingStartCode = false;
   });
 
   it('keeps labConfig in both saved versions', async () => {
@@ -95,6 +100,42 @@ describe('acceptAiTutorVersion', () => {
     await accept();
 
     expect(HttpClient.post).not.toHaveBeenCalled();
+  });
+
+  it('applies the tutor change without saving versions when editing start code', async () => {
+    mockIsEditingStartCode = true;
+    const dispatch = jest.fn();
+    await acceptAiTutorVersion({files: [file], commitDescription: 'x'})(
+      dispatch,
+      () => ({...state, lab: {channel: undefined}} as never),
+      undefined
+    );
+
+    expect(mockSetAndSaveProjectSources).not.toHaveBeenCalled();
+    expect(HttpClient.post).not.toHaveBeenCalled();
+    const applied = dispatch.mock.calls
+      .map(([action]) => action)
+      .find(action => action.type === 'lab2Project/setSource');
+    expect(applied.payload.files['1']).toMatchObject({
+      contents: 'new',
+      isAiTutorVersionUpdated: false,
+    });
+  });
+
+  it('neither applies nor saves when there is no channel outside start code editing', async () => {
+    const dispatch = jest.fn();
+    await acceptAiTutorVersion({files: [file], commitDescription: 'x'})(
+      dispatch,
+      () => ({...state, lab: {channel: undefined}} as never),
+      undefined
+    );
+
+    expect(mockSetAndSaveProjectSources).not.toHaveBeenCalled();
+    expect(
+      dispatch.mock.calls.some(
+        ([action]) => action.type === 'lab2Project/setSource'
+      )
+    ).toBe(false);
   });
 
   it('does not comment when the saves wrote no version', async () => {
