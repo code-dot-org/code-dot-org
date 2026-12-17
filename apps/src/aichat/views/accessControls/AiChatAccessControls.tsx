@@ -220,9 +220,18 @@ const AiChatAccessControls: React.FC = () => {
             <div
               className={classNames(style.rowContainer, style.withBorderTop)}
             >
-              <Typography className={style.semiBold} variant="body2">
-                AI Chat Tools
-              </Typography>
+              <div className={style.controlText}>
+                <Typography className={style.semiBold} variant="body2">
+                  AI Chat Tools
+                </Typography>
+                <Typography
+                  className={style.controlDescription}
+                  variant="body4"
+                >
+                  Socratic chat-based Tutor used for completing tasks in the
+                  course and available in Labs to answer questions.
+                </Typography>
+              </div>
               {!accessToggle && (
                 <div className={style.toolTipContainer}>
                   <Checkbox
@@ -250,11 +259,20 @@ const AiChatAccessControls: React.FC = () => {
             </div>
             {showChallengeToggle && (
               <div className={style.rowContainer}>
-                <div className={style.labelWithTag}>
-                  <Typography className={style.semiBold} variant="body2">
-                    AI Tutor+ Challenges
+                <div className={style.controlText}>
+                  <div className={style.labelWithTag}>
+                    <Typography className={style.semiBold} variant="body2">
+                      AI Tutor+ Challenges
+                    </Typography>
+                    <Tags tagsList={[{label: 'New', color: 'pink'}]} size="s" />
+                  </div>
+                  <Typography
+                    className={style.controlDescription}
+                    variant="body4"
+                  >
+                    Extension activities available for students at the end of a
+                    lesson. Includes video and audio recording.
                   </Typography>
-                  <Tags tagsList={[{label: 'New', color: 'pink'}]} size="s" />
                 </div>
                 <Toggle
                   id="uitest-ai-challenge-section-toggle"
