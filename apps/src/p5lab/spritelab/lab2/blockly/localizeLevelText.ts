@@ -20,6 +20,7 @@ const TEXT_FIELDS: {[type: string]: string[]} = {
   gamelab_printText: [],
   gamelab_showTitleScreen: [],
   gamelab_setPrompt: [],
+  gamelab_setPromptWithChoices: [],
   spritelab2_showTitle: ['TEXT'],
   spritelab2_spriteSayValue: [],
 };
