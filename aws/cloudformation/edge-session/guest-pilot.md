@@ -4,7 +4,7 @@ Run this combined sign-in check from a reviewed revision containing both the [St
 
 ## Prepare shared sign-in
 
-Follow the [infrastructure deployment instructions](https://github.com/code-dot-org/infrastructure/blob/dave2-edge-auth/README.md#edge-auth-for-nonproduction-studio) to preview and deploy `studio-edge-auth-identity` with Make. Use the identity stack's WorkspaceEntityId and WorkspaceAcsUrl outputs for the Google Workspace SAML app. Assign the app to the authorized employee group, map primary email to email, and apply Google's metadata to the same identity stack. Confirm the browser client offers Workspace and Cognito sign-in.
+Follow the [infrastructure deployment instructions](https://github.com/code-dot-org/infrastructure/blob/dave2-edge-auth/aws/edge-auth/README.md) to preview and deploy `studio-edge-auth-identity` with Make. Use the identity stack's WorkspaceEntityId and WorkspaceAcsUrl outputs for the Google Workspace SAML app. Assign the app to the authorized employee group, map primary email to email, and apply Google's metadata to the same identity stack. Confirm the browser client offers Workspace and Cognito sign-in.
 
 Use the [viewer release instructions](https://github.com/code-dot-org/code-dot-org/blob/dave2-edge-auth/aws/cloudformation/edge-session/README.md) to package the reviewed site policy, publish the archive and deploy `studio-edge-auth-viewer`. Check that the registered callback and policy hostname match the disposable site. Record the two published viewer versions before enabling the site.
 
