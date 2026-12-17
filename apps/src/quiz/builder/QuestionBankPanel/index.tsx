@@ -13,14 +13,13 @@ import {
 } from '@cdo/generated-scripts/sharedConstants';
 
 import {pluralize} from '../../utils';
-import {BANK_LOADING_REASON} from '../constants';
+import {BANK_LOADING_REASON, SEARCH_DELAY_MS} from '../constants';
 import {BankQuestion, QuizBuilderQuestion} from '../types';
 
 import QuestionBankCard from './QuestionBankCard';
 
 import styles from './question-bank-panel.module.scss';
 
-const SEARCH_DELAY_MS = 300;
 const MAX_RESULTS = QuizQuestionBankMaxLimit;
 // The server returns nothing for a shorter search.
 const MIN_SEARCH_LENGTH = AutocompleteMinWordLength;
