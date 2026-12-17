@@ -19,17 +19,21 @@ begin
     username: CDO.saucelabs_username,
     accessKey: CDO.saucelabs_authkey,
     tunnelName: tunnel,
-    name: 'Edge Auth pilot, application sign-in',
+    name: 'Edge Auth pilot, Cognito sign-in',
   })
   browser = SeleniumBrowser.remote('https://ondemand.us-west-1.saucelabs.com/wd/hub', options: options)
   browser.manage.timeouts.page_load = 45
+  cognito = URI(ENV.fetch('EDGE_COGNITO_DOMAIN'))
+  unless cognito.scheme == 'https' && cognito.host&.match?(/\A[a-z0-9-]+\.auth\.us-east-1\.amazoncognito\.com\z/)
+    raise ArgumentError, 'Expected the pilot Cognito domain'
+  end
   browser.navigate.to("https://#{host}/users/sign_in")
   Selenium::WebDriver::Wait.new(timeout: 15).until do
     page = URI.parse(browser.current_url)
-    page.scheme == 'https' && page.host == host &&
-      browser.find_elements(css: 'form input[type=password]').any?(&:displayed?)
+    page.scheme == 'https' && page.host == cognito.host && page.path == '/login' &&
+      URI.decode_www_form(page.query.to_s).to_h['redirect_uri'] == "https://#{host}/_edge/callback"
   end
-  puts "Application sign-in reached on #{host} through the pilot tunnel."
+  puts "Cognito sign-in reached for #{host} through the pilot tunnel."
 ensure
   begin
     browser&.quit
