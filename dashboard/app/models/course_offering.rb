@@ -89,7 +89,7 @@ class CourseOffering < ApplicationRecord
     '6-12 Workshops': 'https://code.org/apply',
   }
   # Default for the DCDO flag curriculum-quick-assign-recs-keys.
-  QUICK_ASSIGN_RECOMMENDED_KEYS = %w[ai-foundations-year1 ai-discoveries k5-ai-data].freeze
+  QUICK_ASSIGN_RECOMMENDED_KEYS = %w[ai-discoveries ai-foundations-year1 k5-ai-data].freeze
 
   # Subdirectory paths for course offering files, relative to root_path
   COURSE_OFFERING_DIRECTORY = 'config/course_offerings'

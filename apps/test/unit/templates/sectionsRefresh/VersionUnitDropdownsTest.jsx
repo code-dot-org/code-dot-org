@@ -2,6 +2,7 @@ import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React from 'react';
 
 import VersionUnitDropdowns from '@cdo/apps/templates/sectionsRefresh/VersionUnitDropdowns';
+import AssignmentVersionSelector from '@cdo/apps/templates/teacherDashboard/AssignmentVersionSelector';
 
 import {highSchoolCourseOfferings} from './CourseOfferingsTestData';
 
@@ -54,5 +55,65 @@ describe('VersionUnitDropdowns', () => {
       lessonExtrasAvailable: false,
       textToSpeechEnabled: true,
     });
+  });
+
+  it('selects the first unit of a newly chosen version', () => {
+    const updateSpy = jest.fn();
+    const wrapper = setUpMount({
+      updateCourse: updateSpy,
+      sectionCourse: {
+        courseOfferingId: 74,
+        displayName: 'Computer Science Discoveries',
+        versionId: 737,
+        unitId: 5089,
+      },
+    });
+
+    wrapper.find(AssignmentVersionSelector).prop('onChangeVersion')(736);
+    expect(updateSpy).toHaveBeenCalledWith({
+      courseOfferingId: 74,
+      displayName: 'Computer Science Discoveries',
+      versionId: 736,
+      unitId: 182,
+      lessonExtrasAvailable: false,
+      textToSpeechEnabled: true,
+    });
+  });
+
+  it('hides hidden units unless they are already assigned', () => {
+    const courseOffering = {
+      course_versions: [
+        [
+          1,
+          {
+            id: 1,
+            units: {
+              10: {
+                id: 10,
+                name: 'Hidden unit',
+                position: 1,
+                hide_within_course: true,
+              },
+              20: {id: 20, name: 'Visible unit', position: 2},
+            },
+          },
+        ],
+      ],
+    };
+    const sectionCourse = {versionId: 1, unitId: 20};
+    const wrapper = setUpMount({courseOffering, sectionCourse});
+
+    expect(wrapper.find('option').map(option => option.text())).toEqual([
+      'Visible unit',
+      '',
+    ]);
+
+    wrapper.setProps({sectionCourse: {...sectionCourse, unitId: 10}});
+    expect(wrapper.find('select').prop('value')).toBe(10);
+    expect(wrapper.find('option').map(option => option.text())).toEqual([
+      'Hidden unit',
+      'Visible unit',
+      '',
+    ]);
   });
 });

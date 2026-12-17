@@ -21,7 +21,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-14 20:09:44 UTC",
+    "serialized_at": "2026-12-16 21:06:15 UTC",
     "hide_within_course": false,
     "published_state": null,
     "instruction_type": null,
@@ -2296,7 +2296,7 @@
       "key": "47e5f6e9-9806-4443-89dd-879ee8098aaa",
       "position": 16,
       "properties": {
-        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:**Direct students to Lesson 5, Level 3 to complete Levels 3 and 4.\n- **Level 3:** Students choose one decision-making role and navigate an interactive panel level:\n   - **Hiring Manager:** Selects top candidates for job interviews.\n   - **College Admissions Officer:** Picks students for acceptance.\n   - **Hospital Triage Nurse:** Prioritizes patients for urgent care.\n- **Level 4:** Students review resources in Sketch Lab related to their scenario and rank their candidates. \n\nThey record and justify selections in both the activity guide\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:**  Listen for students discussing why certain candidates stood out over others. If students struggle, ask:\n- *\"What specific qualifications made you choose these candidates?\"*\n- *\"Did you consider factors beyond qualifications, like personal background?\"*",
+        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:**Direct students to Lesson 5, Level 3 to complete Levels 3 and 4.\n- **Level 3:** Students choose one decision-making role and navigate an interactive panel level:\n   - **Hiring Manager:** Selects top candidates for job interviews.\n   - **College Admissions Officer:** Picks students for acceptance.\n   - **Hospital Triage Nurse:** Prioritizes patients for urgent care.\n- **Level 4:** Students review resources in Sketch Lab for their role and pick two candidates. Hiring Managers rank all six first. \n\nThey record and justify selections in both the activity guide\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:**  Listen for students discussing why certain candidates stood out over others. If students struggle, ask:\n- *\"What specific qualifications made you choose these candidates?\"*\n- *\"Did you consider factors beyond qualifications, like personal background?\"*",
         "progression_name": "Decision-Making Roles"
       },
       "seeding_key": {
@@ -3276,7 +3276,13 @@
       "key": "91c513b1-e1f1-45ff-b958-95fd086ddc84",
       "position": 6,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Students will now populate their vision boards using information from your articles, any outside sources / images, and the provided template in Sketch Lab.\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students fill in one hope and one fear first. Students add questions and their role if they finish early.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students brainstorm an idea, encourage them to focus on the core problem or concern they uncovered in their research. Ask questions like: \n* What’s something you think should be done differently with this technology?\n* Who is being left out or harmed in the way this AI is currently used?\n* What would make this system more fair or useful for your school or neighborhood? \n\nSupport students in thinking practically and specifically — their ideas don’t need to be perfect or large-scale, just thoughtful and connected to what they learned.\n"
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Students will now populate their vision boards using information from your articles, any outside sources / images, and the provided template in Sketch Lab.\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students fill in one hope and one fear first. Students add questions and their role if they finish early.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students brainstorm an idea, encourage them to focus on the core problem or concern they uncovered in their research. Ask questions like: \n* What’s something you think should be done differently with this technology?\n* Who is being left out or harmed in the way this AI is currently used?\n* What would make this system more fair or useful for your school or neighborhood? \n\nSupport students in thinking practically and specifically — their ideas don’t need to be perfect or large-scale, just thoughtful and connected to what they learned.\n",
+        "tips": [
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "The board is your evidence of student thinking. As you circulate, look for: grounded fears (traceable to an article or fact-check, not \"AI takes over\"), action-oriented roles (something they'll do or ask, not a feeling), and real questions (things the articles genuinely didn't answer)."
+          }
+        ]
       },
       "seeding_key": {
         "activity_section.key": "91c513b1-e1f1-45ff-b958-95fd086ddc84",
@@ -3284,37 +3290,10 @@
       }
     },
     {
-      "key": "25ff2300-fdbe-4e17-b651-675cbcb82c02",
+      "key": "9ebccc8c-eea8-4e2c-9597-1ef85322e81a",
       "position": 7,
       "properties": {
-        "tips": [
-          {
-            "type": "assessmentOpportunity",
-            "markdown": "The board is your evidence of student thinking. As you circulate, look for: grounded fears (traceable to an article or fact-check, not \"AI takes over\"), action-oriented roles (something they'll do or ask, not a feeling), and real questions (things the articles genuinely didn't answer). "
-          }
-        ]
-      },
-      "seeding_key": {
-        "activity_section.key": "25ff2300-fdbe-4e17-b651-675cbcb82c02",
-        "lesson_activity.key": "eaeba70a-6415-450f-bff8-5b4113630ecc"
-      }
-    },
-    {
-      "key": "c94346d2-72d3-4369-a7cc-107ba1d87829",
-      "position": 8,
-      "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students save their Vision Board sketch to the Backpack.  They will click the backpack icon on the left of the screen and then click the \"Save Sketch to Backpack\" button. Their canvas will export as a PNG that can be imported into AI Chat in the next level."
-      },
-      "seeding_key": {
-        "activity_section.key": "c94346d2-72d3-4369-a7cc-107ba1d87829",
-        "lesson_activity.key": "eaeba70a-6415-450f-bff8-5b4113630ecc"
-      }
-    },
-    {
-      "key": "9ebccc8c-eea8-4e2c-9597-1ef85322e81a",
-      "position": 9,
-      "properties": {
-        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 9, Level 4. Students share their board with AI Chat and ask it to generate power phrases: 1–2 sentence summaries of what their board expresses. Frame the collaboration explicitly: \"You spent all class building that board, now let's have AI summarize what it sees. Your job is to judge whether it got you right.\" Students pick the strongest phrase and revise it. This phrase is what they'll share in the Give One, Get One activity.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Listen for critical evaluation of the AI output:\n* \"Does that phrase sound like you, or like anybody?\"\n* \"What did AI get right about your board? What did it miss?\"\n* \"Which word would you swap to make it yours?\"\n",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students save their Vision Board sketch to the Backpack.  They will click the backpack icon on the left of the screen and then click the \"Save Sketch to Backpack\" button. Their canvas will export as a PNG that can be imported into AI Chat in the next level.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 9, Level 4. Students share their board with AI Chat and ask it to generate power phrases: 1–2 sentence summaries of what their board expresses. Frame the collaboration explicitly: \"You spent all class building that board, now let's have AI summarize what it sees. Your job is to judge whether it got you right.\" Students pick the strongest phrase and revise it. This phrase is what they'll share in the Give One, Get One activity.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Listen for critical evaluation of the AI output:\n* \"Does that phrase sound like you, or like anybody?\"\n* \"What did AI get right about your board? What did it miss?\"\n* \"Which word would you swap to make it yours?\"\n",
         "progression_name": "Crafting a Power Phrase"
       },
       "seeding_key": {
@@ -3324,7 +3303,7 @@
     },
     {
       "key": "1d311423-4751-4f3c-b1e4-0a5d7c08ea1c",
-      "position": 10,
+      "position": 8,
       "properties": {
         "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Explain that students will participate in a \"Give One, Get One\" exchange. They find a partner and take turns sharing their power phrases. One person gives their phrase, the other listens and gives quick feedback or asks a question. Then they switch, find new partners, and repeat. Encourage students to share with multiple classmates to hear a range of hopes, fears, and roles across different AI topics.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Play the music clip to signal the start of the activity. Use the same music cue consistently so students recognize when it's time to begin “Give One, Get One.”\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students exchange phrases, listen for whether each phrase communicates something specific from the speaker's board. Prompt partners with: \n* \"What did your partner's phrase make you curious about?\"\n* \"Can you guess what's on their board from the phrase alone?\"\n* \"Was anything unclear or missing?\"\n",
         "tips": [
