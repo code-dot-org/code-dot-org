@@ -38,11 +38,13 @@ describe('ProjectStage', () => {
               id: 3,
               asset_type: 'whiteboard_image',
               download_url: 'https://s3.example/board.png',
+              expired: false,
             },
             {
               id: 4,
               asset_type: 'audio',
               download_url: 'https://s3.example/narration',
+              expired: false,
             },
           ],
         }}
@@ -71,6 +73,7 @@ describe('ProjectStage', () => {
               id: 1,
               asset_type: 'video',
               download_url: 'https://s3.example/video',
+              expired: false,
             },
           ],
         }}
@@ -89,7 +92,14 @@ describe('ProjectStage', () => {
       <ProjectStage
         detail={{
           ...baseDetail,
-          assets: [{id: 3, asset_type: 'whiteboard_image', download_url: null}],
+          assets: [
+            {
+              id: 3,
+              asset_type: 'whiteboard_image',
+              download_url: null,
+              expired: false,
+            },
+          ],
         }}
       />,
     );

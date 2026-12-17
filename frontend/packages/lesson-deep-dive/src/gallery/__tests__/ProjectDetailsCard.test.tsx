@@ -44,11 +44,13 @@ describe('ProjectDetailsCard', () => {
               id: 3,
               asset_type: 'whiteboard_image',
               download_url: 'https://s3.example/board.png',
+              expired: false,
             },
             {
               id: 4,
               asset_type: 'audio',
               download_url: 'https://s3.example/narration',
+              expired: false,
             },
           ],
         }}
@@ -78,6 +80,7 @@ describe('ProjectDetailsCard', () => {
               id: 1,
               asset_type: 'video',
               download_url: 'https://s3.example/video',
+              expired: false,
             },
           ],
         }}

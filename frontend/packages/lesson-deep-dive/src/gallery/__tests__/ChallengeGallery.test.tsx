@@ -76,8 +76,18 @@ const videoResponse: ChallengeResponse = {
   id: 7,
   user_name: 'Ada Lovelace',
   assets: [
-    {id: 1, asset_type: 'video', download_url: 'https://s3.example/video'},
-    {id: 2, asset_type: 'audio', download_url: 'https://s3.example/audio'},
+    {
+      id: 1,
+      asset_type: 'video',
+      download_url: 'https://s3.example/video',
+      expired: false,
+    },
+    {
+      id: 2,
+      asset_type: 'audio',
+      download_url: 'https://s3.example/audio',
+      expired: false,
+    },
   ],
 };
 
@@ -91,6 +101,7 @@ const whiteboardResponse: ChallengeResponse = {
       id: 3,
       asset_type: 'whiteboard_image',
       download_url: 'https://s3.example/board.png',
+      expired: false,
     },
   ],
 };
