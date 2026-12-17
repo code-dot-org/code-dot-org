@@ -257,6 +257,7 @@ export const PlacementScriptEditor = ({
     narrowEvents,
     isReadOnly,
     workspaceRef,
+    isGameCode: kind === 'screen' && sceneModule === MAIN_SCREEN_PATH,
   });
   // Loaded once, from what the placement held when this opened; what it holds
   // after is what this writes.

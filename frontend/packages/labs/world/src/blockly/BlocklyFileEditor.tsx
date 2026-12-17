@@ -38,7 +38,7 @@ import {
   usesSimpleColors,
   type WorldLevelProperties,
 } from '../levelData';
-import {gameModuleOf} from '../mainWorld';
+import {entryFileOf, gameModuleOf} from '../mainWorld';
 import {useMaybeProgression} from '../progression/progressionContext';
 import {shelvedToolbox} from '../progression/toolboxShelf';
 import {resolveRuleContents} from '../rules/ruleReference';
@@ -581,6 +581,7 @@ export const BlocklyFileEditor = ({
     workspaceRef,
     // A page is one block and what it does: no sections to fold.
     isShowingSections: () => !memberHeadRef.current,
+    isGameCode: filePath(currentSources.source, fileId) === entryFileOf(),
   });
   const {
     prepare: stripCollapsed,

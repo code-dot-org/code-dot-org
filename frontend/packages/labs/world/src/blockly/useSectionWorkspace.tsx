@@ -267,6 +267,8 @@ export interface SectionWorkspaceOptions {
    * one thing's code, which is not a list of sections.
    */
   isShowingSections?: () => boolean;
+  /** The game's code, which a starter level keeps with every section open. */
+  isGameCode?: boolean;
 }
 
 export function useSectionWorkspace({
@@ -277,10 +279,13 @@ export function useSectionWorkspace({
   isReadOnly,
   workspaceRef,
   isShowingSections = () => true,
+  isGameCode = false,
 }: SectionWorkspaceOptions) {
   const levelProperties = useMaybeLevelProperties<WorldLevelProperties>();
   // Every section always open: no chevrons, and nothing opens collapsed.
-  const alwaysExpanded = keepsSectionsOpen(levelProperties);
+  const alwaysExpanded =
+    keepsSectionsOpen(levelProperties) ||
+    (isGameCode && starterTier(levelProperties) !== undefined);
   const grips = showsSectionGrips(levelProperties);
   const gripsRef = useRef(grips);
   gripsRef.current = grips;
