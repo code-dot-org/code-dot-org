@@ -18,8 +18,20 @@ describe('levelConfigFromFlat', () => {
       images: {},
       world: {},
       scenes: {canChange: true},
+      freePlay: {},
       instructions: {startCollapsed: true},
     });
+  });
+
+  it('carries the free play intro on a free play level alone', () => {
+    const freePlay = converted({kind: 'freeplay'}, {freeplayIntro: true});
+    expect(freePlay.config.freePlay).toEqual({intro: true});
+    expect(freePlay.dropped).toEqual([]);
+    const code = converted({kind: 'code'}, {freeplayIntro: true});
+    expect(code.config.freePlay).toBeUndefined();
+    expect(code.dropped).toEqual([
+      'freeplay_intro: the level is not free play',
+    ]);
   });
 
   it('writes an image level as a level that edits images alone', () => {

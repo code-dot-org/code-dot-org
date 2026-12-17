@@ -420,7 +420,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     !isShareView && !isViewOnly && !isLevelEditMode && !viewAsUserId,
     levelProperties.isProjectLevel
       ? 'standalone'
-      : config.instructions?.startCollapsed
+      : config.freePlay
       ? 'freeplay'
       : 'progression'
   );
@@ -1656,14 +1656,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // start sources.
   useEffect(() => {
     setShowFreeplayIntro(
-      !!config.instructions?.freePlayIntro &&
+      !!config.freePlay?.intro &&
         isEditable &&
         !isLevelEditMode &&
         labReady &&
         !currentSources.freeplayIntroSeen
     );
   }, [
-    config.instructions?.freePlayIntro,
+    config.freePlay?.intro,
     isEditable,
     labReady,
     currentSources.freeplayIntroSeen,

@@ -67,6 +67,14 @@ describe('levelConfigSchema', () => {
     );
   });
 
+  it('takes free play with the instructions shown or collapsed', () => {
+    expect(parseLevelConfig({freePlay: {intro: true}}).problems).toEqual([]);
+    expect(
+      parseLevelConfig({freePlay: {}, instructions: {startCollapsed: true}})
+        .problems
+    ).toEqual([]);
+  });
+
   it('keeps a level that sets up scenes from letting the student change them', () => {
     const {problems} = parseLevelConfig({
       scenes: {starting: [{id: 'scene-1', name: 'Scene 1'}], canChange: true},

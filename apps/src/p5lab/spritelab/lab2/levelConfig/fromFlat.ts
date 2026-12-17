@@ -92,10 +92,11 @@ export function levelConfigFromFlat(properties: FlatProperties): {
     .filter(([key]) => !MODE_KEYS.has(key))
     .map(([key, value]) => `level_mode.${key}: ${JSON.stringify(value)}`);
 
+  const freePlay = mode?.kind === 'freeplay';
   // Free play and a level with no mode both let the student change scenes.
-  const open = !mode?.kind || mode.kind === 'freeplay';
+  const open = !mode?.kind || freePlay;
   const parts = new Set<ProjectPart>();
-  if (mode?.kind === 'freeplay') {
+  if (freePlay) {
     PROJECT_PARTS.forEach(part => parts.add(part));
   } else if (open) {
     parts.add('code');
@@ -235,10 +236,9 @@ export function levelConfigFromFlat(properties: FlatProperties): {
         ? properties.imageRoleDefaults
         : undefined,
   });
-  const instructions = onlySet({
-    startCollapsed: mode?.kind === 'freeplay' || undefined,
-    freePlayIntro: on(properties.freeplayIntro) || undefined,
-  });
+  if (on(properties.freeplayIntro) && !freePlay) {
+    dropped.push('freeplay_intro: the level is not free play');
+  }
 
   const config = onlySet({
     version: LEVEL_CONFIG_VERSION,
@@ -254,7 +254,10 @@ export function levelConfigFromFlat(properties: FlatProperties): {
     objectives: present(steps) ? steps : undefined,
     callouts: list(properties.callouts),
     noProject: on(properties.noProject) || undefined,
-    instructions: present(instructions) ? instructions : undefined,
+    freePlay: freePlay
+      ? onlySet({intro: on(properties.freeplayIntro) || undefined})
+      : undefined,
+    instructions: freePlay ? {startCollapsed: true} : undefined,
   }) as LevelConfig;
 
   const wanted = PROJECT_PARTS.filter(part => parts.has(part));
@@ -277,6 +280,7 @@ const ORDER: (keyof LevelConfig)[] = [
   'objectives',
   'callouts',
   'noProject',
+  'freePlay',
   'instructions',
 ];
 

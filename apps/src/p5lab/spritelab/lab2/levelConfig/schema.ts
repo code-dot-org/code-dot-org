@@ -563,16 +563,26 @@ export const levelConfigSchema = z
       description:
         "The level runs with no project: the student sees the level's own content, and nothing they do is saved. For a demo to play.",
     }),
+    freePlay: z
+      .strictObject({
+        intro: z.boolean().optional().meta({
+          title: 'Intro dialog',
+          description:
+            'The intro dialog opens the first time the student arrives.',
+        }),
+      })
+      .optional()
+      .meta({
+        title: 'Free play',
+        feature: 'Free play',
+        description:
+          "The unit's open level, where the student builds what they like. Analytics record its events as free play.",
+      }),
     instructions: z
       .strictObject({
         startCollapsed: z.boolean().optional().meta({
           title: 'Start collapsed',
           description: 'The instructions panel starts collapsed to its tab.',
-        }),
-        freePlayIntro: z.boolean().optional().meta({
-          title: 'Free play intro',
-          description:
-            'The intro dialog opens the first time the student arrives.',
         }),
       })
       .optional()
