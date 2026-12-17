@@ -8,7 +8,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-14 21:10:01 UTC",
+    "serialized_at": "2026-12-17 01:57:43 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -78,7 +78,7 @@
       "properties": {
         "overview": "How do I steer AI toward what I need?\nIn this lesson, students try an AI model on many jobs and find out when it works well on its own and when it needs help. Students predict what a prompt will do, then check, and see that a model works from patterns in the examples it learned from. When something is missing, such as a fact, today’s date, or the earlier conversation, a model may say so or make a confident guess (hallucination). Students steer the model by adding what it needs or by asking it to say when it doesn’t know. Then they build a bot of their own and think about who will use it.",
         "preparation": "- Print the Student Activity Guide with the Pattern Tracker. Put the Question of the Day on the board.\n- Write today’s date on the board for Level 8.\n- Have the four wrap-up requests ready to show on screen.",
-        "student_overview": "How do I steer AI toward what I need?\nToday you’ll put AI to work on lots of jobs, like inventing, voices, rewriting, and summarizing. You’ll find out when it works on its own, when it needs help, and how to give it what it needs. Then you’ll build your own bot."
+        "student_overview": "How do I steer AI toward what I need?\nToday you’ll put AI to work on lots of jobs, like inventing, voices, and rewriting. You’ll find out when it works on its own, when it needs help, and how to give it what it needs. Then you’ll build your own bot."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -94,6 +94,8 @@
       "has_lesson_plan": true,
       "relative_position": 4,
       "properties": {
+        "overview": "Students learn to plan logic with flowcharts. They follow a flowchart to a corner of the room, draw one on paper that picks an emoji to reply to a text, then build one in Sketch Lab from a character’s scenario. In a gallery walk, they test a classmate’s flowchart with something that could happen in the scenario. A check for understanding asks them to trace a case through a simple app’s flowchart and find a case it misses.",
+        "student_overview": "How can we plan the steps and choices in a program before we build it? In this lesson, you will follow a flowchart, draw your own, and build one in Sketch Lab from a story. Then you will test a classmate’s flowchart to see if it works for everything that could happen."
       },
       "seeding_key": {
         "lesson.key": "lesson-4",
@@ -103,12 +105,15 @@
     },
     {
       "key": "lesson-5",
-      "name": "Lesson 5",
+      "name": "When the AI Answers",
       "absolute_position": 5,
       "lockable": false,
       "has_lesson_plan": true,
       "relative_position": 5,
       "properties": {
+        "overview": "Students learn that code runs when an event starts it, and that a program has to wait for the AI’s reply. They predict why a pep-talk Hype Ball shows an empty speech bubble, connect its flowchart to the program and label where the AI is and why, then fix the code. They plan and build their own program (a Homework Hype item or a Good Fortune Teller), using feedback from an AI Tutor that they can accept or reject, test it with a partner, and find the box that never runs when the AI doesn’t answer.",
+        "preparation": "- Print the Student Activity Guide.\n- Play Levels 1, 3 and 5 the day before and run them a few times. The AI’s reply can take 2–5 seconds.\n- Try Level 4 with the AI Tutor. If Sketch Lab or the Tutor is not available, students can use a paper flowchart and the printed Tutor feedback in the guide.\n- Decide on partner pairs for Level 6.",
+        "student_overview": "How does a program run the next step at the right time? In this lesson, you will see how events start code, fix a program that shows its answer too early, and build your own program that waits for the AI. Then you will test it with a partner."
       },
       "seeding_key": {
         "lesson.key": "lesson-5",
@@ -118,7 +123,7 @@
     },
     {
       "key": "lesson-6",
-      "name": "Lesson 6",
+      "name": "Building the Prompt",
       "absolute_position": 6,
       "lockable": false,
       "has_lesson_plan": true,
@@ -424,11 +429,107 @@
       "position": 3,
       "properties": {
         "duration": 5,
-        "name": "Warm-Up"
+        "name": "Wrap Up"
       },
       "seeding_key": {
         "lesson_activity.key": "be16086a-039b-4c8f-a1d9-1e5f66cb09cf",
         "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb",
+      "position": 1,
+      "properties": {
+        "duration": 5,
+        "name": "Warm Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb",
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "22f8e892-0957-45ed-800b-9a64a22b8af7",
+      "position": 2,
+      "properties": {
+        "duration": 30,
+        "name": "Activity"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7",
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5",
+      "position": 3,
+      "properties": {
+        "duration": 5,
+        "name": "Wrap Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5",
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "2a03f05c-0ab1-4684-931a-05e1404ccbed",
+      "position": 1,
+      "properties": {
+        "duration": 5,
+        "name": "Warm Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "2a03f05c-0ab1-4684-931a-05e1404ccbed",
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "53c16b58-2fda-4381-89df-ea5e318fe02c",
+      "position": 2,
+      "properties": {
+        "duration": 35,
+        "name": "Activity"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "53c16b58-2fda-4381-89df-ea5e318fe02c",
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "7bc64a14-d334-48bf-a616-3f1837ec8330",
+      "position": 3,
+      "properties": {
+        "duration": 5,
+        "name": "Wrap Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "7bc64a14-d334-48bf-a616-3f1837ec8330",
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "2ff146f9-502d-41f8-8567-169331d25ff9",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "lesson_activity.key": "2ff146f9-502d-41f8-8567-169331d25ff9",
+        "lesson.key": "lesson-11",
         "lesson_group.key": "",
         "script.name": "6-12-aid-ai-in-your-program-2026"
       }
@@ -1006,11 +1107,11 @@
       "key": "d0fb4cf3-5569-4456-8da9-8bf729cdc53c",
       "position": 1,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students finish four sentences and compare answers. They see that a model does well when it has seen many examples, and has to guess or say so when it hasn’t. This sets up today’s question of how to steer AI toward what you need.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Run four rounds. For each, students silently write the next word in their guide, then hold it up when you say “go.” Tally the answers on the board. Keep Rounds 1 and 2 to about 15-30 seconds each so Rounds 3 and 4 get the time.\n\n| Round | You say | What happens |\n| --- | --- | --- |\n| 1 | “Once upon a ___.” | Nearly everyone writes the same word. |\n| 2 | “My favorite snack is ___.” | Answers spread out. |\n| 3 | “Our teacher’s favorite animal is ___.” | Guesses scatter. Tally them, then reveal your animal. |\n| 4 | “How many legs does it have?” | Everyone answers correctly. |\n<br>",
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students finish three sentences and compare answers. They see that a model does well when it has seen many examples, and has to guess or say so when it hasn’t. This sets up today’s question of how to steer AI toward what you need.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Run three rounds. For each, students silently write the next word in their guide, then hold it up when you say “go.” Tally the answers on the board. Keep Round 1 to about 15-30 seconds so Rounds 2 and 3 get the time.\n\n| Round | You say | What happens |\n| --- | --- | --- |\n| 1 | “Once upon a ___.” | Nearly everyone writes the same word. |\n| 2 | “Our teacher’s favorite animal is ___.” | Guesses scatter, since nothing points to an answer. Tally them, then reveal your animal. |\n| 3 | “How many legs does it have?” | Everyone answers correctly. |\n<br>",
         "tips": [
           {
             "type": "teachingTip",
-            "markdown": "For Rounds 3 and 4, pick an animal with a clear count, such as a spider (8 legs) or a dog (4 legs). Don’t hint at your answer before Round 3. Rounds 3 and 4 only work if the guesses really scatter."
+            "markdown": "For Rounds 2 and 3, pick an animal with a clear count, such as a spider (8 legs) or a dog (4 legs). Don’t hint at your answer before Round 2. Rounds 2 and 3 only work if the guesses really scatter."
           }
         ]
       },
@@ -1023,7 +1124,7 @@
       "key": "3f474f6f-9ae1-418d-a9ac-ffd8051a952e",
       "position": 2,
       "properties": {
-        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the three questions on the slide. Students show fingers. Which round had a familiar pattern? In which round did an earlier answer steer you? Which rounds had lots of possible answers, and in which was there a real answer you couldn’t know yet?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should see that Round 1 works on its own, Round 4 works once it is steered, Round 3 is a guess, and Round 2 varies by chance. A strong response sounds like: “Round 4 worked because we already knew the animal.” If students say Round 3 was just bad luck, ask: “What did you have to go on?”"
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the three questions on the slide. Students show fingers. Which round had a familiar pattern? In which round did an earlier answer steer you? Which round had lots of possible answers and a real answer you couldn’t know yet?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should see that Round 1 works on its own, Round 3 works once it is steered, and Round 2 is a guess, so the answers vary by chance. A strong response sounds like: “Round 3 worked because we already knew the animal.” If students say Round 2 was just bad luck, ask: “What did you have to go on?”"
       },
       "seeding_key": {
         "activity_section.key": "3f474f6f-9ae1-418d-a9ac-ffd8051a952e",
@@ -1034,7 +1135,7 @@
       "key": "ad74f591-947a-43d1-a8e7-a22274d2f89e",
       "position": 3,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Say: “When AI has seen plenty of examples, it works well. It also works well when you give it the right information. If it doesn’t have what it needs, it may guess. Today you’ll steer it by giving it what it needs.”"
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Say: “AI works well when it has seen lots of examples or has the information it needs. Without that, it may guess. Today you’ll steer it by giving it what it needs.”"
       },
       "seeding_key": {
         "activity_section.key": "ad74f591-947a-43d1-a8e7-a22274d2f89e",
@@ -1067,7 +1168,7 @@
       "key": "78f9d9de-c6ba-4d80-be56-c5df4b7f7341",
       "position": 1,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students read three opener panels, then predict, run, and check on a short run of levels. They see AI do well at inventing, voices, and rewriting, and meet a first limit: it can’t know a fact it was never given.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Hand out the Student Activity Guide. Students put their name on it and read the Question of the Day. Show the Pattern Tracker and model the first row on the board with Level 2. Say: “After each level with a sprite, you add one row. Predict first, then run, so you can compare.” Explain the last column, “Good job for AI?”: circle Great on its own, Great with help, or Not a good fit. Panels and check questions don’t get a row.\n\n**Say**: “Today we are looking at where AI succeeds, where it fails, and where it is problematic, so we can make good decisions about how to include AI in our programs.”\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 3, Level 1 to read the opener panels. Then let them move through Levels 2–6 at their own pace.\n\n",
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students read three opener panels, then predict, run, and check on a short run of levels. They see AI do well at inventing, voices, and rewriting, and meet a first limit: it can’t know a fact it was never given.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Hand out the Student Activity Guide. Students put their name on it and read the Question of the Day. Show the Pattern Tracker. Say: “After Levels 6, 8, and 9, you add one row. Predict first, then run, so you can compare.” Explain the last column, “Good job for AI?”: circle Great on its own, Great with help, or Not a good fit. Only those three levels get a row.\n\n**Say**: “Today we’ll see what AI does well, where it goes wrong, and when it’s not a good fit. Then we can decide how to use it in our programs.”\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 3, Level 1 to read the opener panels. Then let them move through Levels 2–6 at their own pace.\n\n",
         "duration": "11",
         "tips": [
           {
@@ -1135,7 +1236,7 @@
       "key": "9cedfb71-93a4-4bc0-b476-b5e487b1cc8a",
       "position": 6,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students read short panels in Level 7 and learn that a model has its training data and the context a program sends it, that a model missing something may say so or guess, and that builders choose what the AI gets. Then they add what the AI needs (context, the date, memory), match wrong answers to their fixes, and think about who is affected when a builder leaves something out.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Students reach the Level 7 panels right after Level 6, then move through Levels 8–12 at their own pace.\n\n**If time is short:** Students who are behind skip Level 10 and go to Levels 11 and 12. **Early finishers:** Move on to Level 13 and start building.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 8, Greeter:** Adding today’s date fixes the greeting. Have students use the date on the board, not their birthday. Ask: “Why does adding the date fix the greeting?”\n- **Level 9, Quiz:** Each ask starts fresh, so the hints stop matching the question. The fix is to turn on memory at the top of when run. Say: “Memory passes the earlier conversation along.”\n- **Level 10, Newsletter:** Context can be a whole document, not only a short fact. Ask: “What might it have said without the text?”\n- **Level 11, Pick the fix:** Students match each wrong answer to the move that fixes it. Turn and Talk: before they match, partners say which move fits each answer. Ask: “What was missing, and how do you know?”\n- **Level 12, Who is affected?:** A check question about Jaylen’s gym bot, which says the gym is open when it is locked. See the Assessment Opportunity below.",
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students read short panels in Level 7 and learn that a model has its training data and the context a program sends it, that a model missing something may say so or guess, and that builders choose what the AI gets. Then they add what the AI needs (context, the date, memory), match wrong answers to their fixes, and think about who is affected when a builder leaves something out.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Students reach the Level 7 panels right after Level 6, then move through Levels 8–11 at their own pace.\n\n**If time is short:** Skip the optional check-in. **Early finishers:** Move on to Level 12 and start building.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 8, Greeter:** Adding today’s date fixes the greeting. Have students use the date on the board, not their birthday. Ask: “Why does adding the date fix the greeting?”\n- **Level 9, Quiz:** Each ask starts fresh, so the hints stop matching the question. The fix is to turn on memory at the top of when run. Say: “Memory passes the earlier conversation along.”\n- **Level 10, Pick the fix:** Students match each wrong answer to the move that fixes it. Turn and Talk: before they match, partners say which move fits each answer. Ask: “What was missing, and how do you know?”\n- **Level 11, Who is affected?:** A check question about Jaylen’s gym bot, which says the gym is open when it is locked. See the Assessment Opportunity below.",
         "duration": "14",
         "name": "What Is AI Missing"
       },
@@ -1180,7 +1281,7 @@
         "tips": [
           {
             "type": "assessmentOpportunity",
-            "markdown": "Use the check question to see whether students understand that the builder decides what the AI gets. The correct answer is A: Jaylen could have added the real schedule as context. Describing: “Jaylen should have added the schedule.” Explaining a cause: “The bot guessed because Jaylen never gave it the schedule, so a student walked to a locked gym.” Weak: “The AI is wrong.” If a student picks B, ask: “Did the student do anything wrong?” Then say: “That confident wrong answer is a hallucination. Whoever builds a program decides what the AI gets. Real products work the same way, and their users live with those choices.”"
+            "markdown": "Use the check question to see whether students understand that the builder decides what the AI gets. The correct answer is A: Jaylen could have added the real schedule as context. Describing: “Jaylen should have added the schedule.” Explaining a cause: “The bot guessed because Jaylen never gave it the schedule, so a student walked to a locked gym.” Weak: “The AI is wrong.” If a student picks B, ask: “Did the student do anything wrong?” Then say: “That confident wrong answer is a hallucination. The builder decides what the AI gets, and the people who use the program live with that choice.”"
           }
         ]
       },
@@ -1193,7 +1294,7 @@
       "key": "d46299d3-b069-4761-8d8f-b1215f1b37d8",
       "position": 10,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students look at their tracker and name the patterns before they build, so they see that each wrong answer has a cause and each cause has a move to try. This is optional. If students are deep in the work, skip it.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Project the slide “Why it was wrong, and a move that may help.” Have students match a problem in their tracker to a move. Say: “Every wrong answer has a cause, and every cause has a move to try. A move may help, but check the reply.”\n\n| Why it was wrong | Move that may help |\n| --- | --- |\n| Not in its training data | Context: add the facts |\n| Training data stops at a date | Context: add today’s date |\n| Missing the earlier chat | Memory: turn it on |\n| Sounds sure but is guessing | Ask it to say so |\n| A chance pick | Run it 3 times and look for a pattern |\n\n<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Which levels were “Great on its own,” and which needed help? What was missing each time? Think, Pair, Share: give students 30 seconds to think, then partners share before two or three students share with the class.\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should notice that the same few things keep coming up: a fact, the date, the earlier conversation. A strong response sounds like: “When it was missing something, adding it fixed the reply.” If students only list levels, ask: “What was missing each time?” Then say: “That is steering: giving the AI what it needs.”",
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students look at their tracker and name the patterns before they build, so they see that each wrong answer has a cause and each cause has a move to try. This is optional. If students are deep in the work, skip it.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Project the slide “Why it was wrong, and a move that may help.” Have students match a problem in their tracker to a move. Say: “Every wrong answer has a cause, and every cause has a move to try. Always check the reply.”\n\n| Why it was wrong | Move that may help |\n| --- | --- |\n| Not in its training data | Context: add the facts |\n| Training data stops at a date | Context: add today’s date |\n| Missing the earlier chat | Memory: turn it on |\n| Sounds sure but is guessing | Ask it to say so |\n| A chance pick | Run it 3 times and look for a pattern |\n\n<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Which levels were “Great on its own,” and which needed help? What was missing each time? Think, Pair, Share: give students 30 seconds to think, then partners share before two or three students share with the class.\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should notice that the same few things keep coming up: a fact, the date, the earlier conversation. A strong response sounds like: “When it was missing something, adding it fixed the reply.” If students only list levels, ask: “What was missing each time?” Then say: “That is steering: giving the AI what it needs.”",
         "duration": "2",
         "name": "Recap",
         "tips": [
@@ -1222,7 +1323,7 @@
       "key": "9ecdea83-794d-4910-8022-c70537e221ac",
       "position": 12,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students use the moves on their own to build a small bot with a job of their choice. They write the ask and add the context their bot needs, so they practice steering an AI model toward a goal of their own.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 3, Level 13 to build a bot. They can use an idea card (Pet Advisor, Class Trivia, Game-Day Helper), pick a use of AI from the menu, or make up their own.",
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students use the moves on their own to build a small bot with a job of their choice. They write the ask and add the context their bot needs, so they practice steering an AI model toward a goal of their own.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 3, Level 12 to build a bot. They can use an idea card (Pet Advisor, Class Trivia, Game-Day Helper), pick a use of AI from the menu, or make up their own.",
         "duration": "8",
         "name": "Build a Small Bot",
         "progression_name": "Build a Bot"
@@ -1240,7 +1341,7 @@
         "tips": [
           {
             "type": "teachingTip",
-            "markdown": "Offer a menu of uses: invent, create in a voice, rewrite for a new audience, summarize, practice partner, brainstorm names or ideas, change the reading level, give feedback on writing, sort messy text into groups, and turn notes into a checklist. Early finishers add a second move, such as a fact plus the date. Students record the use of AI, what was missing, and what they added in their last tracker row. Encourage invented details and remind students: “If you wouldn’t post it online, don’t put it in your ask.”"
+            "markdown": "Offer a menu of uses: invent, create in a voice, rewrite for a new audience, summarize, practice partner, brainstorm names or ideas, change the reading level, give feedback on writing, sort messy text into groups, and turn notes into a checklist. Early finishers add a second move, such as a fact plus the date. Encourage invented details and remind students: “If you wouldn’t post it online, don’t put it in your ask.”"
           }
         ]
       },
@@ -1328,6 +1429,458 @@
       "seeding_key": {
         "activity_section.key": "085b7437-631e-4bb6-833d-6c3003209362",
         "lesson_activity.key": "be16086a-039b-4c8f-a1d9-1e5f66cb09cf"
+      }
+    },
+    {
+      "key": "d5375e7a-fe40-4ed3-b07f-a08f59087c01",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students see that code does not run on its own. An event has to start it.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Display the slide and explain: each flowchart is waiting. Nothing in it runs until something happens. In two quick rounds, you will read an event aloud and students show 1, 2 or 3 fingers for the flowchart it starts (a fist if it starts none of them).",
+        "duration": "5",
+        "name": "What Starts It?",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Fingers let every student answer at once with no materials, and you can see the whole room at a glance. In Round 1, events 2 and 3 start the same flowchart but follow different paths. Name that idea: the event decides which flowchart starts, and the diamond decides what it does.",
+            "key": "c143f5b9-5eb8-4644-a5fd-5bb2eda741d7"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "d5375e7a-fe40-4ed3-b07f-a08f59087c01",
+        "lesson_activity.key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb"
+      }
+    },
+    {
+      "key": "35f8a61e-1a85-4139-b483-86e8095f0c82",
+      "position": 2,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** **Round 1: Text, Alarm, Camera.** Read each event aloud. Pause about 5 seconds so students can study the flowcharts, then have them show fingers. Call on one or two students to explain their choice.\n\n- Your friend sends you a text. → 1 (Text)\n- It is 7:00 on a school morning. → 2 (Alarm, Yes branch)\n- It is 7:00 on a Saturday. → 2 (Alarm, No branch)\n- You tap the camera icon in a dark room. → 3 (Camera, Yes branch)\n- You look out the window. → Fist (none of them)\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Name the idea. An event is something that happens and starts code. The event decides which flowchart starts. The diamond then decides what that flowchart does."
+      },
+      "seeding_key": {
+        "activity_section.key": "35f8a61e-1a85-4139-b483-86e8095f0c82",
+        "lesson_activity.key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb"
+      }
+    },
+    {
+      "key": "9765e5a9-8ec7-4cf6-b669-938c2d4e00e5",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** **Round 2: Ask for a joke, Show the joke, Sound.** Same routine, but these are the events students will use in their own programs. Name the Sprite Lab block as you read each one.\n\n- You click the joke machine. (when clicked) → 1 (Ask for a joke)\n- You click the speaker. (when clicked) → 3 (Sound)\n- The AI replies with a joke. (when answered) → 2 (Show the joke)\n- You click the background. → Fist (none of them)\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** This round pushes the idea further. Events can come from the AI, not only from you. Clicking different things starts different flowcharts. Flowchart 2 cannot start until the AI has replied, so it can never start at the same time as flowchart 1."
+      },
+      "seeding_key": {
+        "activity_section.key": "9765e5a9-8ec7-4cf6-b669-938c2d4e00e5",
+        "lesson_activity.key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb"
+      }
+    },
+    {
+      "key": "9ea34a03-f2c6-4d15-a94b-6791ac656291",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the question on the slide: “Why isn’t ‘Show the joke’ the next box after ‘Ask the AI’?” Students turn and talk with a partner, then share.\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should see that when “Ask the AI” ends, the joke is not there yet, because the AI takes a few seconds to reply. “Show the joke” needs its own event: when the AI answers. A strong response sounds like: “The joke isn’t ready when the asking is done.” If students say the program is just slow, ask: “What has to happen before it can show the joke?”\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the vocabulary term, **event**. Write the word on the board if students have not used it yet. Say: “An event is something that happens and starts code. Today you will plan and build a program that waits for events.”"
+      },
+      "seeding_key": {
+        "activity_section.key": "9ea34a03-f2c6-4d15-a94b-6791ac656291",
+        "lesson_activity.key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb"
+      }
+    },
+    {
+      "key": "6a90d640-85c7-48a6-98df-05f900420893",
+      "position": 5,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the lesson objectives."
+      },
+      "seeding_key": {
+        "activity_section.key": "6a90d640-85c7-48a6-98df-05f900420893",
+        "lesson_activity.key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb"
+      }
+    },
+    {
+      "key": "6fd6a66e-94e6-4226-9db2-ac9fc7d3a08b",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the Question of the Day."
+      },
+      "seeding_key": {
+        "activity_section.key": "6fd6a66e-94e6-4226-9db2-ac9fc7d3a08b",
+        "lesson_activity.key": "a3962b67-e30b-4c00-a50f-5244f8b7f5fb"
+      }
+    },
+    {
+      "key": "ec797a01-566f-45e1-b40e-f1a68341b897",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students predict and run a Hype Ball that shows an empty speech bubble, connect its flowchart to the program and label where the AI is and why, then fix the code by adding the missing event.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Hand out the Student Activity Guide. Students put their name on it and read the Question of the Day. The guide is also the paper backup for the flowchart levels, for Tutor feedback, and for notes from the user test.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Remind students of the warm-up and define **event**: “something that happens and starts code.” Say: “A click is an event. The AI’s reply is an event too. Today you will use both.”\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 5, Level 1. Then let them move through Levels 2–3 at their own pace.\n\n- **Level 1 (3 min):** Students predict what the speech bubble will show when the ball is clicked, then run the program. In the guide they answer: “Why was the bubble empty?”\n- **Level 2 (6 min):** The flowchart is already correct. Students draw an arrow from each flowchart box to the block that does the same job, label the event their Level 1 program was missing, and label where the AI is in the program and why it is there. In the guide they write both labels.\n- **Level 3 (5 min):** Students add a “Drumroll…” say block right after “when ball clicked” and before “ask AI,” then add the “when reply answered” event and a say reply block under it. In the guide they answer: “Why does the program need the Drumroll?”",
+        "duration": "14",
+        "name": "Predict!",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Anything students type into a block is sent to the AI. Remind students to use made-up names and facts, and never real names, addresses, birthdays, phone numbers, or passwords. Say: “If you wouldn’t post it online, don’t put it in your ask.”",
+            "key": "07142e96-07d5-4019-bff1-9733b1b80e59"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "ec797a01-566f-45e1-b40e-f1a68341b897",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1",
+      "position": 2,
+      "properties": {
+        "progression_name": "Predict and Fix"
+      },
+      "seeding_key": {
+        "activity_section.key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "8f3d4f57-df65-4b58-9b05-a5cd1ba09ef7",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 1, Too Early!:** The bubble is empty because no event starts the say block when the AI’s reply arrives. The lab shows “Waiting for AI response.” Ask: “What was the program doing while it waited?”\n- **Level 2, Connect the Plan:** The reply starts its own path. “Show reply” belongs after the “When reply answered” box. Look for AI labels that say why the AI is there (“it writes a new pep talk each time”), not only what it does. Ask: “Which event starts Show reply?”\n- **Level 3, Fix It:** Students add the event and the say reply block. Code under “when reply answered” runs only after the AI replies. The Drumroll is for the user: without it they see nothing for 2–5 seconds.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "The plain say block only shows words you type. To show the reply, students use “say reply for … seconds.”",
+            "key": "7aeb8d67-b73b-4f8b-8666-769d83fef4a1"
+          },
+          {
+            "type": "teachingTip",
+            "markdown": "The reply can take 2–5 seconds, so on a slow network let students wait before they decide the program is broken.",
+            "key": "26ea47a4-56be-4007-8e90-4099a1d2d808"
+          },
+          {
+            "type": "teachingTip",
+            "markdown": "If Sketch Lab isn’t available in Level 2, students draw the arrows and labels on a printed flowchart.",
+            "key": "b7f612a3-cc25-4966-baff-5883cf8c124c"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "8f3d4f57-df65-4b58-9b05-a5cd1ba09ef7",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "10777356-63c1-4f88-bc41-a9e30886e26e",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students plan their own program (a Homework Hype item or a Good Fortune Teller) with a flowchart, label where the AI is and why, get feedback from the AI Tutor, then build the program so it runs each step at the right time.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 5, Level 4 to complete Levels 4 and 5.\n\n- **Level 4 (5 min):** Students choose a Homework Hype item (pencil, backpack or notebook) or a Good Fortune Teller (crystal ball), then pick a voice: sports announcer, nature documentary narrator, confident cat, game show host, grandma wrestling coach, or weather reporter. They plan a flowchart with one start box for each event and label where the AI is and why it is there. They ask the Tutor for feedback and mark each suggestion accepted or rejected, with a reason, in the guide.\n- **Level 5 (8 min):** Students build their program from their flowchart. Before they finish, they check: “Does my program do what my flowchart says?” Early finishers add one more event of their choice.",
+        "duration": "13",
+        "name": "My Program"
+      },
+      "seeding_key": {
+        "activity_section.key": "10777356-63c1-4f88-bc41-a9e30886e26e",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "746e4f79-dc63-4090-9bd5-3b9d35a4541e",
+      "position": 5,
+      "properties": {
+        "progression_name": "My Program"
+      },
+      "seeding_key": {
+        "activity_section.key": "746e4f79-dc63-4090-9bd5-3b9d35a4541e",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "3ae34a43-eeb2-4b6e-a662-1a3554ae6491",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 4, Plan My Program:** Look for two start boxes: the click event (Ask AI, and a Drumroll if they plan one) and “When reply answered” (Show reply), with the AI labeled and explained. Ask: “Which event starts each box? Why does this step need AI?” Students may reject Tutor feedback that adds a timer or moves “Show reply” next to “Ask AI.”\n- **Level 5, Build My Program:** Look for “when reply answered” around the say reply block and a Drumroll under the click if they planned one. Ask students to point to the box in their flowchart that matches each block.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "The ask AI prompt is fixed, so students choose only the voice. Remind them not to type personal information.",
+            "key": "ceec0317-5911-4514-9233-005b929a0f45"
+          },
+          {
+            "type": "teachingTip",
+            "markdown": "Students who are behind can skip the voice choice and use the default.",
+            "key": "05877450-08c8-41e3-9756-24e6b74c0243"
+          },
+          {
+            "type": "teachingTip",
+            "markdown": "Do not assign the extra event to students who have not matched their program to their flowchart.",
+            "key": "8bfbdafe-a9ac-49c5-be1d-bca09f227256"
+          },
+          {
+            "type": "teachingTip",
+            "markdown": "If the Tutor or Sketch Lab isn’t available in Level 4, students plan on paper in the Student Activity Guide and use the printed Tutor feedback.",
+            "key": "800eb42a-b9d7-4326-b81c-a8deaa2007c7"
+          },
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Level 4 can be used as a formative assessment to check whether students can evaluate AI feedback and decide to accept, revise or reject it, and explain why. Strong: “I rejected waiting 5 seconds because if the AI is slower, the bubble is empty again.” Weak: “I rejected it because I didn’t like it.” If a student accepts everything, ask: “Which suggestion would still break the program if the AI is slow?”",
+            "key": "7f348101-b13c-4351-b7c9-bb667de266ab"
+          },
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Level 5 can be used as a formative assessment to check whether students can create a program that shows the AI’s reply only after it arrives, and whether the program matches their flowchart. Strong: the say reply block is under “when reply answered,” and the student can point to the matching box in the flowchart. Weak: the say block is under “when ball clicked.” Ask: “When does the reply exist?”",
+            "key": "d3d89d8f-ed1d-4873-b92c-ba0a1fd69637"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "3ae34a43-eeb2-4b6e-a662-1a3554ae6491",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "f2536299-349b-41a7-ac8c-7f3eac063d04",
+      "position": 7,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students watch a partner use their program without helping, to find out whether a new user can tell what is happening and gets a reply after the click.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define **user test**: “watching someone use your program without helping.” Say: “Your tester’s confusion tells you what to fix.”\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 5, Level 6. Partners swap seats. The tester thinks out loud while the program runs. The builder watches, doesn’t help, and answers in the guide: “Did your tester see a reply after the click?” and “Where did it fall short for them, and what would you change?”",
+        "duration": "3",
+        "name": "Quick User Test"
+      },
+      "seeding_key": {
+        "activity_section.key": "f2536299-349b-41a7-ac8c-7f3eac063d04",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "a051d294-fe49-45bf-883f-09ce23304c2b",
+      "position": 8,
+      "properties": {
+        "progression_name": "Quick User Test"
+      },
+      "seeding_key": {
+        "activity_section.key": "a051d294-fe49-45bf-883f-09ce23304c2b",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "6edff357-867d-4137-9912-9335bfeed000",
+      "position": 9,
+      "properties": {
+        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate**\n\nLook for builders who explain instead of watching. Say: “Just watch. What does your tester say?” Confusion often comes from the wait before the reply. Ask the tester: “What did you think was happening when you clicked?” Students whose tester was never confused can still say what they would change.\n\n**If time is short:** Students who are behind finish Level 5 and skip Level 6. Early finishers test with a second partner or add the extra event.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "The goal of the test is that a new user knows what is happening, and sees the reply, after the click. Early finishers swap again with a new partner.",
+            "key": "894ef45c-1f86-4eb6-8583-49973ffeccbd"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "6edff357-867d-4137-9912-9335bfeed000",
+        "lesson_activity.key": "22f8e892-0957-45ed-800b-9a64a22b8af7"
+      }
+    },
+    {
+      "key": "9866a7e7-2a65-48ac-bd36-a1f75e923b6b",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students use a flowchart to work out what happens in a case the program didn’t plan for, the AI never answering. This shows they can read a flowchart to explain what runs and what doesn’t, and what the user sees.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 5, Level 7 (4 min). Students read the Level 3 Hype Ball flowchart, then pick the box that never runs when the AI doesn’t answer.",
+        "duration": "4",
+        "name": "Which Box Didn’t Run?"
+      },
+      "seeding_key": {
+        "activity_section.key": "9866a7e7-2a65-48ac-bd36-a1f75e923b6b",
+        "lesson_activity.key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5"
+      }
+    },
+    {
+      "key": "bfd7fca1-542d-4ba7-bf6a-872f2f56c024",
+      "position": 2,
+      "properties": {
+        "progression_name": "Which Box Didn’t Run?"
+      },
+      "seeding_key": {
+        "activity_section.key": "bfd7fca1-542d-4ba7-bf6a-872f2f56c024",
+        "lesson_activity.key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5"
+      }
+    },
+    {
+      "key": "3c1bd1fd-aeea-4193-a539-9dd6a506a833",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate**\n\nLook for students who pick “Ask AI” instead of the box under “When reply answered.” Ask: “Which box starts only when the reply arrives?” Then ask: “What does the user see on the screen?” The answer is the Drumroll, with no reply after it.",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Students only identify the box that never runs. They do not fix it. Lesson 9 returns to this problem.",
+            "key": "c8a1a1d6-9daf-4a3e-a9f3-dcee45543ab8"
+          },
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Level 7 can be used as a formative assessment to check whether students can evaluate a program in a case it didn’t plan for.",
+            "key": "fa900520-4741-43fe-8329-56a4a3c06a09"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "3c1bd1fd-aeea-4193-a539-9dd6a506a833",
+        "lesson_activity.key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5"
+      }
+    },
+    {
+      "key": "af0c946d-9663-4b7c-9481-d65e59b9bc1a",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Who was your program for? Which moment from your test told you it worked, or didn’t? Turn and Talk, then two or three students share.\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students point to something the tester said or did, not just “it ran.” If students say “it worked,” ask: “How did you know your tester understood what was happening?” Connect back to the Drumroll: it is there for the person waiting.",
+        "duration": "1",
+        "name": "Discuss"
+      },
+      "seeding_key": {
+        "activity_section.key": "af0c946d-9663-4b7c-9481-d65e59b9bc1a",
+        "lesson_activity.key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5"
+      }
+    },
+    {
+      "key": "7b9d3057-cf56-4ddc-892f-d22561c375b3",
+      "position": 5,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to think about what they learned today. Take one or two answers to: “How does a program run the next step at the right time?” A strong answer sounds like: “A program runs the next step when an event starts it. Code under ‘when reply answered’ waits for the reply.”"
+      },
+      "seeding_key": {
+        "activity_section.key": "7b9d3057-cf56-4ddc-892f-d22561c375b3",
+        "lesson_activity.key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5"
+      }
+    },
+    {
+      "key": "85262f77-983b-4cd2-a799-6721ad51f9cd",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Key Vocabulary. This is a quick pass of about 30 seconds. Skip it if you are short on time."
+      },
+      "seeding_key": {
+        "activity_section.key": "85262f77-983b-4cd2-a799-6721ad51f9cd",
+        "lesson_activity.key": "76f4961c-cc20-4a0b-a8b8-b4e9df7694b5"
+      }
+    },
+    {
+      "key": "475a14d1-6599-4810-aae6-4b5dbaf898b0",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "475a14d1-6599-4810-aae6-4b5dbaf898b0",
+        "lesson_activity.key": "2a03f05c-0ab1-4684-931a-05e1404ccbed"
+      }
+    },
+    {
+      "key": "5adaadd4-b736-44c2-bc8a-4f91e3cd23bf",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "5adaadd4-b736-44c2-bc8a-4f91e3cd23bf",
+        "lesson_activity.key": "53c16b58-2fda-4381-89df-ea5e318fe02c"
+      }
+    },
+    {
+      "key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139",
+      "position": 2,
+      "properties": {
+        "progression_name": "Building a Prompt"
+      },
+      "seeding_key": {
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139",
+        "lesson_activity.key": "53c16b58-2fda-4381-89df-ea5e318fe02c"
+      }
+    },
+    {
+      "key": "94ba1dc8-6b27-457e-995e-436b9509f68f",
+      "position": 3,
+      "properties": {
+        "progression_name": "Prompts for Users"
+      },
+      "seeding_key": {
+        "activity_section.key": "94ba1dc8-6b27-457e-995e-436b9509f68f",
+        "lesson_activity.key": "53c16b58-2fda-4381-89df-ea5e318fe02c"
+      }
+    },
+    {
+      "key": "9a6654b5-50aa-4cb4-8d18-084fd1204f9c",
+      "position": 1,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "9a6654b5-50aa-4cb4-8d18-084fd1204f9c",
+        "lesson_activity.key": "7bc64a14-d334-48bf-a616-3f1837ec8330"
+      }
+    },
+    {
+      "key": "e0e11f73-5e58-4f09-a815-2ead1c98e52a",
+      "position": 1,
+      "properties": {
+        "description": "**Example 1 of 5 · Complexity: Simple (1 scene)**\n\n**Who it is for:** Players who want a quick, friendly fortune that fits their mood.\n\n**Where AI goes:** A fortune teller persona writes one short fortune. The mood is added as context, and the output format keeps it to one sentence.\n\n**Logic:** Events (when run, when sprite clicked) and one variable, mood. Code decides which mood was chosen, not the AI, and a default mood covers the case where nothing was clicked.\n\n**Flowchart:**\n- Start: set the background, set mood to happy (the default), and show the fortune teller and two mood sprites\n- ◇ Which mood sprite was clicked?\n    - Happy: set mood to happy\n    - Calm: set mood to calm\n- Player clicks the fortune teller\n- Set persona, add context (mood), set output format, ask AI\n- When the AI answers: the fortune teller says the fortune\n- End\n\n**Concepts (Stage 2):** Directing & Evaluating Generative AI is the strongest. Designing AI’s Role shows in the split between code (mood) and AI (fortune). Program logic stays light: events plus one variable.",
+        "name": "Mood Fortune",
+        "progression_name": "Mood Fortune"
+      },
+      "seeding_key": {
+        "activity_section.key": "e0e11f73-5e58-4f09-a815-2ead1c98e52a",
+        "lesson_activity.key": "2ff146f9-502d-41f8-8567-169331d25ff9"
+      }
+    },
+    {
+      "key": "7bd07cbf-a0c8-4ea3-b60c-cfdcefa95930",
+      "position": 2,
+      "properties": {
+        "description": "**Example 2 of 5 · Complexity: Medium (2 scenes: Quiz, Win)**\n\n**Who it is for:** Players who want a quick quiz that feels like a game show.\n\n**Where AI goes:** A game show host persona turns a fact into a trivia question, with the fact given to the AI as context. After a wrong guess, the host gives a hint in character.\n\n**Logic:** Code holds the answer key in a variable, because the AI cannot be trusted to grade. The guess is changed to lowercase and checked with contains inside an if / else. A tries counter ends the round. A right answer goes to the Win scene.\n\n**Flowchart:**\n- Start: set answer to “jupiter” and tries to 0\n- The AI writes the question, using the fact as context\n- Player types a guess\n- ◇ Does the guess (in lowercase) contain answer?\n    - Yes: go to the Win scene, End\n    - No: add 1 to tries\n        - ◇ Is tries 3?\n            - Yes: the host says the answer, End\n            - No: the AI gives a hint, then go back to the player typing a guess\n\n**Concepts (Stage 2):** Designing AI’s Role (AI writes, rules judge), Designing the Program’s Logic (if/else, counter, fallback), Directing & Evaluating Generative AI (persona and context).",
+        "name": "Trivia Host",
+        "progression_name": "Trivia Host"
+      },
+      "seeding_key": {
+        "activity_section.key": "7bd07cbf-a0c8-4ea3-b60c-cfdcefa95930",
+        "lesson_activity.key": "2ff146f9-502d-41f8-8567-169331d25ff9"
+      }
+    },
+    {
+      "key": "a036566e-8ae7-4ad2-9651-af312a37016a",
+      "position": 3,
+      "properties": {
+        "description": "**Example 3 of 5 · Complexity: Mid-high (3 scenes: Desk, Clothing Shelf, Tech Shelf)**\n\n**Who it is for:** People who lost something and need to find the right shelf fast.\n\n**Where AI goes:** Two jobs. First, the AI sorts the player’s description into one lowercase category word. Second, when the item does not fit, a friendly helper persona asks a follow-up question. Memory is on, so the AI remembers the earlier description.\n\n**Logic:** If / else if / else on the AI’s output, changed to lowercase and checked with contains. The else branch is the planned fallback for anything unexpected, and it moves the player forward instead of stopping. Scenes route the player to the right shelf.\n\n**Flowchart:**\n- Start at the Desk: the player describes what they lost\n- AI returns one category word\n- ◇ Does the answer contain “clothing”?\n    - Yes: go to the Clothing Shelf scene, End\n    - No: ◇ does it contain “tech”?\n        - Yes: go to the Tech Shelf scene, End\n        - No (fallback): the AI asks a follow-up question at the Desk, the player answers, and the flow goes back to the AI sorting\n\n**Concepts (Stage 2):** Designing the Program’s Logic is the strongest, because every output the AI can return has a planned response, including an unexpected one. Designing AI’s Role (sorting and asking by AI, routing by code) and User-Centered Evaluation (the fallback serves the user).",
+        "name": "Lost-and-Found Desk",
+        "progression_name": "Lost-and-Found Desk"
+      },
+      "seeding_key": {
+        "activity_section.key": "a036566e-8ae7-4ad2-9651-af312a37016a",
+        "lesson_activity.key": "2ff146f9-502d-41f8-8567-169331d25ff9"
+      }
+    },
+    {
+      "key": "7ddcefa7-6614-4bbb-bfd1-dc7e077302c3",
+      "position": 4,
+      "properties": {
+        "description": "**Example 4 of 5 · Complexity: High (5 scenes: Lobby, Space Room, Ocean Room, Win, Lose)**\n\n**Who it is for:** Visitors who want a short guessing game that sends them to a room that matches their interests.\n\n**Where AI goes:**\n- Invents the secret display item for the room’s theme, a new one each game\n- Gives clues in a playful museum guide voice\n- Code, not AI, decides the room, the clue level and who wins\n\n**Logic:** The lobby uses two stored answers and compound conditions to route the visitor. Each room uses a round counter, and if / else if on the round sets how vague or clear each clue is. The guess is changed to lowercase and checked with contains, and a round limit ends the game. Variables stay inside a scene, so each room sets its own theme and holds its own copy of the game logic.\n\n**Flowchart:**\n- Start in the Lobby: the host says hello\n- Two choice questions, with answers stored in q1 and q2\n- ◇ Stars and Rocket?\n    - Yes: go to the Space Room scene\n    - No: ◇ Waves and Submarine?\n        - Yes: go to the Ocean Room scene\n        - No (default): go to the Space Room scene\n- In the room: set theme and set round to 1\n- The AI invents the secret item for the theme and stores it as secret\n- ◇ What is round?\n    - 1: vague clue\n    - 2: somewhat clear clue\n    - 3: very clear clue\n- The AI gives the clue, and the player types a guess\n- ◇ Does the guess (in lowercase) contain secret?\n    - Yes: go to the Win scene, End\n    - No: add 1 to round\n        - ◇ Is round 4?\n            - Yes: go to the Lose scene, End\n            - No: go back to the clue step, and the AI gives the next clue\n\n**Concepts (Stage 2):** Designing AI’s Role (AI creates, rules route and judge), Designing the Program’s Logic (compound conditions, default path, counter, loop), Directing & Evaluating Generative AI (persona, constraints by round), User-Centered Evaluation (clues that are fair to the visitor).",
+        "name": "Mystery Museum",
+        "progression_name": "Mystery Museum"
+      },
+      "seeding_key": {
+        "activity_section.key": "7ddcefa7-6614-4bbb-bfd1-dc7e077302c3",
+        "lesson_activity.key": "2ff146f9-502d-41f8-8567-169331d25ff9"
+      }
+    },
+    {
+      "key": "bdac9092-02bb-4cc6-979b-6912cc8fcd5a",
+      "position": 5,
+      "properties": {
+      },
+      "seeding_key": {
+        "activity_section.key": "bdac9092-02bb-4cc6-979b-6912cc8fcd5a",
+        "lesson_activity.key": "2ff146f9-502d-41f8-8567-169331d25ff9"
+      }
+    },
+    {
+      "key": "85a38d05-a025-42a8-bb7b-2e89edbfe1d0",
+      "position": 6,
+      "properties": {
+        "description": "**Example 5 of 5 · Complexity: Highest (3 scenes: Introduction, Password Guessing, Success)**\n\n**Who it is for:** Players who enjoy a hint-based word guessing game.\n\n**Where AI goes:** The AI invents the secret word. A snarky computer persona then gives hints, using the word as context with constraints on length and style.\n\n**Logic:** Variables for the secret word and a hints counter, an if / else on the typed guess, and scene changes on a win.\n\n**Note:** This is more advanced than students are expected to build. It shows what is possible, not the target. Students are expected to reach Stage 2 on each concept.",
+        "name": "Password Guessing",
+        "progression_name": "Password Guessing"
+      },
+      "seeding_key": {
+        "activity_section.key": "85a38d05-a025-42a8-bb7b-2e89edbfe1d0",
+        "lesson_activity.key": "2ff146f9-502d-41f8-8567-169331d25ff9"
       }
     }
   ],
@@ -1862,28 +2415,6 @@
     {
       "chapter": 25,
       "position": 10,
-      "activity_section_position": 4,
-      "assessment": false,
-      "properties": {
-        "progression": "Add What's Missing"
-      },
-      "bonus": false,
-      "seeding_key": {
-        "script_level.level_keys": [
-          "ai-in-your-program-lesson3-summarize-newsletter"
-        ],
-        "lesson.key": "lesson-3",
-        "lesson_group.key": "",
-        "script.name": "6-12-aid-ai-in-your-program-2026",
-        "activity_section.key": "2b4e2171-c78d-4c2f-838a-5292ce95d90c"
-      },
-      "level_keys": [
-        "ai-in-your-program-lesson3-summarize-newsletter"
-      ]
-    },
-    {
-      "chapter": 26,
-      "position": 11,
       "activity_section_position": 5,
       "assessment": false,
       "properties": {
@@ -1904,8 +2435,8 @@
       ]
     },
     {
-      "chapter": 27,
-      "position": 12,
+      "chapter": 26,
+      "position": 11,
       "activity_section_position": 6,
       "assessment": false,
       "properties": {
@@ -1926,8 +2457,8 @@
       ]
     },
     {
-      "chapter": 28,
-      "position": 13,
+      "chapter": 27,
+      "position": 12,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -1948,7 +2479,7 @@
       ]
     },
     {
-      "chapter": 29,
+      "chapter": 28,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -1970,7 +2501,7 @@
       ]
     },
     {
-      "chapter": 30,
+      "chapter": 29,
       "position": 2,
       "activity_section_position": 1,
       "assessment": false,
@@ -1992,7 +2523,7 @@
       ]
     },
     {
-      "chapter": 31,
+      "chapter": 30,
       "position": 3,
       "activity_section_position": 2,
       "assessment": false,
@@ -2011,6 +2542,380 @@
       },
       "level_keys": [
         "ai-in-your-program-lesson4-free-response"
+      ]
+    },
+    {
+      "chapter": 31,
+      "position": 1,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Predict and Fix"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-predict"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson5-predict"
+      ]
+    },
+    {
+      "chapter": 32,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Predict and Fix"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-fix-the-plan-with-the-tutor"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson5-fix-the-plan-with-the-tutor"
+      ]
+    },
+    {
+      "chapter": 33,
+      "position": 3,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Predict and Fix"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-fix-it"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson5-fix-it"
+      ]
+    },
+    {
+      "chapter": 34,
+      "position": 4,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "My Program"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-plan-my-hype-ball"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "746e4f79-dc63-4090-9bd5-3b9d35a4541e"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson5-plan-my-hype-ball"
+      ]
+    },
+    {
+      "chapter": 35,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "My Program"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-build-my-hype-ball"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "746e4f79-dc63-4090-9bd5-3b9d35a4541e"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson5-build-my-hype-ball"
+      ]
+    },
+    {
+      "chapter": 36,
+      "position": 6,
+      "activity_section_position": 8,
+      "assessment": false,
+      "properties": {
+        "progression": "Quick User Test"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-quick-user-test"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "a051d294-fe49-45bf-883f-09ce23304c2b"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson5-quick-user-test"
+      ]
+    },
+    {
+      "chapter": 37,
+      "position": 7,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Which Box Didn’t Run?"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-which-box-didnt-run"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "bfd7fca1-542d-4ba7-bf6a-872f2f56c024"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson5-which-box-didnt-run"
+      ]
+    },
+    {
+      "chapter": 38,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Building a Prompt"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-1"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson6-primm-1"
+      ]
+    },
+    {
+      "chapter": 39,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Building a Prompt"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-2"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson6-primm-2"
+      ]
+    },
+    {
+      "chapter": 40,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Building a Prompt"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-3"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson6-primm-3"
+      ]
+    },
+    {
+      "chapter": 41,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Building a Prompt"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-4"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson6-primm-4"
+      ]
+    },
+    {
+      "chapter": 42,
+      "position": 5,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Prompts for Users"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-make-choice"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "94ba1dc8-6b27-457e-995e-436b9509f68f"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson6-make-choice"
+      ]
+    },
+    {
+      "chapter": 43,
+      "position": 1,
+      "activity_section_position": 1,
+      "assessment": false,
+      "properties": {
+        "progression": "Mood Fortune"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-1"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "e0e11f73-5e58-4f09-a815-2ead1c98e52a"
+      },
+      "level_keys": [
+        "prototype-ai-in-your-program-project-prototype-1"
+      ]
+    },
+    {
+      "chapter": 44,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Trivia Host"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-2"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "7bd07cbf-a0c8-4ea3-b60c-cfdcefa95930"
+      },
+      "level_keys": [
+        "prototype-ai-in-your-program-project-prototype-2"
+      ]
+    },
+    {
+      "chapter": 45,
+      "position": 3,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Lost-and-Found Desk"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-4"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "a036566e-8ae7-4ad2-9651-af312a37016a"
+      },
+      "level_keys": [
+        "prototype-ai-in-your-program-project-prototype-4"
+      ]
+    },
+    {
+      "chapter": 46,
+      "position": 4,
+      "activity_section_position": 4,
+      "assessment": false,
+      "properties": {
+        "progression": "Mystery Museum"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-5"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "7ddcefa7-6614-4bbb-bfd1-dc7e077302c3"
+      },
+      "level_keys": [
+        "prototype-ai-in-your-program-project-prototype-5"
+      ]
+    },
+    {
+      "chapter": 47,
+      "position": 5,
+      "activity_section_position": 5,
+      "assessment": false,
+      "properties": {
+        "progression": "Password Guessing"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-erik-3"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "85a38d05-a025-42a8-bb7b-2e89edbfe1d0"
+      },
+      "level_keys": [
+        "prototype-ai-in-your-program-project-prototype-erik-3"
       ]
     }
   ],
@@ -2305,18 +3210,6 @@
     },
     {
       "seeding_key": {
-        "level.key": "ai-in-your-program-lesson3-summarize-newsletter",
-        "script_level.level_keys": [
-          "ai-in-your-program-lesson3-summarize-newsletter"
-        ],
-        "lesson.key": "lesson-3",
-        "lesson_group.key": "",
-        "script.name": "6-12-aid-ai-in-your-program-2026",
-        "activity_section.key": "2b4e2171-c78d-4c2f-838a-5292ce95d90c"
-      }
-    },
-    {
-      "seeding_key": {
         "level.key": "ai-in-your-program-lesson3-pick-the-fix",
         "script_level.level_keys": [
           "ai-in-your-program-lesson3-pick-the-fix"
@@ -2386,9 +3279,227 @@
         "script.name": "6-12-aid-ai-in-your-program-2026",
         "activity_section.key": "085b7437-631e-4bb6-833d-6c3003209362"
       }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson5-predict",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-predict"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson5-fix-the-plan-with-the-tutor",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-fix-the-plan-with-the-tutor"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson5-fix-it",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-fix-it"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "8366cee6-dc36-4c16-b1f9-54e9d18461d1"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson5-plan-my-hype-ball",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-plan-my-hype-ball"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "746e4f79-dc63-4090-9bd5-3b9d35a4541e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson5-build-my-hype-ball",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-build-my-hype-ball"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "746e4f79-dc63-4090-9bd5-3b9d35a4541e"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson5-quick-user-test",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-quick-user-test"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "a051d294-fe49-45bf-883f-09ce23304c2b"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson5-which-box-didnt-run",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson5-which-box-didnt-run"
+        ],
+        "lesson.key": "lesson-5",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "bfd7fca1-542d-4ba7-bf6a-872f2f56c024"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson6-primm-1",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-1"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson6-primm-2",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-2"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson6-primm-3",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-3"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson6-primm-4",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-primm-4"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "6fc0eb42-0ef8-40b1-9351-a55984cdd139"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson6-make-choice",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson6-make-choice"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "94ba1dc8-6b27-457e-995e-436b9509f68f"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "prototype-ai-in-your-program-project-prototype-1",
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-1"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "e0e11f73-5e58-4f09-a815-2ead1c98e52a"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "prototype-ai-in-your-program-project-prototype-2",
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-2"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "7bd07cbf-a0c8-4ea3-b60c-cfdcefa95930"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "prototype-ai-in-your-program-project-prototype-4",
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-4"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "a036566e-8ae7-4ad2-9651-af312a37016a"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "prototype-ai-in-your-program-project-prototype-5",
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-5"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "7ddcefa7-6614-4bbb-bfd1-dc7e077302c3"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "prototype-ai-in-your-program-project-prototype-erik-3",
+        "script_level.level_keys": [
+          "prototype-ai-in-your-program-project-prototype-erik-3"
+        ],
+        "lesson.key": "lesson-11",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "85a38d05-a025-42a8-bb7b-2e89edbfe1d0"
+      }
     }
   ],
   "resources": [
+    {
+      "name": "[KEY] Logic in Programs",
+      "url": "https://docs.google.com/document/d/1OjtAm2jxK_iKZ8Qn0rC_OJkJF-qgslwXb3fleuPuTwI/",
+      "key": "_key_logic_in_programs",
+      "properties": {
+        "audience": "Verified Teacher",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Answer Key"
+      },
+      "seeding_key": {
+        "resource.key": "_key_logic_in_programs"
+      }
+    },
     {
       "name": "{KEY] What Comes Next?",
       "url": "https://docs.google.com/document/d/1dYEIN667f2i8iAcc-4ugzRYDPvjQOwfMh5cmo_pFR9Y/",
@@ -2404,6 +3515,62 @@
       }
     },
     {
+      "name": "Building the Prompt",
+      "url": "https://docs.google.com/presentation/d/1xPlsoxBvvwGhqgvTcUtBmQAtWruens6hcQkGkpprE8I/",
+      "key": "building_the_prompt",
+      "properties": {
+        "audience": "Teacher",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Slides"
+      },
+      "seeding_key": {
+        "resource.key": "building_the_prompt"
+      }
+    },
+    {
+      "name": "Building the Prompt",
+      "url": "https://docs.google.com/document/d/13oKMw62eO6LBt84QefXrL1-eZdwFTN8BPQ49gCAT-kU/",
+      "key": "building_the_prompt_1",
+      "properties": {
+        "audience": "Student",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Activity Guide"
+      },
+      "seeding_key": {
+        "resource.key": "building_the_prompt_1"
+      }
+    },
+    {
+      "name": "Logic in Programs",
+      "url": "https://docs.google.com/presentation/d/1HPMOokyr6vHYaNhGGvbnL3Mysqx0DXETa5ZJ2mBBWqI/",
+      "key": "logic_in_programs",
+      "properties": {
+        "audience": "Teacher",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Slides"
+      },
+      "seeding_key": {
+        "resource.key": "logic_in_programs"
+      }
+    },
+    {
+      "name": "Logic in Programs",
+      "url": "https://docs.google.com/document/d/18xs3FoBqPtqNSTLPzUiU2SatjeCygWLLHabyT66bjBY/",
+      "key": "logic_in_programs_1",
+      "properties": {
+        "audience": "Student",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Activity Guide"
+      },
+      "seeding_key": {
+        "resource.key": "logic_in_programs_1"
+      }
+    },
+    {
       "name": "Lesson 1 - Making Sprites Talk",
       "url": "https://docs.google.com/presentation/d/1A273a4w02VdhhNfQ-2SSI7hFX2WOxKmYeREas3SmyfE/",
       "key": "sc2_lesson_1_-_making_sprites_talk",
@@ -2414,35 +3581,6 @@
       },
       "seeding_key": {
         "resource.key": "sc2_lesson_1_-_making_sprites_talk"
-      }
-    },
-    {
-      "name": "Steering AI ",
-      "url": "https://docs.google.com/document/d/1kP2A0B5Zis-zHNelQR9UU6dXUAxDsmxwDNpJw2kE_ZY/template/preview",
-      "key": "steering_ai",
-      "properties": {
-        "audience": "Student",
-        "download_url": "https://docs.google.com/document/d/1kP2A0B5Zis-zHNelQR9UU6dXUAxDsmxwDNpJw2kE_ZY/export",
-        "embeddability_type": "embed_and_resource_dropdown",
-        "type": "Activity Guide"
-      },
-      "seeding_key": {
-        "resource.key": "steering_ai"
-      }
-    },
-    {
-      "name": "Steering AI Slides",
-      "url": "https://docs.google.com/presentation/d/1L2U-ConokcD6J_N3XEnzop0VFqRFMIErKFZRIwTCGPM/template/preview",
-      "key": "steering_ai_slides",
-      "properties": {
-        "audience": "Teacher",
-        "curriculum_category": "curriculum",
-        "download_url": "https://docs.google.com/presentation/d/1L2U-ConokcD6J_N3XEnzop0VFqRFMIErKFZRIwTCGPM/export",
-        "embeddability_type": "embed_and_resource_dropdown",
-        "type": "Slides"
-      },
-      "seeding_key": {
-        "resource.key": "steering_ai_slides"
       }
     },
     {
@@ -2521,14 +3659,32 @@
     },
     {
       "seeding_key": {
-        "lesson.key": "lesson-3",
-        "resource.key": "steering_ai"
+        "lesson.key": "lesson-4",
+        "resource.key": "_key_logic_in_programs"
       }
     },
     {
       "seeding_key": {
-        "lesson.key": "lesson-3",
-        "resource.key": "steering_ai_slides"
+        "lesson.key": "lesson-4",
+        "resource.key": "logic_in_programs"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "resource.key": "logic_in_programs_1"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-6",
+        "resource.key": "building_the_prompt"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-6",
+        "resource.key": "building_the_prompt_1"
       }
     }
   ],
@@ -2550,6 +3706,16 @@
       }
     },
     {
+      "key": "decision",
+      "word": "decision",
+      "definition": "a point in a plan where you ask one question, and each answer leads to a different path.",
+      "properties": {
+      },
+      "seeding_key": {
+        "vocabulary.key": "decision"
+      }
+    },
+    {
       "key": "event",
       "word": "event",
       "definition": "An action, like a click, that makes the blocks under it run.",
@@ -2557,6 +3723,16 @@
       },
       "seeding_key": {
         "vocabulary.key": "event"
+      }
+    },
+    {
+      "key": "flowchart",
+      "word": "flowchart",
+      "definition": "a logical plan that shows steps and choices in order, connected by arrows.",
+      "properties": {
+      },
+      "seeding_key": {
+        "vocabulary.key": "flowchart"
       }
     },
     {
@@ -2628,6 +3804,16 @@
       "seeding_key": {
         "vocabulary.key": "training_data"
       }
+    },
+    {
+      "key": "user_test",
+      "word": "user test",
+      "definition": "watching someone use your program without helping.",
+      "properties": {
+      },
+      "seeding_key": {
+        "vocabulary.key": "user_test"
+      }
     }
   ],
   "lessons_vocabularies": [
@@ -2684,12 +3870,66 @@
         "lesson.key": "lesson-3",
         "vocabulary.key": "training_data"
       }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "vocabulary.key": "decision"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "vocabulary.key": "flowchart"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "vocabulary.key": "event"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "vocabulary.key": "user_test"
+      }
     }
   ],
   "lessons_programming_expressions": [
 
   ],
   "objectives": [
+    {
+      "key": "184f1906-8472-429e-a495-2fa7b5a9f12e",
+      "properties": {
+        "description": "Evaluate whether a program serves a new user, locating where it falls short for that person and naming a change."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "objective.key": "184f1906-8472-429e-a495-2fa7b5a9f12e"
+      }
+    },
+    {
+      "key": "188f22cf-3f91-4c4b-8654-23457dc22d71",
+      "properties": {
+        "description": "Trace a flowchart or program to find which event starts each part, and explain why code under “when reply answered” can’t run until the AI replies."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "objective.key": "188f22cf-3f91-4c4b-8654-23457dc22d71"
+      }
+    },
+    {
+      "key": "1e93d8f8-0790-47e8-b1cf-408c409421e6",
+      "properties": {
+        "description": "Design a flowchart that shows logical steps and choices."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "objective.key": "1e93d8f8-0790-47e8-b1cf-408c409421e6"
+      }
+    },
     {
       "key": "2f367f40-83de-4e39-acf4-68b7900295f3",
       "properties": {
@@ -2701,6 +3941,16 @@
       }
     },
     {
+      "key": "44770649-2931-47b7-91bb-59b1f97e9925",
+      "properties": {
+        "description": "Evaluate AI feedback on a plan, deciding to accept, revise or reject each suggestion and explaining how it would change what the program does."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "objective.key": "44770649-2931-47b7-91bb-59b1f97e9925"
+      }
+    },
+    {
       "key": "47fe3418-e82e-4631-92c2-054ae9a42e7b",
       "properties": {
         "description": "Program a sprite to respond to a click event."
@@ -2708,6 +3958,16 @@
       "seeding_key": {
         "lesson.key": "lesson-1",
         "objective.key": "47fe3418-e82e-4631-92c2-054ae9a42e7b"
+      }
+    },
+    {
+      "key": "57d7375a-a37a-4f69-8682-05c815ba9beb",
+      "properties": {
+        "description": "Evaluate whether a plan accounts for every case."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "objective.key": "57d7375a-a37a-4f69-8682-05c815ba9beb"
       }
     },
     {
@@ -2741,6 +4001,16 @@
       }
     },
     {
+      "key": "c273d058-fa6c-4029-b2e1-95eda2c5c5ad",
+      "properties": {
+        "description": "Design a program’s logic with a flowchart, then build a program that follows that same flowchart, using events to run each step at the right time."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-5",
+        "objective.key": "c273d058-fa6c-4029-b2e1-95eda2c5c5ad"
+      }
+    },
+    {
       "key": "c6f76fce-454f-4f62-8da4-322e26d93021",
       "properties": {
         "description": "Revise a prompt so an AI model has what it needs to give a helpful reply."
@@ -2768,6 +4038,16 @@
       "seeding_key": {
         "lesson.key": "lesson-1",
         "objective.key": "df5f9745-1b77-4929-bc64-54de1308db7e"
+      }
+    },
+    {
+      "key": "ed423bec-2163-4841-a764-a7defde8feef",
+      "properties": {
+        "description": "Trace how a plan’s decisions lead to different outcomes."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "objective.key": "ed423bec-2163-4841-a764-a7defde8feef"
       }
     },
     {
@@ -2925,6 +4205,90 @@
         "activity_section.key": "6eef511c-f9d6-4d0d-ad79-99acc9b2f151",
         "objective.key": "753faaa1-0427-4df8-b795-2ea809b1a7ff"
       }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson4-free-response"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "085b7437-631e-4bb6-833d-6c3003209362",
+        "objective.key": "57d7375a-a37a-4f69-8682-05c815ba9beb"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson4-free-response"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "085b7437-631e-4bb6-833d-6c3003209362",
+        "objective.key": "ed423bec-2163-4841-a764-a7defde8feef"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson4-multiple-choice"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "085b7437-631e-4bb6-833d-6c3003209362",
+        "objective.key": "57d7375a-a37a-4f69-8682-05c815ba9beb"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson4-multiple-choice"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "085b7437-631e-4bb6-833d-6c3003209362",
+        "objective.key": "ed423bec-2163-4841-a764-a7defde8feef"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson4-sketch-lab-choice"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "fca0086c-8b9a-41ce-8656-e556a61246ea",
+        "objective.key": "1e93d8f8-0790-47e8-b1cf-408c409421e6"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson4-sketch-lab-choice"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "fca0086c-8b9a-41ce-8656-e556a61246ea",
+        "objective.key": "57d7375a-a37a-4f69-8682-05c815ba9beb"
+      }
+    },
+    {
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson4-sketch-lab-choice"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "fca0086c-8b9a-41ce-8656-e556a61246ea",
+        "objective.key": "ed423bec-2163-4841-a764-a7defde8feef"
+      }
     }
   ],
   "lessons_standards": [
@@ -2933,6 +4297,13 @@
         "lesson.key": "lesson-2",
         "framework.shortcode": "csta2026",
         "standard.shortcode": "MS-ALG-PS-05"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-4",
+        "framework.shortcode": "csta2026",
+        "standard.shortcode": "MS-ALG-PS-02"
       }
     }
   ],

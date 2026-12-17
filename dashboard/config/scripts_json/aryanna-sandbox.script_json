@@ -11,7 +11,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-15 00:42:05 UTC",
+    "serialized_at": "2026-12-15 21:02:37 UTC",
     "hide_within_course": false,
     "published_state": null,
     "instruction_type": null,
@@ -698,6 +698,48 @@
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-L3Widget"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L2-L3Widget"
+      ]
+    },
+    {
+      "chapter": 19,
+      "position": 7,
+      "activity_section_position": 7,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-L3Takeaways"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      },
+      "level_keys": [
+        "self-paced-DataMakesAI-L2-L3Takeaways"
+      ]
+    },
+    {
+      "chapter": 20,
+      "position": 8,
+      "activity_section_position": 8,
+      "assessment": false,
+      "properties": {
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
           "self-paced-DataMakesAI-L2-Closing"
         ],
         "lesson.key": "lesson-2",
@@ -908,6 +950,30 @@
         "level.key": "self-paced-DataMakesAI-L2-Lesson3",
         "script_level.level_keys": [
           "self-paced-DataMakesAI-L2-Lesson3"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L2-L3Widget",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-L3Widget"
+        ],
+        "lesson.key": "lesson-2",
+        "lesson_group.key": "",
+        "script.name": "aryanna-sandbox",
+        "activity_section.key": "4da5c602-77bb-4209-a1ec-368b1762bf95"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "self-paced-DataMakesAI-L2-L3Takeaways",
+        "script_level.level_keys": [
+          "self-paced-DataMakesAI-L2-L3Takeaways"
         ],
         "lesson.key": "lesson-2",
         "lesson_group.key": "",

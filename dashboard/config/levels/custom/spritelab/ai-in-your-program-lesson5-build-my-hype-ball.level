@@ -1,0 +1,487 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 64,
+  "created_at": "2026-12-16T21:41:40.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "#### Build my program\r\n\r\n1. Open your flowchart from Level 4.\r\n2. Set the background and make your item.\r\n3. Build the blocks for each start box under its event.\r\n4. Fill in your voice in the ask AI block.\r\n5. Press Run and click your item. Compare it to your flowchart.\r\n\r\n*Example: “Show reply” starts from “when reply answered”.*\r\n\r\n**Check your program:** Does each block start from the same event as in your flowchart?",
+    "teacher_markdown": "**What to look for:** Each part of the program sits under the event its flowchart box starts from: ask AI (and Drumroll, if the student planned it) under the click event, say reply under “when reply answered”. Students on the Good Fortune Teller use the fortune ask AI block; students on the Homework Hype item use the homework one. Students who finish early can change the voice and test again.\r\n\r\n**Tip:** If a reply says nothing, check that the say block is under “when reply answered”, and that both blocks use the same reply variable.\r\n\r\nIf a student makes a new variable, the ask AI block and the “when … answered” event must use the same one. The blocks in the toolbox already use reply.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "level_mode": {
+      "kind": "code"
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "b6c8f401-bda5-4cb5-8549-300d01ba670a",
+          "1b3d5c7c-9d02-412f-939f-64a28994235b",
+          "c207ba17-062d-4392-8ed5-70becbfb9d8a",
+          "4883e743-550f-437d-bc17-f3e304ca2f06",
+          "ad628601-0530-49ff-9fe9-505af8fbf7eb",
+          "d0196549-25bf-4949-b688-15b7af2fde0d",
+          "af34137a-ed53-4a0d-b4ad-9b477b8368c7",
+          "7974319b-9a74-4d50-aec6-2d11a744ad32",
+          "1d6c9316-c407-4101-9c2a-a2726feff3a3",
+          "78c1abd4-18a0-44f7-aa6b-208b429f8b09"
+        ],
+        "propsByKey": {
+          "b6c8f401-bda5-4cb5-8549-300d01ba670a": {
+            "name": "Background 4",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/1a929067-a6f5-42ae-82d7-e8eb25e7f24f.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "1b3d5c7c-9d02-412f-939f-64a28994235b": {
+            "name": "Background 3",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/082f4d4c-9ac9-4bcc-a4f7-4699886e49fa.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "c207ba17-062d-4392-8ed5-70becbfb9d8a": {
+            "name": "Background 2",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/8d1782f6-7831-4c24-a472-236fbfbaf8c5.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "4883e743-550f-437d-bc17-f3e304ca2f06": {
+            "name": "Background 1",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/b7796cab-a38c-47f1-8de8-e3234c3bf392.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "ad628601-0530-49ff-9fe9-505af8fbf7eb": {
+            "name": "Sprite 6",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/cffd167b-5d41-4460-9727-e348e9b2d916.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "d0196549-25bf-4949-b688-15b7af2fde0d": {
+            "name": "Sprite 5",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/67a904e7-5d36-4fed-af92-f5f61c285cc8.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "af34137a-ed53-4a0d-b4ad-9b477b8368c7": {
+            "name": "Sprite 4",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/4702c61d-fbcf-4171-ab5f-651c37df4648.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "7974319b-9a74-4d50-aec6-2d11a744ad32": {
+            "name": "Sprite 3",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/d4135621-e7a9-476b-8e07-868e5523e1e4.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "1d6c9316-c407-4101-9c2a-a2726feff3a3": {
+            "name": "Sprite 2",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/6ae83589-963f-49fb-8f76-b1e00d15ec4b.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "78c1abd4-18a0-44f7-aa6b-208b429f8b09": {
+            "name": "Sprite 1",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson5-build-my-hype-ball/uuid/6fd6c6a3-a2f1-4ab2-aa14-5bb583a59212.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "variables": [
+              {
+                "name": "reply",
+                "id": "var-reply"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "(B_L+jN5{qLP$l5Rt3it",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "id": "lFogWOp@hmH)-^O6jQ.g",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "id": "+ow-BFP$Tm%nHR1g$xVG",
+          "fields": {
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "<field name=\"POSITION\">left</field>"
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteClicked",
+          "id": "70:w:cPg8P;X*@:S$7Ni",
+          "fields": {
+            "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+          },
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_askAI",
+          "id": "|PJ0aHZ9d4XS.Y;I=Ly?",
+          "inputs": {
+            "PROMPT": {
+              "block": {
+                "type": "text",
+                "fields": {
+                  "TEXT": "Give me one short pep talk to start my homework, in a ____ voice."
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_askAI",
+          "id": "G.[(lhNcG|bsJ2!+1X?A",
+          "inputs": {
+            "PROMPT": {
+              "block": {
+                "type": "text",
+                "fields": {
+                  "TEXT": "Give me a short, kind fortune in a ____ voice."
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_whenPromptAnswered",
+          "id": "0.jbdp7ZC4{UHK+J@kPq",
+          "inputs": {
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSayTime",
+          "id": "^tBCcY/fIO@E@f7U9@A:",
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            },
+            "TEXT1": {
+              "block": {
+                "type": "variables_get",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            },
+            "NUM": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 20
+                }
+              }
+            }
+          },
+          "enabled": true
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSayTime",
+          "id": "o.v7CG$@R,UahOzZqJtu",
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            },
+            "TEXT1": {
+              "block": {
+                "type": "text",
+                "fields": {
+                  "TEXT": "Drumroll…"
+                }
+              }
+            },
+            "NUM": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 2
+                }
+              }
+            }
+          },
+          "enabled": true
+        }
+      ],
+      "kind": "flyoutToolbox"
+    },
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-16 22:08:00 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 22:08:30 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 22:09:06 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 22:26:24 +0000\",\"changed\":[\"teacher_markdown\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 00:50:42 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 00:51:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 00:51:30 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 00:59:46 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:00:56 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:01:34 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:43:59 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:44:15 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:44:33 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:58:58 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 02:01:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 02:01:51 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

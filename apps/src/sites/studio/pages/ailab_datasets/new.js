@@ -11,6 +11,8 @@ $(document).ready(function () {
       existingDatasets={getScriptData('datasets')}
       maxCsvBytes={getScriptData('maxCsvBytes')}
       savedDataset={getScriptData('savedDataset') ?? undefined}
+      isBundled={getScriptData('isBundled') ?? undefined}
+      legacyLevelNames={getScriptData('legacyLevelNames') ?? undefined}
     />,
     document.getElementById('ailab-dataset-wizard')
   );

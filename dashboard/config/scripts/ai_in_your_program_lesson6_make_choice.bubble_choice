@@ -1,0 +1,10 @@
+name 'ai-in-your-program-lesson6-make-choice'
+display_name 'Building a Prompt'
+description 'Choose a user below and design a prompt that fits their needs.'
+
+sublevels
+level 'ai-in-your-program-lesson6-make-1'
+level 'ai-in-your-program-lesson6-make-2'
+level 'ai-in-your-program-lesson6-make-3'
+
+uses_lab2

@@ -67,7 +67,10 @@ describe('CsvEditor', () => {
     expect(onChange).not.toHaveBeenCalled();
 
     fireEvent.change(field('ID, row 1'), {target: {value: 'B1'}});
-    fireEvent.keyDown(field('ID, row 1'), {key: 'Enter'});
+    const isLineBreakTyped = fireEvent.keyDown(field('ID, row 1'), {
+      key: 'Enter',
+    });
+    expect(isLineBreakTyped).toBe(false);
     expect(onChange.mock.lastCall[0].rows[0]).toEqual(['B1', '4000']);
   });
 
