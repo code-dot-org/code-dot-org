@@ -252,6 +252,12 @@ describe('CsvEditor', () => {
     fireEvent.keyDown(document.activeElement!, {key: 'ArrowDown'});
     expect(cellOf(field('Steps, row 2'))).toHaveFocus();
 
+    fireEvent.keyDown(document.activeElement!, {
+      key: 'ArrowLeft',
+      altKey: true,
+    });
+    expect(cellOf(field('Steps, row 2'))).toHaveFocus();
+
     fireEvent.keyDown(document.activeElement!, {key: 'Home'});
     expect(cellOf(button('Delete row 2'))).toHaveFocus();
 

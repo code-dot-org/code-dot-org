@@ -77,6 +77,9 @@ function positionAfterKey(
   {row, column}: GridPosition,
   last: GridPosition
 ): GridPosition | undefined {
+  if (event.altKey || event.metaKey) {
+    return undefined;
+  }
   switch (event.key) {
     case 'ArrowUp':
       return {row: row - 1, column};
@@ -220,7 +223,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     if (!isReturningToCell) {
       return;
     }
-    tableRef.current?.rows[activeRow].cells[activeColumn].focus();
+    tableRef.current!.rows[activeRow].cells[activeColumn].focus();
     setIsReturningToCell(false);
   }, [isReturningToCell, activeRow, activeColumn]);
 
@@ -244,7 +247,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     const next = positionAfterKey(event, positionOf(cell), lastPosition);
     if (next) {
       event.preventDefault();
-      tableRef.current?.rows[next.row]?.cells[next.column]?.focus();
+      tableRef.current!.rows[next.row]?.cells[next.column]?.focus();
     }
   };
 
