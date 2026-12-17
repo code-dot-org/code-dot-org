@@ -107,5 +107,35 @@ describe('ProjectStage', () => {
     expect(
       screen.queryByAltText("Grace Hopper's whiteboard project"),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('This project has expired'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows an expired notice in place of expired media, keeping the explanation', () => {
+    render(
+      <ProjectStage
+        detail={{
+          ...baseDetail,
+          student_text: 'My drawing shows a network.',
+          assets: [
+            {
+              id: 3,
+              asset_type: 'whiteboard_image',
+              download_url: null,
+              expired: true,
+            },
+            {id: 4, asset_type: 'audio', download_url: null, expired: true},
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('This project has expired')).toBeInTheDocument();
+    expect(
+      screen.queryByAltText("Grace Hopper's whiteboard project"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Audio narration')).not.toBeInTheDocument();
+    expect(screen.getByText('My drawing shows a network.')).toBeInTheDocument();
   });
 });

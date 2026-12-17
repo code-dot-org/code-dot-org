@@ -92,6 +92,23 @@ describe('ProjectDetailsCard', () => {
     expect(screen.queryByText('Whiteboard')).not.toBeInTheDocument();
   });
 
+  it('still labels an expired video submission as a Video Story', () => {
+    render(
+      <ProjectDetailsCard
+        detail={{
+          ...baseDetail,
+          assets: [
+            {id: 1, asset_type: 'video', download_url: null, expired: true},
+          ],
+        }}
+        unitPosition={1}
+      />,
+    );
+
+    expect(screen.getByText('Video Story')).toBeInTheDocument();
+    expect(screen.queryByText('Whiteboard')).not.toBeInTheDocument();
+  });
+
   it('shows the transcript in a collapsed disclosure', () => {
     render(
       <ProjectDetailsCard
