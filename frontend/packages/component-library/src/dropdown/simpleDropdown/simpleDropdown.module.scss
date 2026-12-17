@@ -37,7 +37,7 @@
     position: absolute;
     z-index: 1;
     pointer-events: none;
-    // Font Awesome 7 centers the glyph in its box; keep it at the start.
+    // Font Awesome centers icons in their box; keep this one at the start.
     text-align: start;
   }
 
@@ -548,7 +548,7 @@
     width: 1rem;
 
     inset-inline-start: 0.5rem;
-    top: 0.25rem;
+    top: 0.3125rem;
   }
 
   &:has(.iconLeft) {
