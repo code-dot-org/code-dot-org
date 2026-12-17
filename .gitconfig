@@ -1,2 +1,6 @@
 [diff "schema_cache"]
         textconv = dashboard/db/dump_schema_cache.sh
+
+[lfs]
+        # Otherwise `git lfs prune` scans every recently pushed origin branch, which takes minutes.
+        fetchrecentremoterefs = false
