@@ -94,12 +94,11 @@ CodeprojectsCloudFrontDistribution:
         # - !Ref CodeprojectsBaseDomainName
         - !Sub '*.preview.${CodeprojectsBaseDomainName}'
       Origins:
-        - Id: DashboardOrigin
-          DomainName: <%= cdn_enabled ? subdomain('origin') : '!Sub ${DashboardSubdomainName}.${BaseDomainName}' %>
-          CustomOriginConfig:
-            OriginProtocolPolicy: https-only
-            OriginSSLProtocols:
-              - TLSv1.2
+        - <%= AWS::CloudFront.select_application_origin({
+          Id: 'DashboardOrigin',
+          DomainName: cdn_enabled ? subdomain('origin') : {'Fn::Sub': '${DashboardSubdomainName}.${BaseDomainName}'},
+          CustomOriginConfig: {OriginProtocolPolicy: 'https-only', OriginSSLProtocols: ['TLSv1.2']}
+        }, private_origin_domain).to_json %>
       DefaultCacheBehavior:
         TargetOriginId: DashboardOrigin
         ViewerProtocolPolicy: redirect-to-https

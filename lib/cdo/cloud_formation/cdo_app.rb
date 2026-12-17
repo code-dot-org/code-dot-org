@@ -217,6 +217,12 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
       end
     end
 
+    def private_origin_domain
+      return unless cdn_enabled && load_balancer && %i[test staging levelbuilder adhoc].include?(rack_env.to_sym)
+      return if stack_name == 'adhoc-bugcrowd'
+      subdomain('private-origin')
+    end
+
     def cloudfront_config(app)
       AWS::CloudFront.distribution_config(
         app.downcase.to_sym,
@@ -228,7 +234,8 @@ To specify an alternate branch name, run `rake adhoc:start branch=BRANCH`."
           AcmCertificateArn: certificate_arn,
           MinimumProtocolVersion: 'TLSv1.2_2021',
           SslSupportMethod: 'sni-only'
-        }
+        },
+        private_origin_domain: private_origin_domain
       )
     end
 
