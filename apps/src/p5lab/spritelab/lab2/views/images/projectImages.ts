@@ -107,3 +107,11 @@ export function listProjectImages(list: AnimationListState): ProjectImage[] {
   });
   return galleryOrder(images, image => image.imageType);
 }
+
+export function objectImageNames(list: AnimationListState): Set<string> {
+  return new Set(
+    listProjectImages(list)
+      .filter(image => image.subject === 'object')
+      .map(image => image.name)
+  );
+}

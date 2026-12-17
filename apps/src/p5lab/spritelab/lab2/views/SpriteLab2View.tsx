@@ -177,7 +177,7 @@ import DiscoverBlocksButton, {
 } from './DiscoverBlocksButton';
 import FreeplayIntroDialog from './FreeplayIntroDialog';
 import ImagesTab, {UploadWarningSettings} from './images/ImagesTab';
-import {listProjectImages} from './images/projectImages';
+import {objectImageNames} from './images/projectImages';
 import useUploadDrawingsOnSave from './images/useUploadDrawingsOnSave';
 import {createNamedAnimation} from './imageSave';
 import {
@@ -904,12 +904,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     [levelProperties.objectives]
   );
   const objectImages = useMemo(
-    () =>
-      new Set(
-        listProjectImages(animationList)
-          .filter(image => image.subject === 'object')
-          .map(image => image.name)
-      ),
+    () => objectImageNames(animationList),
     [animationList]
   );
   const playProgress = usePlayProgress(playing, needs, objectImages);
