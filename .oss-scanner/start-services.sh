@@ -41,7 +41,6 @@ start_mysql() {
       --socket=/var/run/mysqld/mysqld.sock --bind-address=127.0.0.1 --port=3306 \
       --innodb-buffer-pool-size=256M --performance-schema=OFF --skip-log-bin \
       --mysqlx=OFF --max-connections=100 \
-      --sql-mode="STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION" \
       >"$LOG/mysqld.log" 2>&1 &
     for _ in $(seq 1 60); do
       mysqladmin --protocol=socket -uroot ping >/dev/null 2>&1 && break
@@ -123,14 +122,12 @@ EOF
   echo "S3 emulator: up on 127.0.0.1:9000"
 }
 
-provision_sql_users() {
-  # What `rake db:provision_sql_users` does in CI and development. That task
-  # runs only when CI is set, and CI also points the test config at CI-only
-  # hostnames, so call the provisioner directly. Idempotent.
-  (cd "$SRC" && bundle exec ruby -Ilib -r ./deployment -r cdo/sql_user_provisioner \
-     -e 'Cdo::SqlUserProvisioner.provision_from_config!') >"$LOG/sql-users.log" 2>&1 \
-    || { echo "SQL user provisioning FAILED, see $LOG/sql-users.log"; tail -20 "$LOG/sql-users.log"; return 1; }
-  echo "SQL users: writer, reader ready"
+provision_mysql() {
+  local log="$LOG/provision-mysql.log"
+  # Idempotent.
+  (cd "$SRC" && bundle exec bin/provision-mysql) >"$log" 2>&1 \
+    || { echo "MySQL provisioning FAILED, see $log"; tail -20 "$log"; return 1; }
+  echo "MySQL: writer, reader users ready; server variables set"
 }
 
 reset=0
@@ -138,5 +135,5 @@ reset=0
 start_mysql
 start_redis
 start_s3
-provision_sql_users
+provision_mysql
 load_schemas "$reset"

@@ -1,4 +1,5 @@
 <%
+  require 'cdo/database_server_variables'
   PRODUCTION_DB_CLUSTER_ID = 'autoscale-prod-cluster'.freeze
   # DbiResourceId of autoscale-prod-0 and autoscale-prod-1. Replacing an instance changes it; resizing does not. These values are not secrets.
   PRODUCTION_DB_INSTANCE_RESOURCE_IDS = %w[db-KR4SK7SXSOSIGGTKWT32K5Q4LE db-ELUDTT22K2F7WYQST3CQRBIMWQ].freeze
@@ -174,8 +175,9 @@
 
         # Align with session settings in dashboard/config/database.yml so that ActiveRecord connections to RDS Proxy
         # can use connections that RDS Proxy opens to the database (session configuration must match).
-        wait_timeout: 28800
-        sql_mode: NO_AUTO_VALUE_ON_ZERO,STRICT_ALL_TABLES
+<% Cdo::DatabaseServerVariables::VALUES.each do |name, value| -%>
+        <%= name %>: <%= value %>
+<% end -%>
 
         # Prevent a slow query from degrading instance or cluster performance.
         # https://dev.mysql.com/doc/refman/8.0/en/server-system-variables.html#sysvar_max_execution_time
