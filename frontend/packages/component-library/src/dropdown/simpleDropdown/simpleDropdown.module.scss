@@ -37,6 +37,8 @@
     position: absolute;
     z-index: 1;
     pointer-events: none;
+    // Font Awesome 7 centers the glyph in its box; keep it at the start.
+    text-align: start;
   }
 
   select {
@@ -362,7 +364,7 @@
     width: 1.5rem;
 
     inset-inline-start: 1rem;
-    top: 0.825rem;
+    top: 0.75rem;
   }
 
   &:has(.iconLeft) {
@@ -485,7 +487,7 @@
     width: 1.125rem;
 
     inset-inline-start: 1rem;
-    top: 0.425rem;
+    top: 0.5rem;
   }
 
   &:has(.iconLeft) {
