@@ -27,8 +27,11 @@
   border-bottom: 1px solid var(--border-neutral-primary);
 }
 
+// Stretches the library's inner select wrapper, which otherwise sizes to the longest name.
 .searchRow .frameworkSelect {
   width: 100%;
+  min-width: 0;
+  align-items: stretch;
 
   select {
     width: 100%;
