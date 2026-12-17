@@ -1,0 +1,26 @@
+// pd.scss styles Bootstrap elements from #workshop-container .legacy-bs, so
+// these selectors start there to outrank it.
+:global(#workshop-container .legacy-bs) .workshopIndex {
+  .newWorkshopButton:global(.btn.btn-primary) {
+    color: var(--text-neutral-white-fixed);
+    background-color: var(--background-brand-primary);
+    border-color: var(--background-brand-primary);
+
+    &:hover,
+    &:focus,
+    &:active {
+      color: var(--text-neutral-white-fixed);
+      background-color: var(--background-brand-strong);
+      border-color: var(--background-brand-strong);
+    }
+  }
+
+  .surveySubmissionsButton {
+    margin-left: 5px;
+  }
+
+  th {
+    color: var(--text-neutral-primary);
+    background-color: var(--background-neutral-secondary);
+  }
+}

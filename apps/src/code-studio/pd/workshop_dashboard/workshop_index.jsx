@@ -28,6 +28,8 @@ import {
 } from './permission';
 import SubmissionsDownloadForm from './reports/foorm/submissions_download_form';
 
+import styles from './workshop_index.module.scss';
+
 const FILTER_API_URL = '/api/v1/pd/workshops/filter';
 // Other courses keep their configs so existing workshops stay editable, but
 // new workshops are always Build Your Own.
@@ -112,14 +114,14 @@ export class WorkshopIndex extends React.Component {
     const canExportSurveyResults = this.props.permission.has(WorkshopAdmin);
 
     return (
-      <div>
+      <div className={styles.workshopIndex}>
         <h1>Your Workshops</h1>
         <ButtonToolbar>
           {canCreate && (
             <Button
               id="new-workshop-button"
               bsStyle="primary"
-              className="newWorkshopButton"
+              className={styles.newWorkshopButton}
               href={this.context.router.createHref(NEW_WORKSHOP_PATH)}
               onClick={this.handleNewWorkshopClick}
             >
@@ -151,7 +153,7 @@ export class WorkshopIndex extends React.Component {
           </Button>
           {canExportSurveyResults && (
             <SubmissionsDownloadForm>
-              <Button style={styles.surveySubmissionsButton}>
+              <Button className={styles.surveySubmissionsButton}>
                 Export Survey Results
               </Button>
             </SubmissionsDownloadForm>
@@ -191,12 +193,6 @@ export class WorkshopIndex extends React.Component {
     );
   }
 }
-
-const styles = {
-  surveySubmissionsButton: {
-    marginLeft: 5,
-  },
-};
 
 export default connect(state => ({
   permission: state.workshopDashboard.permission,
