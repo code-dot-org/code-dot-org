@@ -31,14 +31,9 @@ db_connection_settings = {
   # The Aurora cluster's writer endpoint (which resolves via DNS to the current writer database instance).
   # This is set to the hostname of the MySQL daemon on development, continuous integration, and default adhoc systems.
   writer_endpoint = {host: CDO.db_endpoint_writer, port: CDO.db_endpoint_writer_port}
-
-  case Cdo::DatabaseProxy.selected
-  when Cdo::DatabaseProxy::NONE
-    hash[:primary] = hash[:primary].merge(writer_endpoint)
-    hash[:primary_replica] = hash[:primary_replica].merge(writer_endpoint)
-  else
-    hash[:primary] = hash[:primary].merge(writer_endpoint) unless Cdo::DatabaseProxy.use_rds_proxy?(:writing)
-  end
+  # `Cdo::PinnedSqlConnections` asks the same question of a connection's role, so the two cannot disagree.
+  hash[:primary].merge!(writer_endpoint) unless Cdo::DatabaseProxy.use_rds_proxy?(:writing)
+  hash[:primary_replica].merge!(writer_endpoint) unless Cdo::DatabaseProxy.use_rds_proxy?(:reading)
 end
 %>
 

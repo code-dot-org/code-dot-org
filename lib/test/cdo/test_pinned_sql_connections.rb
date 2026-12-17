@@ -39,10 +39,8 @@ class PinnedSqlConnectionsTest < Minitest::Test
     stub_process(db_proxy: Cdo::DatabaseProxy::RDSPROXY, execution_context: :web_application)
   end
 
-  # `db_proxy_admin` is nil because ProxySQL is not installed.
   def stub_process(db_proxy:, execution_context:)
     CDO.stubs(:db_proxy).returns(db_proxy)
-    CDO.stubs(:db_proxy_admin).returns(nil)
     CDO.stubs(:execution_context).returns(execution_context)
   end
 
