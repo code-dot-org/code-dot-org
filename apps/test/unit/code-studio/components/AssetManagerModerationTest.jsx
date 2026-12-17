@@ -358,7 +358,10 @@ describe('AssetManager image moderation', () => {
     expect(
       screen.getByText('Warning: Inappropriate Image')
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', {name: /upload file/i})).toBeEnabled();
+    // The open modal aria-hides the page behind it.
+    expect(
+      screen.getByRole('button', {name: /upload file/i, hidden: true})
+    ).toBeEnabled();
   });
 
   it('deleting the flagged file unblocks and re-enables uploads', async () => {

@@ -198,25 +198,21 @@ describe('Modal Component', () => {
     expect(modal).not.toHaveAttribute('aria-labelledby');
   });
 
-  it('should render in place on the MUI dialog shell', () => {
+  it('should render on document.body on the MUI dialog shell', () => {
     const {container} = render(<Modal {...defaultProps} />);
     const modal = screen.getByRole('dialog');
-    expect(container).toContainElement(modal);
-    expect(modal.closest('.MuiDialog-root')).toHaveClass('customDialogOverlay');
+    const root = modal.closest('.MuiDialog-root');
+    expect(container).not.toContainElement(modal);
+    expect(root?.parentElement).toBe(document.body);
+    expect(root).toHaveClass('customDialogOverlay');
     expect(modal).not.toHaveClass('MuiPaper-root');
   });
 
-  it('should aria-hide nothing but the backdrop', () => {
-    render(<Modal {...defaultProps} />);
-    expect(document.querySelector('.MuiBackdrop-root')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
-    const hidden = Array.from(
-      document.querySelectorAll('[aria-hidden="true"]'),
-    );
-    expect(hidden.every(el => el.classList.contains('MuiBackdrop-root'))).toBe(
-      true,
+  it('should aria-hide the rest of the page but not the modal', () => {
+    const {container} = render(<Modal {...defaultProps} />);
+    expect(container).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('dialog').closest('[aria-hidden="true"]')).toBe(
+      null,
     );
   });
 

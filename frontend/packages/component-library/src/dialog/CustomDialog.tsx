@@ -7,10 +7,12 @@ import {
   ReactNode,
   useCallback,
   useEffect,
-  useRef,
+  useState,
 } from 'react';
 
 import CloseButton from '@/closeButton';
+import {useTheme} from '@/common/contexts';
+import type {Theme} from '@/common/contexts';
 import useBodyScrollLock from '@/common/hooks/useBodyScrollLock';
 
 import moduleStyles from './customDialog.module.scss';
@@ -18,6 +20,8 @@ import moduleStyles from './customDialog.module.scss';
 export interface CustomDialogProps extends HTMLAttributes<HTMLDivElement> {
   /** Close button color: 'light' gives a dark X, 'dark' a light one. The panel does not change. */
   mode?: 'light' | 'dark';
+  /** Theme of the panel, which renders on document.body, outside any ancestor `data-theme`; defaults to the enclosing ThemeProvider's theme */
+  'data-theme'?: Theme;
   /** Custom class name, applied to the panel (the role="dialog" element) */
   className?: string;
   /** onClose handler, for the close button and for Escape pressed inside the top dialog. Without it there is no close button and Escape does nothing. A backdrop click never closes. */
@@ -51,20 +55,12 @@ const FOCUSABLE_SELECTOR =
   'textarea:not([disabled]), select:not([disabled]), ' +
   '[tabindex]:not([tabindex="-1"])';
 
-// ModalManager aria-hides its container's other children; this one has none, so the page stays exposed, as with the legacy dialog.
-let detachedContainer: HTMLDivElement | null = null;
-const getDetachedContainer = () => {
-  if (!detachedContainer) {
-    detachedContainer = document.createElement('div');
-  }
-  return detachedContainer;
-};
-
 /**
  * ###  Status: ```Ready for dev```
  *
- * Design System: CustomDialog on MUI `Dialog`, rendered in place (no portal).
- * The focus trap and Escape are MUI's. Scroll lock comes from the DSCO hook in
+ * Design System: CustomDialog on MUI `Dialog`, in MUI's portal on
+ * `document.body`; while it is open MUI aria-hides the rest of the page. The
+ * focus trap and Escape are MUI's. Scroll lock comes from the DSCO hook in
  * `src/common/hooks`, not from MUI.
  */
 const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
@@ -77,9 +73,12 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
   role = 'dialog',
   ['aria-label']: ariaLabel,
   ['aria-labelledby']: ariaLabelledBy,
+  ['data-theme']: dataTheme,
   ...HTMLAttributes
 }) => {
-  const panelRef = useRef<HTMLDivElement>(null);
+  // MUI's portal mounts the panel one render after the dialog, so mount effects key on this, not on a ref.
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const {theme: contextTheme} = useTheme(true);
 
   useBodyScrollLock(true);
 
@@ -93,7 +92,6 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
 
   // Runs after MUI's trap has focused its container and after mount effects; focus that anything moved since stays put.
   const focusFirstControl = useCallback(() => {
-    const panel = panelRef.current;
     const active = document.activeElement;
     const untouched =
       !active ||
@@ -107,13 +105,11 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
     }
     // MUI's container has no role; the panel does, so a screen reader announces the dialog.
     panel.focus();
-  }, []);
+  }, [panel]);
 
   // With disableEnforceFocus nothing returns focus that drops to body, and MUI hears Escape only from inside.
   useEffect(() => {
-    const panel = panelRef.current;
-    const root = panel?.closest('.MuiDialog-root');
-    if (!panel || !root) return;
+    if (!panel) return;
     let focused: Element | null = null;
     const takeBack = (target: Element) => {
       if (
@@ -127,9 +123,7 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
       panel.focus();
     };
     const onFocusIn = (event: FocusEvent) => {
-      const target = event.target as Element;
-      // With disablePortal a nested dialog renders inside this panel; its own panel tracks its focus.
-      if (target.closest('.MuiDialog-root') === root) focused = target;
+      focused = event.target as Element;
     };
     const onFocusOut = (event: FocusEvent) => {
       if (event.relatedTarget) {
@@ -159,19 +153,16 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
       panel.removeEventListener('focusout', onFocusOut);
       observer.disconnect();
     };
-  }, []);
+  }, [panel]);
 
   useEffect(() => {
-    const hasDescriptionId = panelRef.current?.querySelector(
-      '#dsco-dialog-description',
-    );
-    if (!hasDescriptionId) {
+    if (panel && !panel.querySelector('#dsco-dialog-description')) {
       console.warn(
         "Warning: CustomDialog component and it's derivatives (Dialog, Modal components) should have an element with" +
           " id='dsco-dialog-description' to provide a description of dialog for screen readers.",
       );
     }
-  }, []);
+  }, [panel]);
 
   useEffect(() => {
     if (!ariaLabel && !ariaLabelledBy) {
@@ -185,9 +176,7 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
   return (
     <MuiDialog
       open
-      // Portal, scroll lock and the plain panel stay legacy; see Deferred changes in DIALOG_MIGRATION_TO_MUI.md.
-      disablePortal
-      container={getDetachedContainer}
+      // Scroll lock and the plain panel stay legacy; see Deferred changes in DIALOG_MIGRATION_TO_MUI.md.
       disableScrollLock
       onClose={onClose && handleClose}
       // Without onClose MUI would still stop Escape from reaching listeners outside the dialog.
@@ -201,13 +190,14 @@ const CustomDialog: React.FunctionComponent<CustomDialogProps> = ({
       slotProps={{
         transition: {onEntered: focusFirstControl},
         paper: {
-          ref: panelRef,
+          ref: setPanel,
           role,
           tabIndex: -1,
           'aria-label': ariaLabel,
           // An explicit undefined keeps MUI's generated id, which nothing carries, off the panel.
           'aria-labelledby': ariaLabelledBy,
           'aria-describedby': 'dsco-dialog-description',
+          'data-theme': dataTheme ?? contextTheme,
           className: classnames(moduleStyles.customDialog, className),
           ...HTMLAttributes,
         },

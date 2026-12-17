@@ -1,4 +1,4 @@
-import {RefObject, useLayoutEffect} from 'react';
+import {useLayoutEffect} from 'react';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
@@ -12,12 +12,13 @@ const FOCUSABLE_SELECTOR =
 // while its content overflows, and takes it away once the content fits.
 // Content with a control of its own needs no tab stop: tabbing to the control
 // scrolls it into view, and in a form the first field should take first focus.
-const useTabStopWhileOverflowing = (ref: RefObject<HTMLElement>) => {
-  // A layout effect, so the tab stop is set during the first commit. The dialog
-  // picks what to focus once its opening transition has entered, after that,
-  // which is what lets scrolling content take first focus.
+// Takes the element, not a ref: the dialog's portal mounts it one commit after
+// the Modal, so a ref would still be empty when the Modal's effects run.
+const useTabStopWhileOverflowing = (el: HTMLElement | null) => {
+  // A layout effect, so the tab stop is set in the commit that delivers the
+  // element. The dialog picks what to focus once its opening transition has
+  // entered, after that, which is what lets scrolling content take first focus.
   useLayoutEffect(() => {
-    const el = ref.current;
     if (!el) return;
     const sync = () => {
       // When the content fits, set tabindex="-1" instead of removing the
@@ -51,7 +52,7 @@ const useTabStopWhileOverflowing = (ref: RefObject<HTMLElement>) => {
       resizes.disconnect();
       childChanges.disconnect();
     };
-  }, [ref]);
+  }, [el]);
 };
 
 export default useTabStopWhileOverflowing;
