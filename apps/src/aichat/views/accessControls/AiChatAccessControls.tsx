@@ -197,7 +197,7 @@ const AiChatAccessControls: React.FC = () => {
         />
       )}
       <div className={style.interactionsElement}>
-        <Typography variant="h4">Class Section Settings</Typography>
+        <Typography variant="h5">Class Section Settings</Typography>
         <Typography className={style.subHeader} variant="body3" gutterBottom>
           Control access to AI features and tools for the entire class section.
         </Typography>
@@ -221,7 +221,7 @@ const AiChatAccessControls: React.FC = () => {
               className={classNames(style.rowContainer, style.withBorderTop)}
             >
               <div className={style.controlText}>
-                <Typography className={style.semiBold} variant="body2">
+                <Typography className={style.semiBold} variant="label1">
                   AI Chat Tools
                 </Typography>
                 <Typography
@@ -261,7 +261,7 @@ const AiChatAccessControls: React.FC = () => {
               <div className={style.rowContainer}>
                 <div className={style.controlText}>
                   <div className={style.labelWithTag}>
-                    <Typography className={style.semiBold} variant="body2">
+                    <Typography className={style.semiBold} variant="label1">
                       AI Tutor+ Challenges
                     </Typography>
                     <Tags tagsList={[{label: 'New', color: 'pink'}]} size="s" />
