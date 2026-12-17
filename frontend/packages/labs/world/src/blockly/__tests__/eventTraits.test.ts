@@ -90,6 +90,13 @@ describe('a dropdown of kinds for a value that wears a trait', () => {
     expect(actorOptionsWearing(undefined)).toHaveLength(3);
   });
 
+  it('offers a placeholder when no kind wears it, as Blockly needs one', () => {
+    project();
+    expect(actorOptionsWearing('Nothing#WornTrait')).toEqual([
+      ['(none yet)', ''],
+    ]);
+  });
+
   it('keeps the kind it already names, which would not load otherwise', () => {
     project();
     const field = {getValue: () => 'actors/rock'};

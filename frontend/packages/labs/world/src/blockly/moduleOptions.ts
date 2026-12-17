@@ -741,13 +741,16 @@ export function actorOptionsWearing(
   const from = field as {getValue?: () => unknown} | undefined;
   const held =
     typeof from?.getValue === 'function' ? from.getValue() : undefined;
-  return options.filter(
+  // Blockly refuses a dropdown with nothing in it, and a project may hold no
+  // kind that wears it yet.
+  const fits = options.filter(
     ([, value]) =>
       value === '' ||
       value === held ||
       !kindTraits[value] ||
       kindTraits[value].includes(trait),
   );
+  return fits.length ? fits : [['(none yet)', '']];
 }
 
 /** What each kind is called, by its ref and by its module path. */

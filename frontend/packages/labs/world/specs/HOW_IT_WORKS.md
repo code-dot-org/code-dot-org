@@ -26,7 +26,12 @@ a stock rule held by reference stays a reference.
 The Rule Editor (`rules/editor/RuleEditor`), read-only, in a dialog
 (`rules/HowItWorksDialog`) that keeps its own trail. Back steps out: a member
 to its trait, a trait to the rule. The rule's heading, which switches mode or
-rule, is not drawn, nor its code button (`RuleHeadingShown`). A section with
+rule, is not drawn, nor its code button (`RuleHeadingShown`). Nor is the
+side panel: each view says its properties where it says the rest
+(`PropertyNotes`). A rule's page lists its traits, each a link with what it
+is for, then its properties of the world; a trait's page opens with "Part of
+the ⟨rule⟩ rule", a link back, then the properties it adds to the actor, those
+only its rule sets under a heading of their own. A section with
 nothing in it is left out. A trait's purpose is prose, as the rule's is, and
 what takes it is not said. The traits it needs and the rules a rule uses are
 links: one of this rule opens here, another rule's in that rule

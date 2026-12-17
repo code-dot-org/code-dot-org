@@ -108,6 +108,7 @@ import {
   RuleTraitOpener,
 } from '../switch/RuleHeading';
 
+import {PropertyNotes} from './PropertyNotes';
 import {ReactionPage, reactionLabel} from './ReactionPage';
 import styles from './ruleEditor.module.css';
 import {RulePropertyRow} from './RulePropertyRow';
@@ -1299,53 +1300,57 @@ export const RuleEditor = (props: CustomEditorProps) => {
         </div>
       )}
       <div className={styles.body}>
-        <div
-          ref={panel}
-          className={styles.panel}
-          aria-label="Properties and traits"
-          role="region"
-        >
-          {/* The rule's own properties, then its traits', each closed until
+        {/* Read-only, each view says its properties where it says the
+            rest (`PropertyNotes`). */}
+        {!isReadOnly && (
+          <div
+            ref={panel}
+            className={styles.panel}
+            aria-label="Properties and traits"
+            role="region"
+          >
+            {/* The rule's own properties, then its traits', each closed until
               asked for as the Actor Editor's are. Opening one shows it. */}
-          <section className={actorStyles.traits} aria-label={data.name}>
-            <Accordion
-              className={sceneStyles.inspectorAccordion}
-              onClick={chooseDefinition}
-              items={[definitionItem(null, data)]}
-            />
-          </section>
-          <div className={actorStyles.traits}>
-            <Typography
-              variant="body2"
-              component="h3"
-              className={actorStyles.traitsHead}
-            >
-              Traits
-            </Typography>
-            {(data.traits ?? []).length > 0 && (
+            <section className={actorStyles.traits} aria-label={data.name}>
               <Accordion
                 className={sceneStyles.inspectorAccordion}
                 onClick={chooseDefinition}
-                items={(data.traits ?? []).map(one =>
-                  definitionItem(one.name, one),
-                )}
+                items={[definitionItem(null, data)]}
               />
-            )}
-            {!isReadOnly && (
-              <AddTrait
-                data={data}
-                fileId={fileId}
-                onAdd={name => {
-                  const next = addTrait(data, name);
-                  if (next !== data) {
-                    edit(next);
-                    setScript({kind: 'trait', id: name});
-                  }
-                }}
-              />
-            )}
+            </section>
+            <div className={actorStyles.traits}>
+              <Typography
+                variant="body2"
+                component="h3"
+                className={actorStyles.traitsHead}
+              >
+                Traits
+              </Typography>
+              {(data.traits ?? []).length > 0 && (
+                <Accordion
+                  className={sceneStyles.inspectorAccordion}
+                  onClick={chooseDefinition}
+                  items={(data.traits ?? []).map(one =>
+                    definitionItem(one.name, one),
+                  )}
+                />
+              )}
+              {!isReadOnly && (
+                <AddTrait
+                  data={data}
+                  fileId={fileId}
+                  onAdd={name => {
+                    const next = addTrait(data, name);
+                    if (next !== data) {
+                      edit(next);
+                      setScript({kind: 'trait', id: name});
+                    }
+                  }}
+                />
+              )}
+            </div>
           </div>
-        </div>
+        )}
         <div className={styles.main}>
           {trait ? (
             <div className={styles.view}>
@@ -1358,6 +1363,20 @@ export const RuleEditor = (props: CustomEditorProps) => {
               >
                 Trait: {trait.name}
               </Typography>
+              {isReadOnly && (
+                <Typography variant="body2" component="p">
+                  Part of the{' '}
+                  <Button
+                    variant="text"
+                    size="small"
+                    className={styles.useLink}
+                    onClick={() => setScript(null)}
+                  >
+                    {data.name}
+                  </Button>{' '}
+                  rule.
+                </Typography>
+              )}
               {!isReadOnly && (
                 <TraitActions
                   key={trait.name}
@@ -1387,6 +1406,14 @@ export const RuleEditor = (props: CustomEditorProps) => {
                   edit(setTraitDescription(data, trait.name, text))
                 }
               />
+              {isReadOnly && (
+                <PropertyNotes
+                  title={`Properties added to ${
+                    trait.subject === 'camera' ? 'the camera' : 'the actor'
+                  }`}
+                  properties={trait.properties ?? []}
+                />
+              )}
               {!isReadOnly && (
                 <SimpleDropdown
                   name={`${fileId}-trait-subject`}
@@ -1480,16 +1507,18 @@ export const RuleEditor = (props: CustomEditorProps) => {
               >
                 Rule: {data.name}
               </Typography>
-              <TextField
-                name={`${fileId}-ability`}
-                label="What using it gives"
-                size="s"
-                readOnly={isReadOnly}
-                value={data.ability}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  edit(setAbility(data, event.target.value))
-                }
-              />
+              {!isReadOnly && (
+                <TextField
+                  name={`${fileId}-ability`}
+                  label="What using it gives"
+                  size="s"
+                  readOnly={isReadOnly}
+                  value={data.ability}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    edit(setAbility(data, event.target.value))
+                  }
+                />
+              )}
               <Prose
                 id={`${fileId}-description`}
                 label="What it is for"
@@ -1497,6 +1526,40 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 isReadOnly={isReadOnly}
                 onValue={text => edit(setDescription(data, text))}
               />
+              {isReadOnly && (data.traits ?? []).length > 0 && (
+                <section aria-label="Traits">
+                  <Typography variant="h5" component="h3">
+                    Traits
+                  </Typography>
+                  <ul className={styles.list}>
+                    {(data.traits ?? []).map(one => (
+                      <li key={one.name} className={styles.item}>
+                        <Button
+                          variant="text"
+                          size="small"
+                          className={styles.useLink}
+                          onClick={() =>
+                            setScript({kind: 'trait', id: one.name})
+                          }
+                        >
+                          {one.name}
+                        </Button>
+                        {one.description && (
+                          <Typography variant="body3" component="span">
+                            {one.description}
+                          </Typography>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {isReadOnly && (
+                <PropertyNotes
+                  title="Properties of the world"
+                  properties={data.properties ?? []}
+                />
+              )}
               <Uses
                 title="Rules it uses"
                 uses={data.uses ?? []}

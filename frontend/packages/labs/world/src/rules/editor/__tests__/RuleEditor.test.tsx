@@ -58,13 +58,13 @@ beforeEach(() => {
   replaceSources.mockClear();
 });
 
-const open = (contents = GRAVITY.contents) =>
+const open = (contents = GRAVITY.contents, isReadOnly = false) =>
   render(
     <RuleFileEditor
       fileId={GRAVITY.id}
       initialContents={contents}
       language="rule"
-      isReadOnly={false}
+      isReadOnly={isReadOnly}
       onChange={onChange}
     />,
   );
@@ -82,6 +82,33 @@ describe('the Rule Editor', () => {
     expect(within(panel).getByText('Affected by Gravity')).toBeInTheDocument();
     expect(within(panel).getByText('Acts as Ground')).toBeInTheDocument();
     expect(screen.queryByTestId('blocks')).toBeNull();
+  });
+
+  it('read-only, says its properties and links its traits in place of the panel', () => {
+    open(GRAVITY.contents, true);
+    expect(
+      screen.queryByRole('region', {name: 'Properties and traits'}),
+    ).toBeNull();
+    const world = screen.getByRole('region', {name: 'Properties of the world'});
+    expect(
+      within(world).getByText(/^Amount of gravity, a number, starts at/),
+    ).toBeInTheDocument();
+    const traits = screen.getByRole('region', {name: 'Traits'});
+    fireEvent.click(
+      within(traits).getByRole('button', {name: 'Affected by Gravity'}),
+    );
+
+    expect(
+      screen.getByRole('heading', {name: 'Trait: Affected by Gravity'}),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', {name: 'Properties added to the actor'}),
+    ).toBeInTheDocument();
+    const partOf = screen.getByText(/^Part of the/);
+    fireEvent.click(within(partOf).getByRole('button', {name: 'Gravity'}));
+    expect(
+      screen.getByRole('heading', {name: 'Rule: Gravity'}),
+    ).toBeInTheDocument();
   });
 
   it('writes a default as data, the reference becoming the learner’s', () => {
