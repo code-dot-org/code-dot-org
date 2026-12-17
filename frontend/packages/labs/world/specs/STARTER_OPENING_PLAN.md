@@ -99,7 +99,7 @@ Draft tags, for correction. T top down, S side scroller, G turn-based.
 | Hunts when near                                                                                                                                                                                                                     | T S   |
 | Walks back and forth, Turns round at walls                                                                                                                                                                                          | T S   |
 | Shoots, Is knocked back when hurt                                                                                                                                                                                                   | T S   |
-| Is a wall or a floor                                                                                                                                                                                                                | S     |
+| Is a floor                                                                                                                                                                                                                          | S     |
 | Everything else (collecting, the bag, levers, plates, switched walls, teleport pads, health, hurting, leaving behind, disappearing, saying, the camera's, the HUD's, the endings, button prompts, Stays inside the scene, Is solid) | T S G |
 
 ## As built

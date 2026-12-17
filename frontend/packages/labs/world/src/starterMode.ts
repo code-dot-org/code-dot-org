@@ -477,8 +477,9 @@ export const STARTER_VERBS: readonly StarterVerbSpec[] = [
   },
   {
     id: 'holds-things-up',
-    sentence: 'Is a wall or a floor',
-    about: 'Nothing goes through it, and things can stand on it.',
+    sentence: 'Is a floor',
+    about:
+      'Things land on it. You can jump up through it from below, unless it is also solid.',
     demo: 'solid',
   },
   {

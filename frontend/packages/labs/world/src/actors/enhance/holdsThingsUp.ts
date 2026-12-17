@@ -1,24 +1,12 @@
-// "Holds things up" — the floor, and everything that acts like one.
+// "Holds things up" — the floor: what falls lands on it.
 //
-// The other half of `enhance/falls`, and useless without it in both
-// directions: an actor that falls with nothing underneath drops out of the
-// world, and a floor in a game where nothing falls is a picture. The two rows
-// are the two sides of one sentence, which is why they were added together.
+// The other half of `enhance/falls`: an actor that falls with nothing
+// underneath drops out of the world.
 //
-// TWO TRAITS, out of two rules, and they are genuinely different claims. `Acts
-// as Ground` is what gravity's landing step looks for — it is what makes a
-// thing something to come to REST on, and what "is on the ground?" reads.
-// `Solid` is what stops a body passing through another, which is a fact about
-// collision rather than about falling. A ledge wants both; a wall wants only
-// the second, and a cloud platform you can jump up through wants only the
-// first. The Ground the library ships elects exactly this pair
-// (`actors/stock/ground`).
-//
-// Gravity brings Solid Bodies along on its own, so the second import is a
-// no-op in every project that has the first. It is named anyway, because this
-// row elects a trait out of each and a reader asking where `Solid` came from
-// should find the answer in the list rather than in another rule's
-// requirements.
+// ONE TRAIT. `Acts as Ground` stops only what comes down onto it from above,
+// so on its own this is a platform you jump up through and land on. A floor
+// that also stops you from below or the side is Solid as well, which is
+// "Is solid" (`enhance/isSolid`); the Ground the library ships wears both.
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
@@ -27,22 +15,21 @@ import type {Enhancement, EnhanceTarget} from './enhancements';
 import {electTraits, wears} from './patch';
 
 const GROUND = 'Gravity#ActsAsGroundTrait';
-const SOLID = 'Solid#SolidTrait';
-const TRAITS = [GROUND, SOLID];
+const TRAITS = [GROUND];
 
 export const holdsThingsUpEnhancement: Enhancement = {
   id: 'holds-things-up',
   subject: 'actor',
   name: 'Holds things up',
   description:
-    'Makes this actor something others can stand on — a floor, a ledge, a platform. Anything that falls comes to rest on it instead of dropping past, and nothing walks through it. A platform that should also move takes “Walks a beat” as well.',
-  brings: ['Acts as Ground', 'Solid'],
+    'Makes this actor something others can stand on — a floor, a ledge, a platform. Anything that falls comes to rest on it instead of dropping past. On its own it can be jumped up through from below; add “Is solid” as well to stop that.',
+  brings: ['Acts as Ground'],
   applied(source: MultiFileSource, target: EnhanceTarget) {
     const actor = actorAt(source, target);
     return TRAITS.every(trait => wears(actor, trait));
   },
   apply(source: MultiFileSource, target: EnhanceTarget) {
-    const current = importRules(source, ['Gravity', 'Solid Bodies']);
+    const current = importRules(source, ['Gravity']);
     return editActor(current, target, data => electTraits(data, TRAITS));
   },
 };

@@ -177,9 +177,23 @@ const isRestingOn = rule.block({
               ),
               n(0),
             ),
+            // Measured from where the ground was then, not where it is: a
+            // rising floor would otherwise leave its rider below its surface
+            // and let it fall through, unless something solid pushed it out.
             atMost(
               times(
-                minus(positionBefore.y(faller.get()), restY.get()),
+                minus(
+                  minus(positionBefore.y(faller.get()), restY.get()),
+                  // A ground that cannot move has not.
+                  pick(
+                    hasTrait(ground.get(), CanMove),
+                    minus(
+                      positionBefore.y(ground.get()),
+                      position.y(ground.get()),
+                    ),
+                    n(0),
+                  ),
+                ),
                 sign.get(),
               ),
               n(0),

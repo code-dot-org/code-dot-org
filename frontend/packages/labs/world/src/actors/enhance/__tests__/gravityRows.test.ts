@@ -88,16 +88,13 @@ describe('falling', () => {
 });
 
 describe('holding things up', () => {
-  it('elects both traits, which are two different claims', () => {
-    // `Acts as Ground` is what gravity's landing step looks for; `Solid` is
-    // what stops a body passing through one. A ledge wants both.
+  it('elects Acts as Ground alone, so it can be jumped up through', () => {
     const after = holdsThingsUpEnhancement.apply(withActors('label'), LABEL);
     const actor = at(after, 'actors/label.actor')!;
 
     expect(actor).toContain('Gravity#ActsAsGroundTrait');
-    expect(actor).toContain('Solid#SolidTrait');
+    expect(actor).not.toContain('Solid#SolidTrait');
     expect(at(after, 'rules/gravity.rule')).toBeTruthy();
-    expect(at(after, 'rules/solid.rule')).toBeTruthy();
   });
 
   it('does not make the floor fall', () => {

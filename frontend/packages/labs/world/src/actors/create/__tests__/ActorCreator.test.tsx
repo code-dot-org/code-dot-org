@@ -234,11 +234,11 @@ describe('the abilities step', () => {
     show({starter: {kind: 'turn-based'}});
     press('Blank');
     expect(
-      screen.queryByRole('button', {name: 'Add: Is a wall or a floor'}),
+      screen.queryByRole('button', {name: 'Add: Is a floor'}),
     ).toBeNull();
     press('More abilities');
     expect(
-      screen.getByRole('button', {name: 'Add: Is a wall or a floor'}),
+      screen.getByRole('button', {name: 'Add: Is a floor'}),
     ).toBeTruthy();
   });
 

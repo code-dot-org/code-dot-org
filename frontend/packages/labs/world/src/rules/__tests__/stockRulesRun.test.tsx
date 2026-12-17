@@ -2471,6 +2471,52 @@ describe('Carrying', () => {
   const spot = (actor: unknown) =>
     (actor as {get(p: unknown): Vector}).get(PositionProperty);
 
+  it('keeps a rider on a rising platform that is ground but not solid', () => {
+    // Ground alone can be jumped up through; a rider standing on it as it
+    // rises must still land on it each frame, not drop out the bottom.
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([
+        rule('rules/motion'),
+        rule('rules/collisions'),
+        rule('rules/solid'),
+        rule('rules/gravity'),
+        rule('rules/carry'),
+      ])
+      .instantiate();
+    const platform = new ActorBuilder({id: 'platform', name: 'platform'})
+      .useTraits([
+        of('rules/motion', 'CanMoveTrait'),
+        of('rules/collisions', 'CanCollideTrait'),
+        of('rules/gravity', 'ActsAsGroundTrait'),
+        of('rules/carry', 'CarriesTrait'),
+      ])
+      .set(PositionProperty, at(160, 300))
+      .instantiate('platform');
+    const rider = new ActorBuilder({id: 'rider', name: 'rider'})
+      .useTraits([
+        of('rules/motion', 'CanMoveTrait'),
+        of('rules/collisions', 'CanCollideTrait'),
+        of('rules/gravity', 'AffectedByGravityTrait'),
+        of('rules/carry', 'RidesTrait'),
+      ])
+      .set(PositionProperty, at(160, 268))
+      .instantiate('rider');
+    world.addActor(platform);
+    world.addActor(rider);
+    const lifted = platform as unknown as {
+      set(p: unknown, v: Vector): void;
+    };
+
+    for (let frame = 0; frame < 90; frame++) {
+      lifted.set(of('rules/motion', 'VelocityProperty'), at(0, -2));
+      world.tick(1 / 60);
+    }
+
+    expect(spot(platform).y).toBeLessThan(200);
+    expect(spot(rider).y).toBeLessThan(spot(platform).y);
+    expect(spot(rider).y).toBeGreaterThan(spot(platform).y - 40);
+  });
+
   it('takes the rider with the platform', () => {
     const {world, platform, rider} = lift(true);
 

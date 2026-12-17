@@ -157,7 +157,7 @@ From the enhancement shelf (`actors/enhance/enhancements.ts`), by group.
 | Moves with the arrow keys | `topDownControlsEnhancement`    |
 | Walks and jumps           | `platformerControlsEnhancement` |
 | Falls                     | `fallsEnhancement`              |
-| Is a wall or a floor      | `holdsThingsUpEnhancement`      |
+| Is a floor                | `holdsThingsUpEnhancement`      |
 | Is solid                  | `isSolidEnhancement`            |
 | Collects things           | `collectsEnhancement`           |
 | Walks back and forth      | `patrolsEnhancement`            |
@@ -385,12 +385,13 @@ answered by the game's card, below, and 5 by a verb. The rest are OPEN.
    (`can-be-collected`), and the Gem starts without it.
 6. **A wall was solid and not ground.** A Hero given Walks and jumps fell
    to the wall, stood on it and could not jump: a jump is from ground, and
-   the Wall elected Solid alone. BUILT: the Wall holds the card's verb,
-   which elects both, and the verb reads "Is a wall or a floor" for a room
-   seen from the side. From above, and on a grid, the Wall is "Is solid"
-   alone, offered in every kind of game. Solid and not ground is meant, in
-   the full lab: a surface nothing may jump from. So is ground and not
-   solid: a platform jumped through from below.
+   the Wall elected Solid alone. BUILT: seen from the side, the Wall holds
+   two verbs, "Is solid" and "Is a floor", which elect one trait each. "Is a
+   floor" alone is a platform jumped up through from below; "Is solid" alone
+   is a surface nothing may jump from. From above, and on a grid, the Wall is
+   "Is solid" alone, offered in every kind of game. A floor's landing is
+   measured from where it was the frame before, so a rider on one that rises
+   lands on it each frame though nothing solid pushes it out.
 
 1, 2 and 3 were one missing idea: the GAME has things to say and the mode
 had only actors' cards.

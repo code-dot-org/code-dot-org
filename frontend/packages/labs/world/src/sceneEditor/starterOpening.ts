@@ -98,7 +98,7 @@ const OPENINGS: Readonly<Record<GameKind, Opening>> = {
         'rides',
         'walks-on-surfaces',
       ],
-      wall: ['holds-things-up'],
+      wall: ['is-solid', 'holds-things-up'],
       game: ['game-gravity'],
     },
   },

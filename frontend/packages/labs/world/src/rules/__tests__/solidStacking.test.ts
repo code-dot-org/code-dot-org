@@ -14,8 +14,10 @@ const WALL = {kind: 'actor' as const, path: 'actors/wall', name: 'Wall'};
 
 describe('blocks that fall and hold things up', () => {
   it('stack in a column on the floor, not spread sideways', async () => {
-    let source = withStarterVerb(COLLECTOR_SOURCE, WALL, 'holds-things-up');
+    let source = withStarterVerb(COLLECTOR_SOURCE, WALL, 'is-solid');
+    source = withStarterVerb(source, WALL, 'holds-things-up');
     source = withStarterVerb(source, GEM, 'falls');
+    source = withStarterVerb(source, GEM, 'is-solid');
     source = withStarterVerb(source, GEM, 'holds-things-up');
     const files = projectFiles(source);
     const scene = JSON.parse(files['scenes/main.scene']);
