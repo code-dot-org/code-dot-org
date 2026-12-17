@@ -65,8 +65,6 @@ export interface QuizAttemptDisplayProps {
 export interface QuizAttemptLayoutProps
   extends QuizAttemptDisplayProps,
     UseQuizAttemptState {
-  // Attempt tracking only applies inside a unit.
-  isStandalone: boolean;
   hasNextLevel: boolean;
   onNextLevel: () => void;
   // Not called when the attempt begins automatically.
@@ -97,7 +95,6 @@ export const QuizAttemptLayout: React.FunctionComponent<
   beginAttempt,
   finishAttempt,
   submitQuestionResponse,
-  isStandalone,
   hasNextLevel,
   onNextLevel,
   onAttemptBegun,
@@ -174,8 +171,7 @@ export const QuizAttemptLayout: React.FunctionComponent<
 
   useEffect(() => cancelAnswerAutosaves, [cancelAnswerAutosaves]);
 
-  const isAttemptInProgress =
-    !isLoading && !isStandalone && !!attempt && !attempt.submittedAt;
+  const isAttemptInProgress = !isLoading && !!attempt && !attempt.submittedAt;
   const isIntroOpen =
     toBool(showIntroScreen) &&
     (!attempt || (!!attempt.submittedAt && isRetakeIntroOpen));
@@ -186,9 +182,7 @@ export const QuizAttemptLayout: React.FunctionComponent<
   const hasNoAttemptYet = attempt === null;
   const hasTitleCard = currentPageNumber === 1 && !showIntroScreen;
   const canShowBackToTop =
-    !isLoading &&
-    !isStandalone &&
-    (isReadOnly || (!!attempt?.submittedAt && !isIntroOpen));
+    !isLoading && (isReadOnly || (!!attempt?.submittedAt && !isIntroOpen));
   const isReadOnlyUnsubmitted = isReadOnly && !attempt?.submittedAt;
 
   // Covers both the very first intro screen and Retake reopening it - either
@@ -251,25 +245,12 @@ export const QuizAttemptLayout: React.FunctionComponent<
   // Never for a teacher viewing a student, which would start the teacher's
   // own attempt, nor while read-only, which the server refuses.
   useEffect(() => {
-    if (
-      !isLoading &&
-      !isStandalone &&
-      !isReadOnly &&
-      hasNoAttemptYet &&
-      !showIntroScreen
-    ) {
+    if (!isLoading && !isReadOnly && hasNoAttemptYet && !showIntroScreen) {
       beginAttempt().catch(() => {
         // Already recorded as a user-facing error in useQuizAttempt.
       });
     }
-  }, [
-    isLoading,
-    isStandalone,
-    isReadOnly,
-    hasNoAttemptYet,
-    showIntroScreen,
-    beginAttempt,
-  ]);
+  }, [isLoading, isReadOnly, hasNoAttemptYet, showIntroScreen, beginAttempt]);
 
   // Chains onto this question's own pending write, if any, so writes for
   // the same question reach the server in the order they were made.
@@ -600,12 +581,6 @@ export const QuizAttemptLayout: React.FunctionComponent<
         )}
         {isLoading ? (
           <Typography variant="body2">Loading…</Typography>
-        ) : isStandalone ? (
-          // Reachable via /levels/:id, which levelbuilder uses to preview
-          // a level outside any unit.
-          <Typography variant="body2">
-            Quiz attempts are not allowed on a standalone level.
-          </Typography>
         ) : isReadOnly && !attempt?.submittedAt ? (
           <div className={styles.questions}>
             {/* With no attempt (null), every question shows unanswered. */}
@@ -796,11 +771,24 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     dispatch(navigateToNextLevelOrFinish());
   };
 
+  if (!unitId) {
+    // Reachable via /levels/:id, which levelbuilder uses to preview
+    // a level outside any unit.
+    return (
+      <div className={styles.attemptWorkspace}>
+        <div className={styles.attemptBody}>
+          <Typography variant="body2">
+            Quiz attempts are not allowed on a standalone level.
+          </Typography>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <QuizAttemptLayout
       {...displayProps}
       {...attemptState}
-      isStandalone={!unitId}
       hasNextLevel={hasNextLevel}
       onNextLevel={handleNextLevel}
       onAttemptBegun={handleAttemptBegun}
