@@ -40,7 +40,7 @@ export default function RecommendedCoursesBanner({
             imageSrc={course.image || undefined}
             duration={course.duration}
             gradesArray={course.grade_levels.split(',')}
-            subjects={course.school_subject?.split(',')}
+            subjects={course.school_subject?.split(',').filter(Boolean)}
             topics={course.cs_topic?.split(',')}
             aiChatToolsDependency={course.ai_chat_tools_dependency}
             isTranslated={course.is_translated}

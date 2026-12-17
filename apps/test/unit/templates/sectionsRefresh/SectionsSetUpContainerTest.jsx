@@ -16,7 +16,9 @@ import {
 import currentUser, {
   setInitialData,
 } from '@cdo/apps/templates/currentUserRedux';
-import SectionsSetUpContainer from '@cdo/apps/templates/sectionsRefresh/SectionsSetUpContainer';
+import SectionsSetUpContainer, {
+  courseSelectionProperties,
+} from '@cdo/apps/templates/sectionsRefresh/SectionsSetUpContainer';
 import * as windowUtils from '@cdo/apps/utils';
 import i18n from '@cdo/locale';
 
@@ -249,7 +251,12 @@ describe('SectionsSetUpContainer', () => {
     await waitFor(() =>
       expect(sendEventSpy).toHaveBeenCalledWith(
         EVENTS.SECTION_SETUP_COMPLETED,
-        expect.objectContaining({sectionId: 123})
+        expect.objectContaining({
+          sectionId: 123,
+          courseName: null,
+          isRecommendedCourse: false,
+          courseSelectionSource: null,
+        })
       )
     );
   });
@@ -376,6 +383,56 @@ describe('SectionsSetUpContainer', () => {
         expect(screen.getByRole('checkbox', {name: '5'})).toBeChecked();
         expect(screen.getByRole('checkbox', {name: '11'})).not.toBeChecked();
         expect(screen.getByRole('checkbox', {name: '12'})).not.toBeChecked();
+      });
+    });
+  });
+
+  describe('courseSelectionProperties', () => {
+    const RECOMMENDED = [
+      {key: 'ai-discoveries', course_offering_id: 73},
+      {key: 'ai-foundations-year1', course_offering_id: 74},
+    ];
+
+    it('is all empty when no course is assigned', () => {
+      expect(courseSelectionProperties(null, RECOMMENDED)).toEqual({
+        courseName: null,
+        isRecommendedCourse: false,
+        courseSelectionSource: null,
+      });
+    });
+
+    it('marks a recommended course and how it was picked', () => {
+      expect(
+        courseSelectionProperties(
+          {source: 'quick_assign_table', courseKey: 'ai-foundations-year1'},
+          RECOMMENDED
+        )
+      ).toEqual({
+        courseName: 'ai-foundations-year1',
+        isRecommendedCourse: true,
+        courseSelectionSource: 'quick_assign_table',
+      });
+    });
+
+    it('marks a course that was not recommended', () => {
+      expect(
+        courseSelectionProperties(
+          {source: 'quick_assign_table', courseKey: 'csa'},
+          RECOMMENDED
+        )
+      ).toEqual(expect.objectContaining({isRecommendedCourse: false}));
+    });
+
+    it('marks no course recommended when the banner was not shown', () => {
+      expect(
+        courseSelectionProperties(
+          {source: 'quick_assign_table', courseKey: 'ai-discoveries'},
+          null
+        )
+      ).toEqual({
+        courseName: 'ai-discoveries',
+        isRecommendedCourse: false,
+        courseSelectionSource: 'quick_assign_table',
       });
     });
   });

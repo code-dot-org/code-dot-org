@@ -1,6 +1,8 @@
 import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React from 'react';
 
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
+import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import VersionUnitDropdowns from '@cdo/apps/templates/sectionsRefresh/VersionUnitDropdowns';
 import AssignmentVersionSelector from '@cdo/apps/templates/teacherDashboard/AssignmentVersionSelector';
 
@@ -115,5 +117,56 @@ describe('VersionUnitDropdowns', () => {
       'Visible unit',
       '',
     ]);
+  });
+
+  describe('unit change event', () => {
+    let sendEventSpy;
+
+    beforeEach(() => {
+      sendEventSpy = jest
+        .spyOn(analyticsReporter, 'sendEvent')
+        .mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      sendEventSpy.mockRestore();
+    });
+
+    const changeUnit = (wrapper, value) =>
+      wrapper.find('select').at(1).simulate('change', {target: {value}});
+
+    it('sends the course, unit path and page on Section Setup', () => {
+      changeUnit(setUpMount({isNewSection: true}), 5080);
+      expect(sendEventSpy).toHaveBeenCalledWith(
+        EVENTS.COURSE_UNIT_CHANGED_IN_DROPDOWN,
+        {
+          course_name: 'csd',
+          unit_path: '/courses/csd-2022/units/1',
+          page: 'section_setup',
+        }
+      );
+    });
+
+    it('sends section_settings when editing a section', () => {
+      changeUnit(setUpMount({isNewSection: false}), 5080);
+      expect(sendEventSpy).toHaveBeenCalledWith(
+        EVENTS.COURSE_UNIT_CHANGED_IN_DROPDOWN,
+        expect.objectContaining({page: 'section_settings'})
+      );
+    });
+
+    it('sends a null unit path for the blank option', () => {
+      changeUnit(setUpMount({isNewSection: true}), '__noAssignment__');
+      expect(sendEventSpy).toHaveBeenCalledWith(
+        EVENTS.COURSE_UNIT_CHANGED_IN_DROPDOWN,
+        expect.objectContaining({unit_path: null})
+      );
+    });
+
+    it('sends nothing when the version changes', () => {
+      const wrapper = setUpMount({isNewSection: true});
+      wrapper.find(AssignmentVersionSelector).prop('onChangeVersion')(736);
+      expect(sendEventSpy).not.toHaveBeenCalled();
+    });
   });
 });
