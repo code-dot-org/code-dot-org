@@ -282,8 +282,8 @@ module AWS
         FunctionAssociations: !edge_auth && normalize_accept_language ? [function_associations[:accept_language]] : [],
         LambdaFunctionAssociations: [
           (if edge_auth
-             name = normalize_accept_language ? 'language' : 'default'
-             {EventType: 'viewer-request', LambdaFunctionARN: "{{resolve:ssm:/studio/edge-auth/#{name}-version}}"}
+             version = normalize_accept_language ? 'EdgeLanguageVersion' : 'EdgeViewerVersion'
+             {EventType: 'viewer-request', LambdaFunctionARN: {Ref: version}}
            end),
           (function_associations[:marketing_router] if behavior_config[:include_marketing_router_lambda])
         ].compact,
