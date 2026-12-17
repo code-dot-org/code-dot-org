@@ -1512,6 +1512,7 @@ class LevelTest < ActiveSupport::TestCase
     level = create(:pythonlab, project_template_level_name: template.name)
     assert_equal template, level.project_template_level
 
+    assert_equal true, level.channel_backed?
     assert_equal true, level.uses_projects?
     assert_equal true, level.summarize_for_lab2_properties(nil)[:usesProjects]
   end

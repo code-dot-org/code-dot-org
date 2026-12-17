@@ -483,7 +483,7 @@ class Level < ApplicationRecord
     return false if try(:is_project_level)
     free_response_upload = is_a?(FreeResponse) && allow_user_uploads
     dance_party_free_play = is_a?(Dancelab) && (try(:free_play?) || try(:uses_lab2?))
-    project_template_level || free_response_upload || game.channel_backed? || dance_party_free_play
+    project_template_level.present? || free_response_upload || game.channel_backed? || dance_party_free_play
   end
 
   # Whether a Lab2 client loads and saves a project for this level. A level
@@ -491,9 +491,7 @@ class Level < ApplicationRecord
   def uses_projects?
     return true if try(:is_project_level)
     return false if predict_level? && properties.dig('predict_settings', 'codeEditableAfterSubmit').blank?
-    # channel_backed? can return the project template level itself, and this
-    # value is sent to the client.
-    channel_backed?.present?
+    channel_backed?
   end
 
   def key
