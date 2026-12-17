@@ -1,5 +1,6 @@
 <GamelabJr>
   <config><![CDATA[{
+  "published": true,
   "game_id": 64,
   "created_at": "2026-12-04T20:16:23.000Z",
   "level_num": "custom",
@@ -10,7 +11,6 @@
     "skin": "gamelab",
     "show_debug_watch": "true",
     "block_pools": [
-      "GamelabJr",
       "AIDSC2Blocks"
     ],
     "helper_libraries": [
@@ -134,7 +134,7 @@
       "contents": [
         {
           "kind": "category",
-          "name": "Sprites ",
+          "name": "Sprites",
           "contents": [
             {
               "kind": "block",
@@ -323,23 +323,6 @@
             },
             {
               "kind": "block",
-              "type": "AIDSC2Blocks_setPersona",
-              "id": "*?d1qK[ZU:B6aMgr9wy$",
-              "inputs": {
-                "PERSONA": {
-                  "shadow": {
-                    "type": "text",
-                    "id": "i.*I#8MhTC^%$]#us%E#",
-                    "fields": {
-                      "TEXT": ""
-                    }
-                  }
-                }
-              },
-              "enabled": true
-            },
-            {
-              "kind": "block",
               "type": "AIDSC2Blocks_addContext",
               "id": "ANEhNYG;]7@8PF^^h$%.",
               "fields": {
@@ -350,6 +333,23 @@
                   "shadow": {
                     "type": "text",
                     "id": "~`;#p9^{yJfU.bU}Y]CS",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_setPersona",
+              "id": "*?d1qK[ZU:B6aMgr9wy$",
+              "inputs": {
+                "PERSONA": {
+                  "shadow": {
+                    "type": "text",
+                    "id": "i.*I#8MhTC^%$]#us%E#",
                     "fields": {
                       "TEXT": ""
                     }
@@ -537,10 +537,12 @@
       ],
       "kind": "categoryToolbox"
     },
-    "preload_asset_list": null
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-12-04T20:16:23.291+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-who-am-ai-imagegen\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-who-am-ai-imagegen\"},{\"changed_at\":\"2026-12-04 20:26:47 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 20:32:53 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 20:35:36 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 20:44:24 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 17:06:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 19:38:40 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:39:24 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:40:15 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:40:27 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-12-04T20:16:23.291+00:00\",\"changed\":[\"cloned from \\\"prototype-ai-in-your-program-who-am-ai-imagegen\\\"\"],\"cloned_from\":\"prototype-ai-in-your-program-who-am-ai-imagegen\"},{\"changed_at\":\"2026-12-04 20:26:47 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 20:32:53 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 20:35:36 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 20:44:24 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 17:06:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 19:38:40 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:39:24 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:40:15 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:40:27 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:05:49 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:05:55 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:31:56 +0000\",\"changed\":[\"block_pools\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:39:35 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

@@ -2,7 +2,7 @@ import Checkbox from '@code-dot-org/component-library/checkbox';
 import {Typography} from '@mui/material';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useState, useEffect, useCallback, useMemo} from 'react';
 
 import AssigningAvailableAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningAvailableAiChatToolsAlert';
 import AssigningEssentialAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningEssentialAiChatToolsAlert';
@@ -24,6 +24,7 @@ import i18n from '@cdo/locale';
 
 import CurriculumQuickAssignTopRow from './CurriculumQuickAssignTopRow';
 import QuickAssignTable from './QuickAssignTable';
+import {updateSectionCourse} from './QuickAssignTableHelpers';
 import QuickAssignTableHocPl from './QuickAssignTableHocPl';
 import RecommendedCoursesBanner from './RecommendedCoursesBanner';
 import VersionUnitDropdowns from './VersionUnitDropdowns';
@@ -243,6 +244,37 @@ export default function CurriculumQuickAssign({
     [filteredCourseOfferings]
   );
 
+  const findCourseOffering = useCallback(
+    courseOfferingId =>
+      filteredCourseOfferings &&
+      Object.keys(filteredCourseOfferings)
+        .flatMap(audience => getCoursesForAudience(audience))
+        .find(course => course.id === courseOfferingId),
+    [filteredCourseOfferings, getCoursesForAudience]
+  );
+
+  // A recommended card's Assign selects a quick-assign offering, so show only those that are assignable
+  const assignableRecommendedCourses = useMemo(
+    () =>
+      recommendedCourses?.filter(course =>
+        findCourseOffering(course.course_offering_id)
+      ) || [],
+    [recommendedCourses, findCourseOffering]
+  );
+
+  const toggleRecommendedCourse = course => {
+    const offering = findCourseOffering(course.course_offering_id);
+    if (sectionCourse?.courseOfferingId === offering.id) {
+      updateCourse({});
+      setSelectedCourseOffering(null);
+    } else {
+      setDecideLater(false);
+      setSelectedCourseOffering(offering);
+      updateSectionCourse(updateCourse, offering);
+    }
+    setIsEditInProgress(true);
+  };
+
   const selectedSectionFromAudience = useCallback(
     audience => {
       return _.find(
@@ -384,12 +416,15 @@ export default function CurriculumQuickAssign({
             <Typography variant="h3" gutterBottom>
               {i18n.assignCurriculum()}
             </Typography>
-            {showCourseRecommendations && recommendedCourses?.length > 0 && (
-              <RecommendedCoursesBanner
-                recommendedCourses={recommendedCourses}
-                isEnglish={locale.startsWith('en')}
-              />
-            )}
+            {showCourseRecommendations &&
+              assignableRecommendedCourses.length > 0 && (
+                <RecommendedCoursesBanner
+                  recommendedCourses={assignableRecommendedCourses}
+                  isEnglish={locale.startsWith('en')}
+                  assignedCourseOfferingId={sectionCourse?.courseOfferingId}
+                  onAssignClick={toggleRecommendedCourse}
+                />
+              )}
             <Typography variant="body2" gutterBottom>
               {i18n.useDropdownMessage()}
             </Typography>

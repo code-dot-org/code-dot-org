@@ -133,6 +133,17 @@ $container-width: 309px;
   button {
     width: 100%;
   }
+
+  // Nested so it outranks MUI's contained-primary class; stays green on hover.
+  .assignedButton,
+  .assignedButton:hover {
+    background-color: var(--background-success-primary);
+  }
+
+  // Outranks .curriculumInfoContainer i, which colors the grade and duration icons.
+  .assignedButton i {
+    color: inherit;
+  }
 }
 
 .centerExpandedCard {

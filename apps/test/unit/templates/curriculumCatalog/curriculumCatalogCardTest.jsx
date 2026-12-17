@@ -402,5 +402,33 @@ describe('CurriculumCatalogCard', () => {
         expect(screen.queryByText(section.name)).toBeNull()
       );
     });
+
+    it('shows Assigned when assigned, and clicking it calls onRecommendedAssignClick', () => {
+      const onRecommendedAssignClick = jest.fn();
+      renderCurriculumCard({
+        ...recommendedProps(),
+        isRecommendedCardAssigned: true,
+        onRecommendedAssignClick,
+      });
+
+      const button = screen.getByRole('button', {
+        name: `Assigned: ${defaultProps.courseDisplayName}`,
+      });
+      expect(button).toHaveTextContent(/^Assigned$/);
+      fireEvent.click(button);
+
+      expect(onRecommendedAssignClick).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('ignores isRecommendedCardAssigned on a catalog card', () => {
+    renderCurriculumCard({...defaultProps, isRecommendedCardAssigned: true});
+
+    expect(screen.queryByText('Assigned')).toBeNull();
+    screen.getByRole('button', {
+      name: new RegExp(
+        `Assign ${defaultProps.courseDisplayName} to your classroom`
+      ),
+    });
   });
 });
