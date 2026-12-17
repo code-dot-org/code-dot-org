@@ -177,27 +177,29 @@ const MemberList = ({
   onEdit: (member: ActorMember) => void;
   onDelete: (member: ActorMember) => void;
   onNew: () => void;
-}) => (
-  <MemberGroup
-    heading={kind === 'event' ? 'Events' : 'Blocks'}
-    headingId={headingIdOf(modulePath, owner, kind)}
-    empty={
-      kind === 'event'
-        ? `No events yet. An event is something that happens to ${whose(owner)}, which any file can hear and handle.`
-        : `No blocks yet. A block is something ${whose(owner)} does, written once and used anywhere.`
-    }
-    add={kind === 'event' ? 'New event' : 'New block'}
-    members={members}
-    subject=""
-    palette={palette}
-    isReadOnly={isReadOnly}
-    onEdit={onEdit}
-    onDelete={onDelete}
-    onNew={onNew}
-    refs={buttons}
-    newKey={`new-${kind}:${owner ?? ''}`}
-  />
-);
+}) =>
+  // Read-only, an empty section says only what could be added.
+  isReadOnly && !members.length ? null : (
+    <MemberGroup
+      heading={kind === 'event' ? 'Events' : 'Blocks'}
+      headingId={headingIdOf(modulePath, owner, kind)}
+      empty={
+        kind === 'event'
+          ? `No events yet. An event is something that happens to ${whose(owner)}, which any file can hear and handle.`
+          : `No blocks yet. A block is something ${whose(owner)} does, written once and used anywhere.`
+      }
+      add={kind === 'event' ? 'New event' : 'New block'}
+      members={members}
+      subject=""
+      palette={palette}
+      isReadOnly={isReadOnly}
+      onEdit={onEdit}
+      onDelete={onDelete}
+      onNew={onNew}
+      refs={buttons}
+      newKey={`new-${kind}:${owner ?? ''}`}
+    />
+  );
 
 /** When a step runs, as the Actor Editor says its own (`actorMoment`). */
 const stepMoment = (step: RuleStep): string => {
@@ -226,24 +228,25 @@ const StepList = ({
   onEdit: (at: number) => void;
   onDelete: (at: number) => void;
   onNew: () => void;
-}) => (
-  <NamedList
-    heading="Every frame"
-    headingId={headingIdOf(modulePath, owner, 'steps')}
-    empty={`Nothing yet. A step is work ${whose(owner)} does once a frame, in the moment it names.`}
-    rows={steps.map((step, at) => ({
-      key: `${step.name}-${at}`,
-      name: step.name,
-      detail: stepMoment(step),
-      focus: stepId({owner, at}),
-      edit: () => onEdit(at),
-      remove: isReadOnly ? undefined : () => onDelete(at),
-    }))}
-    add={{label: 'New step', focus: `new-step:${owner ?? ''}`, act: onNew}}
-    isReadOnly={isReadOnly}
-    refs={buttons}
-  />
-);
+}) =>
+  isReadOnly && !steps.length ? null : (
+    <NamedList
+      heading="Every frame"
+      headingId={headingIdOf(modulePath, owner, 'steps')}
+      empty={`Nothing yet. A step is work ${whose(owner)} does once a frame, in the moment it names.`}
+      rows={steps.map((step, at) => ({
+        key: `${step.name}-${at}`,
+        name: step.name,
+        detail: stepMoment(step),
+        focus: stepId({owner, at}),
+        edit: () => onEdit(at),
+        remove: isReadOnly ? undefined : () => onDelete(at),
+      }))}
+      add={{label: 'New step', focus: `new-step:${owner ?? ''}`, act: onNew}}
+      isReadOnly={isReadOnly}
+      refs={buttons}
+    />
+  );
 
 const ReactionList = ({
   trait,
@@ -265,28 +268,29 @@ const ReactionList = ({
   onEdit: (at: number) => void;
   onDelete: (at: number) => void;
   onNew: () => void;
-}) => (
-  <NamedList
-    heading="Reactions"
-    headingId={headingIdOf(modulePath, trait, 'reactions')}
-    empty={`Nothing yet. A reaction is what each actor with ${trait} does when an event reaches it, with no code in the actor.`}
-    rows={reactions.map((hat, at) => ({
-      key: `${hat.type}-${at}`,
-      name: reactionLabel(choices, hat.type),
-      detail: hat.next ? `for each actor with ${trait}` : 'does nothing yet',
-      focus: reactionId({trait, at}),
-      edit: () => onEdit(at),
-      remove: isReadOnly ? undefined : () => onDelete(at),
-    }))}
-    add={
-      choices.length
-        ? {label: 'New reaction', focus: `new-reaction:${trait}`, act: onNew}
-        : undefined
-    }
-    isReadOnly={isReadOnly}
-    refs={buttons}
-  />
-);
+}) =>
+  isReadOnly && !reactions.length ? null : (
+    <NamedList
+      heading="Reactions"
+      headingId={headingIdOf(modulePath, trait, 'reactions')}
+      empty={`Nothing yet. A reaction is what each actor with ${trait} does when an event reaches it, with no code in the actor.`}
+      rows={reactions.map((hat, at) => ({
+        key: `${hat.type}-${at}`,
+        name: reactionLabel(choices, hat.type),
+        detail: hat.next ? `for each actor with ${trait}` : 'does nothing yet',
+        focus: reactionId({trait, at}),
+        edit: () => onEdit(at),
+        remove: isReadOnly ? undefined : () => onDelete(at),
+      }))}
+      add={
+        choices.length
+          ? {label: 'New reaction', focus: `new-reaction:${trait}`, act: onNew}
+          : undefined
+      }
+      isReadOnly={isReadOnly}
+      refs={buttons}
+    />
+  );
 
 /**
  * What a definition uses: the rules a rule needs, or the traits a trait
@@ -311,6 +315,9 @@ const Uses = ({
 }) => {
   const offered = options.filter(option => !uses.includes(option.value));
   const [chosen, setChosen] = useState('');
+  if (isReadOnly && !uses.length) {
+    return null;
+  }
   return (
     <section aria-label={title}>
       <Typography variant="h5" component="h3">

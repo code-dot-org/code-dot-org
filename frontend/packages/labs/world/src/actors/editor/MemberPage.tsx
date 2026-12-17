@@ -318,9 +318,11 @@ export const MemberPage = ({
             />
           </div>
         )}
-        {chips}
-        {subjectName}
-        {purpose}
+        {/* Read-only, the picture says the words; only what was written
+            beside them is left to show. */}
+        {!isReadOnly && chips}
+        {(!isReadOnly || member.subject) && subjectName}
+        {(!isReadOnly || member.description) && purpose}
         <div className={styles.announcer} aria-live="polite" role="status">
           {said}
         </div>
@@ -334,19 +336,21 @@ export const MemberPage = ({
       <TrailActions
         fallback={button => <div className={styles.codeHeader}>{button}</div>}
       >
-        <Button
-          ref={toggle}
-          variant="text"
-          size="extraSmall"
-          startIcon={
-            <FontAwesomeV6Icon iconName="pen-ruler" iconStyle="solid" />
-          }
-          aria-expanded={designOpen}
-          aria-controls={designId}
-          onClick={() => showDesign(!designOpen)}
-        >
-          Edit design
-        </Button>
+        {!isReadOnly && (
+          <Button
+            ref={toggle}
+            variant="text"
+            size="extraSmall"
+            startIcon={
+              <FontAwesomeV6Icon iconName="pen-ruler" iconStyle="solid" />
+            }
+            aria-expanded={designOpen}
+            aria-controls={designId}
+            onClick={() => showDesign(!designOpen)}
+          >
+            Edit design
+          </Button>
+        )}
         {onDelete && !isReadOnly && (
           <PageDelete
             what={member.kind === 'event' ? 'event' : 'block'}

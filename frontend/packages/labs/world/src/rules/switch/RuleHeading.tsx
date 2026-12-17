@@ -2,6 +2,8 @@
 // and Rename, Clone and Delete. Delete is refused for a rule another rule
 // needs (`rules/deleteGuard`).
 
+import {createContext, useContext} from 'react';
+
 import {requestFileAct} from '../../files/fileActs';
 import {PageHeading} from '../../layout/PageHeading';
 
@@ -14,31 +16,38 @@ export interface RuleHeadingProps {
   isReadOnly: boolean;
 }
 
-export const RuleHeading = ({fileId, name, isReadOnly}: RuleHeadingProps) => (
-  <PageHeading
-    name={name}
-    picker={onClose => (
-      <RuleSwitcher
-        currentId={fileId}
-        onClose={onClose}
-        isReadOnly={isReadOnly}
-      />
-    )}
-    actionsLabel="Rule actions"
-    actions={[
-      {
-        label: 'Rename',
-        onClick: () => void requestFileAct({act: 'rename', fileId}),
-      },
-      {
-        label: 'Clone',
-        onClick: () => void requestFileAct({act: 'clone', fileId}),
-      },
-      {
-        label: 'Delete',
-        onClick: () => void requestFileAct({act: 'delete', fileId}),
-      },
-    ]}
-    isReadOnly={isReadOnly}
-  />
-);
+/**
+ * Whether the heading is drawn. "How does it work?" shows a rule where
+ * switching mode or rule would leave the page under it (`HowItWorksDialog`).
+ */
+export const RuleHeadingShown = createContext(true);
+
+export const RuleHeading = ({fileId, name, isReadOnly}: RuleHeadingProps) =>
+  useContext(RuleHeadingShown) && (
+    <PageHeading
+      name={name}
+      picker={onClose => (
+        <RuleSwitcher
+          currentId={fileId}
+          onClose={onClose}
+          isReadOnly={isReadOnly}
+        />
+      )}
+      actionsLabel="Rule actions"
+      actions={[
+        {
+          label: 'Rename',
+          onClick: () => void requestFileAct({act: 'rename', fileId}),
+        },
+        {
+          label: 'Clone',
+          onClick: () => void requestFileAct({act: 'clone', fileId}),
+        },
+        {
+          label: 'Delete',
+          onClick: () => void requestFileAct({act: 'delete', fileId}),
+        },
+      ]}
+      isReadOnly={isReadOnly}
+    />
+  );

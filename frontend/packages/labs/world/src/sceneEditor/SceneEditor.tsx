@@ -34,6 +34,7 @@ import {lookOf} from '../actors/create/actorLook';
 import {requestActorEnhance} from '../actors/enhance/actorEnhance';
 import {actorAt} from '../actors/enhance/actorPatch';
 import {cameraAt, editCamera} from '../actors/enhance/cameraAbilities';
+import type {EnhanceTarget} from '../actors/enhance/enhancements';
 import {stockActorsWearing, withExpected} from '../actors/enhance/giveExpected';
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
@@ -85,6 +86,13 @@ import {setDrawnPicture} from '../pictures/pictureRegistry';
 import {useMaybeProgression} from '../progression/progressionContext';
 import type {Affordance} from '../progression/types';
 import {useQuestHoldsActor, useQuestHoldsEffect} from '../quests/questsContext';
+import {
+  explainAbilityOnce,
+  explainBlockOnce,
+  type Explained,
+} from '../rules/explain';
+import {setBlockExplainer} from '../rules/explainBlockMenu';
+import {HowItWorksDialog} from '../rules/HowItWorksDialog';
 import {gameViewSize} from '../runtime/declaredSizes';
 import {browserTextMetrics} from '../runtime/driver/textMetrics';
 import {pathFor, refFor} from '../runtime/fileIds';
@@ -323,6 +331,19 @@ export const SceneEditor = ({
     [waiting],
   );
   const [asking, setAsking] = useState<UnmetExpectation | null>(null);
+  const [explained, setExplained] = useState<Explained | null>(null);
+  // A simple lab's blocks say which rule page they come from.
+  useEffect(() => {
+    if (!starter) {
+      return;
+    }
+    setBlockExplainer({
+      can: type => !!explainBlockOnce(sourcesRef.current.source, type),
+      open: type =>
+        setExplained(explainBlockOnce(sourcesRef.current.source, type) ?? null),
+    });
+    return () => setBlockExplainer(null);
+  }, [starter]);
   /** A kind being made to be given a trait, once its file is there. */
   const [toGive, setToGive] = useState<{path: string; trait: string} | null>(
     null,
@@ -1238,6 +1259,12 @@ export const SceneEditor = ({
       {body}
     </PanelContainer>
   );
+  const howItWorks = explained && (
+    <HowItWorksDialog
+      explained={explained}
+      onClose={() => setExplained(null)}
+    />
+  );
   if (starterCode && codeToggle) {
     const game = screenHeld(files[mainScreenPath]);
     const gameId = fileIdAt(currentSources.source, mainScreenPath);
@@ -1254,6 +1281,7 @@ export const SceneEditor = ({
           <div className={styles.editor}>
             {starterPanel(null, <GeneratedCodeView fileId={gameId} />)}
           </div>
+          {howItWorks}
         </ShowCodeContext.Provider>
       );
     }
@@ -1282,6 +1310,7 @@ export const SceneEditor = ({
             isReadOnly={isReadOnly}
           />
         </div>
+        {howItWorks}
       </ShowCodeContext.Provider>
     );
   }
@@ -1385,10 +1414,20 @@ export const SceneEditor = ({
   const cardChannel = cardPlacement
     ? channelOf(cardPlacement, schemas[cardPlacement.type])
     : undefined;
+  // "How does it work?" for a held ability, where a rule is behind it.
+  const explaining = (target: EnhanceTarget) => ({
+    explains: (id: string) =>
+      !!explainAbilityOnce(currentSources.source, target, id),
+    onExplain: (id: string) =>
+      setExplained(
+        explainAbilityOnce(currentSources.source, target, id) ?? null,
+      ),
+  });
   const actorCard = cardTarget && (
     <StarterCard
       gameKind={gameKind}
       name={cardTarget.name}
+      {...explaining(cardTarget)}
       waiting={
         cardPath && waiting.has(refFor(files, pathFor(files, cardPath)))
           ? {
@@ -1532,6 +1571,7 @@ export const SceneEditor = ({
     <StarterCard
       gameKind={gameKind}
       name={gameTarget.name}
+      {...explaining(gameTarget)}
       game
       verbs={starterVerbsFor(currentSources.source, gameTarget)}
       onGive={(id, answer) =>
@@ -1596,6 +1636,7 @@ export const SceneEditor = ({
     <StarterCard
       gameKind={gameKind}
       name={cameraTarget.name}
+      {...explaining(cameraTarget)}
       camera
       zoom={{
         current: gameZoom,
@@ -2237,6 +2278,7 @@ export const SceneEditor = ({
         )}
       </div>
       {expectsDialog}
+      {howItWorks}
       {openingDialog}
     </div>
   );

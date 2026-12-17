@@ -45,6 +45,10 @@ export interface StarterCardProps {
   onRename?: () => void;
   /** Take the actor out of the project, with every placement of it. */
   onDelete?: () => void;
+  /** Show how a held ability works; absent where none can be found. */
+  onExplain?: (id: string) => void;
+  /** Whether an ability has a rule to show (`onExplain`). */
+  explains?: (id: string) => boolean;
   /**
    * The channel of the placement clicked, which is that placement's own and
    * not its kind's (specs/CHANNELS_PLAN.md). Absent for a kind in hand.
@@ -87,6 +91,8 @@ export const StarterCard = ({
   onPicture,
   onRename,
   onDelete,
+  onExplain,
+  explains,
   channel,
   waiting,
   effect,
@@ -322,6 +328,21 @@ export const StarterCard = ({
                     <Typography variant="body3" component="span">
                       {verb.sentence}
                     </Typography>
+                  )}
+                  {onExplain && explains?.(verb.id) && (
+                    <Tooltip title="How does it work?">
+                      <IconButton
+                        size="small"
+                        aria-label={`How does ${verb.sentence} work?`}
+                        aria-haspopup="dialog"
+                        onClick={() => onExplain(verb.id)}
+                      >
+                        <FontAwesomeV6Icon
+                          iconName="book-open"
+                          iconStyle="solid"
+                        />
+                      </IconButton>
+                    </Tooltip>
                   )}
                   {!isReadOnly && (
                     // Kept, and why, while something needs it. The span lets

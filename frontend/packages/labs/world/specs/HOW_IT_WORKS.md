@@ -1,0 +1,37 @@
+# How does it work?
+
+A learner in the simple lab may open, read-only, the rule behind an ability
+on a card or a block in the game's code. Nothing they see can be changed, so
+a stock rule held by reference stays a reference.
+
+## Where it opens
+
+- **An ability on a card.** Each held ability, on an actor's card, the game's
+  and the camera's, has a book button, "How does ⟨sentence⟩ work?". It opens
+  on the trait the ability gives: the traits the actor wears with the
+  ability, less those it wears without it (`rules/explain`,
+  `explainAbility`). Of several, the one named like the ability; else one no
+  other of them requires. The game's abilities give rules, not traits, and
+  open on the rule they add. An ability with nothing to show (its trait kept
+  by another ability) has no button.
+- **A block in the code.** A block a rule declares has "How does this work?"
+  on its right-click menu (`rules/explainBlockMenu`). An event or a block
+  opens on its own page; a property on the trait that owns it, or the rule.
+  The block's type names its rule and member (`MEMBER_TYPE`); the member's
+  page is found by its words, which name its export. A block the language
+  gives, `if` or `repeat`, has no item.
+
+## What it shows
+
+The Rule Editor (`rules/editor/RuleEditor`), read-only, in a dialog
+(`rules/HowItWorksDialog`) that keeps its own trail. Back steps out: a member
+to its trait, a trait to the rule. The rule's heading, which switches mode or
+rule, is not drawn (`RuleHeadingShown`). A section with nothing in it is
+left out, and an event's page shows its picture and how it is raised, without
+the designer.
+
+## Open
+
+- The view speaks the full lab's words: trait, step, reaction. Whether the
+  simple lab wants plainer headings is to be judged in use.
+- No way to make a copy of a rule one's own; that stays the full lab's.

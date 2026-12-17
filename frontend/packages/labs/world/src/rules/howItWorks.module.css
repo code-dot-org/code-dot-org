@@ -1,0 +1,41 @@
+.dialog {
+  color: var(--text-neutral-primary);
+  display: flex;
+  width: min(1100px, 92vw);
+  height: min(760px, 88vh);
+  max-width: none;
+  padding: 0;
+}
+
+.layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 3rem 0.75rem 1rem;
+  border-bottom: var(--lab-border-default);
+}
+
+.header h2 {
+  margin: 0;
+}
+
+.note {
+  margin: 0 0 0 auto;
+  color: var(--text-neutral-secondary);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}

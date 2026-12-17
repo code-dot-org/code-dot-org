@@ -1249,3 +1249,14 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   editor it is (keyboard drawing is not offered there either).
 - **Gap:** step 1's tiles name an actor by its name only; the picture is not
   described.
+
+## How does it work? (2026-12-16)
+
+- Each card's book button is named for its ability, "How does Collects
+  things work?", and says it opens a dialog. The dialog is named "How it
+  works"; its title names the rule. Escape closes it.
+- **Gap:** focus is not placed on the opened page's heading, and on close it
+  returns to wherever the dialog's library puts it, not to the button or the
+  block that opened it.
+- **Gap:** the block item is reached only by the block's context menu, which
+  Blockly's keyboard navigation opens; it has not been tried by keyboard.
