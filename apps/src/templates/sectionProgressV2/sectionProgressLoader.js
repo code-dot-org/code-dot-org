@@ -127,6 +127,7 @@ function postProcessDataByScript(scriptData, includeBonusLevels) {
     family_name: scriptData.family_name,
     version_year: scriptData.version_year,
     name: scriptData.name,
+    tutorPlusAvailable: scriptData.tutorPlusAvailable,
   };
   if (!filteredScriptData.lessons) {
     return filteredScriptData;

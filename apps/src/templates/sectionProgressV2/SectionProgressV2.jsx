@@ -174,6 +174,7 @@ function SectionProgressV2({
             experiments.LESSON_TUTOR_CHALLENGE
           ) &&
             canUseLessonDeepDive(aiChatAccessLevel) &&
+            unitData?.tutorPlusAvailable &&
             galleryUrl && (
               <Button
                 href={galleryUrl}

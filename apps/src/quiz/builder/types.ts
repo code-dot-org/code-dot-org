@@ -8,6 +8,7 @@ import {
 // The fields read from Standard#summarize_for_lesson_edit.
 export interface StandardSummary {
   frameworkShortcode: string;
+  frameworkName: string;
   shortcode: string;
   description: string;
 }
@@ -17,6 +18,7 @@ interface QuizQuestionSharedFields {
   questionTitle: string;
   description: string | null;
   explanation: string | null;
+  standards: StandardSummary[];
 }
 
 // A card edits either choice type as a ChoiceQuestionDraft.
@@ -84,8 +86,6 @@ export function isMatchDraft(draft: QuizQuestionDraft): draft is MatchDraft {
 // QuizQuestionSerialization#quiz_question_json, without page.
 export type QuizBuilderQuestion = QuizQuestionPayload & {
   id: number;
-  // TODO: move to QuizQuestionSharedFields when we allow editing standards.
-  standards: StandardSummary[];
   attachedToOtherQuizzes: boolean;
   // Unused by other quizzes and unanswered.
   deletable: boolean;

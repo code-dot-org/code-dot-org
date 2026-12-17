@@ -32,23 +32,17 @@ export function getAvailableDatasets(
 
 /**
  * Returns the bundled datasets and the datasets that levelbuilders saved. A
- * saved dataset replaces the bundled dataset with its ID, keeping its image.
+ * saved dataset replaces the bundled dataset with its ID.
  */
 export function getDatasets(storedDatasets: Dataset[] = []): Dataset[] {
   // Cache the localization since this shouldn't change.
   if (!allDatasets) {
     allDatasets = localizeDatasets(datasetsManifest.datasets);
   }
-  const bundledImages = new Map(
-    allDatasets.map(dataset => [dataset.id, dataset.imagePath])
-  );
   const storedIds = new Set(storedDatasets.map(dataset => dataset.id));
   return [
     ...allDatasets.filter(dataset => !storedIds.has(dataset.id)),
-    ...storedDatasets.map(dataset => {
-      const imagePath = bundledImages.get(dataset.id);
-      return imagePath ? {imagePath, ...dataset} : dataset;
-    }),
+    ...storedDatasets,
   ];
 }
 
