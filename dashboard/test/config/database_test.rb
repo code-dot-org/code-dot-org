@@ -36,6 +36,19 @@ class DatabaseConfigurationTest < ActiveSupport::TestCase
     end
   end
 
+  test 'keeps the server wait_timeout' do
+    # The cluster parameter group sets the same value.
+    CONFIGS.each do |config|
+      assert_equal 28800, config.configuration_hash[:wait_timeout], "#{config.name} must keep the server's wait_timeout"
+    end
+  end
+
+  test "takes the character set's default collation" do
+    CONFIGS.each do |config|
+      refute config.configuration_hash.key?(:collation), "#{config.name} must not set a collation"
+    end
+  end
+
   RDS_PROXY_WRITER = 'rds-proxy-writer.example.com'.freeze
   DATABASE_WRITER = 'database-writer.example.com'.freeze
 
