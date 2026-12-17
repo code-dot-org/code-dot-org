@@ -1,0 +1,109 @@
+// Doubled to outrank the library's .dropdownContainer.styleAsFormField width.
+.dropdown.dropdown {
+  width: 100%;
+}
+
+.placeholder {
+  color: var(--text-neutral-placeholder);
+}
+
+// Takes the trigger's width instead of growing to fit the longest description.
+.menu {
+  display: flex;
+  flex-direction: column;
+  width: 0;
+  min-width: 100%;
+  max-height: min(20rem, calc(100vh - 8rem));
+  white-space: normal;
+}
+
+.searchRow {
+  flex-shrink: 0;
+  padding: 6px;
+  background: var(--background-neutral-secondary);
+  border-bottom: 1px solid var(--border-neutral-primary);
+}
+
+// Shrinks the library's smallest field (taller, 300px minimum width) to fit the menu.
+.searchRow .search {
+  width: 100%;
+  min-width: 0;
+
+  input {
+    width: 100%;
+    height: 24px;
+    padding: 2px 8px;
+    font-size: var(--font-size-body-xs, 12px);
+    line-height: 18px;
+  }
+}
+
+.message {
+  margin: 0;
+  padding: 16px 8px;
+  color: var(--text-neutral-placeholder);
+  font-size: var(--font-size-body-xs, 12px);
+  line-height: 18px;
+  text-align: center;
+}
+
+// The extra class outranks the library's size-s row padding and typography.
+.dropdown .menu .list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  li label {
+    min-width: 0;
+    height: 24px;
+    padding: 2px 10px 2px 8px;
+    gap: 4px;
+  }
+
+  li.groupLabel {
+    height: 20px;
+    padding: 0 22px 0 8px;
+    align-items: center;
+    color: var(--text-neutral-quaternary);
+    font-size: var(--font-size-body-xxs, 10px);
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    line-height: 16px;
+    text-transform: uppercase;
+
+    &:hover,
+    &:active {
+      background-color: transparent;
+    }
+  }
+}
+
+.standardLabel {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-body-xs, 12px);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shortcode {
+  font-weight: 600;
+}
+
+// Checked rows take the row's selected text color instead.
+.dropdown li:not(:has(input:checked)) .description {
+  color: var(--text-neutral-tertiary);
+}
+
+.actionRow {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px;
+  border-top: 1px solid var(--border-neutral-primary);
+}

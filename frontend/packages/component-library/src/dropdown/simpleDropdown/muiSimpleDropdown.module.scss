@@ -113,13 +113,15 @@
   z-index: 1;
   pointer-events: none;
   line-height: 125%;
+  // Font Awesome centers icons in their box; keep this one at the start.
+  text-align: start;
 }
 
 .size-l .iconLeft {
   font-size: 1.1875rem;
   width: 1.5rem;
   inset-inline-start: 1rem;
-  top: 0.825rem;
+  top: 0.75rem;
 }
 
 .size-m .iconLeft {
@@ -133,14 +135,14 @@
   font-size: 0.875rem;
   width: 1.125rem;
   inset-inline-start: 1rem;
-  top: 0.425rem;
+  top: 0.5rem;
 }
 
 .size-xs .iconLeft {
   font-size: 0.8125rem;
   width: 1rem;
   inset-inline-start: 0.5rem;
-  top: 0.25rem;
+  top: 0.3125rem;
 }
 
 // Read-only also shades the helper row, as legacy.

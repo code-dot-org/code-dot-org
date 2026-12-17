@@ -141,6 +141,20 @@ class CourseVersionTest < ActiveSupport::TestCase
     assert_equal course_version, course_version.content_root.course_version
   end
 
+  test "assignment dropdown includes unit visibility and position in the selected course" do
+    @unit_in_course.update!(hide_within_course: true)
+    other_course = create(:unit_group)
+    visible_unit = create(:script)
+    create(:unit_group_unit, unit_group: other_course, script: visible_unit, position: 1)
+    create(:unit_group_unit, unit_group: @unit_group, script: visible_unit, position: 2)
+
+    units = @unit_group.reload.course_version.summarize_for_assignment_dropdown(@teacher, 'en-us')[1][:units]
+
+    assert units[@unit_in_course.id][:hide_within_course]
+    refute units[visible_unit.id][:hide_within_course]
+    assert_equal 2, units[visible_unit.id][:position]
+  end
+
   test "recommended? is false if course_version is not stable" do
     single_unit_course = create(:single_unit_course, :with_course_offering, published_state: Curriculum::SharedCourseConstants::PUBLISHED_STATE.beta, family_name: 'ss', version_year: '2050')
 

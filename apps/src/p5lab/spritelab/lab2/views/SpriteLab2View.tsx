@@ -20,7 +20,7 @@ import {setInRestrictedShareMode} from '@cdo/apps/code-studio/projectRedux';
 import {queryParams} from '@cdo/apps/code-studio/utils';
 import {TOOLBOX_BLOCKS} from '@cdo/apps/lab2/constants';
 import {useBlocklySettings} from '@cdo/apps/lab2/hooks/useBlocklySettings';
-import useLevelEditMode from '@cdo/apps/lab2/hooks/useLevelEditMode';
+import useLevelMode from '@cdo/apps/lab2/hooks/useLevelMode';
 import {UseSourcesOutput} from '@cdo/apps/lab2/hooks/useSources';
 import useThemeSetting from '@cdo/apps/lab2/hooks/useThemeSetting';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
@@ -1441,7 +1441,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     flyoutMarginFactor: catalogOn ? FLYOUT_DOTS_MARGIN_FACTOR : undefined,
   });
 
-  const WorkspaceAlert = useLevelEditMode<SpriteLab2LevelProperties>(
+  const WorkspaceAlert = useLevelMode<SpriteLab2LevelProperties>(
     levelProperties.id,
     !!levelProperties.projectTemplateLevelName,
     useCallback(

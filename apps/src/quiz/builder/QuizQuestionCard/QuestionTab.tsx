@@ -6,6 +6,8 @@ import React, {useId} from 'react';
 
 import {QuizQuestionDraft} from '../types';
 
+import StandardsField from './StandardsField';
+
 import styles from './quiz-question-card.module.scss';
 import builderCommonStyles from '../builder-common.module.scss';
 
@@ -45,6 +47,7 @@ const QuestionTab: React.FunctionComponent<QuestionTabProps> = ({
   const nameHelpId = useId();
   const titleHelpId = useId();
   const descriptionHelpId = useId();
+  const standardsHelpId = useId();
 
   return (
     <div className={builderCommonStyles.section}>
@@ -105,6 +108,18 @@ const QuestionTab: React.FunctionComponent<QuestionTabProps> = ({
         <FieldHelp
           id={descriptionHelpId}
           text="Additional context, instructions or content (e.g. a code snippet) shown below the title. Supports Markdown."
+        />
+      </div>
+      <div className={styles.field}>
+        <StandardsField
+          standards={draft.standards}
+          onChange={standards => onChange({...draft, standards})}
+          disabled={disabled}
+          aria-describedby={standardsHelpId}
+        />
+        <FieldHelp
+          id={standardsHelpId}
+          text="The standards this question assesses. Used to report results by standard and to find questions in the question bank."
         />
       </div>
     </div>
