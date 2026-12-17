@@ -55,7 +55,7 @@ Note: Consumes AWS resources until `adhoc:stop` is called.'
   end
 
   # Managed resource stacks other than the Code.org application.
-  simple_stacks = %I(lambda alerting edge-auth)
+  simple_stacks = %I(lambda alerting)
   rack_stacks = %I(ami data)
   other_stacks = %I(vpc iam)
   (other_stacks + rack_stacks + simple_stacks).each do |stack|

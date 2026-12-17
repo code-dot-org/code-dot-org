@@ -9,13 +9,11 @@ This directory contains CloudFormation stack templates, associated Custom Resour
 
 ## Edge Auth for nonproduction Studio
 
-Test, staging, Level Builder and developer adhocs can require Basic Auth before the application login. Enable environments individually after release approval. The initial check is on a temporary adhoc. Production and the designated Bugcrowd adhoc are excluded. Enabling the gate requires a CDN. The stack preserves the setting across subsequent deployments until explicitly changed.
+Enable Edge Auth per nonproduction Studio distribution after pilot approval. The viewer-request Lambda authorizes every protected cache behavior before lookup. The language variant preserves existing Accept-Language handling. Production and the designated research adhoc are excluded.
 
-The shared functions read the current and previous credentials from the retained KeyValueStore. The infrastructure rotation tool manages those credentials. Both viewer-request variants apply the gate before cached content and retain language negotiation where configured. Missing or invalid credentials are challenged, and a failure validating the current store credential denies access.
+Cognito handles browser sign-in using Workspace SAML or invited partner accounts. Each site policy names its exact host, browser client, permitted groups and optional machine clients. For machine access, pin each client to a custom scope and approved GET/HEAD routes. The edge removes its own token header and cookies before forwarding, leaving Studio authorization intact. CI egress and Sauce tunnels establish no identity.
 
-An approved CI or Sauce Connect source can skip the password on one enabled distribution. Each store entry uses the exact distribution ID, lowercase supported Studio hostname, and dedicated outbound address as CloudFront sees it. The key is `trusted-source/<distribution-id>/<hostname>/<address>` with literal value `enabled`. Delete the entry to revoke it. No source is provisioned by this change. Only the connection peer qualifies. Infrastructure must confirm the egress is exclusive to trusted jobs, isolated from outside pull requests and user-code execution. A missing entry falls back to the password challenge.
-
-Before promotion, check the private origin route, browser login, cached responses, representative lab assets, Sauce tunnel loss and revocation. Keep public production curriculum assets available. See the [rollout proposal](https://docs.google.com/document/d/1yn4nCyIYH98n3cF88a-0PoxnfAmtfPYR6Wt26G_n7e0/edit) for owners, coverage and rollback.
+Package the handler using [the build instructions](edge-session/README.md). Publish the two versions in us-east-1 using the infrastructure template. Inspect the distribution change set before activating the gate. Preserve earlier version ARNs for rollback. Validate direct-origin denial and production curriculum assets on the disposable pilot before enabling a shared environment. See the [rollout proposal](https://docs.google.com/document/d/1yn4nCyIYH98n3cF88a-0PoxnfAmtfPYR6Wt26G_n7e0/edit).
 
 ## See also
 

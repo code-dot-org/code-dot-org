@@ -37,9 +37,12 @@ class TestCloudFront < Minitest::Test
     gated = behaviors(edge_auth: true)
     assert_equal ungated.length, gated.length
     ungated.zip(gated).each do |before, after|
-      expected = function_names(before) == ['AcceptLanguage'] ? ['EdgeAuthAcceptLanguage'] : ['EdgeAuth']
-      assert_equal expected, function_names(after), before['PathPattern'] || 'default'
-      assert_equal before.except('FunctionAssociations'), after.except('FunctionAssociations')
+      name = function_names(before) == ['AcceptLanguage'] ? 'language' : 'default'
+      assert_empty function_names(after)
+      viewer, *other = after.fetch('LambdaFunctionAssociations')
+      assert_equal({'EventType' => 'viewer-request', 'LambdaFunctionARN' => "{{resolve:ssm:/studio/edge-auth/#{name}-version}}"}, viewer)
+      assert_equal before.fetch('LambdaFunctionAssociations'), other
+      assert_equal before.except('FunctionAssociations', 'LambdaFunctionAssociations'), after.except('FunctionAssociations', 'LambdaFunctionAssociations')
     end
   end
 

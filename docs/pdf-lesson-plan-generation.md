@@ -67,3 +67,7 @@ To run the individual test manually:
 1. `bundle install`
 1. `cd code-dot-org/pegasus/test`
 1. `bundle exec ruby -Itest test_pdf_merger.rb`
+
+## Protected staging sources
+
+For URL-based Studio renders, configure the trusted worker with EDGE_PDF_SECRET_ARN (its job-specific client secret) and EDGE_COGNITO_DOMAIN. Its AWS identity needs read access only to that secret and its runtime needs the AWS CLI and Node with fetch. The renderer exchanges the secret once per render and adds a short-lived token only on HTTPS requests to staging-studio.code.org. The gate enforces the reviewed PDF routes and read methods. Before enabling staging, render a representative PDF and verify protected assets, third-party requests and expired-token failures. HTML-only and ordinary public renders keep their existing behavior.

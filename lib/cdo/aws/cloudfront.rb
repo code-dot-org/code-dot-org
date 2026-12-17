@@ -110,7 +110,7 @@ module AWS
 
     # Returns a CloudFront DistributionConfig in CloudFormation syntax.
     # `app` is a symbol containing the app name (:pegasus, :dashboard or :hourofcode)
-    # `edge_auth` attaches the Basic Auth gate (aws/cloudformation/edge-auth.yml.erb) to every behavior.
+    # `edge_auth` attaches the versioned Cognito viewer Lambda to every behavior.
     def self.distribution_config(app, origin, aliases, ssl_cert = nil, edge_auth: false)
       # Add root-domain aliases to production environment stack.
       aliases += CONFIG[app][:aliases] if rack_env?(:production)
@@ -256,14 +256,6 @@ module AWS
           EventType: 'viewer-request',
           FunctionARN: {'Fn::Sub': 'arn:aws:cloudfront::${AWS::AccountId}:function/AcceptLanguage'}
         },
-        edge_auth: {
-          EventType: 'viewer-request',
-          FunctionARN: {'Fn::Sub': 'arn:aws:cloudfront::${AWS::AccountId}:function/EdgeAuth'}
-        },
-        edge_auth_accept_language: {
-          EventType: 'viewer-request',
-          FunctionARN: {'Fn::Sub': 'arn:aws:cloudfront::${AWS::AccountId}:function/EdgeAuthAcceptLanguage'}
-        },
         marketing_router: {
           EventType: 'origin-request',
           LambdaFunctionARN: {Ref: 'MarketingRouterVersion'}
@@ -287,14 +279,14 @@ module AWS
           Headers: headers,
           QueryString: behavior_config[:query] != false
         },
-        # A behavior takes one viewer-request function, so the gate has a variant that also normalizes.
-        FunctionAssociations:
-          if edge_auth
-            [function_associations[normalize_accept_language ? :edge_auth_accept_language : :edge_auth]]
-          else
-            normalize_accept_language ? [function_associations[:accept_language]] : []
-          end,
-        LambdaFunctionAssociations: behavior_config[:include_marketing_router_lambda] ? [function_associations[:marketing_router]] : [],
+        FunctionAssociations: !edge_auth && normalize_accept_language ? [function_associations[:accept_language]] : [],
+        LambdaFunctionAssociations: [
+          (if edge_auth
+             name = normalize_accept_language ? 'language' : 'default'
+             {EventType: 'viewer-request', LambdaFunctionARN: "{{resolve:ssm:/studio/edge-auth/#{name}-version}}"}
+           end),
+          (function_associations[:marketing_router] if behavior_config[:include_marketing_router_lambda])
+        ].compact,
         MaxTTL: 31_536_000, # =1 year,
         MinTTL: 0,
         SmoothStreaming: false,
