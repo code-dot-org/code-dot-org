@@ -703,6 +703,7 @@ Dashboard::Application.routes.draw do
     resources :standards, only: [] do
       collection do
         get :search
+        get :frameworks
       end
     end
 

@@ -1,5 +1,4 @@
 @use 'sass:math';
-@import '2022-rebrand-update';
 @import 'breakpoints';
 
 $border-radius: 4px;
@@ -126,6 +125,24 @@ $container-width: 309px;
     // width calculated to ensure space between buttons is 12px
     // (totalContainerWidth - 2*padding - minimumSpaceBetweenButtons) / 2
     width: math.div($container-width - (2 * 16) - 12, 2);
+  }
+}
+
+// Declared after the _english and _notEnglish variants so its width wins.
+.buttonsContainer_recommended {
+  button {
+    width: 100%;
+  }
+
+  // Nested so it outranks MUI's contained-primary class; stays green on hover.
+  .assignedButton,
+  .assignedButton:hover {
+    background-color: var(--background-success-primary);
+  }
+
+  // Outranks .curriculumInfoContainer i, which colors the grade and duration icons.
+  .assignedButton i {
+    color: inherit;
   }
 }
 

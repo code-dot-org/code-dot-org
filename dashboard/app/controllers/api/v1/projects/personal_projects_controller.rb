@@ -1,4 +1,6 @@
 class Api::V1::Projects::PersonalProjectsController < ApplicationController
+  use_reader_connection_for_route(:index)
+
   # GET /api/v1/projects/personal/
   def index
     prevent_caching

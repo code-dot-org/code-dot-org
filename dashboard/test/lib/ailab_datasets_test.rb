@@ -87,6 +87,14 @@ class AilabDatasetsTest < ActiveSupport::TestCase
     assert_match %r{\A/ailab_datasets/zoo/csv\?v=\d+\z}, AilabDatasets.all.last['path']
   end
 
+  test "a saved copy keeps the image of the bundled dataset" do
+    save_dataset('zoo')
+    save_dataset('pets_toy')
+
+    assert_equal '/blockly/media/skins/ailab/datasets/zoo.jpg', AilabDatasets.stored('zoo')['imagePath']
+    refute AilabDatasets.stored('pets_toy').key?('imagePath')
+  end
+
   test "save replaces the entry of a dataset that is stored and keeps the manifest in ID order" do
     save_dataset('birds')
     save_dataset('ants')
