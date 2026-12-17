@@ -32,7 +32,7 @@ class DatabaseServerVariablesTest < Minitest::Test
     assert_nil Cdo::DatabaseServerVariables.provision_from_config!
   end
 
-  # These servers never run `bin/provision-sql-users`, so they start with the values instead.
+  # These servers never run `bin/provision-mysql`, so they start with the values instead.
   def test_container_mysql_servers_start_with_the_values
     %w[k8s/helm/templates/services/mysql.yaml docker/rails/compose.yaml].each do |path|
       definition = File.read(File.expand_path("../../../#{path}", __dir__))

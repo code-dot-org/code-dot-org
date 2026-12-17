@@ -10,7 +10,7 @@ def warn_unless_sql_users_provisioned
   return if denied.empty?
 
   warn "WARNING: MySQL will not authenticate the #{denied.join(' and ')} user#{'s' if denied.length > 1}."
-  warn "         Run `bin/provision-sql-users` to provision #{denied.length > 1 ? 'them' : 'it'}."
+  warn "         Run `bin/provision-mysql` to provision #{denied.length > 1 ? 'them' : 'it'}."
 end
 
 # `rake install` also sets the MySQL global variables that the Aurora cluster parameter group sets. Warn if they differ.
@@ -20,7 +20,7 @@ def warn_unless_server_variables_provisioned
 
   warn "WARNING: MySQL's global #{mismatched.join(' and ')} #{mismatched.length > 1 ? 'differ' : 'differs'} from " \
     "the Aurora cluster parameter group."
-  warn "         Run `bin/provision-sql-users` to set #{mismatched.length > 1 ? 'them' : 'it'}."
+  warn "         Run `bin/provision-mysql` to set #{mismatched.length > 1 ? 'them' : 'it'}."
 end
 
 def main

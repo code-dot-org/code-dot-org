@@ -1,7 +1,7 @@
 require 'cdo/sql_user_provisioner'
 
 module Cdo
-  # MySQL global variables that the Aurora cluster parameter group sets, that `bin/provision-sql-users` sets on the
+  # MySQL global variables that the Aurora cluster parameter group sets, that `bin/provision-mysql` sets on the
   # community-edition MySQL servers standing in for Aurora, and that ActiveRecord sets on each session it opens
   # (dashboard/config/database.yml). RDS Proxy lends a database connection only to a client session whose settings
   # match it.

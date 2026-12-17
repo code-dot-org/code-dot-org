@@ -80,7 +80,7 @@ mysql_defaults: &mysql_defaults
   wait_timeout: <%= Cdo::DatabaseServerVariables::VALUES.fetch('wait_timeout') %>
 
   # Match the database Cluster Parameter Group's `sql_mode`, which RDS Proxy's own connections to the database use.
-  # Set explicitly in the client, so sessions are strict on a MySQL server `bin/provision-sql-users` has not configured.
+  # Set explicitly in the client, so sessions are strict on a MySQL server `bin/provision-mysql` has not configured.
   variables:
     sql_mode: <%= Cdo::DatabaseServerVariables::VALUES.fetch('sql_mode') %>
 

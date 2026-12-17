@@ -62,7 +62,7 @@ class DatabaseConfigurationTest < ActiveSupport::TestCase
   test 'connects to a MySQL server with the cluster parameter group global variables' do
     connection = ActiveRecord::Base.connection
     mismatched = Cdo::DatabaseServerVariables.mismatches {|name| connection.select_value("SELECT @@GLOBAL.#{name}")}
-    assert_empty mismatched, 'Run `bin/provision-sql-users` to set them.'
+    assert_empty mismatched, 'Run `bin/provision-mysql` to set them.'
   end
 
   RDS_PROXY_WRITER = 'rds-proxy-writer.example.com'.freeze
