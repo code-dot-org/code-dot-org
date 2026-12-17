@@ -29,6 +29,13 @@ function standardKey(standard: StandardSummary): string {
   return `${standard.frameworkShortcode}/${standard.shortcode}`;
 }
 
+// One order for a set, so unchecking and rechecking a standard is no change.
+export function sortStandards(standards: StandardSummary[]): StandardSummary[] {
+  return [...standards].sort((a, b) =>
+    standardKey(a).localeCompare(standardKey(b))
+  );
+}
+
 function groupByFramework(
   standards: StandardSummary[]
 ): {frameworkName: string; standards: StandardSummary[]}[] {
@@ -115,7 +122,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
     onChange(
       isSelected
         ? standards.filter(s => standardKey(s) !== standardKey(standard))
-        : [...standards, standard]
+        : sortStandards([...standards, standard])
     );
     // Unchecking with no query removes the focused row from the list.
     if (isSelected && !query) {

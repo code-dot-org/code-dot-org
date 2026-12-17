@@ -4,6 +4,7 @@ import React, {act, useState} from 'react';
 
 import QuizQuestionCard from '@cdo/apps/quiz/builder/QuizQuestionCard';
 import {MatchDraft, QuizBuilderQuestion} from '@cdo/apps/quiz/builder/types';
+import HttpClient from '@cdo/apps/util/HttpClient';
 
 const MULTIPLE_CHOICE_QUESTION: QuizBuilderQuestion = {
   id: 7,
@@ -182,6 +183,40 @@ describe('QuizQuestionCard', () => {
       7,
       expect.objectContaining({standards: []})
     );
+  });
+
+  it('is unchanged after unchecking and rechecking a standard', async () => {
+    const csStandard = {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3A-CS-01',
+      description: 'Explain abstractions.',
+    };
+    const apStandard = {
+      frameworkShortcode: 'csa',
+      frameworkName: 'CSA',
+      shortcode: '3A-AP-01',
+      description: 'Evaluate tradeoffs.',
+    };
+    const getSpy = jest
+      .spyOn(HttpClient, 'get')
+      .mockResolvedValue({json: async () => [csStandard]} as Response);
+    renderCard({
+      isExpanded: true,
+      question: {
+        ...MULTIPLE_CHOICE_QUESTION,
+        standards: [csStandard, apStandard],
+      },
+    });
+
+    fireEvent.click(screen.getByRole('checkbox', {name: /3A-CS-01/}));
+    fireEvent.change(screen.getByRole('textbox', {name: 'Search standards'}), {
+      target: {value: '3A-CS'},
+    });
+    fireEvent.click(await screen.findByRole('checkbox', {name: /3A-CS-01/}));
+
+    expect(screen.queryByLabelText('Unsaved changes')).toBeNull();
+    getSpy.mockRestore();
   });
 
   it('disables Save and Discard until something is edited', () => {
