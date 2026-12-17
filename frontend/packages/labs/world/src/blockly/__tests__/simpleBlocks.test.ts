@@ -40,6 +40,20 @@ describe('a rule’s simple members', () => {
     ).toBeUndefined();
   });
 
+  it('include every teleport event', () => {
+    const teleport = projectRuleMetas(
+      projectFiles(importRules(EMPTY_APP_PROJECT, ['Teleport'])),
+    ).find(rule => rule.name === 'Teleport')!;
+    expect(
+      teleport.events.map(event => [event.name, event.simple]).sort(),
+    ).toEqual([
+      ['arrives', true],
+      ['receives', true],
+      ['sends', true],
+      ['starts traveling', true],
+    ]);
+  });
+
   it('put places under Where and which actors under What', () => {
     const grid = projectRuleMetas(
       projectFiles(importRules(EMPTY_APP_PROJECT, ['Grid'])),

@@ -142,15 +142,21 @@ pad.uses(ListensOnItsChannel);
  * project's business. A game where only the player fades wants the traveler's
  * side; a game where every pad flashes wants this one.
  */
-const sends = pad.event([
-  'sends',
-  param('who', 'actor', {wears: rule.traitRef('Uses Teleport Pads')}),
-]);
+const sends = pad.event(
+  [
+    'sends',
+    param('who', 'actor', {wears: rule.traitRef('Uses Teleport Pads')}),
+  ],
+  {simple: true},
+);
 /** …and the far pad, which is a different pad and a different moment. */
-const receives = pad.event([
-  'receives',
-  param('who', 'actor', {wears: rule.traitRef('Uses Teleport Pads')}),
-]);
+const receives = pad.event(
+  [
+    'receives',
+    param('who', 'actor', {wears: rule.traitRef('Uses Teleport Pads')}),
+  ],
+  {simple: true},
+);
 
 export const IsATeleportPad = rule.traitRef('Is a Teleport Pad');
 
@@ -231,9 +237,9 @@ const landed = travels.boolean('landed', 'false', {readonly: true});
 const clear = travels.boolean('clear of pads', 'true', {readonly: true});
 
 /** Raised when it steps on — which is when an animation should start. */
-const startsTraveling = travels.event(['starts traveling']);
+const startsTraveling = travels.event(['starts traveling'], {simple: true});
 /** …and when it gets there. */
-const arrives = travels.event(['arrives']);
+const arrives = travels.event(['arrives'], {simple: true});
 
 /**
  * Stop going sideways, and leave the vertical alone.

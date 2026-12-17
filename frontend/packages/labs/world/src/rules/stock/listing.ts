@@ -125,7 +125,7 @@ export const STOCK_LISTING: Readonly<Record<string, StockListing>> = {
   },
   teleport: {
     name: 'Teleport',
-    version: 'e36a9711',
+    version: 'b49cf3a1',
     requires: ['motion', 'collisions', 'input'],
   },
   switches: {
