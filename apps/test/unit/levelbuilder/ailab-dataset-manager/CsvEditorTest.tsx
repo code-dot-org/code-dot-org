@@ -323,6 +323,16 @@ describe('CsvEditor', () => {
     expect(tabStops()).toEqual([cellOf(button('Delete row 1'))]);
   });
 
+  it('focuses the row before a deleted row that was alone on its page', () => {
+    render(<EditableEditor initialTable={tableOf(PAGE_SIZE + 1)} />);
+    fireEvent.click(screen.getByRole('button', {name: 'Next rows'}));
+
+    focus(button(`Delete row ${PAGE_SIZE + 1}`));
+    fireEvent.click(button(`Delete row ${PAGE_SIZE + 1}`));
+
+    expect(cellOf(button(`Delete row ${PAGE_SIZE}`))).toHaveFocus();
+  });
+
   it('keeps the last page in view as rows come and go', () => {
     const {onChange, setTable} = renderEditor(tableOf(PAGE_SIZE));
     expect(

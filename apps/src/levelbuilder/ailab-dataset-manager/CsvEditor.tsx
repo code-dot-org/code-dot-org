@@ -307,7 +307,12 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
 
   const deleteRowAt = useCallback(
     (rowIndex: number) => {
+      const emptiesItsPage =
+        rowIndex % PAGE_SIZE === 0 && rowIndex === table.rows.length - 1;
       onChange(deleteRow(table, rowIndex));
+      if (emptiesItsPage) {
+        setActiveCell(cell => ({...cell, row: PAGE_SIZE}));
+      }
       returnToCell();
     },
     [table, onChange, returnToCell]
