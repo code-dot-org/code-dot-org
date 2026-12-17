@@ -11,7 +11,7 @@
 
 import {all, LazyActors} from './actorValue';
 import {asList, isListType} from './lists';
-import type {Trait} from './Trait';
+import {type Trait, traitKey} from './Trait';
 import {DependencySet} from './traits';
 import type {Property} from './types';
 import {Vector} from './Vector';
@@ -112,7 +112,7 @@ export const resetTraitWarnings = (): void => warned.clear();
 export class Traited {
   private readonly membership = new DependencySet<Trait>(
     trait => trait.requiredTraits,
-    trait => trait.id,
+    traitKey,
   );
   private readonly store = new Map<Property, unknown>();
   /** What to call the holder in an error — `Actor 'coin'`, `Camera 'main'`. */

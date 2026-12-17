@@ -7,7 +7,7 @@ import type {EffectDocument} from '../../effect/model/types';
 import {Actor} from '../core/Actor';
 import type {ActorDrawing, Pen} from '../core/drawing';
 import type {Timeline} from '../core/keyframes';
-import {Trait} from '../core/Trait';
+import {Trait, traitKey} from '../core/Trait';
 import type {
   ActionParam,
   ActorAction,
@@ -135,7 +135,9 @@ export class ActorBuilder {
     // Every election of it, not just the last: `useTraits` appends, so a
     // template that elected a trait twice has it twice, and taking it away
     // once and leaving a copy is not a thing a learner can see or reason about.
-    this.traits = this.traits.filter(held => held?.id !== trait.id);
+    this.traits = this.traits.filter(
+      held => !held || traitKey(held) !== traitKey(trait),
+    );
     return this;
   }
 

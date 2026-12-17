@@ -19,6 +19,9 @@ function frozenError(id: string): never {
   throw new Error(`Trait '${id}' is already built and cannot be modified`);
 }
 
+/** A trait's identity: two rules may each declare a trait of the same name. */
+export const traitKey = (trait: Trait): string => `${trait.ruleId}#${trait.id}`;
+
 export class Trait {
   readonly id: string;
   readonly name: string;

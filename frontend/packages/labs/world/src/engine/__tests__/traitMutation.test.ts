@@ -304,3 +304,39 @@ describe('placing an actor while the game runs', () => {
     expect(world.addActor(template(), 'shot', 'actors/bullet').id).toBe('shot');
   });
 });
+
+describe('two rules naming a trait alike', () => {
+  // Inventory's Carries is a bag; Carrying's is a moving platform.
+  const alike = () => {
+    const bag = new RuleBuilder({id: 'bags', name: 'Bags'}).addTrait({
+      id: 'Carries',
+      name: 'Carries',
+    });
+    const platform = new RuleBuilder({id: 'rides', name: 'Rides'}).addTrait({
+      id: 'Carries',
+      name: 'Carries',
+    });
+    const measured = platform.addProperty('measured', 'boolean', false);
+    return {bag, platform, measured};
+  };
+
+  it('keeps them apart on an actor', () => {
+    const {bag, platform, measured} = alike();
+    const actor = new ActorBuilder({id: 'a', name: 'A'}).instantiate();
+    actor.addTrait(bag);
+
+    expect(actor.has(bag)).toBe(true);
+    expect(actor.has(platform)).toBe(false);
+    actor.addTrait(platform);
+    expect(actor.get(measured)).toBe(false);
+  });
+
+  it('builds an actor that uses only one of them', () => {
+    const {bag, platform} = alike();
+    const actor = new ActorBuilder({id: 'a', name: 'A'})
+      .useTraits([bag])
+      .instantiate();
+
+    expect(actor.has(platform)).toBe(false);
+  });
+});
