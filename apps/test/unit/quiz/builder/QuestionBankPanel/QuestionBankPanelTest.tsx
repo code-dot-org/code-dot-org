@@ -9,6 +9,7 @@ import {
 import '@testing-library/jest-dom';
 import React from 'react';
 
+import {SEARCH_DELAY_MS} from '@cdo/apps/quiz/builder/constants';
 import QuestionBankPanel from '@cdo/apps/quiz/builder/QuestionBankPanel';
 import {QuizBuilderQuestion} from '@cdo/apps/quiz/builder/types';
 import HttpClient, {NetworkError} from '@cdo/apps/util/HttpClient';
@@ -21,9 +22,24 @@ const STORED: QuizBuilderQuestion = {
   description: null,
   explanation: null,
   standards: [
-    {frameworkShortcode: 'csta', shortcode: '3B-AP-22', description: 'A'},
-    {frameworkShortcode: 'csta', shortcode: '3A-DA-11', description: 'B'},
-    {frameworkShortcode: 'csta', shortcode: '3A-DA-12', description: 'C'},
+    {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3B-AP-22',
+      description: 'A',
+    },
+    {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3A-DA-11',
+      description: 'B',
+    },
+    {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3A-DA-12',
+      description: 'C',
+    },
   ],
   attachedToOtherQuizzes: true,
   deletable: false,
@@ -100,7 +116,7 @@ describe('QuestionBankPanel', () => {
     });
     expect(getSpy).toHaveBeenCalledTimes(1);
     act(() => {
-      jest.advanceTimersByTime(300);
+      jest.advanceTimersByTime(SEARCH_DELAY_MS);
     });
 
     await waitFor(() => expect(getSpy).toHaveBeenCalledTimes(2));
@@ -116,7 +132,7 @@ describe('QuestionBankPanel', () => {
       target: {value: ' ne '},
     });
     act(() => {
-      jest.advanceTimersByTime(300);
+      jest.advanceTimersByTime(SEARCH_DELAY_MS);
     });
 
     expect(getSpy).toHaveBeenCalledTimes(1);
@@ -232,7 +248,7 @@ describe('QuestionBankPanel', () => {
         target: {value},
       });
       act(() => {
-        jest.advanceTimersByTime(300);
+        jest.advanceTimersByTime(SEARCH_DELAY_MS);
       });
     };
 

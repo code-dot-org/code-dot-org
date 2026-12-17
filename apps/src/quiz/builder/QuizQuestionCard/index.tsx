@@ -13,6 +13,7 @@ import {
 
 import AnswersTab from './AnswersTab';
 import QuestionTab from './QuestionTab';
+import {sortStandards} from './StandardsField';
 import UsageTab from './UsageTab';
 
 import styles from './quiz-question-card.module.scss';
@@ -41,6 +42,7 @@ function toDraft(question: QuizBuilderQuestion): QuizQuestionDraft {
     questionTitle: question.questionTitle,
     description: question.description,
     explanation: question.explanation,
+    standards: sortStandards(question.standards),
   };
   switch (question.type) {
     case 'MultipleChoiceQuestion':
