@@ -24,6 +24,7 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Narrow, the shell is a strip across the pane. */

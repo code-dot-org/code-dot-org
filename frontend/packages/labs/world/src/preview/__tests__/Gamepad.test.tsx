@@ -24,6 +24,15 @@ describe('the gamepad', () => {
     expect(onKey).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the browser menu shut through a long press', () => {
+    render(<Gamepad layout={layout} onKey={vi.fn()} />);
+    const jump = screen.getByRole('button', {name: 'Jump, Space'});
+
+    fireEvent.pointerDown(jump, {pointerId: 1});
+    // fireEvent says false when the event was cancelled.
+    expect(fireEvent.contextMenu(jump)).toBe(false);
+  });
+
   it('works from the keyboard too, by Enter or Space on a button', () => {
     const onKey = vi.fn();
     render(<Gamepad layout={layout} onKey={onKey} />);

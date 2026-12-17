@@ -221,10 +221,19 @@ export const Gamepad = ({
   maxWidth,
 }: GamepadProps) => {
   const hasButtons = Boolean(layout.jump || layout.action);
+  // A held touch is a long press to the browser, which opens its menu.
+  const pad = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = pad.current;
+    const refuse = (event: Event) => event.preventDefault();
+    element?.addEventListener('contextmenu', refuse);
+    return () => element?.removeEventListener('contextmenu', refuse);
+  }, []);
   return (
     <section
       aria-label="Gamepad"
       className={classNames(styles.pad, side === 'right' && styles.mirrored)}
+      ref={pad}
     >
       <div
         className={styles.body}
