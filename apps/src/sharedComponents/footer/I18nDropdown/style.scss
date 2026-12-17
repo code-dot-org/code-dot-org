@@ -33,7 +33,7 @@
       font-style: normal;
       font-weight: 400;
       line-height: 1.25;
-      // Font Awesome 7's font metrics place this glyph 1px above center.
+      // Font Awesome 7 draws this glyph 1px higher than Font Awesome 6 did.
       translate: 0 1px;
     }
   }
