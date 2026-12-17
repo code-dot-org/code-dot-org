@@ -42,6 +42,7 @@ const detail: ChallengeResponseDetail = {
       id: 3,
       asset_type: 'whiteboard_image',
       download_url: 'https://s3.example/board.png',
+      expired: false,
     },
   ],
   reactions: [],

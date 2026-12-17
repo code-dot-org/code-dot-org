@@ -4,7 +4,7 @@ import {FC} from 'react';
 
 import {type Reaction} from '../types';
 
-import {assetWithUrl} from './assetUtils';
+import {hasAsset} from './assetUtils';
 import ReactionChips from './ReactionChips';
 import {type ChallengeResponseDetail} from './types';
 
@@ -26,13 +26,13 @@ interface DetailTag {
 // The design's sentiment-colored modality tags have no design-system
 // equivalent (DSCO Tags come in one fixed color), so these stay custom.
 const detailTags = (detail: ChallengeResponseDetail): DetailTag[] => {
-  if (assetWithUrl(detail, 'video')) {
+  if (hasAsset(detail, 'video')) {
     return [{label: 'Video Story', className: styles.tagInfo}];
   }
   const tags: DetailTag[] = [
     {label: 'Whiteboard', className: styles.tagWarning},
   ];
-  if (assetWithUrl(detail, 'audio')) {
+  if (hasAsset(detail, 'audio')) {
     tags.push({label: 'Audio', className: styles.tagOrange});
   }
   if (detail.student_text) {

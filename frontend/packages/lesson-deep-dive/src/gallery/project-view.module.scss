@@ -216,6 +216,10 @@
   border-radius: var(--shape-md);
 }
 
+.expiredText {
+  color: var(--text-neutral-secondary);
+}
+
 .storyVideo {
   height: 100%;
   max-height: 468px;

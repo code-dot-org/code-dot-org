@@ -3,8 +3,9 @@ import {FC, type MouseEvent} from 'react';
 
 import Toggle from '@code-dot-org/component-library/toggle';
 
-import {type ChallengeResponse, type ChallengeResponseAsset} from '../types';
+import {type ChallengeResponse} from '../types';
 
+import {assetWithUrl, hasAsset, isExpired} from './assetUtils';
 import ReactionChips from './ReactionChips';
 
 import styles from './challenge-gallery.module.scss';
@@ -27,14 +28,6 @@ interface CardTag {
   color: 'brand' | 'pink' | 'green' | 'orange';
 }
 
-const assetWithUrl = (
-  response: ChallengeResponse,
-  assetType: ChallengeResponseAsset['asset_type'],
-): ChallengeResponseAsset | null =>
-  response.assets.find(
-    asset => asset.asset_type === assetType && asset.download_url,
-  ) || null;
-
 // The modality tags on a card: video submissions carry the "Video Story"
 // label; whiteboard submissions are tagged "Whiteboard" plus one tag per
 // extra artifact on the response.
@@ -46,13 +39,13 @@ const cardTags = (
     return [{label: 'Video Story', color: 'brand'}];
   }
   const tags: CardTag[] = [{label: 'Whiteboard', color: 'pink'}];
-  if (assetWithUrl(response, 'video')) {
+  if (hasAsset(response, 'video')) {
     tags.push({label: 'Video', color: 'brand'});
   }
   if (response.student_text) {
     tags.push({label: 'Text', color: 'green'});
   }
-  if (assetWithUrl(response, 'audio')) {
+  if (hasAsset(response, 'audio')) {
     tags.push({label: 'Audio', color: 'orange'});
   }
   return tags;
@@ -85,6 +78,20 @@ const ProjectCard: FC<ProjectCardProps> = ({
   };
 
   const renderMedia = () => {
+    if (isExpired(response)) {
+      const expired = (
+        <div className={classNames(styles.media, styles.mediaExpired)}>
+          This project has expired
+        </div>
+      );
+      return variant === 'video' ? (
+        expired
+      ) : (
+        <a href={projectHref} onClick={handleOpen} tabIndex={-1}>
+          {expired}
+        </a>
+      );
+    }
     if (variant === 'video') {
       // The video keeps its inline playback controls, so it is not wrapped
       // in the project link; the author's name below is the link instead.
