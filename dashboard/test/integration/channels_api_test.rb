@@ -126,6 +126,46 @@ class ChannelsApiTest < ActionDispatch::IntegrationTest
     assert_equal true, JSON.parse(response.body)['sharing_disabled']
   end
 
+  test 'share failure checks english and the viewer language' do
+    failure = {'type' => 'profanity', 'content' => 'darn'}
+    ChannelsApi.any_instance.expects(:explain_share_failure).with('abc').returns(failure)
+    ChannelsApi.any_instance.expects(:explain_share_failure).with('abc', 'es').returns(failure)
+
+    get '/v3/channels/abc/share-failure', headers: {'Accept-Language' => 'es-MX'}
+
+    assert_response :ok
+    result = JSON.parse(response.body)
+    assert_equal failure, result['share_failure']
+    assert_equal failure, result['intl_share_failure']
+    assert_equal 'es', result['language']
+  end
+
+  test 'share failure viewer language only skips the english check' do
+    failure = {'type' => 'profanity', 'content' => 'darn'}
+    ChannelsApi.any_instance.expects(:explain_share_failure).with('abc').never
+    ChannelsApi.any_instance.expects(:explain_share_failure).with('abc', 'es').returns(failure)
+
+    get '/v3/channels/abc/share-failure?viewer_language_only=true', headers: {'Accept-Language' => 'es-MX'}
+
+    assert_response :ok
+    result = JSON.parse(response.body)
+    assert_nil result['share_failure']
+    assert_equal failure, result['intl_share_failure']
+  end
+
+  test 'share failure viewer language only still checks an english viewer' do
+    failure = {'type' => 'profanity', 'content' => 'darn'}
+    ChannelsApi.any_instance.expects(:explain_share_failure).with('abc').returns(failure)
+    ChannelsApi.any_instance.expects(:explain_share_failure).with('abc', anything).never
+
+    get '/v3/channels/abc/share-failure?viewer_language_only=true', headers: {'Accept-Language' => 'en-US'}
+
+    assert_response :ok
+    result = JSON.parse(response.body)
+    assert_equal failure, result['share_failure']
+    assert_nil result['intl_share_failure']
+  end
+
   test 'most recent' do
     start = Time.utc(2026, 10, 1)
     abc_channel_id = Timecop.freeze(start) {create_channel(level: 'projects/abc')}

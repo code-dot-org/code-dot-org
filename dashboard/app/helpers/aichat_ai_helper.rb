@@ -210,7 +210,7 @@ module AichatAiHelper
     # The channel id is only used to fetch assets.
     if project_id && any_assets?(stored_messages, new_message)
       encrypted_channel_id =
-        if DCDO.get('projects-active-record', false)
+        if Projects.active_record?
           project_channel_id(user_id, project_id)
         else
           get_project_channel_id(storage_id_for_user_id(user_id), project_id)
