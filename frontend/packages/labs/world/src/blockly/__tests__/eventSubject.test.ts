@@ -8,6 +8,7 @@ import {setEditingActor} from '../editingRule';
 import {
   ANY_INPUT,
   EVENT_SUBJECT_EXTENSION,
+  registerSubjectTrait,
   eventSubjectExtension,
   SUBJECT_FIELD,
   subjectKindOf,
@@ -15,7 +16,7 @@ import {
   THIS_FIELD,
   THIS_INPUT,
 } from '../eventSubject';
-import {setProjectActors} from '../moduleOptions';
+import {setKindTraits, setProjectActors} from '../moduleOptions';
 import {markCode} from '../workspaceRoots';
 
 const HAT = 'world_on_test_subject';
@@ -80,6 +81,20 @@ describe('whose event a handler is', () => {
     const hat = handlerIn('world');
     expect(subjectKindOf(hat)).toBe('actors/coin');
     expect(shown(hat)).toEqual([ANY_INPUT]);
+  });
+
+  it('starts on the first kind the event can happen to', () => {
+    setKindTraits({
+      'actors/coin': ['Collection#CanBeCollectedTrait'],
+      'actors/player': ['Teleport#UsesTeleportPadsTrait'],
+    });
+    registerSubjectTrait(HAT, 'Teleport#UsesTeleportPadsTrait');
+    try {
+      expect(subjectKindOf(handlerIn('world'))).toBe('actors/player');
+    } finally {
+      registerSubjectTrait(HAT, undefined);
+      setKindTraits({});
+    }
   });
 
   it('is what was stored, whatever it would have started as', () => {

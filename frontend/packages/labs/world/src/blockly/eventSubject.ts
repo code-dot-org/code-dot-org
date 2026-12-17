@@ -23,7 +23,6 @@ import {localization} from '@code-dot-org/core/plugins/localization';
 
 import {editingActorModule} from './editingRule';
 import {
-  actorFieldOptions,
   actorOptionsWearing,
   bindLiveOptions,
   type DropdownOptions,
@@ -143,7 +142,10 @@ export const eventSubjectExtension: Extension = defineExtension(
       }
       bindLiveOptions(subject, subjectOptions);
       this.getField(THIS_FIELD)?.setValue(translate('this actor'));
-      const kinds = actorFieldOptions().filter(([, value]) => value !== '');
+      // The first kind the event can happen to, not the game's first kind.
+      const kinds = actorOptionsWearing(subjectTraits.get(this.type)).filter(
+        ([, value]) => value !== '',
+      );
       subject.setValue(inGameCode(this) ? (kinds[0]?.[1] ?? '') : '');
       // Whatever sets the value — the menu, a load, an undo — the words
       // follow it.
