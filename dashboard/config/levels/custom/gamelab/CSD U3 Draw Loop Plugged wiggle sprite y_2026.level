@@ -1,5 +1,6 @@
 <Gamelab>
   <config><![CDATA[{
+  "published": true,
   "game_id": 50,
   "created_at": "2026-04-01T21:07:34.000Z",
   "level_num": "custom",
@@ -57,8 +58,8 @@
     "start_in_animation_tab": "false",
     "all_animations_single_frame": "true",
     "pause_animations_by_default": "false",
-    "long_instructions": "<img src=\"https://images.code.org/1e22fb89bcdf99168aee6324d17137ee-image-1493138232702.gif\" style=\"float:right;height:150px\">\r\n\r\n# Updating Properties\r\n\r\nThis level is very similar to the last, but this time, you'll add in the draw loop yourself.\r\n\r\n# Do This\r\n1) Add the draw loop block to the bottom of this program.\r\n2) Move any blocks that need to be inside the draw loop.\r\n3) Move on when your program looks like the picture to the right.\r\n",
-    "start_animations": "{\n  \"orderedKeys\": [\n    \"948963ee-a17a-4904-a3fd-ca5d8726618c\"\n  ],\n  \"propsByKey\": {\n    \"948963ee-a17a-4904-a3fd-ca5d8726618c\": {\n      \"name\": \"salt\",\n      \"sourceUrl\": \"/api/v1/animation-library/level_animations/px3DpHxUYNolMfs5X8790Ln.jJpcy9ls/lb-salt-inverted.png\",\n      \"frameSize\": {\n        \"x\": 46,\n        \"y\": 95\n      },\n      \"frameCount\": 1,\n      \"looping\": true,\n      \"frameDelay\": 12,\n      \"version\": \"88C3XyZA2K0RtHZqKOFo_wfOFzh9OmvX\",\n      \"categories\": [\n        \"tools\"\n      ]\n    }\n  }\n}",
+    "long_instructions": "<img src=\"https://images.code.org/1e22fb89bcdf99168aee6324d17137ee-image-1493138232702.gif\" style=\"float:right;height:150px\">\r\n\r\n# Updating Properties\r\n\r\nThis level is very similar to the last, but this time, you'll add in the draw loop yourself.\r\n\r\n# Do This\r\n1) Add the draw loop block to the bottom of this program.\r\n2) Move any blocks that need to be inside the draw loop.\r\n3) Use `randomNumber` and the `y` property of the sprite to recreate the animation shown here.\r\n",
+    "start_animations": "{\r\n  \"orderedKeys\": [\r\n    \"948963ee-a17a-4904-a3fd-ca5d8726618c\"\r\n  ],\r\n  \"propsByKey\": {\r\n    \"948963ee-a17a-4904-a3fd-ca5d8726618c\": {\r\n      \"name\": \"salt\",\r\n      \"sourceUrl\": \"/api/v1/animation-library/level_animations/px3DpHxUYNolMfs5X8790Ln.jJpcy9ls/lb-salt-inverted.png\",\r\n      \"frameSize\": {\r\n        \"x\": 46,\r\n        \"y\": 95\r\n      },\r\n      \"frameCount\": 1,\r\n      \"looping\": true,\r\n      \"frameDelay\": 12,\r\n      \"version\": \"88C3XyZA2K0RtHZqKOFo_wfOFzh9OmvX\",\r\n      \"categories\": [\r\n        \"tools\"\r\n      ]\r\n    }\r\n  }\r\n}",
     "encrypted_examples": "tzdsLy8qz7r5qBFyFIsmJ3vdZB0dl2UwoPRgHVcbeSM52Fcw9Q0DqkLBLc3g\npIMcJ02yVl88tBGrkfYUNohGYQ==\n",
     "parent_level_id": 20716,
     "name_suffix": "_2026",
@@ -86,13 +87,12 @@
     "rubric_performance_level_2": "The sprite animates, but there may be small problems with the scene, such as creating sprites inside the draw loop or having extra calls to `drawSprites` or other extra code.",
     "rubric_performance_level_3": "The sprite animates, but there are major problems, such as leaving a \"trails\" of previous locations behind or other parts of the scene disappearing.",
     "rubric_performance_level_4": "The sprite does not animate.",
-    "start_blocks": "//1) Add the draw loop block to the bottom of this program.\r\n//2) Move any blocks that need to be inside the draw loop.\r\n\r\nvar salt = createSprite(200,200);\r\nsalt.setAnimation(\"salt\");\r\nbackground(\"skyblue\");\r\ndrawSprites();",
+    "start_blocks": "//1) Add the draw loop block to the bottom of this program.\r\n//2) Move any blocks that need to be inside the draw loop.\r\n//3) Use randomNumber and the y-property of sprite to recreate the animation above.\r\n\r\nvar salt = createSprite(200,200);\r\nsalt.setAnimation(\"salt\");\r\nbackground(\"skyblue\");\r\ndrawSprites();\r\n",
     "ai_tutor_available": "true",
     "preload_asset_list": null
   },
-  "published": true,
   "notes": "",
-  "audit_log": "[{\"changed_at\":\"2026-04-01T21:07:34.312+00:00\",\"changed\":[\"cloned from \\\"CSD U3 Draw Loop Plugged wiggle sprite y_2025\\\"\"],\"cloned_from\":\"CSD U3 Draw Loop Plugged wiggle sprite y_2025\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-04-01T21:07:34.312+00:00\",\"changed\":[\"cloned from \\\"CSD U3 Draw Loop Plugged wiggle sprite y_2025\\\"\"],\"cloned_from\":\"CSD U3 Draw Loop Plugged wiggle sprite y_2025\"},{\"changed_at\":\"2026-12-16 16:43:35 +0000\",\"changed\":[\"start_blocks\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 16:44:18 +0000\",\"changed\":[\"code_functions\",\"long_instructions\",\"start_animations\",\"encrypted_examples\",\"start_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
 }]]></config>
   <blocks/>
 </Gamelab>
