@@ -13,6 +13,7 @@ describe('usePlayProgress', () => {
     const report = (x: number, height: number) =>
       act(() => {
         view.result.current.onPlayerProgress?.({
+          image: 'hero',
           touching: [],
           height,
           x,
@@ -39,6 +40,7 @@ describe('usePlayProgress', () => {
     const report = (x: number, height: number) =>
       act(() => {
         view.result.current.onPlayerProgress?.({
+          image: 'hero',
           touching: [],
           height,
           x,
@@ -56,6 +58,7 @@ describe('usePlayProgress', () => {
     const report = (x: number, height: number) =>
       act(() => {
         view.result.current.onPlayerProgress?.({
+          image: 'hero',
           touching: [],
           height,
           x,
@@ -79,6 +82,7 @@ describe('usePlayProgress', () => {
     const report = (x: number, height: number) =>
       act(() => {
         view.result.current.onPlayerProgress?.({
+          image: 'hero',
           touching: ['star'],
           height,
           x,
@@ -93,6 +97,29 @@ describe('usePlayProgress', () => {
     report(100, 0.2);
     expect(view.result.current.runtime.risen).toBe(0);
     expect(view.result.current.runtime.touched.has('star')).toBe(true);
+  });
+
+  it('counts a touch for the player and for the sprite it touched', () => {
+    const view = renderHook(() =>
+      usePlayProgress(true, {touch: true, move: false})
+    );
+    const report = (touching: string[]) =>
+      act(() => {
+        view.result.current.onPlayerProgress?.({
+          image: 'friend',
+          touching,
+          height: 0,
+          x: 100,
+          speed: 15,
+        });
+      });
+    report([]);
+    expect(view.result.current.runtime.touched.size).toBe(0);
+    report(['hero']);
+    expect([...view.result.current.runtime.touched].sort()).toEqual([
+      'friend',
+      'hero',
+    ]);
   });
 
   it('asks the engine for reports only when the checklist reads them', () => {

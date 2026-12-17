@@ -39,7 +39,8 @@ export type ObjectiveCheck =
   | {kind: 'play'}
   | {
       kind: 'reach';
-      /** The player touched a sprite whose image carries this role. */
+      /** The player and another sprite touched, and the image of either
+          one carries this role. */
       role?: string;
       /** The player ran a cell sideways or left the ground. */
       moved?: boolean;
@@ -101,7 +102,8 @@ export interface Objectives {
 
 /** What the running game has done so far on this level. */
 export interface RuntimeProgress {
-  /** Image names of sprites the player has touched. */
+  /** Image names from every touch between the player and another sprite:
+      the other sprite's image and the player's own. */
   touched: ReadonlySet<string>;
   /** The farthest the player has run from where a run started, in px. */
   farthest: number;

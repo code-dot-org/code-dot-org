@@ -38,6 +38,7 @@ const TELEPORT_SLACK_PX = 4;
 
 /** What the engine reports about the running player. */
 export interface PlayerProgressReport {
+  image: string;
   /** Image names of sprites the player overlaps this frame. */
   touching: string[];
   /** The player's feet, 0 at the floor to 1 at the top of the view. */
@@ -95,11 +96,12 @@ export function usePlayProgress(
         return;
       }
       if (needs.touch && report.touching.length) {
+        const names = [report.image, ...report.touching];
         setTouched(current => {
-          if (report.touching.every(name => current.has(name))) {
+          if (names.every(name => current.has(name))) {
             return current;
           }
-          return new Set([...current, ...report.touching]);
+          return new Set([...current, ...names]);
         });
       }
       if (needs.move) {
