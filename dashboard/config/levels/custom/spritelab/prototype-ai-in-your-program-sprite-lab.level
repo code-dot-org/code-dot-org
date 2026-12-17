@@ -10,7 +10,8 @@
     "skin": "gamelab",
     "show_debug_watch": "true",
     "block_pools": [
-      "GamelabJr"
+      "GamelabJr",
+      "AIDSC2Blocks"
     ],
     "helper_libraries": [
       "NativeSpriteLab"
@@ -107,6 +108,219 @@
         }
       },
       "scenes": [
+        {
+          "id": "fd916615-e7b5-4528-aec0-cbc238e3d819",
+          "name": "TEST - Variable",
+          "source": {
+            "variables": [
+              {
+                "name": "fact",
+                "id": "sZ1#NOM9enp2Wr:z$op."
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "4%H$^.?e0OhL$ALvxs@:",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false
+                },
+                {
+                  "type": "variables_get",
+                  "id": "zY*RX+66Hr~=*}Y*YF+w",
+                  "x": 68,
+                  "y": 100,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "extraState": {
+                  },
+                  "fields": {
+                    "VAR": {
+                      "id": "sZ1#NOM9enp2Wr:z$op."
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_spriteSayValue",
+                  "id": "CZ@sRFc27##Q(as~Zf`2",
+                  "x": 193,
+                  "y": 20,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "inputs": {
+                    "SPEECH": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "x|zlGp,IAlEl~g[]JbVe",
+                        "fields": {
+                          "TEXT": ""
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_setPersona",
+                  "id": "Rz1Dh7|BCUQrU5+A:*`t",
+                  "x": 193,
+                  "y": 87,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "inputs": {
+                    "PERSONA": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "cni(oBhiQIv|Ci5j,+ct",
+                        "fields": {
+                          "TEXT": ""
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_addContext",
+                  "id": "HClp:s@6.UDpywJZqP_0",
+                  "x": 193,
+                  "y": 144,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "fields": {
+                    "LABEL": "Info:"
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "p=#m?^MS.NS^Ndm^oITp",
+                        "fields": {
+                          "TEXT": ""
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_setOutputFormat",
+                  "id": "g6J,-3RT`6YiB;j7}Qlu",
+                  "x": 193,
+                  "y": 201,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "inputs": {
+                    "FORMAT": {
+                      "shadow": {
+                        "type": "text",
+                        "id": ".{pGGHH|[yP;f0E0thV!",
+                        "fields": {
+                          "TEXT": ""
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_addConstraint",
+                  "id": "igtm~C^=rktBvA!2gDwK",
+                  "x": 193,
+                  "y": 258,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "inputs": {
+                    "RULE": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "5^B%V`3~bZj=d1!Im!5*",
+                        "fields": {
+                          "TEXT": ""
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_turnOnMemory",
+                  "id": "M`_3{!.qd/X7#uAX}MLm",
+                  "x": 193,
+                  "y": 315,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "inputs": {
+                    "MESSAGES": {
+                      "shadow": {
+                        "type": "math_number",
+                        "id": "Uy({A,H?,UI8orb8jV!q",
+                        "fields": {
+                          "NUM": 6
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_clearMemory",
+                  "id": "6A;W+y(k{{El3gHF@_eM",
+                  "x": 193,
+                  "y": 382,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ]
+                },
+                {
+                  "type": "AIDSC2Blocks_sayAiAnswer",
+                  "id": "^b|GCXgks]]#Z0iV[txD",
+                  "x": 193,
+                  "y": 439,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "inputs": {
+                    "PROMPT": {
+                      "shadow": {
+                        "type": "text",
+                        "id": "W-pN:Y;_O+zfCz2O5eg$",
+                        "fields": {
+                          "TEXT": ""
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "AIDSC2Blocks_textContains",
+                  "id": "CWhtIO^dN~7H?^M.d4+4",
+                  "x": 193,
+                  "y": 506,
+                  "disabledReasons": [
+                    "ORPHANED"
+                  ],
+                  "inputs": {
+                    "PART": {
+                      "shadow": {
+                        "type": "text",
+                        "id": ".42a^6|D!8C=dznyxku2",
+                        "fields": {
+                          "TEXT": ""
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
         {
           "id": "scene-1",
           "name": "Scene 1",
@@ -2312,10 +2526,548 @@
       ]
     },
     "long_instructions": "**PROTOTYPE – SC2 AI in Your Program · Who Am AI? project**\r\n**This version: Starter, no image generation (default)**\r\n\r\nThis is what students start from. An AI plays a secret career (starter: zookeeper) and answers yes-or-no questions. Students change the `secret` and `my_prompt` variables, choose rule or AI for the hint and the guess check, build their own off-topic question check (`check_question`), and build feedback for a wrong guess.\r\n\r\n- Level mode is **Code**: students see only the Code and Play tabs, with a premade robot character.\r\n- `start_game` is **locked and collapsed**. It adds the game rules (\"You are playing a guessing game. Answer each question in one short sentence.\") to the student's `my_prompt`. Keeping the secret is the student's job: the starter prompt has no rule for it, so the AI will give the secret away until students add one.\r\n- Try it: ask \"Are you a zookeeper?\" and watch the AI answer.\r\n\r\n**All versions**\r\n- Starter, no image generation (this level): [104027](https://levelbuilder-studio.code.org/levels/104027)\r\n- Starter with image generation: [105336](https://levelbuilder-studio.code.org/levels/105336)\r\n- Finished sample (strong): [105337](https://levelbuilder-studio.code.org/levels/105337)\r\n- Calibration sample, middle: [105339](https://levelbuilder-studio.code.org/levels/105339)\r\n- Calibration sample, weak: [105340](https://levelbuilder-studio.code.org/levels/105340)\r\n- Prompt Helper (AI Chat level): [105338](https://levelbuilder-studio.code.org/levels/105338)\r\n- Molly's original demo: [105075](https://levelbuilder-studio.code.org/levels/105075)\r\n\r\n**Open questions**\r\n- Is image generation funded at launch? If not, this is the only starter.\r\n- Keep the 5-question limit? Each question can take two AI calls (about 9 seconds).\r\n- Should students also write feedback for wrong guesses on the button (rule) path, or only on the AI path?\r\n- Keep the rules locked but visible, or request functions that are fully hidden? (Hidden functions don't run in Sprite Lab 2 today.)\r\n- Known lab issues: `ask AI` sometimes shows its answer twice in one bubble, and a failed AI call makes the game wait forever.",
+    "toolbox_definition": {
+      "kind": "categoryToolbox",
+      "contents": [
+        {
+          "kind": "category",
+          "name": "Behaviors",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_addBehaviorSimple"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_beginsBehavior"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_movingLeft"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_movingWithArrowKeys"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_patrollingLeftRight"
+            }
+          ],
+          "id": "Behaviors"
+        },
+        {
+          "kind": "category",
+          "name": "Sprites",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_allSpritesWithAnimation"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_destroy"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_makeBurst"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_makeNewSpriteAnon"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_makeSpritesGrid"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_moveBackward"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_moveForward"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_moveInDirection"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setProp"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteSay"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteSayTime"
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_spriteSayValue",
+              "inputs": {
+                "SPEECH": {
+                  "shadow": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makePlatformPlayer"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makePlatformBlocks"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makeSpriteAtGrid"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_makeSpriteAtPosition"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setAsPlatformPlayer"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setAsPlatformPlayer2"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_thePlayer"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_thePlayer2"
+            }
+          ],
+          "id": "Sprites"
+        },
+        {
+          "kind": "category",
+          "name": "Events",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_atTime"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_checkTouching"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_everyInterval"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteClicked"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_whenPromptAnswered"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_whenPlayer"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_touchedSprite"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_clickedSprite"
+            }
+          ],
+          "id": "Events"
+        },
+        {
+          "kind": "category",
+          "name": "World",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_setBackground"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setBackgroundImageAs"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setForegroundEffect"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setPrompt"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_setPromptWithChoices"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setWeather"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_burst",
+              "inputs": {
+                "ORIGIN": {
+                  "shadow": {
+                    "type": "gamelab_allSpritesWithAnimation"
+                  }
+                }
+              }
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_playSound"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_playSoundEffect"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_playMusic"
+            }
+          ],
+          "id": "World"
+        },
+        {
+          "kind": "category",
+          "name": "Location",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_location_picker"
+            }
+          ],
+          "id": "Location"
+        },
+        {
+          "kind": "category",
+          "name": "Game Design",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "spritelab2_goToScene"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_restartScene"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_showTitle"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setPlatformJumpHeight"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setPlatformGravityDirection"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setCameraZoom"
+            }
+          ],
+          "id": "Game Design"
+        },
+        {
+          "kind": "category",
+          "name": "AI",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "spritelab2_askAI"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_askAIWithChoices"
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_setSystemPrompt"
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_setPersona",
+              "inputs": {
+                "PERSONA": {
+                  "shadow": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_addContext",
+              "fields": {
+                "LABEL": "Info:"
+              },
+              "inputs": {
+                "VALUE": {
+                  "shadow": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_setOutputFormat",
+              "inputs": {
+                "FORMAT": {
+                  "shadow": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_addConstraint",
+              "inputs": {
+                "RULE": {
+                  "shadow": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_turnOnMemory",
+              "inputs": {
+                "MESSAGES": {
+                  "shadow": {
+                    "type": "math_number",
+                    "fields": {
+                      "NUM": 6
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_clearMemory",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_sayAiAnswer",
+              "inputs": {
+                "PROMPT": {
+                  "shadow": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            }
+          ],
+          "id": "AI"
+        },
+        {
+          "kind": "category",
+          "name": "Math",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "math_number"
+            },
+            {
+              "kind": "block",
+              "type": "math_change"
+            },
+            {
+              "kind": "block",
+              "type": "math_random_int"
+            },
+            {
+              "kind": "block",
+              "type": "math_arithmetic"
+            },
+            {
+              "kind": "block",
+              "type": "math_round"
+            },
+            {
+              "kind": "block",
+              "type": "math_single"
+            },
+            {
+              "kind": "block",
+              "type": "math_modulo"
+            },
+            {
+              "kind": "block",
+              "type": "math_number_property"
+            }
+          ],
+          "id": "Math"
+        },
+        {
+          "kind": "category",
+          "name": "Logic",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "controls_if"
+            },
+            {
+              "kind": "block",
+              "type": "logic_compare"
+            },
+            {
+              "kind": "block",
+              "type": "logic_operation"
+            },
+            {
+              "kind": "block",
+              "type": "logic_negate"
+            },
+            {
+              "kind": "block",
+              "type": "logic_boolean"
+            }
+          ],
+          "id": "Logic"
+        },
+        {
+          "kind": "category",
+          "name": "Loops",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "controls_repeat_ext"
+            },
+            {
+              "kind": "block",
+              "type": "controls_whileUntil"
+            },
+            {
+              "kind": "block",
+              "type": "controls_for"
+            },
+            {
+              "kind": "block",
+              "type": "controls_flow_statements"
+            }
+          ],
+          "id": "Loops"
+        },
+        {
+          "kind": "category",
+          "name": "Text",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "text_join_simple"
+            },
+            {
+              "kind": "block",
+              "type": "text"
+            },
+            {
+              "kind": "block",
+              "type": "AIDSC2Blocks_textContains",
+              "inputs": {
+                "PART": {
+                  "shadow": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            }
+          ],
+          "id": "Text"
+        },
+        {
+          "kind": "category",
+          "name": "Colour",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "colour_picker"
+            },
+            {
+              "kind": "block",
+              "type": "colour_random"
+            }
+          ],
+          "id": "Colour"
+        },
+        {
+          "kind": "category",
+          "name": "Variables",
+          "custom": "VARIABLE",
+          "id": "Variables",
+          "contents": [
+            {
+              "kind": "block",
+              "type": "gamelab_hideVariable"
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_showVariable"
+            }
+          ]
+        },
+        {
+          "kind": "category",
+          "name": "Functions",
+          "custom": "PROCEDURE",
+          "id": "Functions"
+        }
+      ]
+    },
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-11-24 04:02:27 +0000\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:05:48 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:15:17 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:18:36 +0000\",\"changed\":[\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:21:11 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:41:50 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:02:43 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:10:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:50:09 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:12:04 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:12:32 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:16:18 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:18:46 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:19:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:52:59 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:54:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-11-24 04:02:27 +0000\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:05:48 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:15:17 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:18:36 +0000\",\"changed\":[\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:21:11 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 04:41:50 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:02:43 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-24 05:10:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-25 04:50:09 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:12:04 +0000\",\"changed\":[\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:12:32 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:16:18 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:18:46 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-26 00:19:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:52:59 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-02 05:54:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-15 22:33:22 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-15 22:33:42 +0000\",\"changed\":[\"block_pools\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-15 22:35:20 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-15 22:58:44 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>
