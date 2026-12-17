@@ -1,0 +1,1883 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-16T22:10:36.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "long_instructions": "#### Lost-and-Found Desk\r\n\r\nThis example shows how code and AI work together. The AI sorts a lost item into a category. Code uses that category to send you to the right shelf.\r\n\r\n**Complexity:** Mid-high (3 scenes)",
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "99df8048-4f25-4d09-9fb0-39c4aeec5eda",
+          "d1010636-9d51-47cc-9cb1-db93cb2ef64e",
+          "0a6fa103-58a1-41c5-a7f4-696b4cb2ab9e",
+          "643dc7ff-54d6-4089-876a-8078fec4188e",
+          "d89a28b9-6919-424b-b842-3bd4108d5ebf",
+          "018b25d3-0a8d-4658-8237-c2862d1d101d",
+          "fba0fec1-54c3-4d11-b306-12eb2d0eed85",
+          "f95cf0c8-62f3-48db-a70c-40c276b7dbfb",
+          "74fcf2b4-8f22-4e05-9805-4fc6b7a25cc7",
+          "c8c169f9-c3ae-4a85-ba45-825d4df0919d",
+          "ce1a2bf3-c812-483e-9f60-6ad0854a2714",
+          "740d43fe-7ee2-45d3-8f81-cfefb3bb6be3",
+          "df3e46c7-6e29-4ec2-b427-1f42f67424ec",
+          "4efb5d32-ecf8-4b12-9b10-f3547e4e15f6",
+          "d45827a1-a1de-492b-b957-70d3f6c17034",
+          "b19ec492-a434-4e19-be34-894e3cb60379",
+          "83003b1b-8da6-42f0-a8f1-157fc47bb6d6",
+          "a0622ddb-fd0e-4004-b692-e155ceaea4fc",
+          "d3e1da1b-366a-4db1-b1fa-160769877c38",
+          "2b73748c-a84d-4aa3-856c-b5b8359720d1",
+          "0f781096-a9d9-4f08-9cf4-c67fd3fb1600",
+          "0475883d-90b8-4040-949e-e0d3246e709c",
+          "01525212-f75c-4a34-9d4a-7ac28b94b5af",
+          "fd02220a-f848-4f8d-83f5-1dcb74c47947",
+          "adbd19d4-e969-47c1-8f5c-2e97454f2bce",
+          "73c6bb7b-6e78-4fdb-87f2-1622283bba39",
+          "313551cd-933b-40ee-92ac-7e8296f6fd88",
+          "84777fbb-0158-4c58-bbff-c0b972f68d3b",
+          "a8f6bc24-dee1-4c61-8338-af13074fe1a3",
+          "f7767559-7445-43a7-a899-41958b986289",
+          "27fca8dc-836f-4714-a474-1241e952b570",
+          "0906cce9-3817-4289-b15b-9ba540f0f4f2",
+          "374edbad-dc4d-4a81-81c4-d1bbdc5a1806",
+          "d4fdf6c7-9d0a-45a1-b7fc-bc253bf74788",
+          "4c1bf0a1-7563-4e86-ad58-71f16b624870",
+          "921f20b2-e5d4-4cdf-9a68-09d45e8d394d",
+          "addbd54f-4a37-4cf3-a79e-0f320cc504d1",
+          "8343c910-0361-4e7a-95aa-1a66283874d6",
+          "dbe122f9-6df2-497d-9da7-35f2a3db28cb",
+          "7334d0a2-a8b9-4c0c-ba59-26472fb11a1c",
+          "c1c9ac9c-649f-4b48-9ff6-8bfd9f4a410a",
+          "4360d0eb-9b1f-4386-9a6c-bf7a47d4f23b",
+          "7ea68e48-7b8b-4933-bbd1-7b1129fddd4a",
+          "127fcf48-780a-4be6-82c7-97c2259a910c",
+          "8f09f5ba-0993-441d-8777-5235da7940bc",
+          "2cf42e07-9aa7-40e0-b085-f3c4bb2b4267",
+          "0773edd6-f7c5-4576-be5e-521dead781d3",
+          "f4f606ff-4f74-4df0-a2f0-cbae8ac37400",
+          "5ae47348-88e8-4ab2-8000-51adfe65d362",
+          "9c11ceb4-047c-48d3-a024-83b7ad6fcd20",
+          "7c14cfbd-e57a-47ac-ad90-cbe10dc2815e",
+          "2be15af7-474a-4e61-b3bd-fee240004892",
+          "79485a3e-4b78-4efb-8d5e-493f8836edcb",
+          "1878640f-9c18-4b3d-82db-48c1c9b52c7c",
+          "7c5beab7-976d-43e7-9e46-2f476b06ca04",
+          "fd9d758d-15be-4b93-ba6e-175520c17365",
+          "a3475ee1-4694-4ed1-963a-f4ed74b270f9",
+          "31c164eb-e5c8-4eaf-8b01-93e85792a72b",
+          "bbd4e6a2-6b82-4122-8a41-489640654254",
+          "14637143-0a2b-40fe-8a8b-a9c626ff3391",
+          "060cc7fd-8c47-4921-b4df-950ee8843a00",
+          "2b02f063-b859-4115-9f87-79c53b93788a",
+          "a974335c-0c03-4b87-b92a-52382040374a",
+          "b2885501-d391-4c2a-b3de-ffcaa287a385",
+          "deaef2ca-2b32-427d-93da-6db9ab6249d8",
+          "6f78934e-1a41-4854-9666-4e7453b5e4ee",
+          "609f1d26-38e3-4d47-8788-4ad20e33a5dc",
+          "ecfbccbf-13dc-4fa0-bbc1-627394c194bc",
+          "0b823ef2-57f2-4ee2-bd87-0883ecfb2a37",
+          "1f4b0017-8384-43ba-9892-41af1bc33f1a"
+        ],
+        "propsByKey": {
+          "99df8048-4f25-4d09-9fb0-39c4aeec5eda": {
+            "name": "Desk Background",
+            "sourceUrl": "/v3/assets/KLz-eMbPMtLlj4PA2whCGg/upload_desk_background_1797463644834.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "d1010636-9d51-47cc-9cb1-db93cb2ef64e": {
+            "name": "Clothing Shelf Background",
+            "sourceUrl": "/v3/assets/KLz-eMbPMtLlj4PA2whCGg/upload_clothing_shelf_background_1797463639853.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "0a6fa103-58a1-41c5-a7f4-696b4cb2ab9e": {
+            "name": "Tech Shelf Background",
+            "sourceUrl": "/v3/assets/KLz-eMbPMtLlj4PA2whCGg/upload_tech_shelf_background_1797463634780.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "643dc7ff-54d6-4089-876a-8078fec4188e": {
+            "name": "Desk Bell",
+            "sourceUrl": "/v3/assets/KLz-eMbPMtLlj4PA2whCGg/upload_desk_bell_1797463624603.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "d89a28b9-6919-424b-b842-3bd4108d5ebf": {
+            "name": "bear",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/SPCQbqqaUw.hAsELl.V.LYAyN7ELV_UE/category_animals/bear.png",
+            "frameSize": {
+              "x": 254,
+              "y": 333
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "SPCQbqqaUw.hAsELl.V.LYAyN7ELV_UE",
+            "categories": [
+              "animals"
+            ]
+          },
+          "018b25d3-0a8d-4658-8237-c2862d1d101d": {
+            "name": "bee",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/b2QZ1J9ww5XYdjExrVb7lWgP2q6Gfx1C/category_animals/bee.png",
+            "frameSize": {
+              "x": 62,
+              "y": 50
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "b2QZ1J9ww5XYdjExrVb7lWgP2q6Gfx1C",
+            "categories": [
+              "animals"
+            ]
+          },
+          "fba0fec1-54c3-4d11-b306-12eb2d0eed85": {
+            "name": "brown bunny",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/uPIxfWA_cXFQ3rZjtIfd5beAWtSMrP1l/category_animals/bunny1_ready.png",
+            "frameSize": {
+              "x": 120,
+              "y": 191
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "uPIxfWA_cXFQ3rZjtIfd5beAWtSMrP1l",
+            "categories": [
+              "animals"
+            ]
+          },
+          "f95cf0c8-62f3-48db-a70c-40c276b7dbfb": {
+            "name": "purple bunny",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/kBiszeGACcLTGTrqmS4laPVQKPGQnDln/category_animals/bunny2.png",
+            "frameSize": {
+              "x": 152,
+              "y": 193
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "kBiszeGACcLTGTrqmS4laPVQKPGQnDln",
+            "categories": [
+              "animals"
+            ]
+          },
+          "74fcf2b4-8f22-4e05-9805-4fc6b7a25cc7": {
+            "name": "corgi",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/NryAhw2GZwG1wrqogiksIE5dnroHxPn2/category_animals/corgi.png",
+            "frameSize": {
+              "x": 542,
+              "y": 500
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "NryAhw2GZwG1wrqogiksIE5dnroHxPn2",
+            "categories": [
+              "animals"
+            ]
+          },
+          "c8c169f9-c3ae-4a85-ba45-825d4df0919d": {
+            "name": "cow",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/qs4BusJJrGAhXupGXNZ0EWlLBM_8s1i0/category_animals/cow.png",
+            "frameSize": {
+              "x": 265,
+              "y": 300
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "qs4BusJJrGAhXupGXNZ0EWlLBM_8s1i0",
+            "categories": [
+              "animals"
+            ]
+          },
+          "ce1a2bf3-c812-483e-9f60-6ad0854a2714": {
+            "name": "crab",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/aUGoWCStMRK1HP3USAg5q8WMQ4.SFSCb/category_animals/crab.png",
+            "frameSize": {
+              "x": 288,
+              "y": 191
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "aUGoWCStMRK1HP3USAg5q8WMQ4.SFSCb",
+            "categories": [
+              "animals"
+            ]
+          },
+          "740d43fe-7ee2-45d3-8f81-cfefb3bb6be3": {
+            "name": "elephant",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/jK3q6UNbOMNbaiWBwclkhL3D8isE1cLQ/category_animals/elephant2.png",
+            "frameSize": {
+              "x": 99,
+              "y": 97
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "jK3q6UNbOMNbaiWBwclkhL3D8isE1cLQ",
+            "categories": [
+
+            ]
+          },
+          "df3e46c7-6e29-4ec2-b427-1f42f67424ec": {
+            "name": "fish",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/CwVno2kER.r_tECMOL4D4YL.lcaFNv7h/category_animals/fish.png",
+            "frameSize": {
+              "x": 128,
+              "y": 128
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "CwVno2kER.r_tECMOL4D4YL.lcaFNv7h",
+            "categories": [
+              "animals"
+            ]
+          },
+          "4efb5d32-ecf8-4b12-9b10-f3547e4e15f6": {
+            "name": "hippo",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/iAlFfj4qkc8EFnaXb.NaEB9CrFuIPUpU/category_animals/hippo_gray.png",
+            "frameSize": {
+              "x": 243,
+              "y": 300
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "iAlFfj4qkc8EFnaXb.NaEB9CrFuIPUpU",
+            "categories": [
+              "animals"
+            ]
+          },
+          "d45827a1-a1de-492b-b957-70d3f6c17034": {
+            "name": "ladybug",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/BF9M9h767oyE2PE2u8uCA2pDQzJG19ji/category_animals/ladybug.png",
+            "frameSize": {
+              "x": 63,
+              "y": 36
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "BF9M9h767oyE2PE2u8uCA2pDQzJG19ji",
+            "categories": [
+              "animals"
+            ]
+          },
+          "b19ec492-a434-4e19-be34-894e3cb60379": {
+            "name": "mouse",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/sTV_ECoTPZ4e322cfbiihNiMroU13hpD/category_animals/mouse.png",
+            "frameSize": {
+              "x": 61,
+              "y": 37
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "sTV_ECoTPZ4e322cfbiihNiMroU13hpD",
+            "categories": [
+              "animals"
+            ]
+          },
+          "83003b1b-8da6-42f0-a8f1-157fc47bb6d6": {
+            "name": "pig",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/4QaWtU6QEp0soGYlMP9OX1ar5HXuR8M5/category_animals/pig.png",
+            "frameSize": {
+              "x": 288,
+              "y": 257
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "4QaWtU6QEp0soGYlMP9OX1ar5HXuR8M5",
+            "categories": [
+              "animals"
+            ]
+          },
+          "a0622ddb-fd0e-4004-b692-e155ceaea4fc": {
+            "name": "bell",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/8q9eGNVhqpBSqMVOJM6k1CQuf2PEqpKj/category_school_objects/bell.png",
+            "frameSize": {
+              "x": 85,
+              "y": 100
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "8q9eGNVhqpBSqMVOJM6k1CQuf2PEqpKj",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "d3e1da1b-366a-4db1-b1fa-160769877c38": {
+            "name": "book",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/oALN3b_kkf2.OwdAJgv8aaOMnj4U8isD/category_school_objects/book.png",
+            "frameSize": {
+              "x": 109,
+              "y": 125
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "oALN3b_kkf2.OwdAJgv8aaOMnj4U8isD",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "2b73748c-a84d-4aa3-856c-b5b8359720d1": {
+            "name": "compass",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/qvBiypAwvrpDN_5gkD7ruSJQO5_.84rq/category_school_objects/compass.png",
+            "frameSize": {
+              "x": 105,
+              "y": 79
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "qvBiypAwvrpDN_5gkD7ruSJQO5_.84rq",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "0f781096-a9d9-4f08-9cf4-c67fd3fb1600": {
+            "name": "computer monitor",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/0fk9d3v5JrrIXv9ISZYvXYNWCqt26mnC/category_school_objects/computer_monitor.png",
+            "frameSize": {
+              "x": 136,
+              "y": 129
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "0fk9d3v5JrrIXv9ISZYvXYNWCqt26mnC",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "0475883d-90b8-4040-949e-e0d3246e709c": {
+            "name": "first aid kit",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/iyEBFtIPcgsKEk2sBNhllN_B5YMRuwll/category_school_objects/first_aid.png",
+            "frameSize": {
+              "x": 117,
+              "y": 117
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "iyEBFtIPcgsKEk2sBNhllN_B5YMRuwll",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "01525212-f75c-4a34-9d4a-7ac28b94b5af": {
+            "name": "keys",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/BeGJdva_2245T7z1chI.Se9xCtYQoRh4/category_household_objects/keys.png",
+            "frameSize": {
+              "x": 94,
+              "y": 73
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "BeGJdva_2245T7z1chI.Se9xCtYQoRh4",
+            "categories": [
+              "household_objects"
+            ]
+          },
+          "fd02220a-f848-4f8d-83f5-1dcb74c47947": {
+            "name": "money",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/b9cbPrECsNr9WLFt28uBxg7.e0VKrGG8/category_household_objects/money.png",
+            "frameSize": {
+              "x": 101,
+              "y": 106
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "b9cbPrECsNr9WLFt28uBxg7.e0VKrGG8",
+            "categories": [
+              "household_objects"
+            ]
+          },
+          "adbd19d4-e969-47c1-8f5c-2e97454f2bce": {
+            "name": "paint pallette",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/y4D3qb.z.cY35hPZ38rkoiXyyEdMcupJ/category_school_objects/paint_pallette.png",
+            "frameSize": {
+              "x": 116,
+              "y": 96
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "y4D3qb.z.cY35hPZ38rkoiXyyEdMcupJ",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "73c6bb7b-6e78-4fdb-87f2-1622283bba39": {
+            "name": "potion",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/HN7leyQAp6nLD9.DDsaZG1MiWoCNLfS8/category_school_objects/flask.png",
+            "frameSize": {
+              "x": 60,
+              "y": 112
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "HN7leyQAp6nLD9.DDsaZG1MiWoCNLfS8",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "313551cd-933b-40ee-92ac-7e8296f6fd88": {
+            "name": "tablet",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/T0.iJtdIQ9TqQL_AZ2NSn._6U_bBsYzo/category_school_objects/tablet.png",
+            "frameSize": {
+              "x": 84,
+              "y": 98
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "T0.iJtdIQ9TqQL_AZ2NSn._6U_bBsYzo",
+            "categories": [
+              "school_objects"
+            ]
+          },
+          "84777fbb-0158-4c58-bbff-c0b972f68d3b": {
+            "name": "teapot",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/YzMJfILZOx7iEIwXKBd5fD.sqdjSTagp/category_household_objects/teapot.png",
+            "frameSize": {
+              "x": 152,
+              "y": 116
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "YzMJfILZOx7iEIwXKBd5fD.sqdjSTagp",
+            "categories": [
+              "household_objects"
+            ]
+          },
+          "a8f6bc24-dee1-4c61-8338-af13074fe1a3": {
+            "name": "boat",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/l90Q4TyT9AYRWsk2K7.EOKFj4YZuzQ6Y/category_vehicles/boat.png",
+            "frameSize": {
+              "x": 128,
+              "y": 128
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "l90Q4TyT9AYRWsk2K7.EOKFj4YZuzQ6Y",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "f7767559-7445-43a7-a899-41958b986289": {
+            "name": "black car",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/luVIruUYlwEjPtNfNl5r4OZdoZ7G6X4_/category_vehicles/car_black.png",
+            "frameSize": {
+              "x": 71,
+              "y": 131
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "luVIruUYlwEjPtNfNl5r4OZdoZ7G6X4_",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "27fca8dc-836f-4714-a474-1241e952b570": {
+            "name": "blue car",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/8AjmPfiAmk2uxRr886F44Z0rvfSONAVp/category_vehicles/car_blue.png",
+            "frameSize": {
+              "x": 71,
+              "y": 131
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "8AjmPfiAmk2uxRr886F44Z0rvfSONAVp",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "0906cce9-3817-4289-b15b-9ba540f0f4f2": {
+            "name": "green car",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/zxFsR5p7wG6qQeCQYtg9T0bzf4nH0C6E/category_vehicles/car_green.png",
+            "frameSize": {
+              "x": 71,
+              "y": 131
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "zxFsR5p7wG6qQeCQYtg9T0bzf4nH0C6E",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "374edbad-dc4d-4a81-81c4-d1bbdc5a1806": {
+            "name": "red car",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/i2mTO0SVHOuGETUB_Wd3o76ZTirAZTj5/category_vehicles/car_red.png",
+            "frameSize": {
+              "x": 71,
+              "y": 131
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "i2mTO0SVHOuGETUB_Wd3o76ZTirAZTj5",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "d4fdf6c7-9d0a-45a1-b7fc-bc253bf74788": {
+            "name": "yellow car",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/9I2siVr152ZIwZRU96O90iMKdhwkCmTH/category_vehicles/car_yellow.png",
+            "frameSize": {
+              "x": 71,
+              "y": 131
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "9I2siVr152ZIwZRU96O90iMKdhwkCmTH",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "4c1bf0a1-7563-4e86-ad58-71f16b624870": {
+            "name": "blue plane",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/0q6bUTWJ_lTtMECnYb1lUW8nuvBPwRwP/category_vehicles/planeBlue1.png",
+            "frameSize": {
+              "x": 88,
+              "y": 73
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "0q6bUTWJ_lTtMECnYb1lUW8nuvBPwRwP",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "921f20b2-e5d4-4cdf-9a68-09d45e8d394d": {
+            "name": "red plane",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/9jHbEP7PZTqsdsdMIX10zAFrRWWMukp_/category_vehicles/planeRed1.png",
+            "frameSize": {
+              "x": 88,
+              "y": 73
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "9jHbEP7PZTqsdsdMIX10zAFrRWWMukp_",
+            "categories": [
+              "vehicles"
+            ]
+          },
+          "addbd54f-4a37-4cf3-a79e-0f320cc504d1": {
+            "name": "blue alien",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/2rGSyQzhR7JKaUlmkE4Pqk9FnrB3GMBp/category_fantasy/alienBlue.png",
+            "frameSize": {
+              "x": 66,
+              "y": 92
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "2rGSyQzhR7JKaUlmkE4Pqk9FnrB3GMBp",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "8343c910-0361-4e7a-95aa-1a66283874d6": {
+            "name": "green alien",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/LzqjT3ovSLMimxqSiV7d7EL7blVgVCKS/category_fantasy/alienGreen.png",
+            "frameSize": {
+              "x": 66,
+              "y": 92
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "LzqjT3ovSLMimxqSiV7d7EL7blVgVCKS",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "dbe122f9-6df2-497d-9da7-35f2a3db28cb": {
+            "name": "pink alien",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/NKXPkpcoLejBHbxfBb8RNNgX0NhWKxat/category_fantasy/alienPink.png",
+            "frameSize": {
+              "x": 66,
+              "y": 92
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "NKXPkpcoLejBHbxfBb8RNNgX0NhWKxat",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "7334d0a2-a8b9-4c0c-ba59-26472fb11a1c": {
+            "name": "yellow alien",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/ZUC_qXA12dYpnVoYfo5gyCyZjug.0gKl/category_fantasy/alienYellow.png",
+            "frameSize": {
+              "x": 66,
+              "y": 82
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "ZUC_qXA12dYpnVoYfo5gyCyZjug.0gKl",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "c1c9ac9c-649f-4b48-9ff6-8bfd9f4a410a": {
+            "name": "ghost",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/T5TXG0oYdc7u_wn6lZDqfSj3lDJTmH5g/category_fantasy/ghost.png",
+            "frameSize": {
+              "x": 51,
+              "y": 73
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "T5TXG0oYdc7u_wn6lZDqfSj3lDJTmH5g",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "4360d0eb-9b1f-4386-9a6c-bf7a47d4f23b": {
+            "name": "orange monster",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/n.NppEK5iJcQSCFWTONpgJCntGlAN18f/category_fantasy/orange_monster.png",
+            "frameSize": {
+              "x": 240,
+              "y": 300
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "n.NppEK5iJcQSCFWTONpgJCntGlAN18f",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "7ea68e48-7b8b-4933-bbd1-7b1129fddd4a": {
+            "name": "green monster",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/A83TX2i7Ua.aVSvoVLZX6XtSho6TgUth/category_fantasy/happy_critter.png",
+            "frameSize": {
+              "x": 262,
+              "y": 300
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "A83TX2i7Ua.aVSvoVLZX6XtSho6TgUth",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "127fcf48-780a-4be6-82c7-97c2259a910c": {
+            "name": "purple monster",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/xcWHkGi9zvgvmkvTmipYRKk9GomYggqL/category_fantasy/purple_monster.png",
+            "frameSize": {
+              "x": 280,
+              "y": 290
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "xcWHkGi9zvgvmkvTmipYRKk9GomYggqL",
+            "categories": [
+              "fantasy"
+            ]
+          },
+          "8f09f5ba-0993-441d-8777-5235da7940bc": {
+            "name": "cloud",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/kJ0LyQ6LhFPSdnezA1eW_kyY4Iw6pw0p/category_video_games/cloud.png",
+            "frameSize": {
+              "x": 260,
+              "y": 134
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "kJ0LyQ6LhFPSdnezA1eW_kyY4Iw6pw0p",
+            "categories": [
+              "video_games"
+            ]
+          },
+          "2cf42e07-9aa7-40e0-b085-f3c4bb2b4267": {
+            "name": "rock",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/oT0lz__domka0S8pJh2AFLWDvIgS9cBI/category_video_games/rock.png",
+            "frameSize": {
+              "x": 128,
+              "y": 128
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "oT0lz__domka0S8pJh2AFLWDvIgS9cBI",
+            "categories": [
+              "video_games"
+            ]
+          },
+          "0773edd6-f7c5-4576-be5e-521dead781d3": {
+            "name": "sun",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/vNOgdjokqVZiCJ1by9gqSD2MEZuT_RJR/category_video_games/sun.png",
+            "frameSize": {
+              "x": 150,
+              "y": 150
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "vNOgdjokqVZiCJ1by9gqSD2MEZuT_RJR",
+            "categories": [
+              "video_games"
+            ]
+          },
+          "f4f606ff-4f74-4df0-a2f0-cbae8ac37400": {
+            "name": "apple",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/Y2ZLBotauBrpviHjXXeeaLsV5eW.I1P1/category_food/apple.png",
+            "frameSize": {
+              "x": 128,
+              "y": 128
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "Y2ZLBotauBrpviHjXXeeaLsV5eW.I1P1",
+            "categories": [
+              "food"
+            ]
+          },
+          "5ae47348-88e8-4ab2-8000-51adfe65d362": {
+            "name": "carrot",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/QfIbb_F.hhLm1oJ6aZdVnStJLi2GS3Su/category_food/carrot.png",
+            "frameSize": {
+              "x": 78,
+              "y": 70
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "QfIbb_F.hhLm1oJ6aZdVnStJLi2GS3Su",
+            "categories": [
+              "food"
+            ]
+          },
+          "9c11ceb4-047c-48d3-a024-83b7ad6fcd20": {
+            "name": "cupcake",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/hburm5mTvZjdWIQTr4rmYlbvEopO4LvD/category_food/cupcake.png",
+            "frameSize": {
+              "x": 283,
+              "y": 300
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "hburm5mTvZjdWIQTr4rmYlbvEopO4LvD",
+            "categories": [
+              "food"
+            ]
+          },
+          "7c14cfbd-e57a-47ac-ad90-cbe10dc2815e": {
+            "name": "mushroom",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/GJHXAsRaI0d3.ta64NgAn3Cj2GPxK5hc/category_food/mushroom_red.png",
+            "frameSize": {
+              "x": 81,
+              "y": 99
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "GJHXAsRaI0d3.ta64NgAn3Cj2GPxK5hc",
+            "categories": [
+              "food"
+            ]
+          },
+          "2be15af7-474a-4e61-b3bd-fee240004892": {
+            "name": "watermelon",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/aWUKhcSNAFgq2tnir70Tesmy0lTr95Mt/category_food/sliced_watermelon.png",
+            "frameSize": {
+              "x": 300,
+              "y": 240
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "aWUKhcSNAFgq2tnir70Tesmy0lTr95Mt",
+            "categories": [
+              "food"
+            ]
+          },
+          "79485a3e-4b78-4efb-8d5e-493f8836edcb": {
+            "name": "gold coin",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/DND7UUQ54JJXqwZomylZBnmahjzE2l3N/category_board_games_and_cards/coin_gold.png",
+            "frameSize": {
+              "x": 61,
+              "y": 61
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "DND7UUQ54JJXqwZomylZBnmahjzE2l3N",
+            "categories": [
+              "board_games_and_cards"
+            ]
+          },
+          "1878640f-9c18-4b3d-82db-48c1c9b52c7c": {
+            "name": "silver coin",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/8yEe8mfXrESbJsERdn3BptF1zwBtsQx./category_board_games_and_cards/coin_silver.png",
+            "frameSize": {
+              "x": 61,
+              "y": 61
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "8yEe8mfXrESbJsERdn3BptF1zwBtsQx.",
+            "categories": [
+              "board_games_and_cards"
+            ]
+          },
+          "7c5beab7-976d-43e7-9e46-2f476b06ca04": {
+            "name": "target",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/KXfOrZbsyB6ivBfs5VriDDVlGYph0XUN/category_board_games_and_cards/target_red3_outline.png",
+            "frameSize": {
+              "x": 142,
+              "y": 142
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "KXfOrZbsyB6ivBfs5VriDDVlGYph0XUN",
+            "categories": [
+              "board_games_and_cards"
+            ]
+          },
+          "fd9d758d-15be-4b93-ba6e-175520c17365": {
+            "name": "cactus",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/xwiz_SqVZ8jGaLK6TPJ8iXPrSvGvvf9o/category_video_games/cactus.png",
+            "frameSize": {
+              "x": 117,
+              "y": 160
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "xwiz_SqVZ8jGaLK6TPJ8iXPrSvGvvf9o",
+            "categories": [
+              "video_games"
+            ]
+          },
+          "a3475ee1-4694-4ed1-963a-f4ed74b270f9": {
+            "name": "wheat",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/IYyVUgsI9mXMCoxR1hNQjDAqk8H73De./category_video_games/wheat.png",
+            "frameSize": {
+              "x": 128,
+              "y": 128
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "IYyVUgsI9mXMCoxR1hNQjDAqk8H73De.",
+            "categories": [
+              "video_games"
+            ]
+          },
+          "31c164eb-e5c8-4eaf-8b01-93e85792a72b": {
+            "name": "soap",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/jWsRREUs0JdsYR.zhqcXzMrcU2x8Q_X3/category_household_objects/soap.png",
+            "frameSize": {
+              "x": 382,
+              "y": 387
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "jWsRREUs0JdsYR.zhqcXzMrcU2x8Q_X3",
+            "categories": [
+              "household_objects"
+            ]
+          },
+          "bbd4e6a2-6b82-4122-8a41-489640654254": {
+            "name": "cave",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/_ulBIZmnwGm9qoHNQ8AieRYAc3yD0g8x/category_backgrounds/background_cave.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "_ulBIZmnwGm9qoHNQ8AieRYAc3yD0g8x",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "14637143-0a2b-40fe-8a8b-a9c626ff3391": {
+            "name": "court",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/DNsD9Ixj1NTj7XFmOF6N.cdvSQZAB4ny/category_backgrounds/background_court.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "DNsD9Ixj1NTj7XFmOF6N.cdvSQZAB4ny",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "060cc7fd-8c47-4921-b4df-950ee8843a00": {
+            "name": "desert",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/mDekh2TfXKz930Gub4zFK.0pIG_.Zn9i/category_backgrounds/background_desert.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "mDekh2TfXKz930Gub4zFK.0pIG_.Zn9i",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "2b02f063-b859-4115-9f87-79c53b93788a": {
+            "name": "grid",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/L5A9oBn2qdFNAsfGkqGOxWon837dlpa8/category_backgrounds/background_grid.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "L5A9oBn2qdFNAsfGkqGOxWon837dlpa8",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "a974335c-0c03-4b87-b92a-52382040374a": {
+            "name": "rainbow",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/HmpZEM89bYOmDpEROTLOn1WQrtDW8D06/category_backgrounds/background_rainbow.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "HmpZEM89bYOmDpEROTLOn1WQrtDW8D06",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "b2885501-d391-4c2a-b3de-ffcaa287a385": {
+            "name": "sci_fi",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/0qaMBfuUPDzY7TO.DacrNIBod8CUquPT/category_backgrounds/background_scifi.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "0qaMBfuUPDzY7TO.DacrNIBod8CUquPT",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "deaef2ca-2b32-427d-93da-6db9ab6249d8": {
+            "name": "space",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/Wa3zL3ClrMq9ZRuoVgZc4CjiMVWkM2sY/category_backgrounds/background_space.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "Wa3zL3ClrMq9ZRuoVgZc4CjiMVWkM2sY",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "6f78934e-1a41-4854-9666-4e7453b5e4ee": {
+            "name": "underwater",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/N6hAaLpD2XfNOPQVk4Noa7.0mYvp5z08/category_backgrounds/background_underwater.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "N6hAaLpD2XfNOPQVk4Noa7.0mYvp5z08",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "609f1d26-38e3-4d47-8788-4ad20e33a5dc": {
+            "name": "city",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/y6BGeFgxDxUvB9CInurWN.hxPWqJI85W/category_backgrounds/city.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "y6BGeFgxDxUvB9CInurWN.hxPWqJI85W",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "ecfbccbf-13dc-4fa0-bbc1-627394c194bc": {
+            "name": "floating_grass",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/Ow7yG7PW6U7_wIXYsVgE_GQ63NGYMFAQ/category_backgrounds/floating_grass.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "Ow7yG7PW6U7_wIXYsVgE_GQ63NGYMFAQ",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "0b823ef2-57f2-4ee2-bd87-0883ecfb2a37": {
+            "name": "living_room",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/fHtqPn7I8AwT6M97bQjxCXC.HnHdJW0a/category_backgrounds/living_room.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "fHtqPn7I8AwT6M97bQjxCXC.HnHdJW0a",
+            "categories": [
+              "backgrounds"
+            ]
+          },
+          "1f4b0017-8384-43ba-9892-41af1bc33f1a": {
+            "name": "stage",
+            "sourceUrl": "https://studio.code.org/api/v1/animation-library/spritelab/dMtM9Rw7FNsOrI1kAgDWUaC6A8lp.x3D/category_backgrounds/stage.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "version": "dMtM9Rw7FNsOrI1kAgDWUaC6A8lp.x3D",
+            "categories": [
+              "backgrounds"
+            ]
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Desk",
+          "source": {
+            "variables": [
+              {
+                "name": "item",
+                "id": "var-item-01"
+              },
+              {
+                "name": "category",
+                "id": "var-category-01"
+              },
+              {
+                "name": "followup",
+                "id": "var-followup-01"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "blk14tjv1",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_turnOnMemory",
+                      "id": "blk0k5rm",
+                      "inputs": {
+                        "MESSAGES": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "(f~9U8Uf5o09q7,424}*",
+                            "fields": {
+                              "NUM": 6
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_setBackgroundImageAs",
+                          "id": "blk14jdy",
+                          "fields": {
+                            "IMG": "<field name=\"IMG\">\"Desk Background\"</field>"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_makeNewSpriteAnon",
+                              "id": "blk2maf5",
+                              "fields": {
+                                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Desk Bell\"</field>"
+                              },
+                              "inputs": {
+                                "LOCATION": {
+                                  "block": {
+                                    "type": "gamelab_location_picker",
+                                    "id": "blk3n99w",
+                                    "fields": {
+                                      "LOCATION": "{\"x\":200,\"y\":250}"
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "gamelab_setProp",
+                                  "id": "blk4itdg",
+                                  "fields": {
+                                    "PROPERTY": "<field name=\"PROPERTY\">\"scale\"</field>"
+                                  },
+                                  "inputs": {
+                                    "SPRITE": {
+                                      "block": {
+                                        "type": "gamelab_allSpritesWithAnimation",
+                                        "id": "blk5phrz",
+                                        "fields": {
+                                          "ANIMATION": "<field name=\"ANIMATION\">\"Desk Bell\"</field>"
+                                        }
+                                      }
+                                    },
+                                    "VAL": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "blk6m2v2",
+                                        "fields": {
+                                          "NUM": 150
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "gamelab_spriteSayTime",
+                                      "id": "blk7nz4a",
+                                      "inputs": {
+                                        "SPRITE": {
+                                          "block": {
+                                            "type": "gamelab_allSpritesWithAnimation",
+                                            "id": "blk8bdfv",
+                                            "fields": {
+                                              "ANIMATION": "<field name=\"ANIMATION\">\"Desk Bell\"</field>"
+                                            }
+                                          }
+                                        },
+                                        "TEXT1": {
+                                          "block": {
+                                            "type": "text",
+                                            "id": "blk9mds5",
+                                            "fields": {
+                                              "TEXT": "Welcome to the Lost-and-Found!"
+                                            }
+                                          }
+                                        },
+                                        "NUM": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "id": "blk10iy81",
+                                            "fields": {
+                                              "NUM": 3
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "gamelab_setPrompt",
+                                          "id": "blk11hjo2",
+                                          "inputs": {
+                                            "QUESTION": {
+                                              "block": {
+                                                "type": "text",
+                                                "id": "blk12xszh",
+                                                "fields": {
+                                                  "TEXT": "What did you lose? Describe it."
+                                                }
+                                              }
+                                            },
+                                            "VAR": {
+                                              "block": {
+                                                "type": "variables_get",
+                                                "id": "blk13gwya",
+                                                "extraState": {
+                                                },
+                                                "fields": {
+                                                  "VAR": {
+                                                    "id": "var-item-01"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "blk24v9hw",
+                  "x": 520,
+                  "y": 393,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "blk258t5j",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-item-01"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_setPersona",
+                      "id": "blk157lwc",
+                      "inputs": {
+                        "PERSONA": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "blk16wt90",
+                            "fields": {
+                              "TEXT": "You sort lost items for a school lost-and-found."
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "blk183qcz",
+                          "fields": {
+                            "LABEL": "Item"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "blk17vu2l",
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "var-item-01"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "AIDSC2Blocks_setOutputFormat",
+                              "id": "blk199xzp",
+                              "inputs": {
+                                "FORMAT": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "blk20ccpt",
+                                    "fields": {
+                                      "TEXT": "Answer with one lowercase word only: clothing, tech, or other."
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "spritelab2_askAI",
+                                  "id": "blk216g4i",
+                                  "inputs": {
+                                    "PROMPT": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "blk22xmpk",
+                                        "fields": {
+                                          "TEXT": "Which category is this item?"
+                                        }
+                                      }
+                                    },
+                                    "VAR": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "blk23idxu",
+                                        "extraState": {
+                                        },
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "var-category-01"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "blk46k5l3",
+                  "x": 520,
+                  "y": 591,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "blk470qrw",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-category-01"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "blk45pb20",
+                      "extraState": {
+                        "elseIfCount": 1,
+                        "hasElse": true
+                      },
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "AIDSC2Blocks_textContains",
+                            "id": "blk29jkg9",
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "text_changeCase",
+                                  "id": "blk271xqj",
+                                  "fields": {
+                                    "CASE": "<field name=\"CASE\">LOWERCASE</field>"
+                                  },
+                                  "inputs": {
+                                    "TEXT": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "blk2601bj",
+                                        "extraState": {
+                                        },
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "var-category-01"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "PART": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "blk288ou9",
+                                  "fields": {
+                                    "TEXT": "clothing"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "spritelab2_goToScene",
+                            "id": "blk30q1p2",
+                            "fields": {
+                              "SCENE": "scene-2"
+                            }
+                          }
+                        },
+                        "IF1": {
+                          "block": {
+                            "type": "AIDSC2Blocks_textContains",
+                            "id": "blk34kxuu",
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "text_changeCase",
+                                  "id": "blk32l0o4",
+                                  "fields": {
+                                    "CASE": "<field name=\"CASE\">LOWERCASE</field>"
+                                  },
+                                  "inputs": {
+                                    "TEXT": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "blk31ocze",
+                                        "extraState": {
+                                        },
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "var-category-01"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "PART": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "blk33ev5s",
+                                  "fields": {
+                                    "TEXT": "tech"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO1": {
+                          "block": {
+                            "type": "spritelab2_goToScene",
+                            "id": "blk35mpse",
+                            "fields": {
+                              "SCENE": "scene-3"
+                            }
+                          }
+                        },
+                        "ELSE": {
+                          "block": {
+                            "type": "AIDSC2Blocks_setPersona",
+                            "id": "blk36zfvu",
+                            "inputs": {
+                              "PERSONA": {
+                                "shadow": {
+                                  "type": "text",
+                                  "id": "blk37as5j",
+                                  "fields": {
+                                    "TEXT": "You are a friendly lost-and-found helper."
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "AIDSC2Blocks_addContext",
+                                "id": "blk397e8y",
+                                "fields": {
+                                  "LABEL": "Item"
+                                },
+                                "inputs": {
+                                  "VALUE": {
+                                    "block": {
+                                      "type": "variables_get",
+                                      "id": "blk38dycm",
+                                      "extraState": {
+                                      },
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "var-item-01"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "AIDSC2Blocks_setOutputFormat",
+                                    "id": "blk40l0wx",
+                                    "inputs": {
+                                      "FORMAT": {
+                                        "shadow": {
+                                          "type": "text",
+                                          "id": "blk41qtrf",
+                                          "fields": {
+                                            "TEXT": "One short question that asks for one more detail about the item."
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "spritelab2_askAI",
+                                        "id": "blk42k4b2",
+                                        "inputs": {
+                                          "PROMPT": {
+                                            "block": {
+                                              "type": "text",
+                                              "id": "blk43yo09",
+                                              "fields": {
+                                                "TEXT": "Ask me a follow-up question."
+                                              }
+                                            }
+                                          },
+                                          "VAR": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "id": "blk440mze",
+                                              "extraState": {
+                                              },
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "var-followup-01"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "blk51ty90",
+                  "x": 520,
+                  "y": 1001,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "blk52fyaq",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-followup-01"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setPrompt",
+                      "id": "blk491vau",
+                      "inputs": {
+                        "QUESTION": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "blk482kn9",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "var-followup-01"
+                              }
+                            }
+                          }
+                        },
+                        "VAR": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "blk506mp3",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "var-item-01"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "thumbnail": {
+            "url": "/v3/assets/KLz-eMbPMtLlj4PA2whCGg/scene-thumb-scene-1-6b64114b-1797463960796.png",
+            "fingerprint": "6b64114b9a9017ec727cf5dd953ad0e7"
+          }
+        },
+        {
+          "id": "scene-2",
+          "name": "Clothing Shelf",
+          "source": {
+            "variables": [
+
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "blk573yo3",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "blk53mg96",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Clothing Shelf Background\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_showTitleScreen",
+                          "id": "blk54yrtb",
+                          "inputs": {
+                            "TITLE": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "blk55o2fb",
+                                "fields": {
+                                  "TEXT": "Found it!"
+                                }
+                              }
+                            },
+                            "SUBTITLE": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "blk56e6ha",
+                                "fields": {
+                                  "TEXT": "Check the Clothing Shelf."
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "thumbnail": {
+            "url": "/v3/assets/KLz-eMbPMtLlj4PA2whCGg/scene-thumb-scene-2-ce5dfb27-1797463972030.png",
+            "fingerprint": "ce5dfb2797ed59aaa4e8ef9a8f9484ce"
+          }
+        },
+        {
+          "id": "scene-3",
+          "name": "Tech Shelf",
+          "source": {
+            "variables": [
+
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "blk62ypgb",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "blk584j0a",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Tech Shelf Background\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_showTitleScreen",
+                          "id": "blk59vrqa",
+                          "inputs": {
+                            "TITLE": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "blk60xepx",
+                                "fields": {
+                                  "TEXT": "Found it!"
+                                }
+                              }
+                            },
+                            "SUBTITLE": {
+                              "shadow": {
+                                "type": "text",
+                                "id": "blk61wljr",
+                                "fields": {
+                                  "TEXT": "Check the Tech Shelf."
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-16 23:26:49 +0000\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:27:35 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\",\"level_mode\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:32:10 +0000\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:48:50 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 00:24:33 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>
