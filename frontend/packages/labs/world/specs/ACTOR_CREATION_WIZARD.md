@@ -8,6 +8,37 @@ A wizard that makes an actor, rather than a file with an actor's name on it.
 Not built; this is what it would be, what it composes, and what it needs that
 does not exist yet.
 
+## As built (December 2026)
+
+Three steps, in both labs (`actors/create/ActorCreator`). The sections after
+this one are the design it grew from; where they differ, this one holds.
+
+1. **Start from.** One grid under two headings. "Copy one of your own" lists a
+   Blank actor first, then the project's game actors; "Use one from our
+   library" lists the templates. Pressing a tile goes on to step 2.
+2. **What can it do?** Two sides. The left holds the name, as a field, the
+   picture it has so far, and what it can do; the right holds what it could
+   do, under headings. A press moves a row across. A row that asks whom it is
+   told ("Chases whom?") shows its question on the left as it lands, answered
+   with the first choice and focused. A row another ability needs cannot be
+   taken off. The simple lab lists its sentences, with those that do not suit
+   the kind of game under More abilities; the full lab lists the enhancement
+   shelf, gated by progression (`actors/create/abilityRows`). An interface
+   actor stops here.
+3. **How does it look?** The picture, large, and three buttons. Choose an
+   image lists the project's pictures and animations, then the library's
+   stills. Build an image is the word-chip builder. Edit the image opens the
+   pixel editor on the current still, or on an empty square for a blank actor;
+   an edit is always kept as a new picture, so a library picture or another
+   actor's is never changed. Choosing, building and editing each come back to
+   this step. A sheet or an animation cannot be edited here.
+
+Nothing is written before Create: not the actor, not a built or edited
+picture, and not another actor an answer touches. Create keeps the picture,
+builds the actor, applies the edits (`foldAbilities`) and commits once; the
+scene editor then selects the new actor in the palette, as a press on it
+would. "Create it now" on step 2 skips the picture.
+
 ## The problem
 
 `New actor` asks for a name and writes this:

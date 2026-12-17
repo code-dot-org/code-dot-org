@@ -119,7 +119,7 @@ export const NO_PICKS: Picks = {picked: [], answers: {}};
  * earned. An ungated lab, or no progression at all, holds everything and
  * this answers nothing for every row (specs/ENHANCE_GATE_PLAN.md).
  */
-const withheldBecause = (
+export const withheldBecause = (
   progression: Progression | undefined,
   draft: MultiFileSource,
   target: EnhanceTarget,

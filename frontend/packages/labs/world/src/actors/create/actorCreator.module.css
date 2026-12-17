@@ -174,3 +174,212 @@
   padding: 0;
   text-transform: none;
 }
+
+/* Step one and the picture chooser: headed grids, scrolled as one. */
+.chooser {
+  display: flex;
+  width: 100%;
+  max-height: 55vh;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+}
+
+.chooser .choices {
+  max-height: none;
+  overflow: visible;
+}
+
+.chooserGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* Step two: the actor on the left, what it could do on the right. */
+.abilities {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1rem;
+  min-height: 0;
+}
+
+.abilitiesHeld,
+.abilitiesFree {
+  display: flex;
+  max-height: 55vh;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.abilitiesHeld {
+  padding-right: 1rem;
+  border-right: 1px solid var(--borders-neutral-primary);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.whoPicture {
+  display: flex;
+  width: 96px;
+  height: 96px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background-color: #101020;
+  overflow: hidden;
+}
+
+.abilityGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.abilityList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abilityHeld {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.abilityRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid var(--borders-neutral-primary);
+  border-radius: 8px;
+  background: var(--background-neutral-primary);
+  color: var(--text-neutral-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.abilityRow:hover:not(:disabled) {
+  border-color: var(--borders-brand-teal-primary);
+}
+
+.abilityRow:focus-visible {
+  outline: 2px solid var(--borders-brand-teal-primary);
+  outline-offset: 2px;
+}
+
+.abilityRow:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.abilityWords {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.abilityAbout {
+  color: var(--text-neutral-secondary);
+}
+
+.abilityAsk {
+  padding-left: 0.75rem;
+}
+
+.abilityMore {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  border: none;
+  background: none;
+  color: var(--text-neutral-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Said to a screen reader, not shown. */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Step three: the picture large, and the ways to change it. */
+.look {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.lookLarge {
+  display: flex;
+  width: 180px;
+  height: 180px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background-color: #101020;
+  overflow: hidden;
+}
+
+.lookActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.editor {
+  display: flex;
+  width: 100%;
+  height: 60vh;
+  min-height: 0;
+}
+
+.editor > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.pixelated {
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* A sheet's cell, drawn at its size and scaled to fit its box. */
+.cellBox {
+  display: block;
+  position: relative;
+  flex: none;
+}
+
+.cellScaled {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  image-rendering: pixelated;
+}

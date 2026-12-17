@@ -1237,3 +1237,15 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   cannot tell those apart; the announcement does.
 - **The full lab's inspector** lists every point as two labeled number
   fields, so a route can be built without the canvas.
+
+## The Actor Creator's three steps (2026-12-16)
+
+- Each ability row is a button named for what it does ("Add: Chases",
+  "Take off: Chases"), and each move is said in a polite live region.
+- A row that asks whom lands with its question focused; otherwise focus goes
+  to the heading of the list the row left, so a keyboard user is not dropped
+  to the page.
+- **Gap:** the pixel editor inside step 3 is as accessible as the image
+  editor it is (keyboard drawing is not offered there either).
+- **Gap:** step 1's tiles name an actor by its name only; the picture is not
+  described.

@@ -5,7 +5,7 @@
 // which folder a file is filed under, what a folder with nothing in it says,
 // and that `New` names the extension so a learner does not have to.
 
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, within} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi, type Mock} from 'vitest';
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
@@ -359,12 +359,9 @@ describe('the file acts, as each door asks them', () => {
   const startAnActor = async (called: string) => {
     render(<FileMenus />);
     void requestActorCreate();
-    await screen.findByText('Create my own');
-    fireEvent.click(screen.getByText('Create my own'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Blank'}));
     fireEvent.change(screen.getByRole('textbox'), {target: {value: called}});
-    // Past the picture and the abilities steps, neither of which this test is
-    // about — the wizard's own tests cover them.
-    fireEvent.click(screen.getByRole('button', {name: 'Next'}));
+    // Past the abilities and the picture, which the wizard's own tests cover.
     fireEvent.click(screen.getByRole('button', {name: 'Next'}));
     fireEvent.click(screen.getByRole('button', {name: 'Create'}));
   };
@@ -405,13 +402,11 @@ describe('the file acts, as each door asks them', () => {
     // it; the fix is to copy it, which is what the other door does anyway.
     render(<FileMenus />);
     void requestActorCreate();
-    await screen.findByText('Start from a template');
-    fireEvent.click(screen.getByText('Start from a template'));
-    fireEvent.click(screen.getByRole('button', {name: 'Coin'}));
+    await screen.findByText('Use one from our library');
+    fireEvent.click(screen.getAllByRole('button', {name: 'Coin'}).at(-1)!);
     fireEvent.change(screen.getByRole('textbox'), {
       target: {value: 'Gold Piece'},
     });
-    fireEvent.click(screen.getByRole('button', {name: 'Next'}));
     fireEvent.click(screen.getByRole('button', {name: 'Next'}));
     fireEvent.click(screen.getByRole('button', {name: 'Create'}));
 
@@ -428,13 +423,17 @@ describe('the file acts, as each door asks them', () => {
 
   it('will not let the copy take a name that is taken', async () => {
     // The degenerate case of the same branch: a template the project has,
-    // kept at the library's own name, would be a second `coin.actor`. The
-    // caller's rule catches it before the wizard can ask.
+    // named back to the library's own name, would be a second `coin.actor`.
+    // It starts as "Coin 2"; the caller's rule catches a learner's "Coin".
     render(<FileMenus />);
     void requestActorCreate();
-    await screen.findByText('Start from a template');
-    fireEvent.click(screen.getByText('Start from a template'));
-    fireEvent.click(screen.getByRole('button', {name: 'Coin'}));
+    await screen.findByText('Use one from our library');
+    fireEvent.click(screen.getAllByRole('button', {name: 'Coin'}).at(-1)!);
+    expect(screen.getByRole('textbox')).toHaveAttribute(
+      'placeholder',
+      'Coin 2',
+    );
+    fireEvent.change(screen.getByRole('textbox'), {target: {value: 'Coin'}});
 
     expect(
       screen.getByText('There is already one called coin.actor here.'),
@@ -487,16 +486,14 @@ describe('the file acts, as each door asks them', () => {
     // out with a `set sprite` row naming a file that was no longer there.
     render(<FileMenus />);
     void requestActorCreate();
-    await screen.findByText('Create my own');
-    fireEvent.click(screen.getByText('Create my own'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Blank'}));
     fireEvent.change(screen.getByRole('textbox'), {target: {value: 'Crabby'}});
     fireEvent.click(screen.getByRole('button', {name: 'Next'}));
 
-    fireEvent.click(screen.getByText(/Or build one from words/));
+    fireEvent.click(screen.getByRole('button', {name: 'Build an image'}));
     fireEvent.click(screen.getByText('Stub build'));
-
-    fireEvent.click(screen.getByRole('button', {name: 'Next'}));
-    fireEvent.click(await screen.findByRole('button', {name: 'Create'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Use this picture'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Create'}));
 
     await vi.waitFor(() => expect(uploadAsset).toHaveBeenCalled());
     // BOTH writes, and the second is the one that matters: waiting for "a
@@ -561,10 +558,8 @@ describe('the Actor Creator, asked for from the scene', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
 
     const asked = requestActorCreate();
-    await screen.findByText('Create my own');
-    fireEvent.click(screen.getByText('Create my own'));
+    fireEvent.click(await screen.findByRole('button', {name: 'Blank'}));
     fireEvent.change(screen.getByRole('textbox'), {target: {value: 'Chaser'}});
-    fireEvent.click(screen.getByRole('button', {name: 'Next'}));
     fireEvent.click(screen.getByRole('button', {name: 'Next'}));
     fireEvent.click(screen.getByRole('button', {name: 'Create'}));
 
@@ -581,28 +576,34 @@ describe('the Actor Creator, asked for from the scene', () => {
   it('offers a game’s actors to copy, and an interface’s only from its tab', async () => {
     const {unmount} = render(<FileMenus />);
     void requestActorCreate();
-    fireEvent.click(await screen.findByText('Copy one of mine'));
-    expect(screen.getByRole('button', {name: 'Coin'})).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: 'Meter'})).toBeNull();
+    const mine = () =>
+      within(screen.getByRole('list', {name: 'Copy one of your own'}));
+    await screen.findByText('Copy one of your own');
+    expect(mine().getByRole('button', {name: 'Coin'})).toBeInTheDocument();
+    expect(mine().queryByRole('button', {name: 'Meter'})).toBeNull();
     unmount();
 
     render(<FileMenus />);
     void requestActorCreate('interface');
-    fireEvent.click(await screen.findByText('Copy one of mine'));
-    expect(screen.getByRole('button', {name: 'Meter'})).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: 'Coin'})).toBeNull();
+    await screen.findByText('Copy one of your own');
+    expect(mine().getByRole('button', {name: 'Meter'})).toBeInTheDocument();
+    expect(mine().queryByRole('button', {name: 'Coin'})).toBeNull();
   });
 
   it('shows a template by its picture', async () => {
     render(<FileMenus />);
     void requestActorCreate();
-    fireEvent.click(await screen.findByText('Start from a template'));
-    const tile = (name: string) => screen.getByRole('button', {name});
+    await screen.findByText('Use one from our library');
+    const tile = (name: string) =>
+      within(
+        screen.getByRole('list', {name: 'Use one from our library'}),
+      ).getByRole('button', {name});
     expect(tile('Key').querySelector('img')).not.toBeNull();
     // An animated one, by its first frame.
     expect(
-      tile('Coin').querySelector<HTMLElement>('span[style]')?.style
-        .backgroundImage,
+      [...tile('Coin').querySelectorAll<HTMLElement>('span[style]')]
+        .map(span => span.style.backgroundImage)
+        .join(' '),
     ).toContain('data:image/png');
     expect(tile('Energy Orb').querySelector('img')).not.toBeNull();
   });
@@ -611,8 +612,7 @@ describe('the Actor Creator, asked for from the scene', () => {
     // specs/PURPOSE_PLAN.md, step 2.
     render(<FileMenus />);
     const asked = requestActorCreate('interface');
-    await screen.findByText('Start from a template');
-    fireEvent.click(screen.getByText('Start from a template'));
+    await screen.findByText('Use one from our library');
     // A Button is an interface's; a Coin is a game's; a Label is both.
     expect(screen.getByRole('button', {name: 'Button'})).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Label'})).toBeInTheDocument();
@@ -620,9 +620,8 @@ describe('the Actor Creator, asked for from the scene', () => {
     // Two steps, the picture left out.
     expect(screen.getByText(/^Step 1 of 2/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Create my own'));
+    fireEvent.click(screen.getByRole('button', {name: 'Blank'}));
     fireEvent.change(screen.getByRole('textbox'), {target: {value: 'Badge'}});
-    fireEvent.click(screen.getByRole('button', {name: 'Next'}));
     fireEvent.click(screen.getByRole('button', {name: 'Create'}));
     expect(await asked).toBe('actors/badge');
     // Made from nothing for an interface: a box, and a drawing the size of it.
@@ -639,7 +638,7 @@ describe('the Actor Creator, asked for from the scene', () => {
   it('answers with nothing when the learner backs out', async () => {
     render(<FileMenus />);
     const asked = requestActorCreate();
-    await screen.findByText('Create my own');
+    await screen.findByText('Copy one of your own');
     fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
     expect(await asked).toBeUndefined();
   });

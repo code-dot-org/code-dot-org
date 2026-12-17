@@ -60,15 +60,26 @@ import {STOCK_ACTORS, stockActorById} from '../actors/stock';
 import {stockActorPicture} from '../actors/stock/picture';
 import {offersActor, useAppBuilder} from '../appBuilder';
 import type {GeneratedPicture} from '../appearance/generatedPicture';
-import {importStockAnimation} from '../appearance/importStock';
+import {
+  importStockAnimation,
+  importStockSprite,
+} from '../appearance/importStock';
 import {setPictureKeepHandler} from '../appearance/pictureKeep';
 import {setImageSheet} from '../appearance/sheetFile';
-import {STOCK_ANIMATIONS, stockAnimation} from '../appearance/stock';
+import {
+  STOCK_ANIMATIONS,
+  STOCK_SPRITES,
+  spriteFileName,
+  stockAnimation,
+  stockSprite,
+} from '../appearance/stock';
 import {useProjectImages} from '../appearance/useProjectImages';
 import {actorIconImage} from '../blockly/actorIcons';
 import {actorIcon, actorThumbnail} from '../blockly/actorThumbnails';
 import {label} from '../blockly/label';
 import {authoredName} from '../blockly/projectModules';
+import {isGameKind} from '../gameKind';
+import {entryFileOf} from '../mainWorld';
 import {folderIn, withRandomIds} from '../projectWrite';
 import {useQuestHoldsActor} from '../quests/questsContext';
 import {resolveRuleContents} from '../rules/ruleReference';
@@ -85,7 +96,9 @@ import {
 } from '../sceneEditor/layerRemove';
 import {layerName} from '../sceneEditor/sceneModel';
 import {withSceneLast} from '../sceneEditor/sceneOrder';
+import {readGameKind} from '../sceneEditor/screenProperties';
 import {projectWorldLayers} from '../sceneEditor/worldLayers';
+import {showsVerbs, useLevelGameKind, useStarterTier} from '../starterMode';
 
 import {actorUses, withoutPlacementsOf} from './actorUses';
 import {BuildPictureDialog} from './BuildPictureDialog';
@@ -451,9 +464,14 @@ export const FileMenus = () => {
         draft.look?.kind === 'animation'
           ? stockAnimation(draft.look.value)
           : undefined;
+      const sprite = draft.stockSprite
+        ? stockSprite(draft.stockSprite)
+        : undefined;
       const withPictures = stock
         ? importStockAnimation(source, stock).source
-        : source;
+        : sprite
+          ? importStockSprite(source, sprite).source
+          : source;
       return {
         ...withPictures,
         files: {...withPictures.files, [id as string]: {...file, contents}},
@@ -1036,6 +1054,33 @@ export const FileMenus = () => {
     [creating, filesIn],
   );
 
+  // The library's stills the project has not got: one chosen comes in with
+  // the actor. A sheet is left to the animations, which say how to cut it.
+  const libraryPictures = useMemo(() => {
+    if (!creating) {
+      return [];
+    }
+    const have = new Set(spriteNames);
+    return STOCK_SPRITES.filter(
+      sprite => !sprite.sheet && !have.has(spriteFileName(sprite.id)),
+    ).map(sprite => ({
+      id: sprite.id,
+      name: sprite.name,
+      fileName: spriteFileName(sprite.id),
+      url: sprite.dataUrl,
+    }));
+  }, [creating, spriteNames]);
+  const tier = useStarterTier();
+  const levelKind = useLevelGameKind();
+  const storedKind = readGameKind(
+    Object.values(ops.source.files).find(
+      file => filePath(ops.source, file.id) === entryFileOf(),
+    )?.contents ?? '',
+  );
+  const starter = showsVerbs(tier)
+    ? {kind: levelKind ?? (isGameKind(storedKind) ? storedKind : undefined)}
+    : undefined;
+
   // The library's animations: one chosen is the new actor's Main, and its
   // pictures come in with it (`buildActor`, specs/ANIMATION_PLAN.md).
   const pickableAnimations = useMemo(
@@ -1168,6 +1213,8 @@ export const FileMenus = () => {
           sprites={spriteNames}
           images={decoded}
           animations={pickableAnimations}
+          library={libraryPictures}
+          starter={starter}
           onKeep={picture => keepPicture(picture, SPRITES_FOLDER)}
           nameProblem={value =>
             nameProblem(

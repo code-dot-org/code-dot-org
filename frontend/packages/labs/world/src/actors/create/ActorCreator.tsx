@@ -1,95 +1,63 @@
-// The Actor Creator: the frame, and the first question it asks.
+// The Actor Creator: where a new actor starts, what it can do, how it looks.
 //
-// `New actor` asked for a name and wrote `define actor named ⟨Chaser⟩` and
-// nothing else, leaving everything that makes it an actor to a learner who had
-// to know four separate things first (specs/ACTOR_CREATION_WIZARD.md). This is
-// the frame that asks them instead — a sequence of steps, each a question with
-// a visible answer, ending in a file worth opening.
+// Step one is one grid: the project's own actors to copy, led by a blank one,
+// then the library's. Step two puts the actor on the left, under its name and
+// picture, and what it could do on the right; a press moves a row across
+// (`AbilityPicker`). Step three is the picture (`LookStep`). Every step is a
+// pure transform held in this component's state: the actor, a built or edited
+// picture, and any other actor an answer touches are written only at Create,
+// so Cancel at any step leaves the project as it was.
 //
-// THE ABILITIES STEP IS THE ENHANCE DIALOG'S LIST, and the dialog is this
-// step in a frame of its own. It once took one row and closed, on the reading
-// that "give this actor one more thing", asked from the actor's own menu or
-// the wand on its `define actor`, is a different act from building one up;
-// at thirty rows it was the same question drawn twice. What the two share is
-// the checklist and the fold that applies it (`enhance/EnhancementChecklist`,
-// `enhanceWith`); what differs is the title and the button.
-//
-// The picture step needed no lifting at all. What it shows is whole
-// pictures and whole animations, and both already have a component that draws
-// one — `appearance/CellThumb` and `appearance/AnimationPreview` — so
-// it asks for them directly rather than borrowing a grid built to offer the
-// CELLS of a spritesheet, which is a question an actor's `set sprite` does not
-// ask (it names a file).
-//
-// STEP ONE IS THREE DOORS, and two of them fill in the steps after: a copied
-// Crawler already has a sprite and already patrols, so the picture step will
-// open on its picture and the shelf will show its verbs as things it has. None
-// of that needs remembering — `Enhancement.applied` already reads an actor's
-// own chain, and the picture step's answer is the source's own `set sprite`
-// row. The wizard shows what is there rather than what it did.
-//
-// COPYING AND TEMPLATING ARE SEPARATE DOORS although both start from
-// something, because they differ in everything but the sentence: a copy is a
-// clone of a file the learner owns, resolved so it is a copy rather than a
-// reference, and a template is an import that writes every file the actor's
-// rows name — seven, for a Coin. And the learner's thought differs too:
-// "another one like my Crawler" is not "one of theirs, to start from".
-//
-// AND IT CAN BE LEFT AT ANY STEP WITH THE ACTOR MADE, which is the one thing
-// the wizard took away. `New actor` asked for a name and opened a file: one
-// press for a learner who knew exactly what they wanted and wanted nothing
-// else. Through three steps that became three Nexts, each answerable with
-// nothing — a learner walked past two questions to get what used to be the
-// first answer. So every step before the last carries `Create it now`, which
-// makes the actor out of the answers given and asks nothing further. The steps
-// after it are offers, and an offer you cannot decline is a demand.
-//
-// IT WRITES ONCE, AT THE END, and an earlier draft of this had it writing at
-// the end of step one on the grounds that cloning and importing write files.
-// They do not: both are pure transforms over a project source, and so is
-// `Enhancement.apply`. So the wizard collects answers and the caller performs
-// them in one go — which is what makes Back work at all, and what means a
-// wizard somebody walks out of leaves nothing behind.
-//
-// A BUILT PICTURE IS THE ONE EXCEPTION, and it has to be: what the builder
-// answers with is bytes, and what a `set sprite` row names is a file. So the
-// picture is written when the learner presses on from the step that made it,
-// and the actor still lands in one go afterwards. Walking out after that
-// leaves the picture in the project — which is the right leftover, being a
-// thing the learner asked for and can see.
+// One component for both labs. The simple lab's rows are its sentences,
+// sorted by the kind of game; the full lab's are the enhancement shelf
+// (`abilityRows`).
 
 import {Button as MuiButton, Typography} from '@mui/material';
-import {useMemo, useState} from 'react';
+import {useMemo, useRef, useState} from 'react';
 
 import {MuiDialog as Dialog} from '@code-dot-org/component-library/dialog';
+import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import TextField from '@code-dot-org/component-library/textField';
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
-import {AnimationPreview} from '../../appearance/AnimationPreview';
-import {CellThumb} from '../../appearance/CellThumb';
-import {BuildPicture} from '../../appearance/fromWords/BuildPicture';
 import {characterAnimations} from '../../appearance/fromWords/characterAnimations';
 import type {BuildKind} from '../../appearance/fromWords/sentences';
 import type {GeneratedPicture} from '../../appearance/generatedPicture';
 import {KEEP_FAILED} from '../../appearance/pictureKeep';
 import type {StockAnimation} from '../../appearance/stock';
+import type {GameKind} from '../../gameKind';
+import {useMaybeProgression} from '../../progression/progressionContext';
+import {stockReferencedIn} from '../../rules/ruleReference';
+import {useStock} from '../../rules/stock/useStock';
 import type {PaletteTab} from '../actorPurpose';
-import {
-  allAnswered,
-  EnhancementChecklist,
-  NO_PICKS,
-  withAnswer,
-  withPick,
-} from '../enhance/EnhancementChecklist';
-import {
-  enhancementsFor,
-  enhanceWith,
-  type EnhanceTarget,
-} from '../enhance/enhancements';
-import {cellStyle, type StockPicture} from '../stock/picture';
+import {withheldBecause} from '../enhance/EnhancementChecklist';
+import type {EnhanceTarget} from '../enhance/enhancements';
+import {usePurposeFilter} from '../PurposeFilter';
+import type {StockPicture} from '../stock/picture';
 
+import {AbilityPicker} from './AbilityPicker';
+import {
+  enhancementRows,
+  foldAbilities,
+  NO_EDITS,
+  starterRows,
+  withAdded,
+  withTaken,
+  withTold,
+  type AbilityEdits,
+  type AbilityRow,
+} from './abilityRows';
 import styles from './actorCreator.module.css';
 import type {ActorLook} from './actorLook';
+import {
+  LookStep,
+  Picture,
+  type LibraryPicture,
+  type LookMode,
+  type LookPicture,
+} from './LookStep';
+
+export type {LibraryPicture} from './LookStep';
 
 /** A kept picture as a look: a still, or a built character's animations. */
 const lookOfKept = (file: string, picture: GeneratedPicture): ActorLook =>
@@ -111,7 +79,7 @@ export interface CopyableActor {
   name: string;
   /** A picture to draw it by, where the registries have one. */
   picture?: string;
-  /** What it already looks like, which the picture step opens on. */
+  /** What it already looks like. */
   look?: ActorLook;
 }
 
@@ -127,11 +95,7 @@ export interface ActorTemplate {
   look?: ActorLook;
 }
 
-/**
- * One animation from the library, to be shown playing: chosen, it is the
- * actor's Main, and its pictures come into the project with it
- * (specs/ANIMATION_PLAN.md).
- */
+/** One animation from the library: chosen, it is the actor's Main. */
 export interface PickableAnimation {
   /** The library's id (`appearance/stock`). */
   id: string;
@@ -145,19 +109,11 @@ export interface ActorDraft {
   /** The file to clone, for `copy`; the stock id, for `template`. */
   source?: string;
   name: string;
-  /**
-   * What it is drawn as, or nothing to leave it as it came.
-   *
-   * Nothing is a real answer rather than an unanswered question: an actor made
-   * from nothing has no picture and may want none — an interface actor paints
-   * itself — and one copied from something already looks like it.
-   */
+  /** What it is drawn as, or nothing to leave it as it came. */
   look?: ActorLook;
-  /**
-   * What it is for, when the wizard was asked from a tab of the Actor
-   * Palette (specs/PURPOSE_PLAN.md): an actor made from nothing is made for
-   * it. Nothing, from a folder's menu, which makes a game's as it always has.
-   */
+  /** A library picture the look names, to be copied in with the actor. */
+  stockSprite?: string;
+  /** What it is for, when the wizard was asked from a palette tab. */
   purpose?: PaletteTab;
 }
 
@@ -168,43 +124,23 @@ export interface ActorCreatorProps {
   sprites: readonly string[];
   /** Those pictures decoded, which is what a canvas can draw. */
   images: Record<string, HTMLImageElement>;
-  /** The project's animations, which the tiles play. */
+  /** The library's animations, which the tiles play. */
   animations: readonly PickableAnimation[];
-  /**
-   * Keep a built picture: write it into the project, and answer with the
-   * file name it landed under.
-   */
+  /** The library's pictures the project does not have yet. */
+  library?: readonly LibraryPicture[];
+  /** Keep a picture: write it into the project and answer its file name. */
   onKeep?: (picture: GeneratedPicture) => Promise<string | undefined>;
-  /**
-   * Whether a name may be used — the caller's rule, not this dialog's.
-   *
-   * The same check `New actor` makes, which knows about the project's files
-   * and about what a file name may be (`files/FileMenus.nameProblem`). Returns
-   * the complaint, or nothing when the name is fine.
-   */
+  /** Whether a name may be used: the complaint, or nothing when it is fine. */
   nameProblem?: (name: string) => string | undefined;
-  /**
-   * The project with this actor in it, and where it landed — WITHOUT writing
-   * anything.
-   *
-   * Every step of making one is a pure transform over a project source, so the
-   * wizard can hold the answer to "what would this be?" and show the abilities
-   * step what the actor already has. Nothing reaches the learner's project
-   * until `onCreate`.
-   */
+  /** The project with this actor in it, and where it landed, unwritten. */
   build: (draft: ActorDraft) => BuiltActor | undefined;
-  /**
-   * Write it. Answers whether it worked, because this cannot tell: the caller
-   * commits and the lab's reconcile gets the last word.
-   */
+  /** Write it, and answer whether that worked. */
   onCreate: (source: MultiFileSource) => Promise<boolean> | boolean;
   onCancel: () => void;
-  /**
-   * Which wizard this is: a game's or an interface's, from the palette's tab.
-   * An interface's skips the picture: an Interface Actor is drawn, and made
-   * from nothing it starts with a drawing the size of its box.
-   */
+  /** A game's or an interface's, from the palette's tab. */
   purpose?: PaletteTab;
+  /** The simple lab, and the kind of game it is making, if it says. */
+  starter?: {kind?: GameKind};
 }
 
 /** What `build` answers: a project with the actor in it, and its path. */
@@ -213,45 +149,27 @@ export interface BuiltActor {
   path: string;
 }
 
-/** One door of step one. */
-const DOORS: ReadonlyArray<{
-  kind: OriginKind;
-  name: string;
-  what: string;
-}> = [
-  {
-    kind: 'new',
-    name: 'Create my own',
-    what: 'An empty actor, named and ready to build up.',
-  },
-  {
-    kind: 'copy',
-    name: 'Copy one of mine',
-    what: 'Start from one this project already has, and change it.',
-  },
-  {
-    kind: 'template',
-    name: 'Start from a template',
-    what: 'Start from one of the library’s, brought in whole.',
-  },
-];
-
-/**
- * The steps, in order.
- *
- * A LIST rather than a pair of branches, because the two that are not built
- * yet are the reason this component exists at all: the shell has to be able to
- * say "step 1 of 3" and to move between them before there is anything to move
- * to. What is not here is content, not machinery.
- */
 const STEPS = [
-  {id: 'origin', title: 'Where does it come from?'},
-  {id: 'look', title: 'What does it look like?'},
+  {id: 'origin', title: 'Start from'},
   {id: 'abilities', title: 'What can it do?'},
+  {id: 'look', title: 'How does it look?'},
 ] as const;
 
-/** How wide a picture tile is drawn. Tall art is fitted inside it. */
+/** How wide a picture tile is drawn. */
 const TILE = 56;
+/** How wide the picture beside the name is drawn. */
+const SMALL = 96;
+
+/** A 32-pixel square of nothing, for drawing an actor that has no picture. */
+const BLANK_PICTURE =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAGklEQVR42u3BAQEAAACCIP+vbkhAAQAAAO8GECAAAcm1w7EAAAAASUVORK5CYII=';
+
+/** A file stem for a picture of `name`: "Hero 2" keeps as `hero-2`. */
+const pictureStem = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'picture';
 
 export const ActorCreator = ({
   actors,
@@ -259,14 +177,16 @@ export const ActorCreator = ({
   sprites,
   images,
   animations,
+  library = [],
   onKeep,
   nameProblem,
   build,
   onCreate,
   onCancel,
   purpose,
+  starter,
 }: ActorCreatorProps) => {
-  // An interface's wizard asks nothing about a picture (`purpose`).
+  const simple = starter !== undefined;
   const steps = useMemo(
     () =>
       purpose === 'interface'
@@ -278,295 +198,345 @@ export const ActorCreator = ({
   const [origin, setOrigin] = useState<OriginKind>();
   const [source, setSource] = useState<string>();
   const [name, setName] = useState('');
+  const [edits, setEdits] = useState<AbilityEdits>(NO_EDITS);
+  const [lookMode, setLookMode] = useState<LookMode>('home');
+  /** A picture chosen from the grid, and the library one it is, if it is. */
   const [look, setLook] = useState<ActorLook>();
-  /** Whether it has been given over to building one from word chips. */
-  const [building, setBuilding] = useState(false);
-  const [buildKind, setBuildKind] = useState<BuildKind>('character');
-  /** A picture built and not yet written, which Next writes. */
+  const [fromLibrary, setFromLibrary] = useState<LibraryPicture>();
+  /** A built or edited picture, kept only at Create. */
   const [pending, setPending] = useState<GeneratedPicture>();
+  /** What the builder or the editor shows, until it is used. */
+  const [candidate, setCandidate] = useState<GeneratedPicture>();
+  const [edited, setEdited] = useState<string>();
+  const [buildKind, setBuildKind] = useState<BuildKind>('character');
   const [busy, setBusy] = useState(false);
   const [keepFailed, setKeepFailed] = useState(false);
-  /**
-   * The actor as it would be, once there is enough to say.
-   *
-   * Built on the way INTO the abilities step and edited by it, so what those
-   * rows read is the actor the learner is making rather than the project as it
-   * stands. Nothing here is written; `onCreate` is the only thing that writes.
-   */
-  const [built, setBuilt] = useState<BuiltActor>();
-  /**
-   * The abilities ticked, in the order they were ticked, and the answers to
-   * the questions some of them ask.
-   *
-   * NOTHING IS APPLIED UNTIL `Create`. The step used to apply one per press of
-   * an `Add this` button, which is the same trap the drawing panel had and
-   * worse for being needed once PER ability: a press that is not the press you
-   * were going to make anyway is a press that gets forgotten
-   * (`enhance/EnhancementChecklist`).
-   */
-  const [picks, setPicks] = useState(NO_PICKS);
 
-  /**
-   * The name to write, which is the typed one or the chosen thing's.
-   *
-   * A template arrives called what the library calls it and a clone has one to
-   * vary, so an untouched field is not an unanswered question — it is the
-   * answer the door already gave. Only "create my own" starts with nothing.
-   */
-  const suggested = useMemo(() => {
-    if (origin === 'template') {
-      return templates.find(one => one.id === source)?.name ?? '';
-    }
-    if (origin === 'copy') {
-      return actors.find(one => one.fileId === source)?.name ?? '';
-    }
-    return '';
-  }, [origin, source, actors, templates]);
+  const {shows} = usePurposeFilter(purpose);
+  const progression = useMaybeProgression();
 
-  /**
-   * What the thing chosen in step one already looks like.
-   *
-   * The picture step opens on it rather than on an empty grid, which is the
-   * whole reason step one comes first: a copied Crawler is already a Crawler.
-   */
-  const inherited = useMemo(() => {
-    if (origin === 'template') {
-      return templates.find(one => one.id === source)?.look;
-    }
-    if (origin === 'copy') {
-      return actors.find(one => one.fileId === source)?.look;
-    }
-    return undefined;
-  }, [origin, source, actors, templates]);
-
-  const showing = look ?? inherited;
-
-  const chosenName = name.trim() || suggested;
-  const problem = chosenName ? nameProblem?.(chosenName) : undefined;
-
-  /**
-   * Whether this step has been answered well enough to leave.
-   *
-   * The picture step is never unanswered: an actor may have no picture at all,
-   * and one that came from something already has whatever it had. So the gate
-   * is step one's, and step two's button is a way on rather than a demand.
-   */
-  const ready =
-    origin !== undefined &&
-    (origin === 'new' || source !== undefined) &&
-    chosenName.length > 0 &&
-    problem === undefined;
-
+  const step = steps[at].id;
   const last = at === steps.length - 1;
 
-  /** The actor these rows are about, named as everything else names one. */
-  const target: EnhanceTarget | undefined = built && {
+  const template = templates.find(one => one.id === source);
+  const copied = actors.find(one => one.fileId === source);
+
+  /** A name not yet taken: the thing's own, or it with a number after. */
+  const suggested = useMemo(() => {
+    const base =
+      origin === 'template'
+        ? (template?.name ?? '')
+        : origin === 'copy'
+          ? (copied?.name ?? '')
+          : 'Actor';
+    if (!base || !nameProblem?.(base)) {
+      return base;
+    }
+    for (let n = 2; n < 100; n++) {
+      if (!nameProblem(`${base} ${n}`)) {
+        return `${base} ${n}`;
+      }
+    }
+    return base;
+  }, [origin, template, copied, nameProblem]);
+
+  const chosenName = name.trim() || suggested;
+  const problem = chosenName ? nameProblem?.(chosenName) : 'Enter a name.';
+
+  /** The actor as it came, unedited, under a name that may be used. */
+  const base = useMemo(
+    () =>
+      origin
+        ? build({
+            origin,
+            source,
+            name: problem ? suggested : chosenName,
+            purpose,
+          })
+        : undefined,
+    [origin, source, chosenName, suggested, problem, purpose, build],
+  );
+
+  const target: EnhanceTarget | undefined = base && {
     kind: 'actor',
-    path: built.path,
+    path: base.path,
     name: chosenName,
   };
 
-  /**
-   * The actor with every ticked ability given to it.
-   *
-   * Applied in the order they were ticked, which is the only order there is,
-   * and worked out at the last moment rather than kept: `Enhancement.apply` is
-   * a pure transform over a source, so a tick and an untick cost nothing but
-   * this fold (specs/ENHANCEMENTS.md).
-   */
-  const enhanced = (): MultiFileSource | undefined =>
-    built && target ? enhanceWith(built.source, target, picks) : built?.source;
+  /** The actor with the edits made, which the rows read. */
+  const now = useMemo(
+    () =>
+      base && target
+        ? foldAbilities(base.source, target, edits, simple)
+        : undefined,
+    // `target` is rebuilt each render from `base` and the name.
+    [base, chosenName, edits, simple],
+  );
+  // An added ability may name a rule not yet fetched; the rows wait for it.
+  const loaded = useStock(
+    useMemo(
+      () => (now ? stockReferencedIn(Object.values(now.files)) : []),
+      [now],
+    ),
+  );
+  const lastRows = useRef<AbilityRow[]>([]);
+  const rows = useMemo(() => {
+    if (!now || !target) {
+      return [];
+    }
+    if (!loaded) {
+      return lastRows.current;
+    }
+    return simple
+      ? starterRows(now, target, starter?.kind)
+      : enhancementRows(now, target, {
+          shows,
+          withheld: one => withheldBecause(progression, now, target, one),
+        });
+    // `target` and `shows` are rebuilt each render from what is listed here.
+  }, [now, loaded, simple, starter?.kind, progression, purpose]);
+  lastRows.current = rows;
 
-  /** Whether everything ticked has the answer it needs — see `allAnswered`. */
-  const answered = target ? allAnswered(picks, enhancementsFor(target)) : true;
+  /** What it looks like now: the newest answer, else what it came with. */
+  const showing: LookPicture | undefined = useMemo(() => {
+    if (pending) {
+      return {
+        kind: 'url',
+        picture: pending.cell
+          ? {
+              url: pending.dataUrl,
+              cell: {width: pending.cell, height: pending.cell, inset: 0},
+            }
+          : {url: pending.dataUrl},
+      };
+    }
+    const from = look ?? template?.look ?? copied?.look;
+    if (from?.kind === 'animation') {
+      const one = animations.find(each => each.id === from.value);
+      if (one) {
+        return {kind: 'animation', animation: one.animation};
+      }
+    }
+    if (look?.kind === 'sprite') {
+      if (fromLibrary) {
+        return {kind: 'url', picture: {url: fromLibrary.url}};
+      }
+      const image = images[look.value];
+      return image ? {kind: 'image', image} : undefined;
+    }
+    if (template?.picture) {
+      return {kind: 'url', picture: template.picture};
+    }
+    if (copied?.picture) {
+      return {kind: 'url', picture: {url: copied.picture}};
+    }
+    if (copied?.look?.kind === 'sprite' && images[copied.look.value]) {
+      return {kind: 'image', image: images[copied.look.value]};
+    }
+    return undefined;
+  }, [pending, look, fromLibrary, template, copied, animations, images]);
 
-  /**
-   * Write the drawn picture and answer the look that names it, or nothing when
-   * the write refused — which is a reason to stay put with the picture still
-   * on screen rather than walk on without it.
-   *
-   * CALLED ONLY WHERE THERE IS ONE, by both callers, and that is not tidiness:
-   * an async function runs to its first EVALUATED `await`, so a press with
-   * nothing drawn still acts in the tick it always acted in. A press that
-   * quietly moved to the next tick would be a different button.
-   */
-  const keepPending = async (
-    picture: GeneratedPicture,
-  ): Promise<ActorLook | undefined> => {
-    setBusy(true);
-    setKeepFailed(false);
-    const file = await onKeep?.(picture);
-    setBusy(false);
-    if (!file) {
-      setKeepFailed(true);
+  /** The still the editor opens on; a blank square where there is none. */
+  const editable = useMemo(() => {
+    if (!showing) {
+      return BLANK_PICTURE;
+    }
+    if (showing.kind === 'animation') {
       return undefined;
     }
-    const kept: ActorLook = lookOfKept(file, picture);
-    setLook(kept);
+    if (showing.kind === 'image') {
+      return showing.image.src;
+    }
+    return showing.picture.cell && !pending ? undefined : showing.picture.url;
+  }, [showing, pending]);
+
+  const chooseOrigin = (kind: OriginKind, value?: string) => {
+    setOrigin(kind);
+    setSource(value);
+    setName('');
+    setEdits(NO_EDITS);
+    setLook(undefined);
+    setFromLibrary(undefined);
     setPending(undefined);
-    setBuilding(false);
-    return kept;
+    setLookMode('home');
+    setAt(1);
   };
 
-  const go = async () => {
-    if (!ready || busy) {
-      return;
-    }
-
-    // Kept on the way past, and the answer carried on in a LOCAL: `setLook`
-    // is not read until the next render, and the build below is this one.
-    let keeping = look;
-    if (pending) {
-      const kept = await keepPending(pending);
-      if (!kept) {
-        return;
-      }
-      keeping = kept;
-    }
-
-    if (!last) {
-      // Built on the way in, and rebuilt if the answers behind it changed:
-      // walking back to rename the actor and forward again must not leave the
-      // abilities step editing the actor that was.
-      if (steps[at + 1].id === 'abilities') {
-        setBuilt(
-          build({
-            origin,
-            source,
-            name: chosenName,
-            look: keeping,
-            purpose,
-          }),
-        );
-        // The ticks were about the actor that WAS. Walking back to rename it
-        // and forward again rebuilds it, and an ability ticked against the old
-        // one is an answer to a question no longer on screen.
-        setPicks(NO_PICKS);
-      }
-      setAt(step => step + 1);
-      return;
-    }
-    // …with every ticked ability given to it, which is the only moment
-    // anything is applied.
-    const made = enhanced();
-    if (!made) {
-      return;
-    }
-    setBusy(true);
-    // Left up on failure rather than closed: the caller's complaint is on
-    // screen by then (a name already taken, a write refused), and a wizard
-    // that vanished would take the answers with it.
-    const done = await onCreate(made);
-    setBusy(false);
-    if (done) {
-      onCancel();
-    }
-  };
-
-  /**
-   * Make it now, out of what has been answered, and ask nothing further.
-   *
-   * IT REBUILDS, which is the contract `go` already has: walking back and
-   * forward rebuilds the actor too, so an enhancement added and then walked
-   * away from does not survive either way. Offered only before the last step,
-   * where the primary button already says `Create` and `built` is the thing
-   * the abilities step has been editing.
-   */
-  const makeNow = async () => {
-    if (!ready || busy || last) {
+  /** Keep what was built or edited, make the actor, give it its abilities. */
+  const finish = async () => {
+    if (!origin || problem || busy) {
       return;
     }
     let keeping = look;
     if (pending) {
-      const kept = await keepPending(pending);
-      if (!kept) {
+      setBusy(true);
+      setKeepFailed(false);
+      const file = await onKeep?.(pending);
+      setBusy(false);
+      if (!file) {
+        setKeepFailed(true);
         return;
       }
-      keeping = kept;
+      keeping = lookOfKept(file, pending);
     }
     const made = build({
       origin,
       source,
       name: chosenName,
       look: keeping,
+      ...(fromLibrary && !pending ? {stockSprite: fromLibrary.id} : {}),
       purpose,
     });
     if (!made) {
       return;
     }
+    const written = foldAbilities(
+      made.source,
+      {kind: 'actor', path: made.path, name: chosenName},
+      edits,
+      simple,
+    );
     setBusy(true);
-    const done = await onCreate(made.source);
+    const done = await onCreate(written);
     setBusy(false);
     if (done) {
       onCancel();
     }
   };
 
-  /** What the chosen door asks next, as tiles. */
-  const choices: Array<{
-    value: string;
-    name: string;
-    picture?: StockPicture;
-    title: string;
-  }> =
-    origin === 'copy'
-      ? actors.map(one => ({
-          value: one.fileId,
-          name: one.name,
-          picture: one.picture ? {url: one.picture} : undefined,
-          title: one.name,
-        }))
-      : origin === 'template'
-        ? templates.map(one => ({
-            value: one.id,
-            name: one.name,
-            picture: one.picture,
-            title: `${one.name} — ${one.description}`,
-          }))
-        : [];
+  const primary = (() => {
+    if (step === 'origin') {
+      return {
+        children: 'Next',
+        disabled: !origin,
+        onClick: () => setAt(1),
+      };
+    }
+    if (step === 'look' && lookMode === 'build') {
+      return {
+        children: 'Use this picture',
+        disabled: !candidate,
+        onClick: () => {
+          setPending(candidate);
+          setLook(undefined);
+          setFromLibrary(undefined);
+          setCandidate(undefined);
+          setLookMode('home');
+        },
+      };
+    }
+    if (step === 'look' && lookMode === 'edit') {
+      return {
+        children: 'Done',
+        disabled: false,
+        onClick: () => {
+          if (edited) {
+            setPending({
+              name: pending?.name ?? pictureStem(chosenName),
+              dataUrl: edited,
+              mediaType: 'image/png',
+              ...(pending?.cell ? {cell: pending.cell} : {}),
+            });
+            setLook(undefined);
+            setFromLibrary(undefined);
+          }
+          setEdited(undefined);
+          setLookMode('home');
+        },
+      };
+    }
+    if (!last) {
+      return {
+        children: 'Next',
+        disabled: !base || problem !== undefined,
+        onClick: () => setAt(step => step + 1),
+      };
+    }
+    return {
+      children: busy ? 'Making…' : 'Create',
+      disabled: !base || problem !== undefined || busy,
+      onClick: () => void finish(),
+    };
+  })();
+
+  const secondary =
+    at === 0
+      ? {children: 'Cancel', onClick: onCancel}
+      : step === 'look' && lookMode !== 'home'
+        ? {
+            children: 'Back',
+            onClick: () => {
+              setCandidate(undefined);
+              setEdited(undefined);
+              setLookMode('home');
+            },
+          }
+        : {children: 'Back', onClick: () => setAt(step => step - 1)};
+
+  const originTile = (
+    key: string,
+    label: string,
+    picked: boolean,
+    onClick: () => void,
+    picture?: LookPicture,
+    icon?: string,
+  ) => (
+    <li key={key}>
+      <MuiButton
+        variant={picked ? 'contained' : 'outlined'}
+        color="secondary"
+        className={styles.choice}
+        aria-pressed={picked}
+        aria-label={label}
+        title={label}
+        onClick={onClick}
+      >
+        <span className={styles.picture}>
+          {picture ? (
+            <Picture picture={picture} size={TILE} />
+          ) : icon ? (
+            <FontAwesomeV6Icon iconName={icon} iconStyle="solid" />
+          ) : (
+            <span className={styles.initial} aria-hidden="true">
+              {label.trim().charAt(0).toUpperCase()}
+            </span>
+          )}
+        </span>
+        <Typography
+          component="span"
+          variant="body4"
+          color="inherit"
+          className={styles.choiceName}
+        >
+          {label}
+        </Typography>
+      </MuiButton>
+    </li>
+  );
 
   return (
     <Dialog
-      // A place to make something, not a warning that interrupts — the same
-      // note every picker in this lab carries about `Dialog`'s default role.
       role="dialog"
       title="New actor"
       description="A few questions, and you can change every answer afterwards."
       onClose={onCancel}
       closeLabel="Close"
-      primaryButtonProps={{
-        children: busy
-          ? last
-            ? 'Making…'
-            : 'Keeping the picture…'
-          : last
-            ? 'Create'
-            : 'Next',
-        disabled: !ready || busy || (last && !answered),
-        onClick: () => void go(),
-      }}
-      secondaryButtonProps={{
-        children: at === 0 ? 'Cancel' : 'Back',
-        onClick: at === 0 ? onCancel : () => setAt(step => step - 1),
-      }}
+      primaryButtonProps={primary}
+      secondaryButtonProps={secondary}
       customContent={
         <div className={styles.body}>
           <div className={styles.heading}>
             <Typography variant="body4" className={styles.progress}>
               {`Step ${at + 1} of ${steps.length} — ${steps[at].title}`}
             </Typography>
-            {!last && (
-              // The way out. Quiet, because the steps after this one are worth
-              // walking through — and visible, because a learner who knows
-              // what they want should not have to answer two more questions
-              // with nothing to get there.
+            {step === 'abilities' && !last && (
               <MuiButton
                 variant="text"
                 color="secondary"
                 size="small"
                 className={styles.now}
-                disabled={!ready || busy}
-                onClick={() => void makeNow()}
+                disabled={!base || problem !== undefined || busy}
+                onClick={() => void finish()}
               >
                 <Typography component="span" variant="body4" color="inherit">
                   Create it now
@@ -575,254 +545,132 @@ export const ActorCreator = ({
             )}
           </div>
 
-          {steps[at].id === 'origin' && (
-            <>
-              <ul className={styles.doors}>
-                {DOORS.map(door => (
-                  <li key={door.kind} style={{display: 'contents'}}>
-                    <MuiButton
-                      variant={origin === door.kind ? 'contained' : 'outlined'}
-                      color="secondary"
-                      fullWidth
-                      className={styles.door}
-                      aria-pressed={origin === door.kind}
-                      onClick={() => {
-                        setOrigin(door.kind);
-                        // The other door's answer is not this one's. Kept, and the
-                        // wizard would offer a stock id as a file to clone.
-                        setSource(undefined);
-                      }}
-                    >
-                      <Typography
-                        component="span"
-                        variant="body3"
-                        color="inherit"
-                        className={styles.doorName}
-                      >
-                        {door.name}
-                      </Typography>
-                      <Typography
-                        component="span"
-                        variant="body4"
-                        color="inherit"
-                        className={styles.doorWhat}
-                      >
-                        {door.what}
-                      </Typography>
-                    </MuiButton>
-                  </li>
-                ))}
-              </ul>
-
-              {origin !== undefined && origin !== 'new' && (
-                <>
-                  <ul className={styles.choices}>
-                    {choices.map(choice => (
-                      <li key={choice.value}>
-                        <MuiButton
-                          variant={
-                            source === choice.value ? 'contained' : 'outlined'
-                          }
-                          color="secondary"
-                          className={styles.choice}
-                          aria-pressed={source === choice.value}
-                          aria-label={choice.name}
-                          title={choice.title}
-                          onClick={() => setSource(choice.value)}
-                        >
-                          <span className={styles.picture}>
-                            {choice.picture?.cell ? (
-                              <span style={cellStyle(choice.picture)} />
-                            ) : choice.picture ? (
-                              <img src={choice.picture.url} alt="" />
-                            ) : (
-                              <span
-                                className={styles.initial}
-                                aria-hidden="true"
-                              >
-                                {choice.name.trim().charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                          </span>
-                          <Typography
-                            component="span"
-                            variant="body4"
-                            color="inherit"
-                            className={styles.choiceName}
-                          >
-                            {choice.name}
-                          </Typography>
-                        </MuiButton>
-                      </li>
-                    ))}
-                  </ul>
-                  {choices.length === 0 && (
-                    <Typography variant="body4" className={styles.empty}>
-                      {origin === 'copy'
-                        ? 'This project has no actors to copy yet.'
-                        : 'There are no templates to start from.'}
-                    </Typography>
+          {step === 'origin' && (
+            <div className={styles.chooser}>
+              <section className={styles.chooserGroup}>
+                <Typography variant="overline1" component="h3">
+                  Copy one of your own
+                </Typography>
+                <ul
+                  className={styles.choices}
+                  aria-label="Copy one of your own"
+                >
+                  {originTile(
+                    'new',
+                    'Blank',
+                    origin === 'new',
+                    () => chooseOrigin('new'),
+                    undefined,
+                    'square-dashed',
                   )}
-                </>
+                  {actors.map(one =>
+                    originTile(
+                      `copy:${one.fileId}`,
+                      one.name,
+                      origin === 'copy' && source === one.fileId,
+                      () => chooseOrigin('copy', one.fileId),
+                      one.picture
+                        ? {kind: 'url', picture: {url: one.picture}}
+                        : one.look?.kind === 'sprite' && images[one.look.value]
+                          ? {kind: 'image', image: images[one.look.value]}
+                          : undefined,
+                    ),
+                  )}
+                </ul>
+              </section>
+              {templates.length > 0 && (
+                <section className={styles.chooserGroup}>
+                  <Typography variant="overline1" component="h3">
+                    Use one from our library
+                  </Typography>
+                  <ul
+                    className={styles.choices}
+                    aria-label="Use one from our library"
+                  >
+                    {templates.map(one =>
+                      originTile(
+                        `template:${one.id}`,
+                        one.name,
+                        origin === 'template' && source === one.id,
+                        () => chooseOrigin('template', one.id),
+                        one.picture
+                          ? {kind: 'url', picture: one.picture}
+                          : undefined,
+                      ),
+                    )}
+                  </ul>
+                </section>
               )}
-
-              {origin !== undefined && (
-                // The design system's field, which carries its own label,
-                // its own complaint and its own error styling — all three of
-                // which this had hand-rolled beside a bare `input`.
-                <TextField
-                  name="actorName"
-                  label="Called"
-                  value={name}
-                  placeholder={suggested || 'Chaser'}
-                  errorMessage={problem}
-                  className={styles.field}
-                  onChange={event => setName(event.target.value)}
-                />
-              )}
-            </>
+            </div>
           )}
 
-          {steps[at].id === 'look' && building && onKeep && (
-            <BuildPicture
-              kind={buildKind}
-              kinds={['character', 'object', 'block']}
-              onKind={setBuildKind}
-              onBuilt={setPending}
-              onBack={() => {
-                setPending(undefined);
-                setBuilding(false);
+          {step === 'abilities' && base && target && (
+            <AbilityPicker
+              rows={rows}
+              onAdd={row => setEdits(was => withAdded(was, row))}
+              onTake={row => setEdits(was => withTaken(was, row))}
+              onTell={(row, answer) =>
+                setEdits(was => withTold(was, row, answer))
+              }
+              aside={
+                <div className={styles.who}>
+                  <TextField
+                    name="actorName"
+                    label="Name"
+                    value={name}
+                    placeholder={suggested}
+                    errorMessage={problem}
+                    className={styles.field}
+                    onChange={event => setName(event.target.value)}
+                  />
+                  <div className={styles.whoPicture}>
+                    {showing ? (
+                      <Picture picture={showing} size={SMALL} />
+                    ) : (
+                      <Typography variant="body4" className={styles.progress}>
+                        No picture yet
+                      </Typography>
+                    )}
+                  </div>
+                </div>
+              }
+            />
+          )}
+
+          {step === 'look' && (
+            <LookStep
+              mode={lookMode}
+              onMode={mode => {
+                setCandidate(undefined);
+                setEdited(undefined);
+                setLookMode(mode);
               }}
+              showing={showing}
+              showingName={chosenName}
+              editable={editable}
+              sprites={sprites}
+              images={images}
+              animations={animations}
+              library={library}
+              chosen={pending ? undefined : look}
+              onChoose={(chosen, one) => {
+                setLook(chosen);
+                setFromLibrary(one);
+                setPending(undefined);
+                setLookMode('home');
+              }}
+              canBuild={onKeep !== undefined}
+              buildKind={buildKind}
+              onBuildKind={setBuildKind}
+              onBuilt={setCandidate}
+              onEdited={setEdited}
               keepProblem={keepFailed ? KEEP_FAILED : undefined}
             />
           )}
-
-          {steps[at].id === 'look' && !building && (
-            <>
-              <ul className={styles.choices}>
-                {/* THE PICTURES FIRST, then the animations, which is the order
-                    a project holds them in and the order a learner meets them:
-                    a still is what most actors are. */}
-                {sprites.map(sprite => {
-                  const image = images[sprite];
-                  const chosen =
-                    showing?.kind === 'sprite' && showing.value === sprite;
-                  return (
-                    <li key={`sprite:${sprite}`}>
-                      <MuiButton
-                        variant={chosen ? 'contained' : 'outlined'}
-                        color="secondary"
-                        className={styles.choice}
-                        aria-pressed={chosen}
-                        aria-label={sprite}
-                        title={sprite}
-                        onClick={() => {
-                          setLook({kind: 'sprite', value: sprite});
-                        }}
-                      >
-                        <span className={styles.picture}>
-                          {image && (
-                            <CellThumb
-                              image={image}
-                              cell={{
-                                x: 0,
-                                y: 0,
-                                width: image.width,
-                                height: image.height,
-                              }}
-                              scale={
-                                TILE / Math.max(image.width, image.height, 1)
-                              }
-                            />
-                          )}
-                        </span>
-                        <Typography
-                          component="span"
-                          variant="body4"
-                          color="inherit"
-                          className={styles.choiceName}
-                        >
-                          {sprite.replace(/\.[^.]+$/, '')}
-                        </Typography>
-                      </MuiButton>
-                    </li>
-                  );
-                })}
-                {animations.map(one => {
-                  const chosen =
-                    showing?.kind === 'animation' && showing.value === one.id;
-                  return (
-                    <li key={`animation:${one.id}`}>
-                      <MuiButton
-                        variant={chosen ? 'contained' : 'outlined'}
-                        color="secondary"
-                        className={styles.choice}
-                        aria-pressed={chosen}
-                        aria-label={one.name}
-                        title={one.name}
-                        onClick={() =>
-                          setLook({kind: 'animation', value: one.id})
-                        }
-                      >
-                        <span className={styles.picture}>
-                          <AnimationPreview animation={one.animation} />
-                        </span>
-                        <Typography
-                          component="span"
-                          variant="body4"
-                          color="inherit"
-                          className={styles.choiceName}
-                        >
-                          {one.name}
-                        </Typography>
-                      </MuiButton>
-                    </li>
-                  );
-                })}
-              </ul>
-              {sprites.length === 0 && animations.length === 0 && (
-                <Typography variant="body4" className={styles.empty}>
-                  This project has no pictures yet. You can give it one
-                  afterwards.
-                </Typography>
-              )}
-              {showing === undefined && (
-                <Typography variant="body4" className={styles.empty}>
-                  Or none — an actor that paints itself needs no picture.
-                </Typography>
-              )}
-              {onKeep && (
-                <MuiButton
-                  variant="outlined"
-                  color="secondary"
-                  className={styles.describe}
-                  onClick={() => setBuilding(true)}
-                >
-                  <Typography component="span" variant="body3" color="inherit">
-                    Or build one from words…
-                  </Typography>
-                </MuiButton>
-              )}
-            </>
-          )}
-
-          {/* NO BUTTON UNDER IT. Ticking is the whole act, and `Create` is
-              what applies them — which is the press a learner was going to
-              make anyway (`enhance/EnhancementChecklist`). */}
-          {steps[at].id === 'abilities' && built && target && (
-            <EnhancementChecklist
-              source={built.source}
-              target={target}
-              picked={picks.picked}
-              onPick={(id, on) =>
-                setPicks(was => withPick(was, id, on, built.source, target))
-              }
-              answers={picks.answers}
-              onAnswer={(id, value) =>
-                setPicks(was => withAnswer(was, id, value))
-              }
-              purpose={purpose}
-            />
+          {step === 'look' && lookMode === 'home' && keepFailed && (
+            <Typography variant="body4" role="alert">
+              {KEEP_FAILED}
+            </Typography>
           )}
         </div>
       }
