@@ -371,6 +371,40 @@ describe('PathwayApp', () => {
     );
   });
 
+  it('fetches the project template on mount only for a pathway that builds a project', async () => {
+    mockAiAvailable.mockReturnValue(true);
+    await renderSettled();
+    expect(mockFetchPromptTemplate).not.toHaveBeenCalledWith(
+      'project-generation',
+      3
+    );
+
+    const buildStep = {
+      id: 'build',
+      title: 'Build',
+      kind: 'level' as const,
+      level: 'build-level',
+      project: true as const,
+      projectPrompt: 'A one-page site.',
+    };
+    await renderSettled({
+      ...pathway,
+      checkpoints: [
+        ...pathway.checkpoints,
+        {
+          id: 'build',
+          title: 'Build',
+          description: 'Build it.',
+          steps: [buildStep],
+        },
+      ],
+    });
+    expect(mockFetchPromptTemplate).toHaveBeenCalledWith(
+      'project-generation',
+      3
+    );
+  });
+
   it('shows the map once anything has been started', async () => {
     mockLoad.mockResolvedValue({
       steps: {'intro-step': {status: 'started', timeSpent: 0}},

@@ -1570,6 +1570,47 @@ class LevelsControllerTest < ActionController::TestCase
     refute_includes texts, '[t]oolbox'
   end
 
+  test "extra_links omits edit links and delete for engineering-owned levels only on levelbuilder" do
+    names = ['New ExtraLinksTest Project', 'ExtraLinksTest Subproject', 'UI Test ExtraLinksTest Level']
+    levels = names.map {|name| create(:weblab2, name: name)}
+
+    levels.each do |level|
+      assert_includes extra_links_texts(level), '[E]dit', level.name
+      assert JSON.parse(@response.body)['can_delete'], level.name
+    end
+
+    CDO.stubs(:rack_env).returns(:levelbuilder)
+    CDO.stubs(:running_web_application?).returns(true)
+    levels.each do |level|
+      texts = extra_links_texts(level)
+      refute_includes texts, '[E]dit', level.name
+      refute_includes texts, '[s]tart', level.name
+      refute_includes texts, 'e[x]emplar', level.name
+      assert_includes texts, '(Cannot edit)', level.name
+      refute JSON.parse(@response.body)['can_delete'], level.name
+    end
+
+    assert_includes extra_links_texts(create(:weblab2)), '[E]dit'
+  end
+
+  test "the legacy extra links panel omits edit links for engineering-owned levels on levelbuilder" do
+    level = create(:applab, name: 'ExtraLinksTest Legacy Subproject')
+    get :show, params: {id: level.id}
+    assert_response :success
+    assert_select 'a[accesskey=e]', text: '[E]dit'
+
+    CDO.stubs(:rack_env).returns(:levelbuilder)
+    CDO.stubs(:running_web_application?).returns(true)
+    get :show, params: {id: level.id}
+    assert_response :success
+    assert_select 'a[accesskey=e]', false
+    assert_select 'li', text: '(Cannot edit)'
+    assert_select 'a[data-method=delete]', false
+
+    get :show, params: {id: create(:applab).id}
+    assert_select 'a[accesskey=e]', text: '[E]dit'
+  end
+
   private def extra_links_texts(level)
     get :extra_links, params: {id: level.id}
     assert_response :success
