@@ -10,6 +10,25 @@ jest.mock('@cdo/apps/music/player/MusicPlayer', () => jest.fn());
 jest.mock('@cdo/apps/music/views/MusicLabView', () => () => null);
 
 describe('MusicView', () => {
+  describe('playSong', () => {
+    it('starts the audio context before waiting for sounds to load', () => {
+      const view = new UnconnectedMusicView({
+        blockMode: 'Simple2',
+        levelProperties: {levelData: {}},
+        logLevelActivity: jest.fn(),
+      });
+      view.setState = jest.fn();
+      view.musicBlocklyWorkspace = {hideChaff: jest.fn()};
+      view.compileSong = jest.fn();
+      view.executeCompiledSong = () => new Promise(() => {});
+      view.player = {startAudioContext: jest.fn(), stopSong: jest.fn()};
+
+      view.playSong();
+
+      expect(view.player.startAudioContext).toHaveBeenCalled();
+    });
+  });
+
   describe('saveCode', () => {
     const saveWithLibraryPack = packId => {
       const save = jest.fn();
