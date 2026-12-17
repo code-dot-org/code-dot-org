@@ -65,6 +65,7 @@ import {useWorldBlocklyTheme} from '../blockly/worldBlocklyTheme';
 import {useWorldSources} from '../files/useWorldSources';
 import {refreshFor} from '../library/refreshRegistries';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
+import {noteSelection} from '../rules/explainBlockMenu';
 import {projectFiles} from '../runtime/projectFiles';
 import {withAnyKind, withoutLoneLeads, withSimpleBlocks} from '../starterMode';
 
@@ -300,6 +301,7 @@ export const PlacementScriptEditor = ({
     if (!workspace) {
       return;
     }
+    noteSelection(workspace, event);
     if (loadedWorkspace.current !== workspace) {
       if (event.type === Blockly.Events.FINISHED_LOADING) {
         loadedWorkspace.current = workspace;

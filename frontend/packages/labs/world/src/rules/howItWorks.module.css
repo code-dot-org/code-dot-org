@@ -39,3 +39,22 @@
   min-height: 0;
   overflow: auto;
 }
+
+/* Over the workspace, just above the selected block. */
+.selectionButton {
+  position: fixed;
+  z-index: 50;
+}
+
+.selectionButton button {
+  min-height: 28px;
+  white-space: nowrap;
+}
+
+/* The book alone, as filled as the button with words. */
+.selectionBook {
+  width: 32px;
+  height: 32px;
+  color: var(--text-neutral-white-fixed, #fff) !important;
+  background: var(--background-brand-primary) !important;
+}

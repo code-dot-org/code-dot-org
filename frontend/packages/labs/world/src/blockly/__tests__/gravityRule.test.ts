@@ -60,10 +60,12 @@ describe('rules/gravity.rule', () => {
       'GravityScaleProperty',
       'FallingProperty',
       'IgnoresGroundProperty',
+      'LandedOnProperty',
     ]);
     expect(meta.events.map(event => event.ref.exportName)).toEqual([
       'StartsFallingEvent',
       'StopsFallingEvent',
+      'LandsOnEvent',
     ]);
   });
 

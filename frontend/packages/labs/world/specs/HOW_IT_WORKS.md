@@ -12,14 +12,23 @@ a stock rule held by reference stays a reference.
   ability, less those it wears without it (`rules/explain`,
   `explainAbility`). Of several, the one named like the ability; else one no
   other of them requires. The game's abilities give rules, not traits, and
-  open on the rule they add. An ability with nothing to show (its trait kept
-  by another ability) has no button.
+  open on a rule: one that goes when the ability is taken off; else the one
+  the ability brings to a copy of the game with no rules, the rule none of
+  the others it brings uses; else a rule whose blocks or settings it wrote
+  into the game; else the trait of an actor it added, such as a HUD bag. An
+  ability with nothing to show has no button.
 - **A block in the code.** A block a rule declares has "How does this work?"
   on its right-click menu (`rules/explainBlockMenu`). An event or a block
   opens on its own page; a property on the trait that owns it, or the rule.
   The block's type names its rule and member (`MEMBER_TYPE`); the member's
   page is found by its words, which name its export. A block the language
-  gives, `if` or `repeat`, has no item.
+  gives, `if` or `repeat`, has no item. While such a block is selected in
+  the game's code, a button beside its first row says the same
+  (`rules/ExplainBlockButton`); where the workspace has no room for its
+  words it is the book alone, and where it has room for neither it sits
+  above the block. It is drawn on the page, not on the block, so selecting
+  a block does not redraw it wider. It goes while the block is dragged and
+  while the dialog is open.
 
 ## What it shows
 

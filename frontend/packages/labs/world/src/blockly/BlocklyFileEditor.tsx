@@ -41,6 +41,7 @@ import {
 import {entryFileOf, gameModuleOf} from '../mainWorld';
 import {useMaybeProgression} from '../progression/progressionContext';
 import {shelvedToolbox} from '../progression/toolboxShelf';
+import {noteSelection} from '../rules/explainBlockMenu';
 import {resolveRuleContents} from '../rules/ruleReference';
 import {refFor} from '../runtime/fileIds';
 import {projectImageSizes} from '../runtime/imageSize';
@@ -821,6 +822,7 @@ export const BlocklyFileEditor = ({
       if (!workspace) {
         return;
       }
+      noteSelection(workspace, event);
       // Before anything else, and before the UI events are dropped: opening a
       // category is exactly when the flyout's metrics have to be right, and
       // asking here needs no guess about when the font arrived. A no-op once

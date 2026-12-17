@@ -2420,6 +2420,48 @@ describe('what the newer demos show', () => {
   });
 });
 
+describe('Landing', () => {
+  it('says which floor a falling actor lands on, once', () => {
+    const world = new WorldBuilder({id: 'w', name: 'W'})
+      .useRules([
+        rule('rules/motion'),
+        rule('rules/collisions'),
+        rule('rules/solid'),
+        rule('rules/gravity'),
+      ])
+      .instantiate();
+    const floor = new ActorBuilder({id: 'floor', name: 'floor'})
+      .useTraits([
+        of('rules/collisions', 'CanCollideTrait'),
+        of('rules/gravity', 'ActsAsGroundTrait'),
+      ])
+      .set(PositionProperty, at(160, 300))
+      .instantiate('floor');
+    const faller = new ActorBuilder({id: 'faller', name: 'faller'})
+      .useTraits([
+        of('rules/motion', 'CanMoveTrait'),
+        of('rules/collisions', 'CanCollideTrait'),
+        of('rules/gravity', 'AffectedByGravityTrait'),
+      ])
+      .set(PositionProperty, at(160, 150))
+      .instantiate('faller');
+    world.addActor(floor);
+    world.addActor(faller);
+    const heard: unknown[] = [];
+    (
+      faller as unknown as {
+        on(event: unknown, then: (...args: unknown[]) => void): void;
+      }
+    ).on(of('rules/gravity', 'LandsOnEvent'), (_world, _actor, on) =>
+      heard.push(on),
+    );
+
+    run(world, 2);
+
+    expect(heard).toEqual([floor]);
+  });
+});
+
 describe('Carrying', () => {
   /**
    * A platform on a beat with somebody standing on it.

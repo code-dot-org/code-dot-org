@@ -213,53 +213,6 @@ const isRestingOn = rule.block({
 const ground = rule.local('ground', 'Actor');
 const landed = rule.local('landed', 'Boolean');
 
-const landOnGround = rule.block({
-  returns: 'boolean',
-  description:
-    'Lands this actor on any ground it has reached, and says whether it did.',
-  say: [param('faller', 'actor'), 'land on ground?'],
-  body: ({faller}) => [
-    doc(
-      'Collisions already worked out what this actor is touching, so this only looks at those — not at every actor in the world. Look at every ground in the world and ask: am I resting on it? If I am, put me exactly on its surface and stop falling.',
-    ),
-    landed.let(no()),
-    forEach(ground, {
-      from: filter(ground, {
-        from: contacts.of(faller.get()),
-        where: either(
-          hasTrait(ground.get(), rule.traitRef('Acts as Ground')),
-          both(
-            hasTrait(faller.get(), rule.traitRef('Stacks')),
-            hasTrait(ground.get(), rule.traitRef('Stacks')),
-          ),
-        ),
-      }),
-      body: [
-        when([
-          [
-            isRestingOn({
-              faller: faller.get(),
-              ground: ground.get(),
-            }),
-            [
-              restY.let(
-                restHeightOf({faller: faller.get(), ground: ground.get()}),
-              ),
-              setPosition(faller.get(), position.x(faller.get()), restY.get()),
-              velocity.set(
-                faller.get(),
-                vector(axisOf('x', velocity.of(faller.get())), n(0)),
-              ),
-              landed.set(yes()),
-            ],
-          ],
-        ]),
-      ],
-    }),
-    give(landed.get()),
-  ],
-});
-
 rule.block({
   returns: 'none',
   description:
@@ -308,7 +261,65 @@ export const falling = affected.boolean('falling', 'false', {readonly: true});
 export const ignoresGround = affected.boolean('ignores ground', 'false');
 
 const startsFalling = affected.event(['starts falling'], {simple: true});
+/** The ground this actor last landed on, for `lands on`. */
+const landedOn = affected.actor('landed on', {readonly: true});
+
+const landOnGround = rule.block({
+  returns: 'boolean',
+  description:
+    'Lands this actor on any ground it has reached, and says whether it did.',
+  say: [param('faller', 'actor'), 'land on ground?'],
+  body: ({faller}) => [
+    doc(
+      'Collisions already worked out what this actor is touching, so this only looks at those — not at every actor in the world. Look at every ground in the world and ask: am I resting on it? If I am, put me exactly on its surface and stop falling.',
+    ),
+    landed.let(no()),
+    forEach(ground, {
+      from: filter(ground, {
+        from: contacts.of(faller.get()),
+        where: either(
+          hasTrait(ground.get(), rule.traitRef('Acts as Ground')),
+          both(
+            hasTrait(faller.get(), rule.traitRef('Stacks')),
+            hasTrait(ground.get(), rule.traitRef('Stacks')),
+          ),
+        ),
+      }),
+      body: [
+        when([
+          [
+            isRestingOn({
+              faller: faller.get(),
+              ground: ground.get(),
+            }),
+            [
+              restY.let(
+                restHeightOf({faller: faller.get(), ground: ground.get()}),
+              ),
+              setPosition(faller.get(), position.x(faller.get()), restY.get()),
+              velocity.set(
+                faller.get(),
+                vector(axisOf('x', velocity.of(faller.get())), n(0)),
+              ),
+              landed.set(yes()),
+              landedOn.set(faller.get(), ground.get()),
+            ],
+          ],
+        ]),
+      ],
+    }),
+    give(landed.get()),
+  ],
+});
 const stopsFalling = affected.event(['stops falling'], {simple: true});
+/** `when ⟨Hero⟩ lands on ⟨Trampoline⟩`: the floor it came down onto. */
+const landsOn = affected.event(
+  [
+    'lands on',
+    param('floor', 'actor', {wears: rule.traitRef('Acts as Ground')}),
+  ],
+  {simple: true, subject: 'lander'},
+);
 
 // `falling` asked as a question, which is how a starter level offers it.
 affected.block({
@@ -415,6 +426,7 @@ affected.step('handleCollisions', 'react', [
                     [
                       falling.set(thisActor(), no()),
                       stopsFalling({}, thisActor()),
+                      landsOn({floor: landedOn.of(thisActor())}, thisActor()),
                     ],
                   ],
                 ]),

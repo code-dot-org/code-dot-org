@@ -91,7 +91,8 @@ import {
   explainBlockOnce,
   type Explained,
 } from '../rules/explain';
-import {setBlockExplainer} from '../rules/explainBlockMenu';
+import {ExplainBlockButton} from '../rules/ExplainBlockButton';
+import {forgetSelection, setBlockExplainer} from '../rules/explainBlockMenu';
 import {HowItWorksDialog} from '../rules/HowItWorksDialog';
 import {gameViewSize} from '../runtime/declaredSizes';
 import {browserTextMetrics} from '../runtime/driver/textMetrics';
@@ -342,7 +343,10 @@ export const SceneEditor = ({
       open: type =>
         setExplained(explainBlockOnce(sourcesRef.current.source, type) ?? null),
     });
-    return () => setBlockExplainer(null);
+    return () => {
+      setBlockExplainer(null);
+      forgetSelection();
+    };
   }, [starter]);
   /** A kind being made to be given a trait, once its file is there. */
   const [toGive, setToGive] = useState<{path: string; trait: string} | null>(
@@ -1282,6 +1286,7 @@ export const SceneEditor = ({
             {starterPanel(null, <GeneratedCodeView fileId={gameId} />)}
           </div>
           {howItWorks}
+          {starter && !explained && <ExplainBlockButton />}
         </ShowCodeContext.Provider>
       );
     }
@@ -1311,6 +1316,7 @@ export const SceneEditor = ({
           />
         </div>
         {howItWorks}
+        {starter && !explained && <ExplainBlockButton />}
       </ShowCodeContext.Provider>
     );
   }

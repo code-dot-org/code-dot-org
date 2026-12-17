@@ -1260,3 +1260,8 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   block that opened it.
 - **Gap:** the block item is reached only by the block's context menu, which
   Blockly's keyboard navigation opens; it has not been tried by keyboard.
+- The button beside a selected block is a page button, reached by Tab, and
+  outside Blockly's own keyboard navigation; as the book alone it keeps its
+  name, "How does this work?", and a tooltip. **Gap:** a block selected by
+  keyboard has not been tried, nor whether Tab from the workspace reaches the
+  button before the rest of the page.
