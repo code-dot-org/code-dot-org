@@ -8,24 +8,14 @@ import {QuizQuestionSummary} from '../types';
 import {groupByPage, toBool} from '../utils';
 
 import AttemptCard from './AttemptCard';
-import MultiChoiceQuestionContainer from './choice/MultiChoiceQuestionContainer';
-import MultipleSelectQuestionContainer from './choice/MultipleSelectQuestionContainer';
-import FreeResponseQuestionContainer from './freeResponse/FreeResponseQuestionContainer';
 import IntroCard from './IntroCard';
-import MatchQuestionContainer from './match/MatchQuestionContainer';
 import PageDivider from './PageDivider';
 import QuizFooter from './QuizFooter';
+import QuizQuestion from './QuizQuestion';
 import BackToTop from './results/BackToTop';
 import QuestionResultCard from './results/QuestionResultCard';
 import ResultsCard from './results/ResultsCard';
-import {
-  isFreeResponseResponse,
-  isMatchResponse,
-  isMultipleChoiceResponse,
-  isMultipleSelectResponse,
-  QuizAttemptData,
-  QuizQuestionResult,
-} from './types';
+import {QuizAttemptData, QuizQuestionResult} from './types';
 import {UseQuizAttemptState} from './useQuizAttempt';
 import {QuizResponseProps} from './useSavedQuizResponses';
 
@@ -83,11 +73,8 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
   error,
   beginAttempt,
   responsesByQuestionId,
-  onSelectChoice,
-  onToggleChoice,
-  onChangeAnswerText,
-  onBlurAnswerText,
-  onChangePairs,
+  onChangeResponse,
+  onBlurResponse,
   onSubmit,
   hasNextLevel,
   onNextLevel,
@@ -230,85 +217,18 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
             quizQuestions.findIndex(q => q.id === question.id) + 1
           } of ${quizQuestions.length}`
         : undefined;
-    const response = responsesByQuestionId[question.id];
-    switch (question.type) {
-      case 'MultipleChoiceQuestion':
-        return (
-          <MultiChoiceQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            selectedChoiceId={
-              (response &&
-                isMultipleChoiceResponse(response) &&
-                response.responseData.selectedChoiceId) ||
-              null
-            }
-            onSelectChoice={choiceId => onSelectChoice(question.id, choiceId)}
-            disabled={isSubmitting}
-          />
-        );
-      case 'FreeResponseQuestion':
-        return (
-          <FreeResponseQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            answerText={
-              (response &&
-                isFreeResponseResponse(response) &&
-                response.responseData.answerText) ||
-              ''
-            }
-            onChangeAnswerText={answerText =>
-              onChangeAnswerText(question.id, answerText)
-            }
-            onBlur={() => onBlurAnswerText(question.id)}
-            disabled={isSubmitting}
-          />
-        );
-      case 'MultipleSelectQuestion':
-        return (
-          <MultipleSelectQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            selectedChoiceIds={
-              (response &&
-                isMultipleSelectResponse(response) &&
-                response.responseData.selectedChoiceIds) ||
-              []
-            }
-            onToggleChoice={choiceId => onToggleChoice(question.id, choiceId)}
-            disabled={isSubmitting}
-          />
-        );
-      case 'MatchQuestion':
-        return (
-          <MatchQuestionContainer
-            key={question.id}
-            headingRef={headingRef}
-            question={question}
-            questionLabel={questionLabel}
-            pairs={
-              (response &&
-                isMatchResponse(response) &&
-                response.responseData.pairs) ||
-              []
-            }
-            onChangePairs={pairs => onChangePairs(question.id, pairs)}
-            disabled={isSubmitting}
-          />
-        );
-      default: {
-        // A new question type fails to compile here until it gets a case.
-        const unhandledType: never = question.type;
-        return unhandledType;
-      }
-    }
+    return (
+      <QuizQuestion
+        key={question.id}
+        headingRef={headingRef}
+        question={question}
+        questionLabel={questionLabel}
+        response={responsesByQuestionId[question.id]}
+        onChange={response => onChangeResponse(question.id, response)}
+        onBlur={() => onBlurResponse(question.id)}
+        disabled={isSubmitting}
+      />
+    );
   };
 
   const renderQuestionResults = (
