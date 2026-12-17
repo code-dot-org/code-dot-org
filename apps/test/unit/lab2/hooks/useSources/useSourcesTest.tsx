@@ -4,7 +4,7 @@ import {Provider} from 'react-redux';
 import {Store} from 'redux';
 
 import useSources from '@cdo/apps/lab2/hooks/useSources';
-import {setChannel, setIsBlockedAbuse} from '@cdo/apps/lab2/lab2Redux';
+import {setChannel, setProjectSharingMetadata} from '@cdo/apps/lab2/lab2Redux';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import ProjectManager from '@cdo/apps/lab2/projects/ProjectManager';
 import ProjectManagerFactory from '@cdo/apps/lab2/projects/ProjectManagerFactory';
@@ -151,36 +151,86 @@ describe('useSources', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(setChannel(OWNED_CHANNEL));
     });
 
-    it.each([
-      [15, true],
-      [14, false],
-    ])(
-      'publishes an abuse score of %i as blocked=%s',
-      async (score, blocked) => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
-        mockGetProjectManagerForLevel.mockResolvedValueOnce(
-          createFakeProjectManager({
-            load: jest.fn().mockResolvedValue({
-              sources: SAVED_SOURCES,
-              channel: OWNED_CHANNEL,
-              abuseScore: score,
-            }),
-          })
-        );
-        renderUseSources();
-        await flush();
+    it("publishes the load's sharing metadata", async () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      mockGetProjectManagerForLevel.mockResolvedValueOnce(
+        createFakeProjectManager({
+          load: jest.fn().mockResolvedValue({
+            sources: SAVED_SOURCES,
+            channel: OWNED_CHANNEL,
+            abuseScore: 15,
+            sharingDisabled: true,
+            shareFailure: null,
+            isTeacherOfProjectOwner: true,
+          }),
+        })
+      );
+      renderUseSources();
+      await flush();
 
-        expect(dispatchSpy).toHaveBeenCalledWith(setIsBlockedAbuse(blocked));
-      }
-    );
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setProjectSharingMetadata({
+          appName: LEVEL_ONE.appName,
+          abuseScore: 15,
+          sharingDisabled: true,
+          shareFailure: null,
+          isTeacherOfProjectOwner: true,
+        })
+      );
+    });
 
-    it('leaves the block alone when no score came back', async () => {
+    it('publishes empty metadata when the load answered nothing', async () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       renderUseSources();
       await flush();
 
-      expect(dispatchSpy).not.toHaveBeenCalledWith(setIsBlockedAbuse(false));
-      expect(dispatchSpy).not.toHaveBeenCalledWith(setIsBlockedAbuse(true));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setProjectSharingMetadata({
+          appName: LEVEL_ONE.appName,
+          abuseScore: undefined,
+          sharingDisabled: undefined,
+          shareFailure: undefined,
+          isTeacherOfProjectOwner: undefined,
+        })
+      );
+    });
+
+    it('publishes empty metadata for a level without a project', async () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      renderUseSources({...LEVEL_ONE, usesProjects: false});
+      await flush();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setProjectSharingMetadata({appName: LEVEL_ONE.appName})
+      );
+    });
+
+    it('clears the previous level’s metadata before loading the next', async () => {
+      mockGetProjectManagerForLevel.mockResolvedValueOnce(
+        createFakeProjectManager({
+          load: jest.fn().mockResolvedValue({
+            sources: SAVED_SOURCES,
+            channel: OWNED_CHANNEL,
+            isTeacherOfProjectOwner: true,
+          }),
+        })
+      );
+      const {rerender} = renderUseSources();
+      await flush();
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      // A load that never settles, so only the reset can have cleared it.
+      mockGetProjectManagerForLevel.mockResolvedValueOnce(
+        createFakeProjectManager({
+          load: jest.fn().mockReturnValue(new Promise(() => {})),
+        })
+      );
+      rerender({levelProperties: LEVEL_TWO});
+      await flush();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        setProjectSharingMetadata({appName: LEVEL_TWO.appName})
+      );
     });
 
     it('refreshes the channel when a save changes it', async () => {
@@ -656,6 +706,39 @@ describe('useSources', () => {
       expect(result.current.currentSources).toEqual(startSources);
       expect(fakeManager.save).toHaveBeenCalledWith(startSources, true);
       expect(result.current.hasEdited).toBe(false);
+    });
+  });
+
+  describe('viewing an exemplar', () => {
+    let appOptions: HTMLScriptElement;
+
+    beforeEach(() => {
+      appOptions = document.createElement('script');
+      appOptions.setAttribute(
+        'data-appoptions',
+        JSON.stringify({isViewingExemplar: true})
+      );
+      document.body.appendChild(appOptions);
+    });
+
+    afterEach(() => appOptions.remove());
+
+    it("builds no project manager, so nothing can be written to the viewer's project", async () => {
+      const {result} = renderUseSources();
+      await flush();
+
+      expect(mockGetProjectManagerForLevel).not.toHaveBeenCalled();
+      expect(result.current.projectManager).toBeNull();
+      expect(result.current.isEditable).toBe(false);
+    });
+
+    it('saves nothing when the lab updates sources', async () => {
+      const {result} = renderUseSources();
+      await flush();
+
+      act(() => result.current.updateSources({source: 'edited'}));
+
+      expect(fakeManager.save).not.toHaveBeenCalled();
     });
   });
 });

@@ -132,19 +132,6 @@ export function bodyBox(
   };
 }
 
-/** Boxes that only meet at an edge do not overlap. */
-export function boxesOverlap(a: CollisionBox, b: CollisionBox): boolean {
-  return (
-    Math.abs(a.x - b.x) < a.halfW + b.halfW &&
-    Math.abs(a.y - b.y) < a.halfH + b.halfH
-  );
-}
-
-// How close a body and a wall may be, in playfield pixels, and still count
-// as touching: resting contact is exact, so a strict overlap test would
-// miss it.
-export const TOUCH_SLACK = 1;
-
 /**
  * Pushes a sprite's body out of each wall it overlaps, the short way, and
  * drops the sprite's speed into that wall. A body that rests on a wall does
@@ -178,30 +165,76 @@ export function pushBodyOutOfWalls(
   });
 }
 
-// A touch needs the body and the wall to share at least this fraction of
-// the narrower one along the face where they meet, so brushing a corner is
-// not a touch.
+// Two boxes meet firmly when they share at least this fraction of the
+// narrower one along the face where they meet. Boxes that meet only near
+// a corner share less.
 export const FIRM_TOUCH_SHARE = 0.25;
 
-/** Whether a sprite's body touches a wall, from any side: the boxes meet
-    or overlap, within TOUCH_SLACK, along enough of a face (see
-    FIRM_TOUCH_SHARE). */
+/** Whether a sprite's body touches a wall, from any side. They touch when
+    they meet or overlap, within CONTACT_EPSILON, along a firm share of a
+    face (see FIRM_TOUCH_SHARE). When `others` is given, a smaller share is
+    also a touch if the body's top or bottom edge rests against the wall,
+    unless one of `others` extends past that same edge and meets or
+    overlaps the body along a firm share of the edge. */
 export function touchesWall(
   sprite: PhysicsBox,
   wall: PhysicsBox,
-  gravity: number = PLATFORM_GRAVITY
+  gravity: number = PLATFORM_GRAVITY,
+  others?: () => CollisionBox[]
 ): boolean {
   const body = bodyBox(sprite, gravity);
   const box = wallBox(wall);
-  const overlapX = body.halfW + box.halfW - Math.abs(body.x - box.x);
-  const overlapY = body.halfH + box.halfH - Math.abs(body.y - box.y);
-  if (overlapX < -TOUCH_SLACK || overlapY < -TOUCH_SLACK) {
+  if (meetFirmly(body, box)) {
+    return true;
+  }
+  if (!others) {
+    return false;
+  }
+  // A wall that the body's top or bottom edge rests against stops the
+  // body's fall or jump, however little of that edge meets the wall.
+  const shared = overlapOf(body, box);
+  if (Math.abs(shared.y) > CONTACT_EPSILON || shared.x <= CONTACT_EPSILON) {
+    return false;
+  }
+  const side = Math.sign(box.y - body.y);
+  const edge = body.y + side * body.halfH;
+  return !others().some(other => {
+    const withOther = overlapOf(body, other);
+    return (
+      side * (other.y - edge) + other.halfH > CONTACT_EPSILON &&
+      withOther.y >= -CONTACT_EPSILON &&
+      withOther.x >= FIRM_TOUCH_SHARE * 2 * Math.min(body.halfW, other.halfW)
+    );
+  });
+}
+
+// How far two boxes overlap along each axis. A negative number is a gap.
+function overlapOf(a: CollisionBox, b: CollisionBox): {x: number; y: number} {
+  return {
+    x: a.halfW + b.halfW - Math.abs(a.x - b.x),
+    y: a.halfH + b.halfH - Math.abs(a.y - b.y),
+  };
+}
+
+function meetFirmly(a: CollisionBox, b: CollisionBox): boolean {
+  const shared = overlapOf(a, b);
+  if (shared.x < -CONTACT_EPSILON || shared.y < -CONTACT_EPSILON) {
     return false;
   }
   return (
-    overlapX >= FIRM_TOUCH_SHARE * 2 * Math.min(body.halfW, box.halfW) ||
-    overlapY >= FIRM_TOUCH_SHARE * 2 * Math.min(body.halfH, box.halfH)
+    shared.x >= FIRM_TOUCH_SHARE * 2 * Math.min(a.halfW, b.halfW) ||
+    shared.y >= FIRM_TOUCH_SHARE * 2 * Math.min(a.halfH, b.halfH)
   );
+}
+
+/** Whether two sprites' bodies touch: they overlap, or they rest against
+    each other along a firm share of a face (see FIRM_TOUCH_SHARE). Resting
+    counts because a wall can stop one body exactly at the other's edge,
+    when that edge is level with the wall's face, so the two never
+    overlap. */
+export function bodiesTouch(a: CollisionBox, b: CollisionBox): boolean {
+  const shared = overlapOf(a, b);
+  return (shared.x > 0 && shared.y > 0) || meetFirmly(a, b);
 }
 
 // How many frames a player may be off its footing and still start a jump,

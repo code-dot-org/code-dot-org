@@ -37,6 +37,26 @@ describe('project.js', () => {
     restoreAppOptions();
   });
 
+  describe('shouldHideShareAndRemix()', () => {
+    it('hides for a level with hideShareAndRemix set', () => {
+      window.appOptions.app = 'javalab';
+      window.appOptions.level = {hideShareAndRemix: true};
+      expect(project.shouldHideShareAndRemix()).to.be.true;
+    });
+
+    it('hides for a javalab neighborhood level', () => {
+      window.appOptions.app = 'javalab';
+      window.appOptions.level = {csaViewMode: 'neighborhood'};
+      expect(project.shouldHideShareAndRemix()).to.be.true;
+    });
+
+    it('does not hide for a javalab theater level', () => {
+      window.appOptions.app = 'javalab';
+      window.appOptions.level = {csaViewMode: 'theater'};
+      expect(project.shouldHideShareAndRemix()).to.be.false;
+    });
+  });
+
   describe('getNewProjectName()', () => {
     it('for applab', () => {
       window.appOptions.app = 'applab';

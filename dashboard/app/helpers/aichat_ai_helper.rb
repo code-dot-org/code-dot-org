@@ -168,8 +168,8 @@ module AichatAiHelper
 
       # We use separate keys per-client for Gemini so that we can more easily allocate donated credits appropriately.
       # In the longer term, we should consider adding per-client keys for OpenAI as well in order to more easily differentiate between use cases.
-      # We assume AI Chat Lab if not AI Tutor here, which is not strictly true because of FLOW_LAB. We should convert
-      # FLOW_LAB to an EXPERIMENT client type and add experiment projects/keys key to handle those use cases.
+      # We assume AI Chat Lab if not AI Tutor here, which is not strictly true because of the EXPERIMENTAL client type. We
+      # should add a project and key for that client type.
       api_key = client_type == SharedConstants::AI_CHAT_CLIENT_TYPES[:AI_TUTOR] ?
         CDO.google_vertex_ai_tutor_service_account_key : CDO.google_vertex_ai_chat_service_account_key
 
@@ -186,15 +186,41 @@ module AichatAiHelper
     else
       # We use separate keys per-client for Gemini so that we can more easily allocate donated credits appropriately.
       # In the longer term, we should consider adding per-client keys for OpenAI as well in order to more easily differentiate between use cases.
-      # Also note that we assume AI Chat Lab if not AI Tutor here, which is not strictly true because of Flow Lab. We could add an EXPERIMENT client type and add an explicit key to handle those use cases (eg, Flow Lab).
+      # Also note that we assume AI Chat Lab if not AI Tutor here, which is not strictly true because of the EXPERIMENTAL client type. We could add an explicit key for that client type.
       api_key = client_type == SharedConstants::AI_CHAT_CLIENT_TYPES[:AI_TUTOR] ?
         CDO.google_gemini_ai_tutor_api_key : CDO.google_gemini_ai_chat_lab_api_key
       return AichatGeminiClientLegacy.new(api_key, model_id, usage_reporter)
     end
   end
 
+  def self.any_assets?(stored_messages, new_message)
+    [new_message, *stored_messages].any? {|message| message['assets'].present?}
+  end
+
+  # Equivalent to get_project_channel_id(storage_id_for_user_id(user_id), project_id),
+  # but through ActiveRecord. This avoids Sequel query timeouts from job workers.
+  def self.project_channel_id(user_id, project_id)
+    storage_id = ProjectStorage.find_by(user_id: user_id)&.id
+    raise ArgumentError, "no project storage for user #{user_id}" unless storage_id
+
+    if DCDO.get('project-uuid-in-url', false)
+      uuid = Project.where(id: project_id).pick(:uuid)
+      return uuid if uuid
+    end
+
+    storage_encrypt_channel_id(storage_id, project_id)
+  end
+
   def self.get_openai_assistant_response(aichat_model_customizations, stored_messages, new_message, level_id, project_id, user_id)
-    encrypted_channel_id = get_project_channel_id(storage_id_for_user_id(user_id), project_id) if project_id
+    # The channel id is only used to fetch assets.
+    if project_id && any_assets?(stored_messages, new_message)
+      encrypted_channel_id =
+        if DCDO.get('projects-active-record', false)
+          project_channel_id(user_id, project_id)
+        else
+          get_project_channel_id(storage_id_for_user_id(user_id), project_id)
+        end
+    end
 
     model_id = aichat_model_customizations["selectedModelId"]
 

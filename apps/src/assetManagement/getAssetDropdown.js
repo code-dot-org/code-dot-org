@@ -34,10 +34,7 @@ module.exports = function (typeFilter) {
   };
   options.push({
     text: commonMsg.choosePrefix(),
-    display:
-      '<span class="chooseAssetDropdownOption">' +
-      commonMsg.choosePrefix() +
-      '</a>',
+    display: commonMsg.choosePrefix(),
     click: handleChooseClick,
   });
   return options;

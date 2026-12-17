@@ -1910,6 +1910,7 @@
   "ltiSectionSyncDialogErrorCode": "Error Code: {code}",
   "ltiSectionSyncDialogErrorNoIntegration": "LTI Integration not found",
   "ltiSectionSyncDialogErrorNoSectionFound": "We couldn't find the given section.",
+  "ltiSectionSyncDialogErrorSyncInProgress": "A sync of this course is already in progress. Check back in a few minutes to see the updated roster.",
   "ltiSectionSyncDialogErrorWrongContext": "Sorry, looks like you are attempting to sync a course or section from the wrong place. Please launch the CodeAI Integration from inside the course or section you would like to sync. Read more about supported placements [here]({url}).",
   "ltiSectionSyncDialogHeaderInstructors": "Teachers",
   "ltiSectionSyncDialogHeaderPrimaryInstructor": "Primary Teacher",

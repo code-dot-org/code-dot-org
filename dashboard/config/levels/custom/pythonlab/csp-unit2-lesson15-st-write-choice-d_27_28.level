@@ -1,0 +1,64 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:22:34.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Choose Your Own Scenario",
+    "long_instructions": "##Do This:\r\n\r\nWrite a Python program that implements the flowchart you built in Level 1d. Use `input()` only where your flowchart actually introduces a variable, and match every diamond with an if/elif/else.\r\n\r\n**Run your program** with these three inputs and record in your activity guide what it prints for each:\r\n* at least one stays on your flat branch\r\n* at least one reaches the question your flowchart nests\r\n* at least one takes the \"no\" path on that nested question.",
+    "thumbnail_url": "https://images.code.org/3901bc7fe393b9988f6c3d7ff6a6cc26-algorithm.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "debug",
+        "documentation",
+        "example",
+        "explainCode",
+        "hint",
+        "pseudocode"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# [Your scenario name]\n\n# ask for your first variable with input()\n\n\n# write your if/elif/else chain here, following your flowchart exactly.\n\n\n\nprint(\"Your result is \" + str(result))",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "encrypted_exemplar_sources": "A3vaHWcrNLyiKjVtNgHDFXFU4wUoGwMZZd5XD39qeii5wGPevnxczbgEwyFi\nWMD1VtUw+hiun2p9xPlDbE2m33rSwIF1oO1W9B9lPC7EzMqZ87oaW8w1Wl94\njZLqUW9ses+4qhFKcCgsZBguntAKR/e+bx4oLwwDJc0WxQcHGBdX37Ti3JtL\nQqee/KV+2Qnol1q6nYsmo8dTXvalxoCWO7QRhpRMfQwpZQIqSAAPVwI=\n",
+    "bubble_choice_description": "Write the Python code for the flowchart you designed, then choose your own three test scenarios to run it against.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import ast\nfrom unittest import TestCase\n\n\nclass TestCustomScenario(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        \"\"\"Parse the source only -- we don't know this scenario's\n        variables, valid input values, or branch count, so there's no\n        safe way to mock input() and execute without risking a false\n        crash on correctly-written code. This test can only check that\n        the required building blocks exist, not that the logic is right.\"\"\"\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n        cls.tree = ast.parse(cls.source)\n\n    def test_uses_input(self):\n        \"\"\"Asks the user for input\"\"\"\n        has_input_call = any(\n            isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == \"input\"\n            for n in ast.walk(self.tree)\n        )\n        self.assertTrue(\n            has_input_call,\n            \"We didn't find any input() calls. Ask for your first variable with input().\"\n        )\n\n    def test_has_branching_logic(self):\n        \"\"\"Uses if/else branching to match the flowchart's diamonds\"\"\"\n        has_if = any(isinstance(n, ast.If) for n in ast.walk(self.tree))\n        self.assertTrue(\n            has_if,\n            \"We didn't find any if statements. Write your if/elif/else chain, following your flowchart.\"\n        )\n\n    def test_defines_and_prints_result(self):\n        \"\"\"Defines a result variable and prints it\"\"\"\n        defines_result = any(\n            isinstance(node, ast.Assign)\n            and any(isinstance(t, ast.Name) and t.id == \"result\" for t in node.targets)\n            for node in ast.walk(self.tree)\n        )\n        self.assertTrue(\n            defines_result,\n            \"We didn't find a 'result' variable being assigned anywhere. Make sure your branches set a result variable.\"\n        )\n        has_print = any(\n            isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == \"print\"\n            for n in ast.walk(self.tree)\n        )\n        self.assertTrue(\n            has_print,\n            \"We didn't find a print() call. Make sure the final print(\\\"Your result is \\\" + str(result)) line is still there.\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T21:22:34.544+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-st-write-choice-c_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-st-write-choice-c_27_28\"},{\"changed_at\":\"2026-12-01 21:23:27 +0000\",\"changed\":[\"display_name\",\"long_instructions\",\"thumbnail_url\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:23:47 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:23:59 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:24:11 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:25:36 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 18:05:24 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 18:05:54 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 18:07:23 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

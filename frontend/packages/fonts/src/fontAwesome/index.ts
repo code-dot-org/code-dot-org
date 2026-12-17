@@ -1,12 +1,12 @@
 const FONT_AWESOME_STYLESHEETS = [
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/fontawesome.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/brands.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/solid.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/regular.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/v4-font-face.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/v4-shims.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/duotone.min.css',
-  'https://dsco.code.org/assets/font-awesome-pro/1795789597/css/custom-icons.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/fontawesome.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/brands.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/solid.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/regular.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/v4-font-face.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/v4-shims.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/duotone.min.css',
+  'https://dsco.code.org/assets/font-awesome-pro/1797351689/css/custom-icons.min.css',
 ];
 
 // FA 7 fixes every icon at 1.25em wide; size icons to their glyph instead,

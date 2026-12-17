@@ -1,0 +1,32 @@
+name 'ai-in-your-program-lesson3-pick-the-fix'
+title 'Match the fix'
+description 'Match each wrong answer with the move that fixes it'
+height '200'
+width '200'
+question 'You ask what days the new gym is open. The AI says: Every day, all day. *It never saw the gym schedule.*'
+answer '**Add context**: paste the gym schedule into your prompt. <br> ![](https://images.code.org/8019e52547124f943986ee12a72ba2e7-image-1797017644499.png)'
+question 'You ask what day it is today. The AI says: Tuesday. It is really Friday. *It cannot see a calendar.*'
+answer '**Add context**: tell it the date in your prompt. <br> ![](https://images.code.org/1fb13d975de9dad5db2a6af426cdeaed-image-1797017854642.png)'
+question 'You ask what the tallest mountain is, then ask: How tall is it? The AI says: How tall is what? *It forgot your first question.*'
+answer '**Turn on memory**: so it remembers your earlier questions. <br> ![](https://images.code.org/25e9a12bd51eae3996997bc90a61b24e-image-1797017854638.png)'
+question 'You ask where the robotics club meets. The AI says: Room 214. *Nobody ever told it, so it guessed.*'
+answer '**Ask it to say so**: add "If you do not know, say so" to your prompt. <br> ![](https://images.code.org/d71f6f910a0daa0565d5cb6a122cdc0c-image-1797017854629.png)'
+
+markdown <<MARKDOWN
+
+MARKDOWN
+
+teacher_markdown <<MARKDOWN
+**Answer key**
+
+- Gym hours: Add context (paste in the schedule)
+- Day of the week: Add context (give the date for today)
+- Tallest mountain follow-up: Turn on memory
+- Robotics club room: Ask it to say so
+
+**Debrief:** Which wrong answer was hardest to fix, and why?
+
+Tip: Two answers need context, so students match by what the AI was missing, not by the topic.
+MARKDOWN
+
+allow_multiple_attempts true

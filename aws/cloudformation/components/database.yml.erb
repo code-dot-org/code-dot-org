@@ -172,6 +172,10 @@
         innodb_monitor_enable: all
         transaction_isolation: READ-COMMITTED
 
+        # Align with session settings in dashboard/config/database.yml so that ActiveRecord connections to RDS Proxy
+        # can use connections that RDS Proxy opens to the database (session configuration must match).
+        wait_timeout: 28800
+
         # Prevent a slow query from degrading instance or cluster performance.
         # https://dev.mysql.com/doc/refman/8.0/en/server-system-variables.html#sysvar_max_execution_time
         max_execution_time: 30000
@@ -266,6 +270,8 @@
       TargetGroupName: default
       ConnectionPoolConfigurationInfo:
         ConnectionBorrowTimeout: 10
+        MaxConnectionsPercent: 50 # Don't let RDS Proxy consume more than half of the database instance's capacity.
+        MaxIdleConnectionsPercent: 25 # Protect against a usage spike requiring more connections to be opened.
   ReportingDBProxyEndpoint:
     Type: AWS::RDS::DBProxyEndpoint
     Properties:
@@ -294,6 +300,7 @@
         # Ensure that connections to the reader database instances that are carrying out "reporting" queries do not
         # exceed 10% of the total database connection capacity of a reader instance.
         MaxConnectionsPercent: 10
+        MaxIdleConnectionsPercent: 5
   WriterSQLUser:
     Type: Custom::SQLUser
 <%  unless rack_env?(:production)%>

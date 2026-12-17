@@ -88,6 +88,24 @@ describe('useStepInstructions', () => {
     expect(mockResolve).not.toHaveBeenCalled();
   });
 
+  it('resolves a step that generates nothing without waiting for sources', async () => {
+    mockResolve.mockResolvedValue('Authored.');
+    const sandbox = {
+      ...step,
+      project: undefined,
+      instructionsPrompt: undefined,
+    };
+    const {result, waitForNextUpdate} = renderHook(() =>
+      useStepInstructions({...base, step: sandbox, sources: undefined})
+    );
+
+    await waitForNextUpdate();
+
+    expect(result.current.isResolved).toBe(true);
+    expect(result.current.instructions).toBe('Authored.');
+    expect(mockResolve).toHaveBeenCalledTimes(1);
+  });
+
   it('is unresolved until the resolver answers, then resolved with its text', async () => {
     mockResolve.mockResolvedValue('Generated.');
     const {result, waitForNextUpdate} = renderHook(() =>

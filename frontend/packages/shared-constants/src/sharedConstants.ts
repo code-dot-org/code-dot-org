@@ -141,70 +141,10 @@ export const PostMilestoneMode = {
   "final_level_only": "final_level_only"
 } as const;
 
-export const AlwaysPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
+export const AllPublishableProjectTypes = [
   "music",
   "pythonlab",
   "quest_builder"
-] as const;
-
-export const AllPublishableProjectTypes = [
-  "artist",
-  "frozen",
-  "playlab",
-  "gumball",
-  "iceage",
-  "infinity",
-  "minecraft_adventurer",
-  "minecraft_designer",
-  "minecraft_hero",
-  "minecraft_aquatic",
-  "starwars",
-  "starwarsblocks",
-  "starwarsblocks_hour",
-  "flappy",
-  "bounce",
-  "sports",
-  "basketball",
-  "artist_k1",
-  "playlab_k1",
-  "dance",
-  "poetry",
-  "poetry_hoc",
-  "thebadguys",
-  "music",
-  "pythonlab",
-  "quest_builder",
-  "applab",
-  "gamelab",
-  "spritelab"
-] as const;
-
-export const ConditionallyPublishableProjectTypes = [
-  "applab",
-  "gamelab"
 ] as const;
 
 export const AbuseConstants = {
@@ -372,6 +312,10 @@ export const AiChatProviders = {
   "OPENAI": "openai"
 } as const;
 
+export const AiChatRateLimitReasons = {
+  "DAILY_LIMIT": "daily_limit"
+} as const;
+
 export const AiChatProviderByModelId = {
   "gemini-2.0-flash": "google",
   "gemini-2.5-flash": "google",
@@ -389,7 +333,7 @@ export const AiChatProviderByModelId = {
 export const AiChatClientTypes = {
   "AI_CHAT_LAB": "ai-chat-lab",
   "AI_TUTOR": "ai-tutor",
-  "FLOW_LAB": "flow-lab",
+  "EXPERIMENTAL": "experimental",
   "LESSON_DEEP_DIVE": "lesson-deep-dive",
   "ADAPTIVE": "adaptive",
   "THEATER_DESCRIPTION": "theater-description",
@@ -397,10 +341,14 @@ export const AiChatClientTypes = {
   "SPRITELAB_ASK_AI": "spritelab-ask-ai"
 } as const;
 
+export const AdaptivePromptKeys = {
+  "STEP_INSTRUCTIONS": "step-instructions"
+} as const;
+
 export const AiChatReadTimeouts = {
   "ai-chat-lab": 30,
   "ai-tutor": 30,
-  "flow-lab": 60,
+  "experimental": 60,
   "lesson-deep-dive": 60,
   "adaptive": 30,
   "theater-description": 30,
@@ -693,6 +641,18 @@ export const AllowedHostnameSuffixes = [
   "hubblesite.org",
   "images-api.nasa.gov",
   "api.open-meteo.com",
+  "air-quality-api.open-meteo.com",
+  "archive-api.open-meteo.com",
+  "climate-api.open-meteo.com",
+  "ensemble-api.open-meteo.com",
+  "flood-api.open-meteo.com",
+  "geocoding-api.open-meteo.com",
+  "historical-forecast-api.open-meteo.com",
+  "marine-api.open-meteo.com",
+  "previous-runs-api.open-meteo.com",
+  "satellite-api.open-meteo.com",
+  "seasonal-api.open-meteo.com",
+  "single-runs-api.open-meteo.com",
   "api.weather.gov",
   "api.weatherapi.com",
   "api.openweathermap.org",
@@ -763,3 +723,23 @@ export const SafeAndSupportedImageTypes = [
   "image/png",
   "image/webp"
 ] as const;
+
+export const QuizQuestionTypes = [
+  "MultipleChoiceQuestion",
+  "FreeResponseQuestion",
+  "MultipleSelectQuestion",
+  "MatchQuestion"
+] as const;
+
+export const QuizPurposes = [
+  "exam",
+  "exam_simulation",
+  "practice",
+  "check_for_understanding"
+] as const;
+
+export const QuizQuestionBankMaxLimit = 80 as const;
+
+export const AutocompleteMinWordLength = 3 as const;
+
+export const AutocompleteMaxLimit = 40 as const;

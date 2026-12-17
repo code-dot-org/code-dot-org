@@ -6,8 +6,10 @@ import {
   isAtEdge,
   isSupported,
   touchesWall,
+  wallBox,
+  bodiesTouch,
   bodyBox,
-  boxesOverlap,
+  CollisionBox,
   canStartJump,
   jumpSpeedFromBelow,
   LEDGE_FALL_SPEED,
@@ -394,18 +396,24 @@ describe('platformPhysics with custom gravity', () => {
     expect(touchesWall(makeSprite(75, 365), wall)).toBe(true);
     // Well inside it.
     expect(touchesWall(makeSprite(75, 320), wall)).toBe(true);
-    // Two pixels off is a gap.
+    // Two pixels clear of it: above it, then to its right.
     expect(touchesWall(makeSprite(75, 273), wall)).toBe(false);
     expect(touchesWall(makeSprite(112, 325), wall)).toBe(false);
   });
 
-  it('touchesWall needs a quarter of the body along the face it meets', () => {
+  it("touchesWall needs a quarter of the body along a block's side, and along its top when another box is firmly under the body", () => {
     // Cell (col 1, row 6): its left edge is at x 50, its top at y 300. The
     // body is 20 wide, so a quarter of it is 5px.
     const wall = wallAt(1, 6);
-    // Standing with 3px of the body over the block's top, then 5px.
-    expect(touchesWall(makeSprite(43, 275), wall)).toBe(false);
-    expect(touchesWall(makeSprite(45, 275), wall)).toBe(true);
+    // The block to its left is level with it, so a body standing across
+    // the two has both under its feet: 3px over this block, then 5px.
+    const withFloor = () => [wallBox(wallAt(0, 6))];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, withFloor)
+    ).toBe(false);
+    expect(
+      touchesWall(makeSprite(45, 275), wall, PLATFORM_GRAVITY, withFloor)
+    ).toBe(true);
     // Against the right side with 3px of the body's 40px height beside it,
     // then 10px.
     expect(touchesWall(makeSprite(110, 278), wall)).toBe(false);
@@ -413,6 +421,94 @@ describe('platformPhysics with custom gravity', () => {
     // Corner to corner, and a corner 3px inside on both axes.
     expect(touchesWall(makeSprite(40, 275), wall)).toBe(false);
     expect(touchesWall(makeSprite(43, 278), wall)).toBe(false);
+  });
+
+  it('touchesWall counts a block under the body, however little of it, when nothing else is firmly under the body', () => {
+    const wall = wallAt(1, 6);
+    const alone = () => [];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, alone)
+    ).toBe(true);
+    // Without `others`, the 3px of the block under the body is not a touch.
+    expect(touchesWall(makeSprite(43, 275), wall)).toBe(false);
+    // A box that meets the top of the body is not under it.
+    const overhead = () => [{x: 43, y: 235, halfW: 25, halfH: 25}];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, overhead)
+    ).toBe(true);
+    // A second box that also has only 3px under the body, at the body's
+    // other side. The body spans x 33 to 53.
+    const otherLip = () => [{x: 11, y: 325, halfW: 25, halfH: 25}];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, otherLip)
+    ).toBe(true);
+  });
+
+  it('touchesWall counts a block over the body, however little of it, when nothing else is firmly over the body', () => {
+    // The block's underside is at y 350, and the body's top is there when
+    // the sprite's center is at y 365.
+    const wall = wallAt(1, 6);
+    expect(
+      touchesWall(makeSprite(43, 365), wall, PLATFORM_GRAVITY, () => [])
+    ).toBe(true);
+    const withCeiling = () => [wallBox(wallAt(0, 6))];
+    expect(
+      touchesWall(makeSprite(43, 365), wall, PLATFORM_GRAVITY, withCeiling)
+    ).toBe(false);
+  });
+
+  it('touchesWall treats a sprite firmly under the body the same as a wall there', () => {
+    const wall = wallAt(1, 6);
+    // A sprite's body whose top is level with the block's top.
+    const withSprite = () => [{x: 25, y: 320, halfW: 20, halfH: 20}];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, withSprite)
+    ).toBe(false);
+    expect(
+      touchesWall(makeSprite(45, 275), wall, PLATFORM_GRAVITY, withSprite)
+    ).toBe(true);
+    // A sprite's body that overlaps the bottom 5px of the body.
+    const overlapping = () => [{x: 38, y: 315, halfW: 10, halfH: 20}];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, overlapping)
+    ).toBe(false);
+    // A box 8px wide with 3px under the body: a quarter of the narrower of
+    // the two is 2px.
+    const narrow = () => [{x: 32, y: 325, halfW: 4, halfH: 25}];
+    expect(
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, narrow)
+    ).toBe(false);
+  });
+
+  it('touchesWall counts the block when another box ends no lower than the body, or is below the body without reaching it', () => {
+    const wall = wallAt(1, 6);
+    const lipTouch = (other: CollisionBox) =>
+      touchesWall(makeSprite(43, 275), wall, PLATFORM_GRAVITY, () => [other]);
+    // The body spans y 260 to 300. A box inside it that ends 3px above its
+    // bottom, then a box that overlaps it and ends level with its bottom.
+    expect(lipTouch({x: 43, y: 292, halfW: 5, halfH: 5})).toBe(true);
+    expect(lipTouch({x: 38, y: 280, halfW: 10, halfH: 20})).toBe(true);
+    // A block one row down, 50px below the body.
+    expect(lipTouch(wallBox(wallAt(0, 7)))).toBe(true);
+  });
+
+  it('touchesWall is false across a gap of a pixel', () => {
+    const wall = wallAt(1, 6);
+    // Standing on the block, a twentieth of a pixel above it, then 1px
+    // above it.
+    expect(touchesWall(makeSprite(75, 275), wall)).toBe(true);
+    expect(touchesWall(makeSprite(75, 274.95), wall)).toBe(true);
+    expect(touchesWall(makeSprite(75, 274), wall)).toBe(false);
+    // Flush against its right side, then 1px away.
+    expect(touchesWall(makeSprite(110, 300), wall)).toBe(true);
+    expect(touchesWall(makeSprite(111, 300), wall)).toBe(false);
+  });
+
+  it('touchesWall is false for a corner that overlaps by rounding error alone', () => {
+    const wall = wallAt(1, 6);
+    expect(
+      touchesWall(makeSprite(40 + 1e-13, 275), wall, PLATFORM_GRAVITY, () => [])
+    ).toBe(false);
   });
 
   it('touchesWall measures a body anchored at the top of the picture under upward gravity', () => {
@@ -468,16 +564,19 @@ describe('platformPhysics with custom gravity', () => {
     });
   });
 
-  it('boxesOverlap is true for boxes that share area, and false for boxes that only meet', () => {
+  it('bodiesTouch is true for bodies that overlap or rest firmly against each other', () => {
     const at = (x: number, y: number) => ({x, y, halfW: 10, halfH: 20});
-    expect(boxesOverlap(at(0, 0), at(19, 0))).toBe(true);
-    expect(boxesOverlap(at(0, 0), at(0, 39))).toBe(true);
-    // Edge to edge on each axis, then apart.
-    expect(boxesOverlap(at(0, 0), at(20, 0))).toBe(false);
-    expect(boxesOverlap(at(0, 0), at(0, 40))).toBe(false);
-    expect(boxesOverlap(at(0, 0), at(25, 0))).toBe(false);
-    // Overlapping on one axis only.
-    expect(boxesOverlap(at(0, 0), at(5, 45))).toBe(false);
+    expect(bodiesTouch(at(0, 0), at(19, 0))).toBe(true);
+    expect(bodiesTouch(at(0, 0), at(0, 39))).toBe(true);
+    // Edge to edge on each axis, along the whole face.
+    expect(bodiesTouch(at(0, 0), at(20, 0))).toBe(true);
+    expect(bodiesTouch(at(0, 0), at(0, 40))).toBe(true);
+    // Edge to edge along a quarter of the 20px face, then along less.
+    expect(bodiesTouch(at(0, 0), at(15, 40))).toBe(true);
+    expect(bodiesTouch(at(0, 0), at(17, 40))).toBe(false);
+    // Apart on one axis, whatever the other.
+    expect(bodiesTouch(at(0, 0), at(25, 0))).toBe(false);
+    expect(bodiesTouch(at(0, 0), at(5, 45))).toBe(false);
   });
 
   it('MAX_GRACE_DROP covers a fall at full speed for the whole grace period', () => {

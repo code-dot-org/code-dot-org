@@ -1,0 +1,41 @@
+name 'self-paced-DataMakesAI-L2-Lesson1'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Lesson 1: Sorting by Rules
+
+Before students ever see a model, they do what a model does: sort things into groups and explain how they decided. The activity below mirrors the main activity in Lesson 1, just virtually instead of physical cards. Try it yourself, then read on for what to watch for.
+
+<iframe src="https://atrejo-code.github.io/AID_26-27/unit-2/data-makes-ai-monster-sorter.html" title="Monster Sorter interactive" width="100%" height="720" style="border: none;"></iframe>
+
+<iframe src="https://micahkennedy.github.io/pulse_check/?Script=AID2&Version_Year=2026&Unit=unit1&Level=les2lev2&Activity_Type=activity" title="Pulse check" width="480" height="56" style="border: none;"></iframe>
+
+<hr style="border: none; border-top: 1px solid #D3D6DA; margin: 24px 0;">
+<div style="float: right; width: 260px; max-width: 42%; margin: 4px 0 16px 24px; padding: 16px; background-color: #CCF1D0; border-left: 4px solid #34BD43; border-radius: 10px;">
+<img src="https://images.code.org/f1ea10814d8e257762d80d7d287d2196-image-1796766022207.png" alt="" style="display: block; width: 56px; height: 56px; object-fit: contain; margin: 0 0 8px 0;">
+<p style="margin: 0 0 2px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #003F25;">Concept thread</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #003F25;">Data Curation Reasoning</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">This is where it starts. Students choose which features matter, and that choice shapes the result. Later, they'll make the same kind of choice about which data a model learns from.</p>
+</div>
+
+## 💡 The Big Idea
+
+When we sort things into groups, we look at **features**, the characteristics we can observe about something. Sorting something into a category based on its features is called **classification**, and it's the same job a model does with data. Lesson 1 lets students practice it by hand, so the idea feels familiar before any technology shows up.
+
+## 🔑 The Key Moment
+
+The rule swap in step 2 helps to illuminate one of the key ideas of the lesson. When groups try to guess each other's question, two different rules often fit the same cards. That's the moment students see that how you sort depends on which features you pay attention to, and that sometimes you need more data to know which rule is the real one. 
+
+<br>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+<p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 700; color: #1F1976;">In Your Classroom</p>
+<p style="margin: 0 0 8px 0; font-size: 16px; color: #121212;">Some students will spot patterns right away, and others will need a way in. If a group is stuck, try:</p>
+<ul style="margin: 0; padding-left: 20px; font-size: 16px; color: #121212;">
+<li>"What's one thing you can see on every card?"</li>
+<li>"Pick two cards. How are they the same? How are they different?"</li>
+<li>"What do all the cards in the Yes pile have in common?"</li>
+</ul>
+</div>
+MARKDOWN
