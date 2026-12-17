@@ -23,6 +23,13 @@ const GAP = 8;
 const SMALL = 36;
 const SAID = 'How does this work?';
 
+// Pressing takes no focus: the workspace keeping it keeps the block selected,
+// and so this button, until the click lands.
+const keepsFocus = {
+  onPointerDown: (event: {preventDefault(): void}) => event.preventDefault(),
+  onMouseDown: (event: {preventDefault(): void}) => event.preventDefault(),
+};
+
 /** Where the button goes for a block: beside it in words, as a book, or above. */
 export const placeOf = (
   selected: ExplainedSelection,
@@ -63,6 +70,7 @@ export const ExplainBlockButton = () => {
             className={styles.selectionBook}
             aria-label={SAID}
             aria-haspopup="dialog"
+            {...keepsFocus}
             onClick={() => explainSelected(selected.type)}
           >
             {book}
@@ -74,6 +82,7 @@ export const ExplainBlockButton = () => {
           size="small"
           startIcon={book}
           aria-haspopup="dialog"
+          {...keepsFocus}
           onClick={() => explainSelected(selected.type)}
         >
           {SAID}
