@@ -3,17 +3,23 @@ import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-libra
 import Link from '@code-dot-org/component-library/link';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button, Tooltip, Typography} from '@mui/material';
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 
 import RailsAuthenticityToken from '@cdo/apps/lib/util/RailsAuthenticityToken';
+import useElementSize from '@cdo/apps/util/hooks/useElementSize';
 
 import type {SavedDataset} from './datasetDraft';
+import LevelLinks, {type NamingLevel} from './LevelLinks';
 
 import styles from './dataset-list.module.scss';
 
+// A saved copy is a saved dataset that replaces the bundled dataset with its ID.
+type DatasetSource = 'bundled' | 'saved' | 'saved_copy';
+
 export interface ListedDataset extends SavedDataset {
+  source: DatasetSource;
   rowCount: number;
-  levels: {name: string; editPath: string}[];
+  levels: NamingLevel[];
   deletionBlocker: string | null;
 }
 
@@ -23,8 +29,20 @@ interface DatasetListProps {
 
 const LIST_PATH = '/ailab_datasets';
 
-const NO_FILTERS = {q: '', picker: '', usage: ''};
+const NO_FILTERS = {q: '', source: '', picker: '', usage: ''};
 type DatasetFilters = typeof NO_FILTERS;
+
+const SOURCE_LABELS: Record<DatasetSource, string> = {
+  bundled: 'Bundled',
+  saved: 'Saved',
+  saved_copy: 'Saved, replaces bundled',
+};
+
+const SOURCE_ITEMS = [
+  {value: '', text: 'All'},
+  {value: 'bundled', text: 'Bundled'},
+  {value: 'saved', text: 'Saved'},
+];
 
 const PICKER_ITEMS = [
   {value: '', text: 'All'},
@@ -35,16 +53,21 @@ const PICKER_ITEMS = [
 const USAGE_ITEMS = [
   {value: '', text: 'All'},
   {value: 'used', text: 'Named'},
+  {value: 'lab2', text: 'Named by lab2 levels'},
+  {value: 'legacy', text: 'Named by legacy levels'},
   {value: 'unused', text: 'Not named'},
 ];
 
 const FILES_REMOVED = 'This removes its CSV and metadata files.';
 const PICKER_WARNING =
   'Student projects that chose it in the dataset picker may be lost.';
+const LEVELS_GO_BACK = 'Levels go back to the bundled dataset.';
+const COPY_PICKER_WARNING =
+  'Student projects that chose it in the dataset picker lose any columns only this copy has, and their training.';
 
 function matchesFilters(
   dataset: ListedDataset,
-  {q, picker, usage}: DatasetFilters
+  {q, source, picker, usage}: DatasetFilters
 ) {
   const query = q.trim().toLowerCase();
   const searched = [
@@ -52,20 +75,44 @@ function matchesFilters(
     dataset.name,
     ...dataset.levels.map(level => level.name),
   ];
+  const isBundled = dataset.source === 'bundled';
   const isNamed = dataset.levels.length > 0;
   return (
     searched.some(text => text.toLowerCase().includes(query)) &&
+    (source !== 'bundled' || isBundled) &&
+    (source !== 'saved' || !isBundled) &&
     (picker !== 'shown' || !dataset.isToy) &&
     (picker !== 'hidden' || dataset.isToy) &&
     (usage !== 'used' || isNamed) &&
+    (usage !== 'lab2' || dataset.levels.some(level => !level.isLegacy)) &&
+    (usage !== 'legacy' || dataset.levels.some(level => level.isLegacy)) &&
     (usage !== 'unused' || !isNamed)
   );
+}
+
+function deleteDialogText(dataset: ListedDataset) {
+  if (dataset.source === 'saved_copy') {
+    return {
+      title: `Delete the saved copy of ${dataset.name}?`,
+      description: dataset.isToy
+        ? LEVELS_GO_BACK
+        : `${LEVELS_GO_BACK} ${COPY_PICKER_WARNING}`,
+    };
+  }
+  return {
+    title: `Delete ${dataset.name}?`,
+    description: dataset.isToy
+      ? FILES_REMOVED
+      : `${FILES_REMOVED} ${PICKER_WARNING}`,
+  };
 }
 
 const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [datasetToDelete, setDatasetToDelete] = useState<ListedDataset>();
   const [isDeleting, setIsDeleting] = useState(false);
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const [, filtersHeight] = useElementSize(filtersRef);
 
   const matchingDatasets = datasets.filter(dataset =>
     matchesFilters(dataset, filters)
@@ -78,21 +125,29 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
   const closeDeleteDialog = () => setDatasetToDelete(undefined);
 
   return (
-    <div className={styles.list}>
+    <div
+      className={styles.list}
+      // The table header sticks below the filters, whose height changes as they wrap.
+      style={{'--filters-height': `${filtersHeight}px`} as React.CSSProperties}
+    >
       <header className={styles.header}>
         <Typography component="h1" variant="h3">
-          Saved AI Lab Datasets
+          AI Lab Datasets
         </Typography>
         <Link
           href={`${LIST_PATH}/new`}
           text="Add a dataset with the Dataset Wizard"
         />
         <Typography variant="body2">
-          A dataset can't be deleted while a level names it.
+          Bundled datasets come with AI Lab and can't be deleted. Editing one
+          saves a copy, which lab2 levels use in its place.
+        </Typography>
+        <Typography variant="body2">
+          A saved dataset can't be deleted while a level names it.
         </Typography>
       </header>
 
-      <div className={styles.filters}>
+      <div ref={filtersRef} className={styles.filters}>
         <MuiTextField
           label="Search by dataset ID, dataset name or level name"
           name="q"
@@ -100,6 +155,14 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
           onChange={setFilter('q')}
           size="s"
           className={styles.search}
+        />
+        <SimpleDropdown
+          labelText="Source"
+          name="source"
+          items={SOURCE_ITEMS}
+          selectedValue={filters.source}
+          onChange={setFilter('source')}
+          size="s"
         />
         <SimpleDropdown
           labelText="Dataset picker"
@@ -129,17 +192,14 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
       </div>
 
       {matchingDatasets.length === 0 ? (
-        <Typography variant="body2">
-          {datasets.length === 0
-            ? 'No datasets have been saved yet.'
-            : 'No datasets match this search.'}
-        </Typography>
+        <Typography variant="body2">No datasets match this search.</Typography>
       ) : (
         <table className={styles.datasets}>
           <thead>
             <tr>
               <th scope="col">ID</th>
               <th scope="col">Name</th>
+              <th scope="col">Source</th>
               <th scope="col">Rows</th>
               <th scope="col">Dataset picker</th>
               <th scope="col">Files</th>
@@ -152,6 +212,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
               <tr key={dataset.id}>
                 <td>{dataset.id}</td>
                 <td>{dataset.name}</td>
+                <td>{SOURCE_LABELS[dataset.source]}</td>
                 <td>{dataset.rowCount}</td>
                 <td>{dataset.isToy ? 'Hidden' : 'Shown'}</td>
                 <td>
@@ -165,21 +226,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
                   </div>
                 </td>
                 <td>
-                  {dataset.levels.length === 0 ? (
-                    'None'
-                  ) : (
-                    <ul className={styles.levels}>
-                      {dataset.levels.map(level => (
-                        <li key={level.editPath}>
-                          <Link
-                            href={level.editPath}
-                            text={level.name}
-                            size="s"
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <LevelLinks levels={dataset.levels} />
                 </td>
                 <td>
                   <div className={styles.actions}>
@@ -192,20 +239,28 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
                     >
                       Edit
                     </Button>
-                    <Tooltip title={dataset.deletionBlocker}>
-                      <span>
-                        <Button
-                          variant="outlined"
-                          color="error"
-                          size="small"
-                          disabled={dataset.deletionBlocker !== null}
-                          onClick={() => setDatasetToDelete(dataset)}
-                          aria-label={`Delete ${dataset.name}`}
-                        >
-                          Delete
-                        </Button>
-                      </span>
-                    </Tooltip>
+                    {dataset.source !== 'bundled' && (
+                      <Tooltip title={dataset.deletionBlocker}>
+                        <span>
+                          <Button
+                            variant="outlined"
+                            color="error"
+                            size="small"
+                            disabled={dataset.deletionBlocker !== null}
+                            onClick={() => setDatasetToDelete(dataset)}
+                            aria-label={
+                              dataset.source === 'saved_copy'
+                                ? `Delete saved copy of ${dataset.name}`
+                                : `Delete ${dataset.name}`
+                            }
+                          >
+                            {dataset.source === 'saved_copy'
+                              ? 'Delete saved copy'
+                              : 'Delete'}
+                          </Button>
+                        </span>
+                      </Tooltip>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -224,12 +279,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
           <RailsAuthenticityToken />
           <Dialog
             destructive
-            title={`Delete ${datasetToDelete.name}?`}
-            description={
-              datasetToDelete.isToy
-                ? FILES_REMOVED
-                : `${FILES_REMOVED} ${PICKER_WARNING}`
-            }
+            {...deleteDialogText(datasetToDelete)}
             primaryButtonProps={{
               type: 'submit',
               children: 'Delete',

@@ -1896,7 +1896,8 @@ class Unit < ApplicationRecord
         path: link(unit_group_unit: unit_group_unit),
         lesson_extras_available: lesson_extras_available?,
         text_to_speech_enabled: text_to_speech_enabled?,
-        position: unit_group_units&.first&.position,
+        position: unit_group_unit&.position || unit_group_units&.first&.position,
+        hide_within_course: hide_within_course,
         requires_verified_instructor: requires_verified_instructor?
       }
     ]

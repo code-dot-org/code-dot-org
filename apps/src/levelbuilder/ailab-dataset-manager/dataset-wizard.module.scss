@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-p-m);
-  max-width: 960px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: var(--spacing-p-s) var(--spacing-p-xs) var(--spacing-p-xl);
   color: var(--text-neutral-primary);
@@ -17,8 +17,13 @@
 
 .upload {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-p-xs);
+}
+
+.fileNote {
+  flex: 1 1 12rem;
 }
 
 // Bootstrap sets `input[type='file'] { display: block }`, which one class cannot override.
@@ -26,6 +31,21 @@
   display: none;
 }
 
-.alert {
+.alert,
+.backLink {
   align-self: flex-start;
+}
+
+.steadyWidthLabel {
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+}
+
+.steadyWidthLabel > * {
+  grid-area: 1 / 1;
+}
+
+.hiddenLabel {
+  visibility: hidden;
 }

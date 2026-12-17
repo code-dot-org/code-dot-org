@@ -14,125 +14,80 @@ import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
 import styles from './muiSimpleDropdown.module.scss';
 
 interface MuiSimpleDropdownItem {
-  /** The `<option>`'s `value`, also its React key. */
   value: string;
-  /** The `<option>`'s text. */
   text: string;
-  /** Disables the `<option>`. */
   disabled?: boolean;
 }
 
 export interface MuiSimpleDropdownProps
   extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size' | 'children'> {
   /**
-   * One `<option>` per item. Ignored while `itemGroups` has any entry.
+   * Options. Ignored when `itemGroups` has entries.
    * @default []
    */
   items?: MuiSimpleDropdownItem[];
   /**
-   * One `<optgroup label>` per group, each holding its items as `<option>`s.
-   * Wins over `items` when it has any entry.
+   * Options grouped under `<optgroup>` labels. Wins over `items`.
    * @default []
    */
   itemGroups?: {
     label: string;
     groupItems: MuiSimpleDropdownItem[];
   }[];
-  /**
-   * The `<select>`'s `value`. Leave it out for an uncontrolled select; a
-   * `value` attribute passed as well wins over it.
-   */
+  /** Selected value. Leave it out for an uncontrolled select. */
   selectedValue?: string;
-  /** Called with the `<select>`'s native change event; read `e.target.value`. */
+  /** Change handler; read `event.target.value`. */
   onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
-  /**
-   * Text above the select, inside the wrapping `<label>`, or the `<select>`'s
-   * `aria-label` when `isLabelVisible` is false.
-   */
+  /** Label text, or the `aria-label` when `isLabelVisible` is false. */
   labelText: string;
   /**
-   * `thick` sets the selected value semi-bold, `thin` regular. A thin m
-   * select takes its text colour from the surrounding text.
+   * Weight of the selected value: semi-bold or regular.
    * @default 'thick'
    */
   dropdownTextThickness?: 'thick' | 'thin';
   /**
-   * Draws `labelText` above the select. When false nothing is drawn and the
-   * text becomes the `<select>`'s `aria-label`; an `aria-label` passed as well
-   * wins.
+   * Shows the label. When false, `labelText` becomes the `aria-label`.
    * @default true
    */
   isLabelVisible?: boolean;
-  /** The `<select>`'s `name`. UI tests select on it. */
+  /** The select's `name`. */
   name: string;
-  /**
-   * The `<select>`'s `id`. The label needs none: it wraps the select, and no
-   * id is generated for it.
-   */
+  /** The select's `id`. */
   id?: string;
-  /**
-   * Class on the wrapping `<label>`, not on the `<select>`. The theme
-   * outranks a one-class rule. On the root, `label.yourClass` beats MUI's
-   * FormControl styles but not the wrapper's `min-width` and `position`. The
-   * theme's select rules carry three classes, four for size, colour and
-   * state properties: `.yourClass
-   * select:global(.MuiNativeSelect-select.MuiInputBase-input)` beats the
-   * first.
-   */
+  /** Class on the wrapping `<label>`, not on the `<select>`. */
   className?: string;
   /**
-   * Disables the `<select>` and dims it and the helper text. The label keeps
-   * its colour.
+   * Disables the select.
    * @default false
    */
   disabled?: boolean;
   /**
-   * Shades the select and renders it disabled: it cannot be changed, is
-   * skipped by Tab and is left out of form submission. The error text, if
-   * any, loses its error colour.
+   * Shades the select and disables it, so it is skipped by Tab and left out
+   * of form submission.
    * @default false
    */
   readOnly?: boolean;
   /**
-   * `black` for light surfaces, `gray` for a stronger border. `white` is
-   * deprecated and logs a warning: it draws a black select with white text,
-   * for dark surfaces, and has no error border.
+   * `black` for light surfaces, `gray` for a stronger border. `white`, for
+   * dark surfaces, is deprecated.
    * @default 'black'
    */
   color?: 'white' | 'black' | 'gray';
   /**
-   * Select heights 1.5, 2, 2.5 and 3rem for xs, s, m and l, with matching
-   * label, helper and chevron sizes.
+   * Select size.
    * @default 'm'
    */
   size?: ComponentSizeXSToL;
-  /**
-   * Font Awesome icon inside the select, before the value. Hidden from
-   * assistive technology unless these props set `aria-hidden` themselves.
-   */
+  /** Icon inside the select, before the value. */
   iconLeft?: FontAwesomeV6IconProps;
-  /**
-   * Text below the select; hidden while `errorMessage` is set. The label
-   * wraps it, so it is part of the select's accessible name; with
-   * `isLabelVisible` false it describes the select instead.
-   */
+  /** Text below the select. Hidden while `errorMessage` is set. */
   helperMessage?: string;
-  /**
-   * Font Awesome icon before `helperMessage`, drawn even without a message.
-   * Hidden from assistive technology unless these props set `aria-hidden`
-   * themselves.
-   */
+  /** Icon before `helperMessage`. */
   helperIcon?: FontAwesomeV6IconProps;
-  /**
-   * Error text below the select, in place of `helperMessage`, after a
-   * `circle-exclamation` icon. Sets `aria-invalid="true"` and, except on
-   * `white` or `readOnly`, draws the error border. Reaches assistive
-   * technology as `helperMessage` does.
-   */
+  /** Error text below the select. Marks the select invalid. */
   errorMessage?: string;
   /**
-   * Fixes the field at 18.75rem wide and cuts a long value off with an
-   * ellipsis.
+   * Fixes the width at 18.75rem and ends a long value with an ellipsis.
    * @default false
    */
   styleAsFormField?: boolean;
@@ -160,17 +115,13 @@ const ChevronIcon = ({className}: {className?: string}) => (
  * * (✔) has storybook, covered with stories and documentation;
  * * (✔) has tests: test every prop, every state and every interaction that's js related;
  * * (see ./__tests__/MuiSimpleDropdown.test.tsx)
- * * (?) passes accessibility checks;
+ * * (✔) passes accessibility checks;
  *
  * ###  Status: ```Ready for dev```
  *
- * Design System: SimpleDropdown on MUI `FormControl`, `FormLabel`,
- * `NativeSelect` over `InputBase`, and `FormHelperText`, styled by the shared
- * field overrides and `MuiNativeSelect` in CdoTheme. It takes the legacy
- * `SimpleDropdown` props unchanged and renders the legacy DOM: a `<label>`,
- * which takes `className`, wrapping the label text, the native `<select>` and
- * the helper or error text. Any other `<select>` attribute, `value`, `style`
- * and `aria-*` included, lands on the `<select>`.
+ * Design System: SimpleDropdown on MUI `FormControl` and `NativeSelect`,
+ * styled by CdoTheme. It takes the legacy props and renders the legacy DOM;
+ * other `<select>` attributes land on the `<select>`.
  */
 const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
   items = [],
@@ -204,8 +155,7 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
     }
   }, [color]);
 
-  // With the label hidden, aria-label replaces the name the wrapping <label>
-  // gives, so the message has to describe the select instead.
+  // A hidden label leaves the message out of the name, so it describes instead.
   const messageId = useId();
   const describesMessage =
     !isLabelVisible && Boolean(errorMessage || helperMessage);
@@ -219,8 +169,7 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
       : styles.readOnlyHelper
     : undefined;
 
-  // A wrapping <label> with no ids, not MUI's <label for> and generated ids;
-  // see "Deferred changes" in DROPDOWN_MIGRATION_TO_MUI.md.
+  // A wrapping <label> with no ids, as legacy; see the plan's Deferred changes.
   return (
     <FormControl
       component="label"
@@ -247,8 +196,7 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
         input={
           <InputBase
             className={styles.inputRoot}
-            // For the MuiInputBase-readOnly class; a <select> takes no
-            // readonly attribute, so inputProps drops it.
+            // For the MuiInputBase-readOnly class; <select> has no readonly.
             readOnly={readOnly}
             inputProps={{readOnly: undefined}}
           />
@@ -258,8 +206,7 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
         name={name}
         value={selectedValue}
         onChange={onChange}
-        // Disabled reaches InputBase, not FormControl, so the label does not
-        // dim; see "Deferred changes" in DROPDOWN_MIGRATION_TO_MUI.md.
+        // Not on FormControl, so the label keeps its colour, as legacy.
         disabled={disabled || readOnly}
         startAdornment={
           iconLeft && (
@@ -273,8 +220,7 @@ const MuiSimpleDropdown: React.FunctionComponent<MuiSimpleDropdownProps> = ({
         inputProps={{
           'aria-label': isLabelVisible ? undefined : labelText,
           ...rest,
-          // A visible wrapping <label> already puts the message in the name;
-          // RE-253 moves it to aria-describedby.
+          // A visible label already names the message; RE-253 changes that.
           'aria-describedby': describedByIds,
           // Replaces InputBase's own aria-invalid="false".
           'aria-invalid': errorMessage ? true : ariaInvalid,
