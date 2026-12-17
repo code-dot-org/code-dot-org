@@ -1,50 +1,39 @@
 @use '@code-dot-org/component-library-styles/font.scss' as font;
 @use '@code-dot-org/component-library-styles/variables.scss' as variables;
 
-// Composition only; the look is in CdoTheme (MuiNativeSelect and the shared
-// field overrides). Every rule but the select width carries two classes or
-// more: apps injects MUI's emotion classes after this sheet. None sets a
-// colour a theme state must outrank; Storybook layers emotion, so these rules
-// always win there.
+// Two classes per rule: apps injects MUI's emotion styles after this sheet.
 
-// Legacy's `.dropdownContainer select` width, at its specificity: global
-// dashboard rules such as `.teacher-panel select` lose to it on order, and a
-// consumer's `.x select` still wins on order.
+// Legacy's specificity, so a consumer's `.x select` can still override it.
 .dropdown select {
   width: 100%;
 }
 
 .dropdown:global(.MuiFormControl-root) {
   position: relative;
-  // The shared FormControl override sets TextField's 18.75rem minimum.
+  // Undoes TextField's 18.75rem minimum in the shared FormControl override.
   min-width: auto;
-  // Legacy error text is red in both themes; --text-error-primary is white
-  // in Dark.
+  // Red in both themes, as legacy; --text-error-primary is white in Dark.
   --cdo-field-error-text: var(--sentiment-error-50);
 
-  // The white field sits on a dark surface in either theme.
   &.white {
     --cdo-field-text: var(--text-neutral-white-fixed);
     --cdo-field-error-text: var(--text-neutral-white-fixed);
   }
 }
 
-// Two classes, as legacy: Field's and FormDialog's tripled `> *` width
-// stretches the field and must outrank this. MUI's root sets no width.
+// Two classes, as legacy, so Field's and FormDialog's width rules still win.
 .dropdown.styleAsFormField {
   width: variables.$form-field-width;
   text-wrap: nowrap;
   text-overflow: ellipsis;
 }
 
-// Legacy's label text is a block. An inline span in a consumer's
-// `display: block` root sits on a taller line box and drops the select 2px.
+// A block, as legacy; inline, it drops the select 2px in a block root.
 .label:global(.MuiFormLabel-root) {
   display: block;
 }
 
-// The legacy arrow div. The chevron takes its weight from the label through
-// this inherited font, and the select sits on a line box this font sets.
+// The chevron's weight and the select's line box follow the label's font.
 .inputRoot:global(.MuiInputBase-root),
 .inputRoot:global(.MuiInputBase-root.Mui-disabled) {
   display: block;
@@ -65,7 +54,7 @@
   white-space: nowrap;
 }
 
-// Read by MuiNativeSelect's base select colour, which states outrank.
+// A thin m select takes the surrounding text colour.
 .size-m.thin .inputRoot:global(.MuiInputBase-root) {
   --cdo-select-text: currentcolor;
 }
@@ -154,7 +143,7 @@
   top: 0.25rem;
 }
 
-// The legacy read-only mixin also paints the helper row.
+// Read-only also shades the helper row, as legacy.
 .readOnlyHelper:global(.MuiFormHelperText-root) {
   background-color: var(--background-neutral-secondary);
 }

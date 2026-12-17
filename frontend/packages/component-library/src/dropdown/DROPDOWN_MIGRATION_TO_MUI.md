@@ -50,8 +50,6 @@ Owner direction, binding where it differs from the workflow defaults:
   result, this run's twins are the 13 `SimpleDropdown` stories, not all 64
   Discover found. The second run twins the 51 menu stories.
 - Every MUI behavior that stays off has its own row under Deferred changes.
-- The first PR targets `staging-next` while the HoAI freeze lasts (to
-  2026-12-14).
 
 RE-211 (the primitive colour audit) covers the `white` variant's select
 primitives, which this run keeps.
@@ -501,31 +499,6 @@ cover; one PR adopts a behavior for both.
 | RTL                                                        | The chevron, `iconLeft` and padding use logical insets; MUI's physical `right` and `padding-right` are neutralised                   |
 | Required                                                   | No asterisk and no `Mui-required` class may render                                                                                   |
 
-## Consumer chunks
-
-Chunk size 25. Stacked on the Execute PR, which targets `staging-next`
-during the freeze. The sweep grouped consumers by directory rather than by
-the four chunks planned here, so the stack has five consumer PRs. File
-counts include tests and stylesheets:
-
-| PR  | Scope                                                                                                         | Files | Parity checked                                                              |
-| --- | ------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------------------------------------- |
-| 1   | #77595: `component-library` `footer/FooterLocalePicker.tsx`, `form/stories/Field.story.tsx`, `Form.story.tsx` | 3     | Footer stories pixel-identical to legacy at 1280 and 375 px, Light and Dark |
-| 2   | #77596: `accounts`, `aiTeacherDrawer`, `aichatLab`, `ailab`, `applab`, `code-studio/components`               | 23    | Not measured                                                                |
-| 3   | #77597: `code-studio/pd`, `dance`, `lab2`, `music`                                                            | 30    | Not measured                                                                |
-| 4   | #77598: `p5lab`, `quiz`, `sharedComponents/footer`, `signUpFlow`, `simpleSignUp`, `templates`                 | 32    | Not measured                                                                |
-| 5   | #77599: `templates/textResponses`, `frontend/packages/lesson-deep-dive`, `frontend/packages/users`; docs      | 9     | Not measured                                                                |
-
-PR 1 goes first because `FooterLocalePicker` renders on every page; its
-`white` select must match before anything else moves. The users and
-lesson-deep-dive packages render in `frontend/apps/studio`, which layers
-MUI, so they are checked through their Vitest suites and the twins. Per
-PR: `yarn build` the package, run the codemod on the scope and its tests,
-fix the residue, run jest or vitest for the touched tests, run
-`tools/hooks/lint.rb origin/staging <branch>`, and check the chunk's parity
-sample on the local studio. The menu family's 42 files are not in these
-chunks.
-
 ## Docs
 
 Execute:
@@ -598,8 +571,6 @@ Migrate (only when all 79 consumer files are moved):
 - The sample paths assume the local seed: section 12 with students and
   curriculum on `re183.teacher@example.com`. Execute confirms them before
   capturing.
-- The freeze: the stack targets `staging-next` until 2026-12-14 and merges
-  back with it.
 
 ## Deviations
 
@@ -678,8 +649,8 @@ Where Execute departs from this plan:
 ## Outcome
 
 Consumers: all 79 files moved, none left on the legacy names. They ship in
-five stacked PRs, not the four of Consumer chunks: the component-library
-internals first, then four apps and `frontend` chunks cut by directory.
+five stacked PRs: the component-library internals first, then four apps and
+`frontend` chunks cut by directory.
 The four dual-import files keep their menu-family specifiers on DSCO until
 the second run.
 
