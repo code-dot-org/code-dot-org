@@ -34,6 +34,7 @@ const PAYLOAD = {
   correctChoiceId: 'b',
   description: null,
   explanation: null,
+  standards: [],
 };
 
 describe('useQuizBuilderQuestions', () => {
