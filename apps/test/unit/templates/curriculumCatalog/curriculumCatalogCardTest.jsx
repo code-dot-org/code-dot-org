@@ -354,4 +354,81 @@ describe('CurriculumCatalogCard', () => {
       name: 'Sign in or create account to assign a curriculum',
     });
   });
+
+  describe('as a recommended card', () => {
+    const recommendedProps = () => ({
+      ...defaultProps,
+      isSignedOut: false,
+      isTeacher: true,
+      onQuickViewClick: undefined,
+      isRecommendedCard: true,
+    });
+
+    it('renders Assign as the only action', () => {
+      renderCurriculumCard(recommendedProps());
+
+      expect(
+        screen.queryByLabelText(
+          new RegExp(`View details about ${defaultProps.courseDisplayName}`)
+        )
+      ).toBeNull();
+      expect(
+        screen.queryByLabelText(
+          `Learn more about ${defaultProps.courseDisplayName}`
+        )
+      ).toBeNull();
+      screen.getByRole('button', {
+        name: new RegExp(
+          `Assign ${defaultProps.courseDisplayName} to your classroom`
+        ),
+      });
+    });
+
+    it('clicking Assign calls onRecommendedAssignClick instead of opening the sections dialog', () => {
+      store.dispatch(setSections(sections));
+      const onRecommendedAssignClick = jest.fn();
+      renderCurriculumCard({...recommendedProps(), onRecommendedAssignClick});
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: new RegExp(
+            `Assign ${defaultProps.courseDisplayName} to your classroom`
+          ),
+        })
+      );
+
+      expect(onRecommendedAssignClick).toHaveBeenCalledTimes(1);
+      sections.forEach(section =>
+        expect(screen.queryByText(section.name)).toBeNull()
+      );
+    });
+
+    it('shows Assigned when assigned, and clicking it calls onRecommendedAssignClick', () => {
+      const onRecommendedAssignClick = jest.fn();
+      renderCurriculumCard({
+        ...recommendedProps(),
+        isRecommendedCardAssigned: true,
+        onRecommendedAssignClick,
+      });
+
+      const button = screen.getByRole('button', {
+        name: `Assigned: ${defaultProps.courseDisplayName}`,
+      });
+      expect(button).toHaveTextContent(/^Assigned$/);
+      fireEvent.click(button);
+
+      expect(onRecommendedAssignClick).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('ignores isRecommendedCardAssigned on a catalog card', () => {
+    renderCurriculumCard({...defaultProps, isRecommendedCardAssigned: true});
+
+    expect(screen.queryByText('Assigned')).toBeNull();
+    screen.getByRole('button', {
+      name: new RegExp(
+        `Assign ${defaultProps.courseDisplayName} to your classroom`
+      ),
+    });
+  });
 });

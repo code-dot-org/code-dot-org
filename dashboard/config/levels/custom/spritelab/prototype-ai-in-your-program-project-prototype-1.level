@@ -1,0 +1,726 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 64,
+  "created_at": "2026-12-16T22:10:25.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "long_instructions": "#### Mood Fortune\r\n\r\nThis example shows how code and AI work together. Code keeps track of the mood you pick. The AI uses that mood to write a short fortune.\r\n\r\n**Complexity:** Simple (1 scene)",
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "6a9de420-e8b4-4ee7-96d5-0c2088160817",
+          "c4ca55fb-ec82-4748-a832-0f0df8303e1c",
+          "c3439b03-2c57-4bed-95d7-3462c8251c0e",
+          "b365b8e1-cddc-4e95-a5dc-73df4ddd05a9"
+        ],
+        "propsByKey": {
+          "6a9de420-e8b4-4ee7-96d5-0c2088160817": {
+            "name": "Background 2",
+            "sourceUrl": "/level_starter_assets/prototype-ai-in-your-program-project-prototype-1/uuid/3d3c953b-b9d4-4b11-9124-1147cd3eea28.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "c4ca55fb-ec82-4748-a832-0f0df8303e1c": {
+            "name": "Sprite 6",
+            "sourceUrl": "/level_starter_assets/prototype-ai-in-your-program-project-prototype-1/uuid/cde07f31-8c2f-4271-adeb-a89c993fad72.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "c3439b03-2c57-4bed-95d7-3462c8251c0e": {
+            "name": "Sprite 5",
+            "sourceUrl": "/level_starter_assets/prototype-ai-in-your-program-project-prototype-1/uuid/baee764e-f53d-4bec-976e-c5467cce238f.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "b365b8e1-cddc-4e95-a5dc-73df4ddd05a9": {
+            "name": "Sprite 4",
+            "sourceUrl": "/level_starter_assets/prototype-ai-in-your-program-project-prototype-1/uuid/6d847948-a0bb-4d47-85af-96515442f031.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Mood Fortune",
+          "source": {
+            "variables": [
+              {
+                "name": "mood",
+                "id": "var-mood-01"
+              },
+              {
+                "name": "fortune",
+                "id": "var-fortune-01"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "blk1jvmez",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "blk2j9pgj",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Background 2\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "id": "blk4ufdbg",
+                          "extraState": {
+                          },
+                          "fields": {
+                            "VAR": {
+                              "id": "var-mood-01"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "text",
+                                "id": "blk378keq",
+                                "fields": {
+                                  "TEXT": "happy"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_makeNewSpriteAnon",
+                              "id": "blk5xy3c8",
+                              "fields": {
+                                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 6\"</field>"
+                              },
+                              "inputs": {
+                                "LOCATION": {
+                                  "block": {
+                                    "type": "gamelab_location_picker",
+                                    "id": "blk6gon0u",
+                                    "fields": {
+                                      "LOCATION": "{\"x\":197,\"y\":104}"
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "gamelab_setProp",
+                                  "id": "blk749l4g",
+                                  "fields": {
+                                    "PROPERTY": "<field name=\"PROPERTY\">\"scale\"</field>"
+                                  },
+                                  "inputs": {
+                                    "SPRITE": {
+                                      "block": {
+                                        "type": "gamelab_allSpritesWithAnimation",
+                                        "id": "blk80ynqx",
+                                        "fields": {
+                                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 6\"</field>"
+                                        }
+                                      }
+                                    },
+                                    "VAL": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "blk94pg7h",
+                                        "fields": {
+                                          "NUM": 160
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "gamelab_makeNewSpriteAnon",
+                                      "id": "blk10gzc8b",
+                                      "fields": {
+                                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 5\"</field>"
+                                      },
+                                      "inputs": {
+                                        "LOCATION": {
+                                          "block": {
+                                            "type": "gamelab_location_picker",
+                                            "id": "blk11bm9eq",
+                                            "fields": {
+                                              "LOCATION": "{\"x\":90,\"y\":330}"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "gamelab_setProp",
+                                          "id": "blk12ei1jv",
+                                          "fields": {
+                                            "PROPERTY": "<field name=\"PROPERTY\">\"scale\"</field>"
+                                          },
+                                          "inputs": {
+                                            "SPRITE": {
+                                              "block": {
+                                                "type": "gamelab_allSpritesWithAnimation",
+                                                "id": "blk13nng3s",
+                                                "fields": {
+                                                  "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 5\"</field>"
+                                                }
+                                              }
+                                            },
+                                            "VAL": {
+                                              "block": {
+                                                "type": "math_number",
+                                                "id": "blk14nl0f3",
+                                                "fields": {
+                                                  "NUM": 100
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "gamelab_makeNewSpriteAnon",
+                                              "id": "blk157hyb7",
+                                              "fields": {
+                                                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 4\"</field>"
+                                              },
+                                              "inputs": {
+                                                "LOCATION": {
+                                                  "block": {
+                                                    "type": "gamelab_location_picker",
+                                                    "id": "blk16g15d1",
+                                                    "fields": {
+                                                      "LOCATION": "{\"x\":310,\"y\":330}"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "next": {
+                                                "block": {
+                                                  "type": "gamelab_setProp",
+                                                  "id": "blk178cyfq",
+                                                  "fields": {
+                                                    "PROPERTY": "<field name=\"PROPERTY\">\"scale\"</field>"
+                                                  },
+                                                  "inputs": {
+                                                    "SPRITE": {
+                                                      "block": {
+                                                        "type": "gamelab_allSpritesWithAnimation",
+                                                        "id": "blk187i8h4",
+                                                        "fields": {
+                                                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 4\"</field>"
+                                                        }
+                                                      }
+                                                    },
+                                                    "VAL": {
+                                                      "block": {
+                                                        "type": "math_number",
+                                                        "id": "blk199n2c4",
+                                                        "fields": {
+                                                          "NUM": 100
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "next": {
+                                                    "block": {
+                                                      "type": "gamelab_spriteSayTime",
+                                                      "id": "blk214eo4y",
+                                                      "inputs": {
+                                                        "SPRITE": {
+                                                          "block": {
+                                                            "type": "gamelab_allSpritesWithAnimation",
+                                                            "id": "blk22h021w",
+                                                            "fields": {
+                                                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 6\"</field>"
+                                                            }
+                                                          }
+                                                        },
+                                                        "TEXT1": {
+                                                          "block": {
+                                                            "type": "text",
+                                                            "id": "blk20fj2xr",
+                                                            "fields": {
+                                                              "TEXT": "Pick a mood, then click me!"
+                                                            }
+                                                          }
+                                                        },
+                                                        "NUM": {
+                                                          "block": {
+                                                            "type": "math_number",
+                                                            "id": "blk239yun4",
+                                                            "fields": {
+                                                              "NUM": 4
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "blk30h527b",
+                  "x": 525,
+                  "y": 597,
+                  "fields": {
+                    "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": "blk313zq9k",
+                        "fields": {
+                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 5\"</field>"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "variables_set",
+                      "id": "blk25skx9x",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-mood-01"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "text",
+                            "id": "blk24y4t6w",
+                            "fields": {
+                              "TEXT": "happy"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_spriteSayTime",
+                          "id": "blk27xtxdt",
+                          "inputs": {
+                            "SPRITE": {
+                              "block": {
+                                "type": "gamelab_allSpritesWithAnimation",
+                                "id": "blk28v3tt7",
+                                "fields": {
+                                  "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 5\"</field>"
+                                }
+                              }
+                            },
+                            "TEXT1": {
+                              "block": {
+                                "type": "text",
+                                "id": "blk26eptds",
+                                "fields": {
+                                  "TEXT": "Mood: happy"
+                                }
+                              }
+                            },
+                            "NUM": {
+                              "block": {
+                                "type": "math_number",
+                                "id": "blk29nfiln",
+                                "fields": {
+                                  "NUM": 2
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "blk38hdv4f",
+                  "x": 31,
+                  "y": 612,
+                  "fields": {
+                    "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": "blk392wt0g",
+                        "fields": {
+                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 4\"</field>"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "variables_set",
+                      "id": "blk33nvx1z",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-mood-01"
+                        }
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "text",
+                            "id": "blk32v2x9c",
+                            "fields": {
+                              "TEXT": "calm"
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_spriteSayTime",
+                          "id": "blk358h01y",
+                          "inputs": {
+                            "SPRITE": {
+                              "block": {
+                                "type": "gamelab_allSpritesWithAnimation",
+                                "id": "blk36e9bms",
+                                "fields": {
+                                  "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 4\"</field>"
+                                }
+                              }
+                            },
+                            "TEXT1": {
+                              "block": {
+                                "type": "text",
+                                "id": "blk34u21g1",
+                                "fields": {
+                                  "TEXT": "Mood: calm"
+                                }
+                              }
+                            },
+                            "NUM": {
+                              "block": {
+                                "type": "math_number",
+                                "id": "blk37tci81",
+                                "fields": {
+                                  "NUM": 2
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "blk49pl3c2",
+                  "x": 386,
+                  "y": 965,
+                  "fields": {
+                    "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": "blk500z99y",
+                        "fields": {
+                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 6\"</field>"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_setPersona",
+                      "id": "blk40hjmi8",
+                      "inputs": {
+                        "PERSONA": {
+                          "shadow": {
+                            "type": "text",
+                            "id": "blk412i6wo",
+                            "fields": {
+                              "TEXT": "You are a playful fortune teller who gives short, kind, fun fortunes."
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "blk42gm3w0",
+                          "fields": {
+                            "LABEL": "Mood"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "blk433qdjj",
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "var-mood-01"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "AIDSC2Blocks_setOutputFormat",
+                              "id": "blk44cz7oi",
+                              "inputs": {
+                                "FORMAT": {
+                                  "shadow": {
+                                    "type": "text",
+                                    "id": "blk45e92m4",
+                                    "fields": {
+                                      "TEXT": "One sentence, 15 words or fewer."
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "spritelab2_askAI",
+                                  "id": "blk46yixfo",
+                                  "inputs": {
+                                    "PROMPT": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "blk47un5xw",
+                                        "fields": {
+                                          "TEXT": "Tell me my fortune."
+                                        }
+                                      }
+                                    },
+                                    "VAR": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "id": "blk487rf6y",
+                                        "extraState": {
+                                        },
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "var-fortune-01"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "blk51y26j3",
+                  "x": 390,
+                  "y": 817,
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "blk52vwqnr",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-fortune-01"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "id": "blk54pw6yr",
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "blk55vrnx8",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 6\"</field>"
+                            }
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "blk53o7aik",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "var-fortune-01"
+                              }
+                            }
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "blk56qxfsu",
+                            "fields": {
+                              "NUM": 6
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "thumbnail": {
+            "url": "/v3/assets/-dvbO3cjDbN7CmL_h2WJbA/scene-thumb-scene-1-1e27ff9a-1797462671893.png",
+            "fingerprint": "1e27ff9a35d280ee9088e882230c718c"
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-16 22:52:47 +0000\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 22:54:33 +0000\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:05:21 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:08:12 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:10:11 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\",\"level_mode\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:13:18 +0000\",\"changed\":[\"preload_asset_list\",\"encrypted_examples\",\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:48:49 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:53:25 +0000\",\"changed\":[\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:55:02 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-16 23:55:28 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 00:19:05 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>
