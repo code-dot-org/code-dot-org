@@ -151,6 +151,29 @@ class LevelLoaderTest < ActiveSupport::TestCase
     end
   end
 
+  test 'import_levels rebuilds adaptive pathway levels when only the pathway file changed' do
+    Dir.mktmpdir do |dir|
+      dir = Pathname.new(dir)
+      AdaptiveContent.stubs(:content_dir).returns(dir)
+      write_pathway = lambda do |level_name|
+        dir.join('pathway.json').write({id: 'pathway', checkpoints: [{id: 'only', steps: [{id: 'try', kind: 'level', level: level_name}]}]}.to_json)
+        AdaptiveContent.reset_cache!
+      end
+      before = create(:weblab2)
+      after = create(:weblab2)
+      write_pathway.call(before.name)
+      pathway = create(:adaptive, adaptive_id: 'pathway')
+      assert_equal [before.id], pathway.pathway_level_ids
+
+      write_pathway.call(after.name)
+      LevelLoader.import_levels 'test/fixtures/levels/Bee Fixture.level'
+
+      assert_equal [after.id], pathway.reload.pathway_level_ids
+    ensure
+      AdaptiveContent.reset_cache!
+    end
+  end
+
   test 'import_levels decrypts an encrypted level file into the database' do
     CDO.stubs(:properties_encryption_key).returns(STUB_ENCRYPTION_KEY)
 
