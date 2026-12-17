@@ -2,7 +2,6 @@
  * Workshop Index. Displays workshop summaries and controls for CRUD actions.
  * Route: /workshops
  */
-import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import $ from 'jquery';
 import React from 'react';
 import {Button, ButtonToolbar} from 'react-bootstrap'; // eslint-disable-line no-restricted-imports
@@ -124,7 +123,7 @@ export class WorkshopIndex extends React.Component {
               href={this.context.router.createHref(NEW_WORKSHOP_PATH)}
               onClick={this.handleNewWorkshopClick}
             >
-              New Workshop&nbsp;&nbsp; <FontAwesomeV6Icon iconName="plus" />
+              New Workshop
             </Button>
           )}
 
