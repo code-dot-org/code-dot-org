@@ -26,6 +26,14 @@ class Weblab2Test < ActiveSupport::TestCase
     refute level.summarize_for_lab2_properties(nil, widget2_start_sources: 'old-widget').key?('longInstructions')
   end
 
+  test 'the widget2 editor hides every resource panel tab but instructions and the AI Tutor' do
+    level = create(:weblab2)
+    level.stubs(:get_widget2_sources).returns(nil)
+
+    refute level.summarize_for_lab2_properties(nil).key?(:hideNonInstructionTabs)
+    assert level.summarize_for_lab2_properties(nil, widget2_start_sources: 'new-widget')[:hideNonInstructionTabs]
+  end
+
   test 'a level that shows a widget2 keeps its own instructions' do
     level = create(:weblab2, long_instructions: 'use the widget', widget2: {'id' => 'some-widget'})
     level.stubs(:get_widget2_sources).returns({folders: {}, files: {}, openFiles: []})

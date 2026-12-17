@@ -100,7 +100,11 @@ class Weblab2 < Level
     end
 
     # The widget2 editor borrows this level's page; its instructions describe the level, not the widget2.
-    properties_camelized.delete('longInstructions') if widget2_start_sources
+    # Of the panel's tabs, only the AI Tutor is useful when authoring a widget2.
+    if widget2_start_sources
+      properties_camelized.delete('longInstructions')
+      properties_camelized[:hideNonInstructionTabs] = true
+    end
 
     # And if this is a widget2 level, then show it as a widget.
     if properties.dig("widget2", "id")
