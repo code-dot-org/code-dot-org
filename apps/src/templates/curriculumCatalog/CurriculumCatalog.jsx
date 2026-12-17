@@ -1,10 +1,11 @@
 // The following styles are imported in a very specific order to preserve UI consistency.
-// `CurriculumCatalogCard` imports `2022-rebrand-update.scss`
+// `catalog-rebrand-globals.module.scss` imports `2022-rebrand-update.scss`
 // `typography.scss` has conflicting styles with `2022-rebrand-update.scss` (specifically for `h4` and `p` elements)
 // We are importing them in the specific order they were imported before adding import/order in order to preserve the UI.
 // These are very small changes so this can likely be removed with no issues.
 /* eslint-disable import/order */
 import CurriculumCatalogCard from '@cdo/apps/templates/curriculumCatalog/CurriculumCatalogCard';
+import './catalog-rebrand-globals.module.scss';
 /* eslint-enable import/order */
 
 import CloseButton from '@code-dot-org/component-library/closeButton';

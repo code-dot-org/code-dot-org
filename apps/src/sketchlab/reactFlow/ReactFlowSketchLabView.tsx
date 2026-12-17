@@ -8,7 +8,7 @@ import React, {useCallback, useEffect, useMemo, useState} from 'react';
 
 import {getCurrentLevel} from '@cdo/apps/code-studio/progressReduxSelectors';
 import {SUPPORTED_IMAGE_EXTENSIONS} from '@cdo/apps/lab2/constants';
-import useLevelEditMode from '@cdo/apps/lab2/hooks/useLevelEditMode';
+import useLevelMode from '@cdo/apps/lab2/hooks/useLevelMode';
 import useThemeSetting from '@cdo/apps/lab2/hooks/useThemeSetting';
 import {useVerticalLayout} from '@cdo/apps/lab2/hooks/useVerticalLayout';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
@@ -159,7 +159,7 @@ function ReactFlowSketchLabViewInner({
     void handleDownloadSketch(reactFlow, dialogControl);
   }, [reactFlow, dialogControl]);
 
-  const WorkspaceAlert = useLevelEditMode<LevelProperties>(
+  const WorkspaceAlert = useLevelMode<LevelProperties>(
     levelProperties.id,
     !!levelProperties.projectTemplateLevelName,
     useCallback(

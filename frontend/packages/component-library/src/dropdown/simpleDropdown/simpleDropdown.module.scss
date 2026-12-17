@@ -37,6 +37,8 @@
     position: absolute;
     z-index: 1;
     pointer-events: none;
+    // Font Awesome centers icons in their box; keep this one at the start.
+    text-align: start;
   }
 
   select {
@@ -80,7 +82,7 @@
 
     &:after {
       content: '\f078';
-      font-family: 'Font Awesome 6 Pro', sans-serif;
+      font-family: 'Font Awesome 7 Pro', sans-serif;
       position: absolute;
       pointer-events: none;
       text-align: center;
@@ -362,7 +364,7 @@
     width: 1.5rem;
 
     inset-inline-start: 1rem;
-    top: 0.825rem;
+    top: 0.75rem;
   }
 
   &:has(.iconLeft) {
@@ -485,7 +487,7 @@
     width: 1.125rem;
 
     inset-inline-start: 1rem;
-    top: 0.425rem;
+    top: 0.5rem;
   }
 
   &:has(.iconLeft) {
@@ -546,7 +548,7 @@
     width: 1rem;
 
     inset-inline-start: 0.5rem;
-    top: 0.25rem;
+    top: 0.3125rem;
   }
 
   &:has(.iconLeft) {
