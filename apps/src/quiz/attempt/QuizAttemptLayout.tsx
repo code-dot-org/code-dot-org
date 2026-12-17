@@ -1,5 +1,5 @@
 import {Button as MuiButton, Typography} from '@mui/material';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 import BannerAlert from '@cdo/apps/lab2/views/alerts/bannerAlert';
 import TeacherViewingStudentProjectAlert from '@cdo/apps/lab2/views/alerts/teacherViewingStudentProject';
@@ -13,7 +13,6 @@ import MultipleSelectQuestionContainer from './choice/MultipleSelectQuestionCont
 import FreeResponseQuestionContainer from './freeResponse/FreeResponseQuestionContainer';
 import IntroCard from './IntroCard';
 import MatchQuestionContainer from './match/MatchQuestionContainer';
-import {MatchPairs} from './match/types';
 import PageDivider from './PageDivider';
 import QuizFooter from './QuizFooter';
 import BackToTop from './results/BackToTop';
@@ -25,16 +24,12 @@ import {
   isMultipleChoiceResponse,
   isMultipleSelectResponse,
   QuizAttemptData,
-  QuizQuestionResponse,
-  QuizQuestionResponseData,
   QuizQuestionResult,
 } from './types';
 import {UseQuizAttemptState} from './useQuizAttempt';
+import {QuizResponseProps} from './useSavedQuizResponses';
 
 import styles from './quiz-attempt-workspace.module.scss';
-
-// How long typing must pause before a free response answer autosaves.
-export const ANSWER_AUTOSAVE_DELAY_MS = 1000;
 
 export interface QuizAttemptDisplayProps {
   // Levelbuilders may leave displayName blank - falls back to this.
@@ -56,12 +51,16 @@ export interface QuizAttemptDisplayProps {
 
 export interface QuizAttemptLayoutProps
   extends QuizAttemptDisplayProps,
-    UseQuizAttemptState {
+    QuizResponseProps,
+    Pick<
+      UseQuizAttemptState,
+      'attempt' | 'isLoading' | 'error' | 'beginAttempt'
+    > {
+  onSubmit: () => Promise<void>;
   hasNextLevel: boolean;
   onNextLevel: () => void;
   // Not called when the attempt begins automatically.
   onAttemptBegun?: () => void;
-  onAttemptFinished?: () => void;
 }
 
 // The whole quiz as a student sees it, run against whatever attempt state
@@ -83,12 +82,16 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
   isLoading,
   error,
   beginAttempt,
-  finishAttempt,
-  submitQuestionResponse,
+  responsesByQuestionId,
+  onSelectChoice,
+  onToggleChoice,
+  onChangeAnswerText,
+  onBlurAnswerText,
+  onChangePairs,
+  onSubmit,
   hasNextLevel,
   onNextLevel,
   onAttemptBegun,
-  onAttemptFinished,
 }) => {
   const isViewingStudent = viewAsUserId !== undefined;
   // A teacher viewing a student, or a student whose teacher has released
@@ -112,10 +115,6 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
     };
   });
   const [currentPageNumber, setCurrentPageNumber] = useState(1);
-  // The student's answer to each question, as on screen.
-  const [responsesByQuestionId, setResponsesByQuestionId] = useState<
-    Record<number, QuizQuestionResponse>
-  >({});
   // Retake goes back through the intro screen rather than starting a new
   // attempt immediately.
   const [isRetakeIntroOpen, setIsRetakeIntroOpen] = useState(false);
@@ -124,22 +123,6 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   // State lags a render behind, so a fast second click checks this instead.
   const isSubmittingRef = useRef(false);
-  // One chained promise per question, so a rapid second pick waits for the
-  // first write to settle instead of racing it, and finishAttempt can wait
-  // for all of them before the server locks the attempt.
-  const pendingWritesByQuestionIdRef = useRef<Record<number, Promise<unknown>>>(
-    {}
-  );
-  const answerAutosaveTimersRef = useRef<
-    Record<number, ReturnType<typeof setTimeout>>
-  >({});
-  // Answer text not yet confirmed saved, kept apart from the timers so a
-  // failed save is retried on blur.
-  const unsavedAnswerTextsRef = useRef<Record<number, string>>({});
-  const cancelAnswerAutosaves = useCallback(() => {
-    Object.values(answerAutosaveTimersRef.current).forEach(clearTimeout);
-    answerAutosaveTimersRef.current = {};
-  }, []);
 
   const introScreenHeadingRef = useRef<HTMLHeadingElement>(null);
   // The first card on the current page: the quiz title card or a question.
@@ -147,19 +130,9 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const attemptBodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const responses: Record<number, QuizQuestionResponse> = {};
-    for (const result of attempt?.questionResultsInProgress ?? []) {
-      responses[result.quizQuestionId] = result;
-    }
-    setResponsesByQuestionId(responses);
     setCurrentPageNumber(1);
     setIsRetakeIntroOpen(false);
-    pendingWritesByQuestionIdRef.current = {};
-    unsavedAnswerTextsRef.current = {};
-    cancelAnswerAutosaves();
-  }, [attempt?.id, attempt?.questionResultsInProgress, cancelAnswerAutosaves]);
-
-  useEffect(() => cancelAnswerAutosaves, [cancelAnswerAutosaves]);
+  }, [attempt?.id, attempt?.questionResultsInProgress]);
 
   const isAttemptInProgress = !isLoading && !!attempt && !attempt.submittedAt;
   const isIntroOpen =
@@ -206,22 +179,6 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
     }
   };
 
-  const handleFinishAttempt = async () => {
-    // Send the student's current answers with submit, so grading is based
-    // on what they see on screen rather than whatever autosave last landed.
-    const responseDataByQuestionId: Record<number, QuizQuestionResponseData> =
-      {};
-    for (const [id, response] of Object.entries(responsesByQuestionId)) {
-      responseDataByQuestionId[Number(id)] = response.responseData;
-    }
-    try {
-      await finishAttempt(responseDataByQuestionId);
-      onAttemptFinished?.();
-    } catch {
-      // Already recorded as a user-facing error in useQuizAttempt.
-    }
-  };
-
   const handleRetake = () => {
     if (showIntroScreen) {
       setIsRetakeIntroOpen(true);
@@ -242,127 +199,6 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
     }
   }, [isLoading, isReadOnly, hasNoAttemptYet, showIntroScreen, beginAttempt]);
 
-  // Chains onto this question's own pending write, if any, so writes for
-  // the same question reach the server in the order they were made.
-  const queueResponseWrite = (
-    questionId: number,
-    responseData: QuizQuestionResponseData
-  ) => {
-    const previousWrite =
-      pendingWritesByQuestionIdRef.current[questionId] ?? Promise.resolve();
-    const thisWrite = previousWrite
-      .catch(() => {
-        // An earlier write's failure shouldn't stop this one from sending.
-      })
-      .then(() => submitQuestionResponse(questionId, responseData));
-    pendingWritesByQuestionIdRef.current[questionId] = thisWrite;
-    return thisWrite;
-  };
-
-  // Shows a choice-based answer at once and saves it; a failed save rolls
-  // back to the previous answer.
-  const saveChoiceResponse = (
-    questionId: number,
-    response: QuizQuestionResponse
-  ) => {
-    const previousResponse = responsesByQuestionId[questionId];
-    setResponsesByQuestionId(prev => ({...prev, [questionId]: response}));
-
-    queueResponseWrite(questionId, response.responseData).catch(() => {
-      // Already recorded as a user-facing error in useQuizAttempt. Only
-      // roll back if nothing newer has been picked since this write
-      // started - a later choice landing after this failure must stand.
-      setResponsesByQuestionId(prev => {
-        if (prev[questionId] !== response) {
-          return prev;
-        }
-        const next = {...prev};
-        if (previousResponse === undefined) {
-          delete next[questionId];
-        } else {
-          next[questionId] = previousResponse;
-        }
-        return next;
-      });
-    });
-  };
-
-  const handleSelectChoice = (questionId: number, choiceId: string) =>
-    saveChoiceResponse(questionId, {
-      questionType: 'MultipleChoiceQuestion',
-      responseData: {selectedChoiceId: choiceId},
-    });
-
-  const handleToggleChoice = (questionId: number, choiceId: string) => {
-    const previous = responsesByQuestionId[questionId];
-    const selectedChoiceIds =
-      (previous &&
-        isMultipleSelectResponse(previous) &&
-        previous.responseData.selectedChoiceIds) ||
-      [];
-    saveChoiceResponse(questionId, {
-      questionType: 'MultipleSelectQuestion',
-      responseData: {
-        selectedChoiceIds: selectedChoiceIds.includes(choiceId)
-          ? selectedChoiceIds.filter(id => id !== choiceId)
-          : [...selectedChoiceIds, choiceId],
-      },
-    });
-  };
-
-  // Unlike a choice, a failed save keeps the text: rolling back would
-  // erase what the student typed.
-  const saveAnswerText = (questionId: number, answerText: string) => {
-    clearTimeout(answerAutosaveTimersRef.current[questionId]);
-    delete answerAutosaveTimersRef.current[questionId];
-    queueResponseWrite(questionId, {answerText})
-      .then(() => {
-        // A newer edit made while this was in flight is still unsaved.
-        if (unsavedAnswerTextsRef.current[questionId] === answerText) {
-          delete unsavedAnswerTextsRef.current[questionId];
-        }
-      })
-      .catch(() => {
-        // Already recorded as a user-facing error in useQuizAttempt.
-      });
-  };
-
-  // Debounced - saves after typing pauses, not every keystroke.
-  const handleChangeAnswerText = (questionId: number, answerText: string) => {
-    setResponsesByQuestionId(prev => ({
-      ...prev,
-      [questionId]: {
-        questionType: 'FreeResponseQuestion',
-        responseData: {answerText},
-      },
-    }));
-    unsavedAnswerTextsRef.current[questionId] = answerText;
-    clearTimeout(answerAutosaveTimersRef.current[questionId]);
-    answerAutosaveTimersRef.current[questionId] = setTimeout(
-      () => saveAnswerText(questionId, answerText),
-      ANSWER_AUTOSAVE_DELAY_MS
-    );
-  };
-
-  // Do not rollback state update on failed save -- submit resends pairs.
-  const handleChangePairs = (questionId: number, pairs: MatchPairs) => {
-    const responseData = {pairs};
-    setResponsesByQuestionId(prev => ({
-      ...prev,
-      [questionId]: {questionType: 'MatchQuestion', responseData},
-    }));
-    queueResponseWrite(questionId, responseData).catch(() => {
-      // Already recorded as a user-facing error in useQuizAttempt.
-    });
-  };
-
-  const handleBlurAnswerText = (questionId: number) => {
-    const unsavedText = unsavedAnswerTextsRef.current[questionId];
-    if (unsavedText !== undefined) {
-      saveAnswerText(questionId, unsavedText);
-    }
-  };
-
   const handleNext = async () => {
     if (currentPageNumber >= totalPages) {
       if (isSubmittingRef.current) {
@@ -371,15 +207,7 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
       isSubmittingRef.current = true;
       setIsSubmitting(true);
       try {
-        // Submit sends every answer itself, so unsent autosaves are dropped.
-        cancelAnswerAutosaves();
-        // Every answer must reach the server before it locks the attempt -
-        // otherwise a still-in-flight write loses the race and is recorded
-        // as skipped.
-        await Promise.allSettled(
-          Object.values(pendingWritesByQuestionIdRef.current)
-        );
-        await handleFinishAttempt();
+        await onSubmit();
       } finally {
         isSubmittingRef.current = false;
         setIsSubmitting(false);
@@ -417,9 +245,7 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
                 response.responseData.selectedChoiceId) ||
               null
             }
-            onSelectChoice={choiceId =>
-              handleSelectChoice(question.id, choiceId)
-            }
+            onSelectChoice={choiceId => onSelectChoice(question.id, choiceId)}
             disabled={isSubmitting}
           />
         );
@@ -437,9 +263,9 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
               ''
             }
             onChangeAnswerText={answerText =>
-              handleChangeAnswerText(question.id, answerText)
+              onChangeAnswerText(question.id, answerText)
             }
-            onBlur={() => handleBlurAnswerText(question.id)}
+            onBlur={() => onBlurAnswerText(question.id)}
             disabled={isSubmitting}
           />
         );
@@ -456,9 +282,7 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
                 response.responseData.selectedChoiceIds) ||
               []
             }
-            onToggleChoice={choiceId =>
-              handleToggleChoice(question.id, choiceId)
-            }
+            onToggleChoice={choiceId => onToggleChoice(question.id, choiceId)}
             disabled={isSubmitting}
           />
         );
@@ -475,7 +299,7 @@ const QuizAttemptLayout: React.FunctionComponent<QuizAttemptLayoutProps> = ({
                 response.responseData.pairs) ||
               []
             }
-            onChangePairs={pairs => handleChangePairs(question.id, pairs)}
+            onChangePairs={pairs => onChangePairs(question.id, pairs)}
             disabled={isSubmitting}
           />
         );
