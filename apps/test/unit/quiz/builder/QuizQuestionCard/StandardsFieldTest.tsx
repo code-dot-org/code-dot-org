@@ -34,6 +34,35 @@ function mockSearch(body: StandardSummary[]) {
     .mockResolvedValue({json: async () => body} as Response);
 }
 
+const FRAMEWORKS = [
+  {name: 'CSA Conceptual Framework', shortcode: 'csa'},
+  {name: 'CSTA K-12 Computer Science Standards (2017)', shortcode: 'csta'},
+];
+
+function mockFrameworksAndSearch(body: StandardSummary[]) {
+  return jest.spyOn(HttpClient, 'get').mockImplementation(
+    async url =>
+      ({
+        json: async () => (url === '/standards/frameworks' ? FRAMEWORKS : body),
+      } as Response)
+  );
+}
+
+async function openMenu() {
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', {name: /^Standards:/}));
+  });
+}
+
+async function chooseFramework(shortcode: string) {
+  fireEvent.change(screen.getByRole('combobox', {name: 'Framework'}), {
+    target: {value: shortcode},
+  });
+  await act(async () => {
+    jest.advanceTimersByTime(SEARCH_DELAY_MS);
+  });
+}
+
 function renderField(standards: StandardSummary[] = []) {
   const onChange = jest.fn();
   render(<StandardsField standards={standards} onChange={onChange} />);
@@ -142,6 +171,46 @@ describe('StandardsField', () => {
     expect(
       screen.getByRole('button', {name: 'Standards: none selected'})
     ).toHaveFocus();
+  });
+
+  it('lists the frameworks once the menu opens', async () => {
+    const getSpy = mockFrameworksAndSearch([]);
+    renderField();
+
+    await openMenu();
+
+    expect(getSpy).toHaveBeenCalledWith('/standards/frameworks');
+    expect(
+      screen.getByRole('option', {name: 'CSA Conceptual Framework'})
+    ).toBeInTheDocument();
+  });
+
+  it("lists a chosen framework's standards before any search", async () => {
+    const getSpy = mockFrameworksAndSearch([CS_01, CS_02]);
+    renderField();
+    await openMenu();
+
+    await chooseFramework('csta');
+
+    expect(getSpy).toHaveBeenCalledWith(
+      `/standards/search?query=&limit=${AutocompleteMaxLimit}&framework=csta`
+    );
+    expect(
+      screen.getByRole('checkbox', {name: /3A-CS-02/})
+    ).toBeInTheDocument();
+  });
+
+  it('narrows a search to the chosen framework', async () => {
+    const getSpy = mockFrameworksAndSearch([CS_01]);
+    renderField();
+    await openMenu();
+    await chooseFramework('csta');
+
+    await search('3A');
+
+    expect(getSpy).toHaveBeenLastCalledWith(
+      `/standards/search?query=3A&limit=${AutocompleteMaxLimit}&framework=csta`
+    );
   });
 
   it('clears every selected standard', () => {

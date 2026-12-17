@@ -18,10 +18,21 @@
 }
 
 .searchRow {
+  display: flex;
+  flex-direction: column;
   flex-shrink: 0;
+  gap: 4px;
   padding: 6px;
   background: var(--background-neutral-secondary);
   border-bottom: 1px solid var(--border-neutral-primary);
+}
+
+.searchRow .frameworkSelect {
+  width: 100%;
+
+  select {
+    width: 100%;
+  }
 }
 
 // Shrinks the library's smallest field (taller, 300px minimum width) to fit the menu.
@@ -52,14 +63,27 @@
   flex: 1 1 auto;
   min-height: 0;
   padding: 4px 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 
   li label {
     min-width: 0;
-    height: 24px;
-    padding: 2px 10px 2px 8px;
+    height: auto;
+    min-height: 24px;
+    padding: 3px 10px 3px 8px;
+    align-items: flex-start;
     gap: 4px;
+
+    // Centers the 16px box on the first 18px line of text.
+    > i {
+      margin-top: 1px;
+    }
+
+    // The checkbox's text wrapper, which won't shrink below its text otherwise.
+    > span {
+      min-width: 0;
+    }
   }
 
   li.groupLabel {
@@ -82,12 +106,10 @@
 
 .standardLabel {
   display: block;
-  min-width: 0;
-  overflow: hidden;
   font-size: var(--font-size-body-xs, 12px);
   line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .shortcode {
