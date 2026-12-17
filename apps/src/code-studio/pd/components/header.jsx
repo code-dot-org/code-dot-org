@@ -2,9 +2,12 @@
  * Header present throughout the workshop dashboard UI.
  * Displays navigation breadcrumbs.
  */
+import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import {Breadcrumb} from 'react-bootstrap'; // eslint-disable-line no-restricted-imports
+
+import styles from './header.module.scss';
 
 const routerPropType = PropTypes.shape({push: PropTypes.func.isRequired});
 
@@ -92,7 +95,7 @@ export default class Header extends React.Component {
 
   render() {
     return (
-      <div className={'breadcrumb-header'}>
+      <div className={classNames('breadcrumb-header', styles.breadcrumbHeader)}>
         <Breadcrumb>{this.renderBreadcrumbItems()}</Breadcrumb>
         {this.props.children}
       </div>

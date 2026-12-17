@@ -1,0 +1,22 @@
+// pd.scss styles links and Bootstrap breadcrumbs from
+// #workshop-container .legacy-bs, so these selectors start there to outrank it.
+:global(#workshop-container .legacy-bs) .breadcrumbHeader :global(.breadcrumb) {
+  background-color: var(--background-neutral-secondary);
+
+  a {
+    color: var(--text-neutral-primary);
+
+    &:hover,
+    &:focus {
+      color: var(--text-neutral-secondary);
+    }
+  }
+
+  > li + li::before {
+    color: var(--text-neutral-tertiary);
+  }
+
+  > :global(.active) {
+    color: var(--text-brand-primary);
+  }
+}
