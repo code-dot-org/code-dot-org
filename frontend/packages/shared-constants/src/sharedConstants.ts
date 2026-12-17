@@ -342,7 +342,8 @@ export const AiChatClientTypes = {
 } as const;
 
 export const AdaptivePromptKeys = {
-  "STEP_INSTRUCTIONS": "step-instructions"
+  "STEP_INSTRUCTIONS": "step-instructions",
+  "PROJECT_GENERATION": "project-generation"
 } as const;
 
 export const AiChatReadTimeouts = {
