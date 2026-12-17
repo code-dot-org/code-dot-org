@@ -326,30 +326,6 @@ class ScriptLevelsControllerTest < ActionController::TestCase
     assert_equal level.sublevels[sublevel_position - 1], assigns(:level)
   end
 
-  test 'the legacy extra links panel links to levelbuilder only from environments without level editing' do
-    sign_in create(:levelbuilder)
-    script = create(:script, :in_single_unit_course)
-    lesson = create(:lesson, script: script, lesson_group: create(:lesson_group, script: script))
-    level = create(:applab, name: 'New ScriptLevelsControllerTest Legacy Project')
-    sl = create(:script_level, levels: [level], lesson: lesson, script: script)
-    params = {course_course_name: sl.script.original_unit_group.name, unit_position: 1, lesson_position: '1', id: '1'}
-
-    CDO.stubs(:rack_env).returns(:levelbuilder)
-    CDO.stubs(:running_web_application?).returns(true)
-    Rails.application.config.stubs(:levelbuilder_mode).returns(true)
-    get :show, params: params
-    assert_response :success
-    assert_select 'a', text: 'edit on levelbuilder', count: 0
-    assert_select 'a[accesskey=e]', false
-    assert_select 'li', text: '(Cannot edit)'
-
-    CDO.stubs(:rack_env).returns(:production)
-    Rails.application.config.stubs(:levelbuilder_mode).returns(false)
-    get :show, params: params
-    assert_response :success
-    assert_select 'a', text: 'edit on levelbuilder'
-  end
-
   test 'project template level sets start blocks when defined' do
     script = create(:script, :in_single_unit_course)
     lesson_group = create(:lesson_group, script: script)

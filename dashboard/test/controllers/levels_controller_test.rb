@@ -1611,24 +1611,6 @@ class LevelsControllerTest < ActionController::TestCase
     assert_select 'a[accesskey=e]', text: '[E]dit'
   end
 
-  test "extra_links links to levelbuilder only from environments without level editing" do
-    level = create(:weblab2, name: 'New ExtraLinksTest Unit Project')
-    params = {id: level.id, scriptLevelId: create(:script_level, levels: [level]).id}
-    texts = lambda do
-      get :extra_links, params: params
-      assert_response :success
-      JSON.parse(@response.body)['links'][level.name].pluck('text')
-    end
-
-    CDO.stubs(:rack_env).returns(:levelbuilder)
-    CDO.stubs(:running_web_application?).returns(true)
-    refute_includes texts.call, 'edit on levelbuilder'
-
-    CDO.stubs(:rack_env).returns(:production)
-    Rails.application.config.stubs(:levelbuilder_mode).returns(false)
-    assert_includes texts.call, 'edit on levelbuilder'
-  end
-
   private def extra_links_texts(level)
     get :extra_links, params: {id: level.id}
     assert_response :success

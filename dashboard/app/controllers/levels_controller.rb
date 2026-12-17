@@ -598,11 +598,11 @@ class LevelsController < ApplicationController
       script_level = ScriptLevel.find_by(id: params[:scriptLevelId].to_i)
     end
 
-    edits_allowed = !@level.immutable_on_levelbuilder?
+    is_level_editable = !@level.immutable_on_levelbuilder?
 
     # We allow editing from the test environment to enable UI testing of the edit page.
     if Rails.application.config.levelbuilder_mode || rack_env?(:test)
-      can_edit_level = can?(:edit, @level) && edits_allowed
+      can_edit_level = can?(:edit, @level) && is_level_editable
 
       if can_edit_level
         links[@level.name] << {text: '[E]dit', url: edit_level_path(@level), access_key: 'e'}
@@ -676,7 +676,7 @@ class LevelsController < ApplicationController
     render json: {
       links: links,
       can_clone: can?(:clone, @level),
-      can_delete: can?(:delete, @level) && edits_allowed,
+      can_delete: can?(:delete, @level) && is_level_editable,
       level_name: @level.name,
       script_level_path_links: script_level_path_links,
       parent_level_path_links: parent_level_path_links

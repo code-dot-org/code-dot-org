@@ -9,8 +9,8 @@
       - if @level.is_a? Gamelab
         %li= link_to 'view animation JSON', '', onclick: 'window.viewExportableAnimationList(); return false'
       - if Rails.application.config.levelbuilder_mode
-        - edits_allowed = !@level.immutable_on_levelbuilder?
-        - if can?(:edit, @level) && edits_allowed
+        - is_level_editable = !@level.immutable_on_levelbuilder?
+        - if can?(:edit, @level) && is_level_editable
           %li
             = link_to '[E]dit', edit_level_path(@level), { accesskey: 'e', title: "Edit this level. Can use the browser-dependent accesskey shortcut for quick access." }
             - if @level.is_a? Blockly
@@ -31,7 +31,7 @@
                   %li= link_to "e[x]emplar", edit_exemplar_level_path(@level), { accesskey: 'x'}
         - else
           %li (Cannot edit)
-        - if can?(:delete, @level) && edits_allowed
+        - if can?(:delete, @level) && is_level_editable
           %li= link_to 'delete', level_path(@level), method: :delete, data: { confirm: t('crud.confirm') }, style: 'color: red'
         - if can? :clone, @level
           %li
