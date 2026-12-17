@@ -109,44 +109,55 @@ export const StepPageView = ({
         >
           Step: {name}
         </Typography>
-        <TextField
-          name={`${id}-name`}
-          label="Name"
-          size="s"
-          readOnly={isReadOnly}
-          value={draft}
-          errorMessage={problem}
-          onChange={(event: ChangeEvent<HTMLInputElement>) =>
-            setDraft(event.target.value)
-          }
-          onBlur={commit}
-          onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-            if (event.key === 'Enter') {
-              commit();
-            } else if (event.key === 'Escape') {
-              setDraft(name);
-            }
-          }}
-        />
-        <SimpleDropdown
-          name={`${id}-phase`}
-          labelText="Runs"
-          size="s"
-          disabled={isReadOnly}
-          selectedValue={phase ?? EVERY_TICK}
-          items={[
-            ...phases.map(one => ({
-              value: one.id,
-              text: `during ${one.name}`,
-            })),
-            ...(everyTick
-              ? [{value: EVERY_TICK, text: 'every tick, in no set order'}]
-              : []),
-          ]}
-          onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-            onPhase(event.target.value || undefined)
-          }
-        />
+        {isReadOnly ? (
+          // The heading names it; when it runs is a sentence, not a field.
+          <Typography variant="body2" component="p">
+            {phase
+              ? `Runs each frame, during ${phases.find(one => one.id === phase)?.name ?? phase}.`
+              : 'Runs every tick, in no set order.'}
+          </Typography>
+        ) : (
+          <>
+            <TextField
+              name={`${id}-name`}
+              label="Name"
+              size="s"
+              readOnly={isReadOnly}
+              value={draft}
+              errorMessage={problem}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                setDraft(event.target.value)
+              }
+              onBlur={commit}
+              onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+                if (event.key === 'Enter') {
+                  commit();
+                } else if (event.key === 'Escape') {
+                  setDraft(name);
+                }
+              }}
+            />
+            <SimpleDropdown
+              name={`${id}-phase`}
+              labelText="Runs"
+              size="s"
+              disabled={isReadOnly}
+              selectedValue={phase ?? EVERY_TICK}
+              items={[
+                ...phases.map(one => ({
+                  value: one.id,
+                  text: `during ${one.name}`,
+                })),
+                ...(everyTick
+                  ? [{value: EVERY_TICK, text: 'every tick, in no set order'}]
+                  : []),
+              ]}
+              onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                onPhase(event.target.value || undefined)
+              }
+            />
+          </>
+        )}
         <Typography variant="body3" component="p" className={styles.note}>
           {phases.find(one => one.id === phase)?.summary ??
             'Runs once a frame, before or after the other steps.'}

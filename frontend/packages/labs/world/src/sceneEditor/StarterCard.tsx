@@ -329,41 +329,43 @@ export const StarterCard = ({
                       {verb.sentence}
                     </Typography>
                   )}
-                  {onExplain && explains?.(verb.id) && (
-                    <Tooltip title="How does it work?">
-                      <IconButton
-                        size="small"
-                        aria-label={`How does ${verb.sentence} work?`}
-                        aria-haspopup="dialog"
-                        onClick={() => onExplain(verb.id)}
-                      >
-                        <FontAwesomeV6Icon
-                          iconName="book-open"
-                          iconStyle="solid"
-                        />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {!isReadOnly && (
-                    // Kept, and why, while something needs it. The span lets
-                    // a disabled button still show its tooltip.
-                    <Tooltip title={verb.required ?? 'Take away'}>
-                      <span>
+                  <span className={styles.starterVerbActions}>
+                    {onExplain && explains?.(verb.id) && (
+                      <Tooltip title="How does it work?">
                         <IconButton
                           size="small"
-                          aria-label={`Take away ${verb.sentence}`}
-                          aria-description={verb.required}
-                          disabled={!!verb.required}
-                          onClick={() => onTake(verb.id)}
+                          aria-label={`How does ${verb.sentence} work?`}
+                          aria-haspopup="dialog"
+                          onClick={() => onExplain(verb.id)}
                         >
                           <FontAwesomeV6Icon
-                            iconName="xmark"
+                            iconName="book-open"
                             iconStyle="solid"
                           />
                         </IconButton>
-                      </span>
-                    </Tooltip>
-                  )}
+                      </Tooltip>
+                    )}
+                    {!isReadOnly && (
+                      // Kept, and why, while something needs it. The span lets
+                      // a disabled button still show its tooltip.
+                      <Tooltip title={verb.required ?? 'Take away'}>
+                        <span>
+                          <IconButton
+                            size="small"
+                            aria-label={`Take away ${verb.sentence}`}
+                            aria-description={verb.required}
+                            disabled={!!verb.required}
+                            onClick={() => onTake(verb.id)}
+                          >
+                            <FontAwesomeV6Icon
+                              iconName="xmark"
+                              iconStyle="solid"
+                            />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>

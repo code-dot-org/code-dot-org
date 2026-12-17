@@ -1,6 +1,6 @@
 // The Blocks tab (specs/ACTOR_BLOCKS_PLAN.md, step 2).
 
-import {render, screen, within} from '@testing-library/react';
+import {fireEvent, render, screen, within} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
 import type {ActorData} from '../../actorData';
@@ -103,15 +103,23 @@ describe('the Blocks tab', () => {
     expect(screen.getByRole('button', {name: 'New block'})).toBeInTheDocument();
   });
 
-  it('offers no changes when read-only', () => {
+  it('offers no changes when read-only, only a way to open a block', () => {
+    const onEdit = vi.fn();
     show(stock('list'), {
       isReadOnly: true,
-      onEdit: vi.fn(),
+      onEdit,
       onDelete: vi.fn(),
       onNew: vi.fn(),
     });
 
-    expect(screen.queryByRole('button')).toBeNull();
+    const events = screen.getByRole('region', {name: 'Events'});
+    expect(within(events).queryByRole('button')).toBeNull();
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map(button => button.textContent)).toEqual(
+      buttons.map(() => 'Open'),
+    );
+    fireEvent.click(buttons[0]);
+    expect(onEdit).toHaveBeenCalled();
   });
 });
 

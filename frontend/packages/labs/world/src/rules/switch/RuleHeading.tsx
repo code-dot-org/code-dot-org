@@ -22,6 +22,14 @@ export interface RuleHeadingProps {
  */
 export const RuleHeadingShown = createContext(true);
 
+/**
+ * Open another rule, or a trait of it, by the rule's module path. Absent, the
+ * editor opens that rule's file; "How does it work?" shows it in place.
+ */
+export const RuleTraitOpener = createContext<
+  ((rulePath: string, trait?: string) => void) | null
+>(null);
+
 export const RuleHeading = ({fileId, name, isReadOnly}: RuleHeadingProps) =>
   useContext(RuleHeadingShown) && (
     <PageHeading

@@ -10,6 +10,7 @@
 
 import {Button, Typography} from '@mui/material';
 import {
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -46,11 +47,12 @@ import {projectRuleMetas} from '../../blockly/projectModules';
 import {parseRuleMeta, type RuleMeta} from '../../blockly/ruleMeta';
 import {JavaScriptButton} from '../../debug/JavaScriptButton';
 import {PHASES} from '../../engine/core/phases';
+import {requestFileAct} from '../../files/fileActs';
 import {fileLabel} from '../../files/fileLabel';
 import {useWorldSources} from '../../files/useWorldSources';
 import {useScriptStep} from '../../layout/TrailContext';
 import {isPicture} from '../../pictures/pictureFiles';
-import {filePath, projectFiles} from '../../runtime/projectFiles';
+import {fileIdAt, filePath, projectFiles} from '../../runtime/projectFiles';
 import sceneStyles from '../../sceneEditor/sceneEditor.module.css';
 import {type RuleData, type RuleStep, type RuleTrait} from '../ruleData';
 import {
@@ -100,7 +102,11 @@ import {
   stepsOf,
   type StepAt,
 } from '../ruleSteps';
-import {RuleHeading} from '../switch/RuleHeading';
+import {
+  RuleHeading,
+  RuleHeadingShown,
+  RuleTraitOpener,
+} from '../switch/RuleHeading';
 
 import {ReactionPage, reactionLabel} from './ReactionPage';
 import styles from './ruleEditor.module.css';
@@ -304,6 +310,7 @@ const Uses = ({
   isReadOnly,
   onAdd,
   onRemove,
+  onOpen,
 }: {
   title: string;
   uses: readonly string[];
@@ -312,6 +319,8 @@ const Uses = ({
   isReadOnly: boolean;
   onAdd: (used: string) => void;
   onRemove: (used: string) => void;
+  /** Open what is used, where it can be. */
+  onOpen?: (used: string) => void;
 }) => {
   const offered = options.filter(option => !uses.includes(option.value));
   const [chosen, setChosen] = useState('');
@@ -327,9 +336,20 @@ const Uses = ({
         <ul className={styles.list}>
           {uses.map(used => (
             <li key={used} className={styles.item}>
-              <Typography variant="body3" component="span">
-                {nameOf(used)}
-              </Typography>
+              {onOpen ? (
+                <Button
+                  variant="text"
+                  size="small"
+                  className={styles.useLink}
+                  onClick={() => onOpen(used)}
+                >
+                  {nameOf(used)}
+                </Button>
+              ) : (
+                <Typography variant="body3" component="span">
+                  {nameOf(used)}
+                </Typography>
+              )}
               {!isReadOnly && (
                 <Button
                   variant="text"
@@ -772,6 +792,18 @@ export const RuleEditor = (props: CustomEditorProps) => {
     () => projectRules(currentSources.source),
     [currentSources],
   );
+  const headingShown = useContext(RuleHeadingShown);
+  const opener = useContext(RuleTraitOpener);
+  const openElsewhere = (rulePath: string, trait?: string) => {
+    if (opener) {
+      opener(rulePath, trait);
+      return;
+    }
+    const other = fileIdAt(currentSources.source, `${rulePath}.rule`);
+    if (other) {
+      void requestFileAct({act: 'open', fileId: other});
+    }
+  };
 
   // Focus follows the trait: its view's heading on opening, and its name in
   // the panel on the way back.
@@ -1153,6 +1185,21 @@ export const RuleEditor = (props: CustomEditorProps) => {
     .filter(file => file.url && !isPicture(file))
     .map(file => file.name);
 
+  // A trait it needs, by `<Rule>#<Export>`: this rule's opens here; another
+  // rule's opens in that rule (`RuleTraitOpener`).
+  const openUsedTrait = (used: string) => {
+    const [ruleName, exportName] = used.split('#');
+    const owner = rules.find(rule => rule.name === ruleName);
+    const named = owner?.traits.find(one => one.ref.exportName === exportName);
+    if (!owner || !named) {
+      return;
+    }
+    if (owner.name === data.name) {
+      setScript({kind: 'trait', id: named.name});
+    } else if (owner.modulePath) {
+      openElsewhere(owner.modulePath, named.name);
+    }
+  };
   const ruleOptions = rules
     .filter(rule => rule.name !== data.name)
     .map(rule => ({value: rule.name, text: rule.name}));
@@ -1239,12 +1286,18 @@ export const RuleEditor = (props: CustomEditorProps) => {
 
   return (
     <div className={styles.editor} data-testid="rule-editor">
-      <div className={styles.head}>
-        <RuleHeading fileId={fileId} name={data.name} isReadOnly={isReadOnly} />
-        <div className={styles.headEnd}>
-          <JavaScriptButton />
+      {headingShown && (
+        <div className={styles.head}>
+          <RuleHeading
+            fileId={fileId}
+            name={data.name}
+            isReadOnly={isReadOnly}
+          />
+          <div className={styles.headEnd}>
+            <JavaScriptButton />
+          </div>
         </div>
-      </div>
+      )}
       <div className={styles.body}>
         <div
           ref={panel}
@@ -1325,38 +1378,37 @@ export const RuleEditor = (props: CustomEditorProps) => {
                   onDelete={() => void deleteTraitHere(trait.name)}
                 />
               )}
-              <TextField
-                name={`${fileId}-trait-description`}
+              <Prose
+                id={`${fileId}-trait-description`}
                 label="What it is for"
-                size="s"
-                readOnly={isReadOnly}
                 value={trait.description ?? ''}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  edit(
-                    setTraitDescription(data, trait.name, event.target.value),
-                  )
+                isReadOnly={isReadOnly}
+                onValue={text =>
+                  edit(setTraitDescription(data, trait.name, text))
                 }
               />
-              <SimpleDropdown
-                name={`${fileId}-trait-subject`}
-                labelText="Taken by"
-                size="s"
-                disabled={isReadOnly}
-                selectedValue={trait.subject ?? 'actor'}
-                items={[
-                  {value: 'actor', text: 'an actor'},
-                  {value: 'camera', text: 'a camera'},
-                ]}
-                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                  edit(
-                    setTraitSubject(
-                      data,
-                      trait.name,
-                      event.target.value as 'actor' | 'camera',
-                    ),
-                  )
-                }
-              />
+              {!isReadOnly && (
+                <SimpleDropdown
+                  name={`${fileId}-trait-subject`}
+                  labelText="Taken by"
+                  size="s"
+                  disabled={isReadOnly}
+                  selectedValue={trait.subject ?? 'actor'}
+                  items={[
+                    {value: 'actor', text: 'an actor'},
+                    {value: 'camera', text: 'a camera'},
+                  ]}
+                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                    edit(
+                      setTraitSubject(
+                        data,
+                        trait.name,
+                        event.target.value as 'actor' | 'camera',
+                      ),
+                    )
+                  }
+                />
+              )}
               <Uses
                 title="Traits it needs"
                 uses={trait.uses ?? []}
@@ -1365,6 +1417,7 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 isReadOnly={isReadOnly}
                 onAdd={used => edit(addUse(data, trait.name, used))}
                 onRemove={used => edit(removeUse(data, trait.name, used))}
+                onOpen={openUsedTrait}
               />
               <MemberList
                 modulePath={modulePath}
@@ -1452,6 +1505,12 @@ export const RuleEditor = (props: CustomEditorProps) => {
                 isReadOnly={isReadOnly}
                 onAdd={used => edit(addUse(data, null, used))}
                 onRemove={used => edit(removeUse(data, null, used))}
+                onOpen={used => {
+                  const other = rules.find(rule => rule.name === used);
+                  if (other?.modulePath) {
+                    openElsewhere(other.modulePath);
+                  }
+                }}
               />
               <MemberList
                 modulePath={modulePath}

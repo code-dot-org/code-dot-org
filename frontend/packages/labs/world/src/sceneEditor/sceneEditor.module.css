@@ -1338,3 +1338,11 @@
   border-radius: 4px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
+
+/* An ability's book and its ×, side by side at the row's end. */
+.starterVerbActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}

@@ -19,7 +19,7 @@ import styles from './howItWorks.module.css';
 import {ruleDataOf} from './ruleEdits';
 import {stockReferencedIn} from './ruleReference';
 import {useStock} from './stock/useStock';
-import {RuleHeadingShown} from './switch/RuleHeading';
+import {RuleHeadingShown, RuleTraitOpener} from './switch/RuleHeading';
 
 /** One step out: a member to its trait, a trait to the rule. */
 const outOf = (script: ScriptStep): ScriptStep | null =>
@@ -34,10 +34,12 @@ export const HowItWorksDialog = ({
 }) => {
   const {currentSources} = useWorldSources();
   const source = currentSources.source;
-  const fileId = fileIdAt(source, `${explained.rulePath}.rule`);
+  // Where it is: a link to another rule moves it there.
+  const [at, setAt] = useState(explained);
+  const fileId = fileIdAt(source, `${at.rulePath}.rule`);
   const contents = fileId ? (source.files[fileId]?.contents ?? '') : '';
   const loaded = useStock(stockReferencedIn([{contents}]));
-  const [script, setScript] = useState<ScriptStep | null>(explained.script);
+  const [script, setScript] = useState<ScriptStep | null>(at.script);
   const trail = useMemo<TrailContextValue | null>(
     () =>
       fileId
@@ -87,13 +89,24 @@ export const HowItWorksDialog = ({
           {fileId && trail && loaded ? (
             <TrailContext.Provider value={trail}>
               <RuleHeadingShown.Provider value={false}>
-                <RuleEditor
-                  fileId={fileId}
-                  initialContents={contents}
-                  language="rule"
-                  isReadOnly
-                  onChange={() => {}}
-                />
+                <RuleTraitOpener.Provider
+                  value={(rulePath, trait) => {
+                    const page: ScriptStep | null = trait
+                      ? {kind: 'trait', id: trait}
+                      : null;
+                    setAt({rulePath, script: page});
+                    setScript(page);
+                  }}
+                >
+                  <RuleEditor
+                    key={fileId}
+                    fileId={fileId}
+                    initialContents={contents}
+                    language="rule"
+                    isReadOnly
+                    onChange={() => {}}
+                  />
+                </RuleTraitOpener.Provider>
               </RuleHeadingShown.Provider>
             </TrailContext.Provider>
           ) : (

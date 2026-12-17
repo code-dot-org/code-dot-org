@@ -242,20 +242,23 @@ const MemberRow = ({
           {member.description}
         </Typography>
       )}
-      {!isReadOnly && (onEdit || onDelete) && (
+      {((onEdit && (!isReadOnly || member.kind === 'block')) ||
+        (onDelete && !isReadOnly)) && (
         <div className={styles.memberActions}>
-          {onEdit && (
+          {onEdit && (!isReadOnly || member.kind === 'block') && (
+            // Read-only, a block opens for reading; an event's picture says
+            // all there is.
             <Button
               ref={editRef}
               variant="text"
               size="small"
-              aria-label={`Edit ${reading}`}
+              aria-label={`${isReadOnly ? 'Open' : 'Edit'} ${reading}`}
               onClick={() => onEdit(member)}
             >
-              Edit
+              {isReadOnly ? 'Open' : 'Edit'}
             </Button>
           )}
-          {onDelete && (
+          {onDelete && !isReadOnly && (
             <Button
               variant="text"
               size="small"
@@ -317,7 +320,7 @@ export const NamedList = ({
             <Typography variant="body3" component="p" className={styles.note}>
               {row.detail}
             </Typography>
-            {!isReadOnly && (row.edit || row.remove) && (
+            {(row.edit || (row.remove && !isReadOnly)) && (
               <div className={styles.memberActions}>
                 {row.edit && (
                   <Button
@@ -330,13 +333,13 @@ export const NamedList = ({
                     }}
                     variant="text"
                     size="small"
-                    aria-label={`Edit ${row.name}`}
+                    aria-label={`${isReadOnly ? 'Open' : 'Edit'} ${row.name}`}
                     onClick={row.edit}
                   >
-                    Edit
+                    {isReadOnly ? 'Open' : 'Edit'}
                   </Button>
                 )}
-                {row.remove && (
+                {row.remove && !isReadOnly && (
                   <Button
                     variant="text"
                     size="small"

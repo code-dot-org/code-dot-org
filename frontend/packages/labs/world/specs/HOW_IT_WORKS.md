@@ -26,9 +26,16 @@ a stock rule held by reference stays a reference.
 The Rule Editor (`rules/editor/RuleEditor`), read-only, in a dialog
 (`rules/HowItWorksDialog`) that keeps its own trail. Back steps out: a member
 to its trait, a trait to the rule. The rule's heading, which switches mode or
-rule, is not drawn (`RuleHeadingShown`). A section with nothing in it is
-left out, and an event's page shows its picture and how it is raised, without
-the designer.
+rule, is not drawn, nor its code button (`RuleHeadingShown`). A section with
+nothing in it is left out. A trait's purpose is prose, as the rule's is, and
+what takes it is not said. The traits it needs and the rules a rule uses are
+links: one of this rule opens here, another rule's in that rule
+(`RuleTraitOpener`); the editor, without the dialog, opens that rule's file.
+Each block and step has Open, where the editor has Edit; an event's picture
+says all there is. Its page, from a block in the code, shows how it is raised,
+without the designer; a block's
+has no Edit design; a step's says when it runs in a sentence, under the
+heading that names it.
 
 ## Open
 

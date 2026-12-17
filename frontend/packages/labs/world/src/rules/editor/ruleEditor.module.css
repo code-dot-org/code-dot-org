@@ -253,3 +253,11 @@
   font-size: 0.75rem;
   color: var(--text-neutral-secondary, var(--text-neutral-primary));
 }
+
+/* A trait it needs, which opens it. */
+.useLink {
+  justify-content: flex-start;
+  padding: 0;
+  text-decoration: underline;
+  text-transform: none;
+}
