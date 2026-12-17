@@ -889,8 +889,13 @@
 
 /* A starter level's card for the actor in hand, at the foot of the palette
    (`StarterCard`). */
+/* Scrolls inside itself, so a kind with many abilities leaves the tiles
+   above it on a short screen. */
 .starterCard {
   display: flex;
+  max-height: 60%;
+  min-height: 0;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.5rem;

@@ -23,7 +23,8 @@
    done with it is at the foot. */
 .actors {
   flex: 1;
-  min-height: 0;
+  /* A row of tiles, however tall the foot below grows. */
+  min-height: 6rem;
   overflow-y: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
