@@ -2,6 +2,8 @@
 // each with its program under `workspace`. The lab works with them beside
 // `source`, each program under `source`; this module reads both shapes.
 
+import {isEqual} from 'lodash';
+
 import type {WorkspaceSerialization} from '@cdo/apps/blockly/types';
 
 import {unpackSources} from './packedWorld';
@@ -50,15 +52,15 @@ export function fromSaved(saved: Sources): Sources {
 }
 
 /** Runs `update` on the project in the lab's shape. When the update changes
-    nothing, returns the stored project rather than the converted copy, so
-    nothing is saved. */
+    nothing, even by rebuilding equal values, returns the stored project
+    rather than the converted copy, so nothing is saved. */
 export function updateSaved(
   saved: Sources,
   update: (sources: Sources) => Sources
 ): Sources {
   const sources = unpackSources(fromSaved(saved));
   const updated = update(sources);
-  return updated === sources ? saved : updated;
+  return isEqual(updated, sources) ? saved : updated;
 }
 
 // Keys that are not considered student edits.

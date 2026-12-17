@@ -73,6 +73,16 @@ describe('updateSaved', () => {
     }
   });
 
+  it('returns the stored project when an update rebuilds equal values', () => {
+    const stored = loaded({source: {scenes: savedScenesOf()}});
+    expect(
+      updateSaved(stored, sources => ({
+        ...sources,
+        scenes: (sources.scenes ?? []).map(scene => ({...scene})),
+      }))
+    ).toBe(stored);
+  });
+
   it('runs the update on the lab shape and returns its result', () => {
     const stored = loaded({source: {scenes: savedScenesOf()}});
     const next = updateSaved(stored, sources => ({
