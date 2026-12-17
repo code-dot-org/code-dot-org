@@ -1,0 +1,261 @@
+<Sketchlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 75,
+  "created_at": "2026-12-16T21:42:19.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "require_edit_to_continue": "true",
+    "encrypted": "false",
+    "long_instructions": "#### Connect the plan to the program\r\n\r\n1. Look at the Hype Ball flowchart and the program blocks on the canvas.\r\n2. Draw an arrow from each flowchart box to the block that does the same job.\r\n3. Label the event your Level 1 program was missing.\r\n4. Label where the AI is in the program and why it is there.\r\n\r\n*Example: “AI: it writes a new pep talk each time.”*\r\n\r\n**Check your plan:** Does your AI label say why the AI is there?",
+    "teacher_markdown": "**What to look for:** Students draw an arrow from each flowchart box to the block that does the same job: “When Hype Ball clicked” to “when Hype Ball clicked”, and “When reply answered” to “when reply answered”. They then label the event their Level 1 program was missing, which is “when reply answered”. Finally, they label the AI (the “Ask the AI” box and its “ask AI” block) and say why it is there: the AI writes something new each time, which a rule cannot do. Ask: “Which event starts Show reply, in the flowchart and in the program?”\r\n\r\n**Tip:** If a student labels the click event as the missing one, ask: “In Level 1, what was under the click event? What never ran?” If an AI label only says what the AI does (“it asks”), ask: “Why does this step need AI instead of a rule?” Paper backup: print the canvas and draw the arrows and labels by hand.",
+    "hide_share_and_remix": "false",
+    "start_sources": {
+      "source": {
+        "nodes": [
+          {
+            "id": "d0b5a59f-b8b7-448e-ac86-e8845682cba1",
+            "type": "text",
+            "data": {
+              "text": "Flowchart",
+              "strokeColor": "transparent",
+              "fontSize": "large",
+              "locked": true
+            },
+            "position": {
+              "x": 170,
+              "y": 100
+            },
+            "width": 160,
+            "height": 40,
+            "measured": {
+              "width": 160,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "40e84f88-d49c-487e-8482-ecc62d1ea5b4",
+            "type": "text",
+            "data": {
+              "text": "Program",
+              "strokeColor": "transparent",
+              "fontSize": "large",
+              "locked": true
+            },
+            "position": {
+              "x": 760,
+              "y": 100
+            },
+            "width": 160,
+            "height": 40,
+            "measured": {
+              "width": 160,
+              "height": 40
+            },
+            "dragging": false
+          },
+          {
+            "id": "75d7e5ad-468f-4e2e-8d38-228e4bcd402f",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "When Hype Ball clicked",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": 100,
+              "y": 160
+            },
+            "width": 300,
+            "height": 80,
+            "measured": {
+              "width": 300,
+              "height": 80
+            },
+            "dragging": false
+          },
+          {
+            "id": "3bd95d4c-fd15-4d0d-a2b2-0cd3ded7406d",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Ask the AI",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 140,
+              "y": 310
+            },
+            "width": 221.5,
+            "height": 100.5,
+            "measured": {
+              "width": 222,
+              "height": 101
+            },
+            "dragging": false
+          },
+          {
+            "id": "539f555b-4ae1-4c8d-82e1-f5bd23e9e96b",
+            "type": "shape",
+            "data": {
+              "shapeType": "circle",
+              "label": "When reply answered",
+              "backgroundColor": "var(--sketchlab-bg-green)"
+            },
+            "position": {
+              "x": 100,
+              "y": 500
+            },
+            "width": 300,
+            "height": 80,
+            "measured": {
+              "width": 300,
+              "height": 80
+            },
+            "dragging": false
+          },
+          {
+            "id": "40e0a199-0d14-4907-9935-76b69dfd4d94",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "Show reply",
+              "backgroundColor": "var(--sketchlab-bg-yellow)"
+            },
+            "position": {
+              "x": 140,
+              "y": 650
+            },
+            "width": 221.5,
+            "height": 100.5,
+            "measured": {
+              "width": 222,
+              "height": 101
+            },
+            "dragging": false
+          },
+          {
+            "id": "f015e28c-9805-4d65-8edf-fd28bfecb294",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "when Hype Ball clicked",
+              "backgroundColor": "var(--sketchlab-bg-blue)"
+            },
+            "position": {
+              "x": 760,
+              "y": 180
+            },
+            "width": 360,
+            "height": 70,
+            "measured": {
+              "width": 360,
+              "height": 70
+            },
+            "dragging": false
+          },
+          {
+            "id": "ceca3e7b-77fd-46ff-a125-a97c329ee754",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "ask AI for variable reply",
+              "backgroundColor": "var(--sketchlab-bg-blue)"
+            },
+            "position": {
+              "x": 760,
+              "y": 250
+            },
+            "width": 360,
+            "height": 70,
+            "measured": {
+              "width": 360,
+              "height": 70
+            },
+            "dragging": false
+          },
+          {
+            "id": "754fc922-d2cb-4087-b62d-98d04f1a7ee1",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "when reply answered",
+              "backgroundColor": "var(--sketchlab-bg-blue)"
+            },
+            "position": {
+              "x": 760,
+              "y": 520
+            },
+            "width": 360,
+            "height": 70,
+            "measured": {
+              "width": 360,
+              "height": 70
+            },
+            "dragging": false
+          },
+          {
+            "id": "9cfa3d2d-da76-417e-a623-2a7af4199130",
+            "type": "shape",
+            "data": {
+              "shapeType": "rectangle",
+              "label": "say reply for 20 seconds",
+              "backgroundColor": "var(--sketchlab-bg-blue)"
+            },
+            "position": {
+              "x": 760,
+              "y": 590
+            },
+            "width": 360,
+            "height": 70,
+            "measured": {
+              "width": 360,
+              "height": 70
+            },
+            "dragging": false
+          }
+        ],
+        "edges": [
+          {
+            "id": "2f65d91b-785a-4a79-ab6d-47481ed897cd",
+            "source": "75d7e5ad-468f-4e2e-8d38-228e4bcd402f",
+            "target": "3bd95d4c-fd15-4d0d-a2b2-0cd3ded7406d",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 3
+            },
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 3
+            }
+          },
+          {
+            "id": "4ed21124-75cc-4026-b0e2-f68e53eed8ef",
+            "source": "539f555b-4ae1-4c8d-82e1-f5bd23e9e96b",
+            "target": "40e0a199-0d14-4907-9935-76b69dfd4d94",
+            "type": "straight",
+            "style": {
+              "stroke": "var(--sketchlab-stroke-default)",
+              "strokeWidth": 3
+            },
+            "markerEnd": {
+              "type": "arrowclosed",
+              "color": "var(--sketchlab-stroke-default)",
+              "width": 14,
+              "height": 14,
+              "strokeWidth": 3
+            }
+          }
+        ]
+      }
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-16 22:03:15 +0000\",\"changed\":[\"require_edit_to_continue\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 00:54:46 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:08:35 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:08:53 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:13:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:13:06 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:21:52 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:29:24 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-17 01:43:16 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+}]]></config>
+</Sketchlab>
