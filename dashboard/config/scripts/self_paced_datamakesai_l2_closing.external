@@ -3,40 +3,35 @@ title 'title'
 description 'description here'
 
 markdown <<MARKDOWN
-# Wrap Up
+# Section 2 Wrap Up
 
-You've finished the first professional learning section. You now have the big picture of Data Makes AI:
+In three lessons, students went from sorting cards by hand to asking who writes the rules inside a real system. Here's how the pieces fit together.
 
-* How the unit moves from working by hand, to AI Studio, to a model students build themselves
-* Why students take on the role of data scientists
-* The key terms students will use, and how vocabulary practice works
-* The four concepts behind the unit, and what students' open responses can show you
-* What to prepare before you teach
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 24px 0;">
+<div style="flex: 1 1 200px; padding: 16px; border: 1px solid #D3D6DA; border-radius: 10px; background-color: #FFFFFF;">
+<p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4C42CF;">Lesson 1</p>
+<p style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: #121212;">Sorting depends on features.</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">The same cards can be sorted many ways. It depends on what you pay attention to.</p>
+</div>
+<div style="flex: 1 1 200px; padding: 16px; border: 1px solid #D3D6DA; border-radius: 10px; background-color: #FFFFFF;">
+<p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4C42CF;">Lesson 2</p>
+<p style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: #121212;">A tree can be traced and fixed.</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">Following a wrong prediction back shows which question sent it the wrong way.</p>
+</div>
+<div style="flex: 1 1 200px; padding: 16px; border: 1px solid #D3D6DA; border-radius: 10px; background-color: #FFFFFF;">
+<p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4C42CF;">Lesson 3</p>
+<p style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: #121212;">Rules can be written or learned.</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">Most systems use both. Learned rules come from examples, and that's where Section 3 picks up.</p>
+</div>
+</div>
 
 ## Reflect
 
-Take a moment to think about your own classroom before you move on.
-
-<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0px 24px 0px; font-size: 16px;">
-  <p style="margin: 0;">Which of the four concepts do you think your students will find most challenging? Why?</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Data Curation Reasoning</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Algorithm Tracing</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Fairness and Impact</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Design Reasoning</span>
-  </div>
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px 5px 20px; margin: 16px 0 24px 0;">
+<p style="margin: 0 0 12px 0; font-size: 16px; color: #121212;">In all three lessons, students hit a moment where something doesn't work: two rules fit the same cards, the platypus lands in the wrong group, or a spam rule breaks. How will you respond in that moment so students keep figuring it out instead of waiting for you to give the answer?</p>
 </div>
 
-## Your Resources
+## Up Next
 
-Keep these handy as you plan and teach.
-
-<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0px 24px 0px; font-size: 16px;">
-  <a href="https://docs.google.com/document/d/1pO8DS6jI-Khl3c7ObBoTpAZM6sFhB3vxxfRrVAGoXto/preview" target="_blank" rel="noopener noreferrer" style="flex: 1 1 220px; display: block; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px; color: #121212; text-decoration: none;">
-    <span style="display: block; font-weight: 700; color: #4C42CF;">Vocabulary One-Pager &rarr;</span>
-    <span style="display: block; margin-top: 6px;">Every term in the unit, key terms first.</span>
-  </a>
-  <a href="https://docs.google.com/document/d/1yx3QpyslOCttsTSias0PdIn1UYGJQzFE1YWJD6O2ovI/preview" target="_blank" rel="noopener noreferrer" style="flex: 1 1 220px; display: block; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px; color: #121212; text-decoration: none;">
-    <span style="display: block; font-weight: 700; color: #4C42CF;">Materials Checklist &rarr;</span>
-    <span style="display: block; margin-top: 6px;">What to print, cut, and set up for
+<p style="font-size: 16px;"><strong>Section 3: Data Choices Shape Models.</strong> Students meet training data: the examples a model learns from, and the choices people make about what goes in.</p>
 MARKDOWN
