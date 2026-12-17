@@ -5,7 +5,10 @@ export function getDashboardApiUrl(environment: Environment): string {
     case 'adhoc':
       return window.location.origin;
     case 'development':
-      return 'http://localhost-studio.code.org:3000';
+      // A Codespace serves Rails at the page's own address.
+      return globalThis.location?.hostname.endsWith('.app.github.dev')
+        ? globalThis.location.origin
+        : 'http://localhost-studio.code.org:3000';
     case 'staging':
       return 'https://staging-studio.code.org';
     case 'levelbuilder':

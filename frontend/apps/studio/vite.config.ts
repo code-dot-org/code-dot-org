@@ -20,6 +20,9 @@ export default defineConfig(({mode}) => {
     },
     server: {
       allowedHosts: isDev ? ['localhost-studio.code.org'] : undefined,
+      // In a Codespace the socket goes through the apps dev server, which
+      // the proxy serves over HTTPS.
+      ...(process.env.CODESPACES && {hmr: {clientPort: 443}}),
       fs: {
         // Allow serving files from the workspace root for monorepo setups
         allow: [searchForWorkspaceRoot(process.cwd())],

@@ -92,7 +92,8 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["CODESPACES"]
     },
     "deploy": {
       "cache": false,
