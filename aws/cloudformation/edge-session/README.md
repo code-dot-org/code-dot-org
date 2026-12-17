@@ -1,6 +1,6 @@
 # Cognito viewer authorization
 
-Copy `sites.example.json` to `sites.json` for the first release. Use the `UserPoolId`, `Domain` and `BrowserClientId` outputs from `studio-edge-auth-identity` in us-east-1. For subsequent releases, start from the complete, reviewed site policy. Register each exact HTTPS callback ending in `/_edge/callback` on the permanent browser client. Allow the pool's Workspace provider group on staff sites and `studio-edge-partners` only on sites approved for invited guests.
+Copy `sites.example.json` to `sites.json` for the first release. Use the `UserPoolId`, `Domain` and `BrowserClientId` outputs from `studio-edge-auth-identity` in us-east-1. For subsequent releases, start from the complete, reviewed site policy. Register each exact HTTPS callback ending in `/_edge/callback` on the browser client. Allow the pool's Workspace provider group on staff sites and `studio-edge-partners` only on sites approved for invited guests.
 
 Machine grants take this form inside one site's jobs list:
 
