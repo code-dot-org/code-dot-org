@@ -8,10 +8,14 @@
 
 import type {MultiFileSource} from '@code-dot-org/core/api';
 
+import {enhancementsFor} from '../actors/enhance/enhancements';
+import {hasEnhancement} from '../actors/enhance/unenhance';
 import {pathSlug} from '../blockly/domainBlocks';
+import {authoredName} from '../blockly/projectModules';
 import {rewriteWorkspace, WORKSPACE_FILE} from '../blockly/rewriteWorkspaces';
 import {resolveRuleContents} from '../rules/ruleReference';
-import {refAt} from '../runtime/projectFiles';
+import {filePath, refAt} from '../runtime/projectFiles';
+import {withoutStarterVerb} from '../sceneEditor/starterVerbs';
 
 import {MEMBER_TYPE, SAYS_WORDS} from './renameThing';
 
@@ -102,3 +106,58 @@ export function withoutPlacementsOf(
   }
   return changed ? {...source, files} : source;
 }
+
+/** One ability another actor was told this actor for: "Bat chases it". */
+export interface AbilityNaming {
+  path: string;
+  id: string;
+  /** "Bat (Chases somebody)", for the question Delete asks. */
+  said: string;
+}
+
+/** The abilities of other actors that were told `path` as their answer. */
+export function abilitiesNaming(
+  source: MultiFileSource,
+  path: string,
+): AbilityNaming[] {
+  const answers = [path, refAt(source, path)];
+  return Object.keys(source.files).flatMap(id => {
+    const other = filePath(source, id);
+    if (!other?.endsWith('.actor') || other === `${path}.actor`) {
+      return [];
+    }
+    const target = {
+      kind: 'actor' as const,
+      path: other.replace(/\.actor$/, ''),
+      name: '',
+    };
+    const name =
+      authoredName(source.files[id].contents ?? '') ??
+      target.path.split('/').pop() ??
+      '';
+    return enhancementsFor(target).flatMap(one =>
+      one.asks &&
+      hasEnhancement(source, target, one) &&
+      answers.some(answer => {
+        try {
+          return one.applied(source, target, answer);
+        } catch {
+          return false;
+        }
+      })
+        ? [{path: target.path, id: one.id, said: `${name} (${one.name})`}]
+        : [],
+    );
+  });
+}
+
+/** The project with those abilities taken off, and what they set with them. */
+export const withoutAbilitiesNaming = (
+  source: MultiFileSource,
+  path: string,
+): MultiFileSource =>
+  abilitiesNaming(source, path).reduce(
+    (now, {path: other, id}) =>
+      withoutStarterVerb(now, {kind: 'actor', path: other, name: ''}, id),
+    source,
+  );

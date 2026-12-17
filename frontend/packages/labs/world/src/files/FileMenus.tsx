@@ -100,7 +100,12 @@ import {readGameKind} from '../sceneEditor/screenProperties';
 import {projectWorldLayers} from '../sceneEditor/worldLayers';
 import {showsVerbs, useLevelGameKind, useStarterTier} from '../starterMode';
 
-import {actorUses, withoutPlacementsOf} from './actorUses';
+import {
+  abilitiesNaming,
+  actorUses,
+  withoutAbilitiesNaming,
+  withoutPlacementsOf,
+} from './actorUses';
 import {BuildPictureDialog} from './BuildPictureDialog';
 import {setFileActHandler, type FileRef, type MadeAnswer} from './fileActs';
 import styles from './fileMenus.module.css';
@@ -893,10 +898,14 @@ export const FileMenus = () => {
           )
           .join(', ');
       const {placedIn, namedIn} = actorUses(source, path);
+      const told = abilitiesNaming(source, path);
       const message = [
         `Delete ${config.fileLabel?.(file) ?? file.name}? This cannot be undone.`,
         placedIn.length
           ? `It goes from where it is placed: ${listed(placedIn)}.`
+          : '',
+        told.length
+          ? `What was told to use it loses that: ${told.map(one => one.said).join(', ')}.`
           : '',
         namedIn.length
           ? `Code in ${listed(namedIn)} names it, and will stop working where it does.`
@@ -911,7 +920,10 @@ export const FileMenus = () => {
       // palette still holds the placements this takes away, and only a new
       // epoch makes it read its file again (`replaceSources`).
       const before = live.current;
-      const after = deleteFile(withoutPlacementsOf(before, path), fileId);
+      const after = deleteFile(
+        withoutAbilitiesNaming(withoutPlacementsOf(before, path), path),
+        fileId,
+      );
       replaceSources({
         ...currentSources,
         // As the tree's delete does, so the actor's picture goes with it.

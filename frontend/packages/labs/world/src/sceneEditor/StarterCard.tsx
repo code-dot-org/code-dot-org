@@ -43,6 +43,8 @@ export interface StarterCardProps {
   onPicture?: () => void;
   /** Give it another name. Absent leaves the way to out. */
   onRename?: () => void;
+  /** Take the actor out of the project, with every placement of it. */
+  onDelete?: () => void;
   /**
    * The channel of the placement clicked, which is that placement's own and
    * not its kind's (specs/CHANNELS_PLAN.md). Absent for a kind in hand.
@@ -84,6 +86,7 @@ export const StarterCard = ({
   onSet,
   onPicture,
   onRename,
+  onDelete,
   channel,
   waiting,
   effect,
@@ -364,6 +367,19 @@ export const StarterCard = ({
             </Button>
           )}
         </>
+      )}
+      {onDelete && !isReadOnly && (
+        <Button
+          variant="text"
+          color="secondary"
+          size="small"
+          fullWidth
+          aria-haspopup="dialog"
+          startIcon={<FontAwesomeV6Icon iconName="trash" iconStyle="solid" />}
+          onClick={onDelete}
+        >
+          {`Delete ${name}`}
+        </Button>
       )}
       {adding && (
         <StarterVerbDialog

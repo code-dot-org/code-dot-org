@@ -1482,6 +1482,7 @@ export const SceneEditor = ({
           ),
         })
       }
+      onDelete={cardPath ? () => deleteKind(cardPath) : undefined}
       onRename={() => {
         const fileId = fileIdForModule(currentSources.source, cardPath ?? '');
         if (fileId) {
