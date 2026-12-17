@@ -38,6 +38,16 @@ describe('FAQAccordion Component', () => {
     });
   });
 
+  it('renders each question as a level-3 heading', () => {
+    render(<FAQAccordion items={mockFAQItems} />);
+
+    expect(
+      screen
+        .getAllByRole('heading', {level: 3})
+        .map(({textContent}) => textContent),
+    ).toEqual(mockFAQItems.map(({label}) => label));
+  });
+
   it('opens an answer from its question', () => {
     render(<FAQAccordion items={mockFAQItems} />);
 
