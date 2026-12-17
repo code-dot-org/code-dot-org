@@ -37,20 +37,16 @@ import {
   QuizQuestionResponseData,
   QuizQuestionResult,
 } from './types';
-import useQuizAttempt from './useQuizAttempt';
+import useQuizAttempt, {UseQuizAttemptState} from './useQuizAttempt';
 
 import styles from './quiz-attempt-workspace.module.scss';
 
 // How long typing must pause before a free response answer autosaves.
 export const ANSWER_AUTOSAVE_DELAY_MS = 1000;
 
-export interface QuizAttemptWorkspaceProps {
-  levelId: number;
-  appName: AppName;
+export interface QuizAttemptDisplayProps {
   // Levelbuilders may leave displayName blank - falls back to this.
   levelName: string;
-  // Attempt tracking only applies inside a unit.
-  unitId: number | undefined;
   // Set when a teacher picks a student in the teacher panel to view their work.
   viewAsUserId?: number;
   quizQuestions: QuizQuestionSummary[];
@@ -66,13 +62,24 @@ export interface QuizAttemptWorkspaceProps {
   readOnly?: boolean;
 }
 
-const QuizAttemptWorkspace: React.FunctionComponent<
-  QuizAttemptWorkspaceProps
+export interface QuizAttemptLayoutProps
+  extends QuizAttemptDisplayProps,
+    UseQuizAttemptState {
+  // Attempt tracking only applies inside a unit.
+  isStandalone: boolean;
+  hasNextLevel: boolean;
+  onNextLevel: () => void;
+  // Not called when the attempt begins automatically.
+  onAttemptBegun?: () => void;
+  onAttemptFinished?: () => void;
+}
+
+// The whole quiz as a student sees it, run against whatever attempt state
+// it is given.
+export const QuizAttemptLayout: React.FunctionComponent<
+  QuizAttemptLayoutProps
 > = ({
-  appName,
-  levelId,
   levelName,
-  unitId,
   viewAsUserId,
   quizQuestions,
   allowMultipleAttempts,
@@ -84,27 +91,22 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   revealAnswerExplanation,
   showQuestionsAfterSubmit,
   readOnly,
+  attempt,
+  isLoading,
+  error,
+  beginAttempt,
+  finishAttempt,
+  submitQuestionResponse,
+  isStandalone,
+  hasNextLevel,
+  onNextLevel,
+  onAttemptBegun,
+  onAttemptFinished,
 }) => {
-  const dispatch = useAppDispatch();
-  const {
-    attempt,
-    isLoading,
-    error,
-    beginAttempt,
-    finishAttempt,
-    submitQuestionResponse,
-  } = useQuizAttempt({
-    levelId,
-    unitId,
-    userId: viewAsUserId,
-  });
   const isViewingStudent = viewAsUserId !== undefined;
   // A teacher viewing a student, or a student whose teacher has released
   // answers: full results, nothing to answer or retake.
   const isReadOnly = isViewingStudent || toBool(readOnly);
-  const hasNextLevel = useAppSelector(
-    state => nextLevelId(state) !== undefined
-  );
 
   // currentPageNumber is a 1-based position into this list, not a raw page value.
   const pageNumbers = Array.from(new Set(quizQuestions.map(q => q.page))).sort(
@@ -151,22 +153,12 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     Object.values(answerAutosaveTimersRef.current).forEach(clearTimeout);
     answerAutosaveTimersRef.current = {};
   }, []);
-  // The finish-time success report, so Next level can wait for it.
-  const pendingReportRef = useRef<Promise<unknown>>(Promise.resolve());
 
   const introScreenHeadingRef = useRef<HTMLHeadingElement>(null);
   // The first card on the current page: the quiz title card or a question.
   const pageHeadingRef = useRef<HTMLHeadingElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const attemptBodyRef = useRef<HTMLDivElement>(null);
-  // Quiz views stay mounted across same-lab navigation, so a begin/finish
-  // request can resolve after a different level is already current.
-  // Gate progress reporting on this level instead.
-  const currentLevelKeyRef = useRef(levelId);
-  useEffect(() => {
-    currentLevelKeyRef.current = levelId;
-  }, [levelId]);
-
   useEffect(() => {
     const responses: Record<number, QuizQuestionResponse> = {};
     for (const result of attempt?.questionResultsInProgress ?? []) {
@@ -183,7 +175,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   useEffect(() => cancelAnswerAutosaves, [cancelAnswerAutosaves]);
 
   const isAttemptInProgress =
-    !isLoading && !!unitId && !!attempt && !attempt.submittedAt;
+    !isLoading && !isStandalone && !!attempt && !attempt.submittedAt;
   const isIntroOpen =
     toBool(showIntroScreen) &&
     (!attempt || (!!attempt.submittedAt && isRetakeIntroOpen));
@@ -195,7 +187,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   const hasTitleCard = currentPageNumber === 1 && !showIntroScreen;
   const canShowBackToTop =
     !isLoading &&
-    !!unitId &&
+    !isStandalone &&
     (isReadOnly || (!!attempt?.submittedAt && !isIntroOpen));
   const isReadOnlyUnsubmitted = isReadOnly && !attempt?.submittedAt;
 
@@ -222,12 +214,9 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   }, [attempt?.submittedAt]);
 
   const handleBeginAttempt = async () => {
-    const requestLevelId = levelId;
     try {
       await beginAttempt();
-      if (currentLevelKeyRef.current === requestLevelId) {
-        dispatch(sendStartedReportIfNotStarted(appName));
-      }
+      onAttemptBegun?.();
     } catch {
       // Already recorded as a user-facing error in useQuizAttempt.
     }
@@ -241,14 +230,9 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     for (const [id, response] of Object.entries(responsesByQuestionId)) {
       responseDataByQuestionId[Number(id)] = response.responseData;
     }
-    // Targets the level the attempt was for, not whichever quiz is current
-    // by the time this resolves.
-    const requestLevelId = levelId;
     try {
       await finishAttempt(responseDataByQuestionId);
-      pendingReportRef.current = Promise.resolve(
-        dispatch(sendSuccessReportForLevel(requestLevelId.toString(), appName))
-      );
+      onAttemptFinished?.();
     } catch {
       // Already recorded as a user-facing error in useQuizAttempt.
     }
@@ -262,11 +246,6 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     }
   };
 
-  const handleNextLevel = async () => {
-    await pendingReportRef.current;
-    dispatch(navigateToNextLevelOrFinish());
-  };
-
   // A quiz with no intro screen has no click-through step - start the
   // attempt automatically once the initial check finds there isn't one yet.
   // Never for a teacher viewing a student, which would start the teacher's
@@ -274,7 +253,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   useEffect(() => {
     if (
       !isLoading &&
-      !!unitId &&
+      !isStandalone &&
       !isReadOnly &&
       hasNoAttemptYet &&
       !showIntroScreen
@@ -285,7 +264,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     }
   }, [
     isLoading,
-    unitId,
+    isStandalone,
     isReadOnly,
     hasNoAttemptYet,
     showIntroScreen,
@@ -621,7 +600,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
         )}
         {isLoading ? (
           <Typography variant="body2">Loading…</Typography>
-        ) : !unitId ? (
+        ) : isStandalone ? (
           // Reachable via /levels/:id, which levelbuilder uses to preview
           // a level outside any unit.
           <Typography variant="body2">
@@ -688,7 +667,7 @@ const QuizAttemptWorkspace: React.FunctionComponent<
               submittedAt={attempt.submittedAt}
               onTryAgain={handleRetake}
               hasNextLevel={hasNextLevel}
-              onNextLevel={handleNextLevel}
+              onNextLevel={onNextLevel}
             />
             {(isReadOnly || toBool(showQuestionsAfterSubmit)) &&
               renderQuestionResults(attempt.questionResults ?? [], true)}
@@ -766,5 +745,68 @@ function getTeacherViewAlertText(
     </>
   );
 }
+
+export interface QuizAttemptWorkspaceProps extends QuizAttemptDisplayProps {
+  levelId: number;
+  appName: AppName;
+  // Attempt tracking only applies inside a unit.
+  unitId: number | undefined;
+}
+
+// Runs QuizAttemptLayout against the server: the student's stored attempt,
+// progress reporting and level navigation.
+const QuizAttemptWorkspace: React.FunctionComponent<
+  QuizAttemptWorkspaceProps
+> = ({appName, levelId, unitId, ...displayProps}) => {
+  const dispatch = useAppDispatch();
+  const attemptState = useQuizAttempt({
+    levelId,
+    unitId,
+    userId: displayProps.viewAsUserId,
+  });
+  const hasNextLevel = useAppSelector(
+    state => nextLevelId(state) !== undefined
+  );
+  // The finish-time success report, so Next level can wait for it.
+  const pendingReportRef = useRef<Promise<unknown>>(Promise.resolve());
+  // Quiz views stay mounted across same-lab navigation, so a begin/finish
+  // request can resolve after a different level is already current.
+  // Gate progress reporting on this level instead.
+  const currentLevelKeyRef = useRef(levelId);
+  useEffect(() => {
+    currentLevelKeyRef.current = levelId;
+  }, [levelId]);
+
+  const handleAttemptBegun = () => {
+    if (currentLevelKeyRef.current === levelId) {
+      dispatch(sendStartedReportIfNotStarted(appName));
+    }
+  };
+
+  // Targets the level the attempt was for, not whichever quiz is current
+  // by the time the finish request resolves.
+  const handleAttemptFinished = () => {
+    pendingReportRef.current = Promise.resolve(
+      dispatch(sendSuccessReportForLevel(levelId.toString(), appName))
+    );
+  };
+
+  const handleNextLevel = async () => {
+    await pendingReportRef.current;
+    dispatch(navigateToNextLevelOrFinish());
+  };
+
+  return (
+    <QuizAttemptLayout
+      {...displayProps}
+      {...attemptState}
+      isStandalone={!unitId}
+      hasNextLevel={hasNextLevel}
+      onNextLevel={handleNextLevel}
+      onAttemptBegun={handleAttemptBegun}
+      onAttemptFinished={handleAttemptFinished}
+    />
+  );
+};
 
 export default QuizAttemptWorkspace;
