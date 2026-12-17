@@ -237,6 +237,28 @@ describe('ChallengeGallery', () => {
     );
   });
 
+  it('shows an expired notice on cards whose media has expired', async () => {
+    const expire = (response: ChallengeResponse): ChallengeResponse => ({
+      ...response,
+      assets: response.assets.map(asset => ({
+        ...asset,
+        download_url: null,
+        expired: true,
+      })),
+    });
+    stubFetches([expire(videoResponse), expire(whiteboardResponse)]);
+
+    render(<ChallengeGallery tutorGalleryData={galleryData} />);
+
+    await waitFor(() =>
+      expect(screen.getAllByText('This project has expired')).toHaveLength(2),
+    );
+    expect(document.querySelector('video, img')).toBeNull();
+    // Modality tags still reflect what was submitted.
+    expect(screen.getByText('Video Story')).toBeInTheDocument();
+    expect(screen.getByText('Whiteboard')).toBeInTheDocument();
+  });
+
   it('shows an error message when the fetch fails', async () => {
     mockList.mockRejectedValue(new Error('network'));
     mockUnitCounts.mockRejectedValue(new Error('network'));
