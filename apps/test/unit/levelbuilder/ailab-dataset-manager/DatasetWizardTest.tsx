@@ -39,12 +39,21 @@ const PETS_METADATA = {
   ],
 };
 
-function renderWizard(savedDataset?: SavedDataset) {
+type BundledProps = Pick<
+  React.ComponentProps<typeof DatasetWizard>,
+  'isBundled' | 'legacyLevelNames'
+>;
+
+function renderWizard(
+  savedDataset?: SavedDataset,
+  bundledProps?: BundledProps
+) {
   const {container} = render(
     <DatasetWizard
       existingDatasets={[{id: 'pets', name: 'Pets'}]}
       maxCsvBytes={5 * 2 ** 20}
       savedDataset={savedDataset}
+      {...bundledProps}
     />
   );
   return (csv: string, fileName: string) => {
@@ -64,8 +73,36 @@ const textField = (label: string) =>
 const shownMetadata = () =>
   JSON.parse(screen.getByText(/"fields":/).textContent!);
 
+const saveButton = () => screen.getByRole('button', {name: 'Save dataset'});
+
+const editField = (name: string, value: string) => {
+  fireEvent.change(screen.getByRole('textbox', {name}), {target: {value}});
+  fireEvent.blur(screen.getByRole('textbox', {name}));
+};
+
+const openEditor = async () =>
+  fireEvent.click(await screen.findByRole('button', {name: 'Edit CSV'}));
+
+const readText = (file: File) =>
+  new Promise<string>(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsText(file);
+  });
+
 describe('DatasetWizard', () => {
   afterEach(() => jest.restoreAllMocks());
+
+  it('links back to the dataset list at the top and bottom', () => {
+    renderWizard();
+    const links = screen.getAllByRole('link', {
+      name: 'Back to AI Lab Datasets',
+    });
+    expect(links).toHaveLength(2);
+    links.forEach(link =>
+      expect(link).toHaveAttribute('href', '/ailab_datasets')
+    );
+  });
 
   it('shows only the upload step before an upload', () => {
     renderWizard();
@@ -229,14 +266,132 @@ describe('DatasetWizard', () => {
     ).toBeInTheDocument();
   });
 
+  describe('the CSV editor', () => {
+    it('opens and closes without changing the file that gets saved', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      const file = renderWizard()(PETS_CSV, 'pets.csv');
+      const toggle = await screen.findByRole('button', {name: 'Edit CSV'});
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(toggle);
+
+      expect(toggle).toHaveAccessibleName('Close CSV editor');
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(
+        document.getElementById(toggle.getAttribute('aria-controls')!)
+      ).toContainElement(screen.getByRole('table', {name: 'CSV editor'}));
+
+      fireEvent.click(toggle);
+
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(
+        screen.queryByRole('table', {name: 'CSV editor'})
+      ).not.toBeInTheDocument();
+      fireEvent.click(saveButton());
+      await screen.findByText(/The dataset is saved/);
+      expect(saveDataset).toHaveBeenCalledWith(file, expect.anything());
+    });
+
+    it('saves the edited CSV and keeps the values typed in the form', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      renderWizard()(FITNESS_CSV, 'fitness.csv');
+      fireEvent.change(await screen.findByRole('textbox', {name: /^Source/}), {
+        target: {value: 'A class survey'},
+      });
+      await openEditor();
+
+      editField('Steps, row 3', '5000');
+
+      expect(screen.queryByText(/AI Lab drops/)).not.toBeInTheDocument();
+      fireEvent.click(saveButton());
+      await screen.findByText(/The dataset is saved/);
+      const [csv, draft] = jest.mocked(saveDataset).mock.calls[0];
+      expect(csv.name).toBe('fitness.csv');
+      expect(await readText(csv)).toContain('A3,5000,Walk,Rest Day');
+      expect(draft).toMatchObject({rowCount: 4, source: 'A class survey'});
+    });
+
+    it("keeps a renamed column's type, description and role", async () => {
+      renderWizard()(PETS_CSV, 'pets.csv');
+      fireEvent.change(
+        await screen.findByRole('combobox', {name: 'Type of Legs'}),
+        {target: {value: 'categorical'}}
+      );
+      editField('Description of Legs', 'Number of legs');
+      await openEditor();
+
+      editField('Name of column 1', 'Animal');
+      editField('Name of column 2', 'Limbs');
+
+      expect(shownMetadata()).toMatchObject({
+        defaultIdColumn: 'Animal',
+        defaultLabelColumn: 'Limbs',
+        fields: [
+          {id: 'Animal', type: 'categorical'},
+          {id: 'Limbs', type: 'categorical', description: 'Number of legs'},
+        ],
+      });
+    });
+
+    it('brings back the settings an edit cleared once the edit is undone', async () => {
+      renderWizard()(PETS_CSV, 'pets.csv');
+      await openEditor();
+
+      editField('Legs, row 1', 'four');
+      editField('Pet, row 2', 'Rex');
+
+      expect(shownMetadata().defaultIdColumn).toBeUndefined();
+      expect(shownMetadata().fields[1]).toMatchObject({type: 'categorical'});
+      editField('Description of Pet', 'The name of the pet');
+
+      editField('Legs, row 1', '4');
+      editField('Pet, row 2', 'Tweety');
+
+      expect(shownMetadata()).toMatchObject({
+        defaultIdColumn: 'Pet',
+        fields: [{id: 'Pet'}, {id: 'Legs', type: 'numerical'}],
+      });
+    });
+
+    it('disables Save until an invalid CSV is fixed, keeping a rename made meanwhile', async () => {
+      renderWizard()(PETS_CSV, 'pets.csv');
+      await openEditor();
+      editField('Description of Legs', 'Number of legs');
+
+      fireEvent.click(screen.getByRole('button', {name: 'Delete row 2'}));
+      editField('Name of column 2', 'Limbs');
+
+      expect(
+        screen.getByText(
+          'The CSV needs at least 2 rows with no empty cells. Fix the CSV to save the dataset.'
+        )
+      ).toBeInTheDocument();
+      expect(saveButton()).toBeDisabled();
+      expect(
+        screen.getByRole('textbox', {name: 'Description of Limbs'})
+      ).toHaveValue('Number of legs');
+
+      fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
+      editField('Pet, row 2', 'Nemo');
+      editField('Limbs, row 2', '0');
+
+      expect(screen.queryByText(/Fix the CSV/)).not.toBeInTheDocument();
+      expect(saveButton()).toBeEnabled();
+      expect(shownMetadata()).toMatchObject({
+        defaultLabelColumn: 'Limbs',
+        fields: [{id: 'Pet'}, {id: 'Limbs', description: 'Number of legs'}],
+      });
+    });
+  });
+
   describe('editing a saved dataset', () => {
     const savedCsv = new File([PETS_CSV], 'pets.csv', {type: 'text/csv'});
 
-    const renderEditor = () => {
+    const renderEditor = (bundledProps?: BundledProps) => {
       jest
         .mocked(fetchSavedDataset)
         .mockResolvedValue({file: savedCsv, metadata: PETS_METADATA});
-      return renderWizard(SAVED_PETS);
+      return renderWizard(SAVED_PETS, bundledProps);
     };
 
     it('fills every field from the saved files and locks the ID', async () => {
@@ -293,6 +448,38 @@ describe('DatasetWizard', () => {
         corrected,
         expect.objectContaining({id: 'pets', source: 'A zoo', rowCount: 3})
       );
+    });
+
+    it('says that saving a bundled dataset makes a saved copy, and then replaces its files', async () => {
+      jest.mocked(saveDataset).mockResolvedValue([]);
+      renderEditor({isBundled: true});
+      await screen.findByRole('textbox', {name: /^Dataset ID/});
+
+      expect(
+        screen.getByText(/Saving makes a saved copy of this bundled dataset/)
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Legacy levels/)).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', {name: 'Save dataset'}));
+      await screen.findByText(/The dataset is saved/);
+
+      expect(
+        screen.getByText(/Saving replaces the files of this dataset/)
+      ).toBeInTheDocument();
+    });
+
+    it('lists the legacy levels that keep the bundled version of a saved copy', async () => {
+      renderEditor({legacyLevelNames: ['Pets Intro', 'Pets Quiz']});
+      await screen.findByRole('textbox', {name: /^Dataset ID/});
+
+      expect(
+        screen.getByText(
+          'Legacy levels keep the bundled version of this dataset: Pets Intro, Pets Quiz.'
+        )
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Saving replaces the files of this dataset/)
+      ).toBeInTheDocument();
     });
 
     it('reports a dataset that could not be loaded', async () => {

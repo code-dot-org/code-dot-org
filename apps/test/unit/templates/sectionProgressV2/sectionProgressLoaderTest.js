@@ -19,6 +19,7 @@ const serverScriptResponse = {
   lessons: [{id: 11, levels: [{id: '2000'}, {id: '2001'}]}],
   title: 'Course B',
   version_year: '2020',
+  tutorPlusAvailable: true,
 };
 
 const timeInSeconds = 321;
@@ -137,6 +138,7 @@ const fullExpectedResult = {
       lessons: [{id: 11, levels: [{id: '2000'}, {id: '2001'}]}],
       title: 'Course B',
       version_year: '2020',
+      tutorPlusAvailable: true,
     },
   },
   studentLevelProgressByUnit: {
@@ -422,6 +424,7 @@ describe('sectionProgressLoader.loadScript', () => {
               lessons: [{levels: ['success']}],
               title: undefined,
               version_year: undefined,
+              tutorPlusAvailable: undefined,
             },
           },
           studentLevelProgressByUnit: {0: {}},

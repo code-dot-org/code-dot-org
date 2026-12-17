@@ -9,6 +9,7 @@ import currentUser, {
 } from '@cdo/apps/templates/currentUserRedux';
 import * as sectionProgressLoader from '@cdo/apps/templates/sectionProgressV2/sectionProgressLoader';
 import sectionProgress, {
+  addDataByUnit,
   startLoadingProgress,
   finishLoadingProgress,
 } from '@cdo/apps/templates/sectionProgressV2/sectionProgressRedux';
@@ -19,7 +20,7 @@ import teacherSections, {
 import experiments from '@cdo/apps/util/experiments';
 import {AiChatAccessLevels} from '@cdo/generated-scripts/sharedConstants';
 
-import {createStore} from './sectionProgressTestHelpers';
+import {createStore, getScriptData} from './sectionProgressTestHelpers';
 
 const STUDENT_1 = {id: 1, name: 'Student 1', familyName: 'FamNameB'};
 const STUDENT_2 = {id: 2, name: 'Student 2', familyName: 'FamNameA'};
@@ -79,6 +80,14 @@ describe('SectionProgressV2', () => {
     jest.resetAllMocks();
   });
 
+  function setTutorPlusAvailable(tutorPlusAvailable) {
+    store.dispatch(
+      addDataByUnit({
+        unitDataByUnit: {2: {...getScriptData(5), tutorPlusAvailable}},
+      })
+    );
+  }
+
   function renderDefault(propOverrides = {}) {
     render(
       <Provider store={store}>
@@ -123,6 +132,7 @@ describe('SectionProgressV2', () => {
     );
     // scriptId must match the test helper's script id (2) so unitData resolves.
     store.dispatch(setUnit(2, 99));
+    setTutorPlusAvailable(true);
     renderDefault();
 
     const link = screen.getByRole('link', {
@@ -134,6 +144,7 @@ describe('SectionProgressV2', () => {
   it('hides the gallery link button when lesson-tutor-challenge is disabled', () => {
     experiments.isEnabledAllowingQueryString = jest.fn(() => false);
     store.dispatch(setUnit(2, 99));
+    setTutorPlusAvailable(true);
     renderDefault();
 
     expect(
@@ -152,6 +163,23 @@ describe('SectionProgressV2', () => {
       })
     );
     store.dispatch(setUnit(2, 99));
+    setTutorPlusAvailable(true);
+    renderDefault();
+
+    expect(
+      screen.queryByRole('link', {
+        name: /Review extension activities/,
+      })
+    ).toBeNull();
+  });
+
+  it('hides the gallery link button when the unit does not have tutor plus available', () => {
+    experiments.isEnabledAllowingQueryString = jest.fn(() => true);
+    store.dispatch(
+      setInitialData({id: 1, ai_chat_access_level: AiChatAccessLevels.ENABLED})
+    );
+    store.dispatch(setUnit(2, 99));
+    setTutorPlusAvailable(false);
     renderDefault();
 
     expect(
