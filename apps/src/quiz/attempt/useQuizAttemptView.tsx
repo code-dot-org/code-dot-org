@@ -5,7 +5,7 @@ import {useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 import {QuizLevelProperties, QuizViewContent} from '../types';
 
-import QuizAttemptWorkspace from './QuizAttemptWorkspace';
+import QuizAttemptWorkspace from './QuizAttemptLayout';
 
 export default function useQuizAttemptView({
   levelProperties,
