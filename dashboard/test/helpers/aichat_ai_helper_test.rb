@@ -282,7 +282,7 @@ class AichatAiHelperTest < ActionView::TestCase
 
     def stub_active_record_flag(value)
       DCDO.stubs(:get).with('aichat_disable_vertex_ai', false).returns(false)
-      DCDO.stubs(:get).with('projects-active-record', false).returns(value)
+      Projects.stubs(:active_record?).returns(value)
     end
 
     it 'skips the channel id lookup for text-only chats' do
