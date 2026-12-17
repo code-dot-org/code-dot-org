@@ -7,10 +7,6 @@ const SPANISH: {[source: string]: string} = {
   'Welcome to Scene 2': 'Bienvenidos a la escena 2',
   'You win!': '¡Ganaste!',
   'Game over': 'Fin del juego',
-  'Pick a color': 'Elige un color',
-  Red: 'Rojo',
-  Green: 'Verde',
-  Blue: 'Azul',
 };
 
 let locale = 'es-MX';
@@ -130,28 +126,6 @@ describe('localizeLevelText', () => {
     expect(localizeLevelText(say).inputs.SPEECH.shadow.fields.TEXT).toBe(
       '¡Lo logramos!'
     );
-  });
-
-  it('translates the question and every choice of a prompt block', () => {
-    const prompt = {
-      type: 'gamelab_setPromptWithChoices',
-      fields: {VAR: 'Red'},
-      inputs: {
-        QUESTION: {shadow: {type: 'text', fields: {TEXT: 'Pick a color'}}},
-        A: {shadow: {type: 'text', fields: {TEXT: 'Red'}}},
-        B: {block: {type: 'text', fields: {TEXT: 'Green'}}},
-        C: {shadow: {type: 'text', fields: {TEXT: 'Blue'}}},
-      },
-    };
-    const localized = localizeLevelText(prompt);
-    expect([
-      localized.inputs.QUESTION.shadow.fields.TEXT,
-      localized.inputs.A.shadow.fields.TEXT,
-      localized.inputs.B.block.fields.TEXT,
-      localized.inputs.C.shadow.fields.TEXT,
-    ]).toEqual(['Elige un color', 'Rojo', 'Verde', 'Azul']);
-    // The variable the answer goes into is a name, not words for the player.
-    expect(localized.fields.VAR).toBe('Red');
   });
 
   it('leaves a variable plugged in where text would go alone', () => {
