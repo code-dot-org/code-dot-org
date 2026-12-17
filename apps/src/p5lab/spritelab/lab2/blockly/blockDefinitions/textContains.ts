@@ -5,9 +5,8 @@ import {BlockJson, GeneratorFunction} from '@cdo/apps/blockly/types';
 
 export const TEXT_CONTAINS_BLOCK_TYPE = 'spritelab2_textContains';
 
-/** True if the text has the other text in it, exactly as typed. Capital
-    letters matter ("Book" doesn't contain "book"), and empty text is in
-    every text. */
+/** True if the text has the other text in it, exactly as typed. Case sensitive
+ *  and empty text is in every text. */
 const definition: BlockJson = {
   type: TEXT_CONTAINS_BLOCK_TYPE,
   message0: '%1 contains %2',
