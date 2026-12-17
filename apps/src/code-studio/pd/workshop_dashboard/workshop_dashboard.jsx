@@ -12,7 +12,10 @@ import {
   RouterProvider,
   WithRouterProps,
 } from '@cdo/apps/code-studio/legacyDashboardRoutingCompatibility';
-import {WorkshopCourseConfigs} from '@cdo/apps/generated/pd/sharedWorkshopConstants';
+import {
+  CourseBuildYourOwn,
+  WorkshopCourseConfigs,
+} from '@cdo/apps/generated/pd/sharedWorkshopConstants';
 import mapboxReducer, {setMapboxAccessToken} from '@cdo/apps/redux/mapbox';
 
 import Header from '../components/header';
@@ -53,6 +56,11 @@ import {workshopLabel} from './workshops/utils';
 import {WorkshopLayout} from './workshops/WorkshopLayout';
 
 export const ROOT_PATH = '/pd/workshop_dashboard';
+
+const buildYourOwnConfig = WorkshopCourseConfigs.find(
+  ({label}) => label === CourseBuildYourOwn
+);
+const NEW_WORKSHOP_PATH = `workshops/new/${buildYourOwnConfig.slug}`;
 
 const store = createStore(
   combineReducers({
@@ -208,12 +216,19 @@ const routeConfigs = [
     component: WorkshopFilter,
     withRouter: true,
   },
-  ...WorkshopCourseConfigs.map(config => ({
-    path: `workshops/new/${config.slug}`,
-    breadcrumbs: `Workshops,${workshopLabel(`New ${config.label}`)}`,
+  {
+    path: NEW_WORKSHOP_PATH,
+    breadcrumbs: `Workshops,${workshopLabel(
+      `New ${buildYourOwnConfig.label}`
+    )}`,
     component: WorkshopForm,
-    props: {config},
-  })),
+    props: {config: buildYourOwnConfig},
+  },
+  {
+    // Bookmarks to the retired forms for other courses.
+    path: 'workshops/new/*',
+    component: () => <Navigate to={`/${NEW_WORKSHOP_PATH}`} replace />,
+  },
   {
     path: 'workshops/:workshopId',
     breadcrumbs: 'Workshops,Workshop',
