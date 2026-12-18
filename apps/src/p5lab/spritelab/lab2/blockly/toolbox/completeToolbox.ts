@@ -18,6 +18,8 @@ import {PLAY_SOUND_EFFECT_BLOCK_TYPE} from '../blockDefinitions/playSoundEffect'
 import {RESTART_SCENE_BLOCK_TYPE} from '../blockDefinitions/restartScene';
 import {SET_WEATHER_BLOCK_TYPE} from '../blockDefinitions/setWeather';
 import {SHOW_TITLE_BLOCK_TYPE} from '../blockDefinitions/showTitle';
+import {SPRITE_SAY_VALUE_BLOCK_TYPE} from '../blockDefinitions/spriteSayValue';
+import {TEXT_CONTAINS_BLOCK_TYPE} from '../blockDefinitions/textContains';
 import {THE_PLAYER_BLOCK_TYPE} from '../blockDefinitions/thePlayer';
 import {THE_PLAYER_2_BLOCK_TYPE} from '../blockDefinitions/thePlayer2';
 import {WHEN_PLAYER_BLOCK_TYPE} from '../blockDefinitions/whenPlayer';
@@ -71,6 +73,7 @@ const LAB_BLOCKS_BY_CATEGORY: {[category: string]: string[]} = {
     'spritelab2_setAsPlatformPlayer2',
     THE_PLAYER_BLOCK_TYPE,
     THE_PLAYER_2_BLOCK_TYPE,
+    SPRITE_SAY_VALUE_BLOCK_TYPE,
   ],
   Events: [
     WHEN_PLAYER_BLOCK_TYPE,
@@ -91,6 +94,7 @@ const LAB_BLOCKS_BY_CATEGORY: {[category: string]: string[]} = {
     'spritelab2_setPlatformGravityDirection',
     'spritelab2_setCameraZoom',
   ],
+  Text: [TEXT_CONTAINS_BLOCK_TYPE],
   [AI_CATEGORY]: AI_BLOCK_TYPES,
 };
 
