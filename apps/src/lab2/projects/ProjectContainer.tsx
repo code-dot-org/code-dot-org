@@ -12,7 +12,10 @@ import useLifecycleNotifier from '@cdo/apps/lab2/hooks/useLifecycleNotifier';
 import {setUpWithLevel} from '@cdo/apps/lab2/lab2Redux';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import {resetProjectMetadata} from '@cdo/apps/lab2/redux/lab2ProjectRedux';
-import {isReadOnlyAndShouldNotBeSaved} from '@cdo/apps/lab2/redux/lab2ReduxSelectors';
+import {
+  hasPageError,
+  isReadOnlyAndShouldNotBeSaved,
+} from '@cdo/apps/lab2/redux/lab2ReduxSelectors';
 import {LifecycleEvent} from '@cdo/apps/lab2/utils';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 
@@ -42,6 +45,10 @@ const ProjectContainer: React.FunctionComponent<ProjectContainerProps> = ({
     state => state.lab.channel && state.lab.channel.isOwner
   );
   const isReadOnlyForSave = useAppSelector(isReadOnlyAndShouldNotBeSaved);
+  const isLoadingProjectOrLevel = useAppSelector(
+    state => state.lab.isLoadingProjectOrLevel
+  );
+  const pageHasError = useAppSelector(hasPageError);
 
   const dispatch = useAppDispatch();
 
@@ -119,6 +126,11 @@ const ProjectContainer: React.FunctionComponent<ProjectContainerProps> = ({
     // Ensure the header is cleared when we have a change,
     // then possibly load a new header if the level has one.
     dispatch(clearHeader());
+    // Show the header only once the level has loaded. Levels can share a
+    // project, so the channel id does not change on every level.
+    if (isLoadingProjectOrLevel || pageHasError) {
+      return;
+    }
     // If there is no channel, we can't load a header.
     if (loadedChannelId && isOwnerOfChannel) {
       if (isStandaloneProjectLevel) {
@@ -146,6 +158,8 @@ const ProjectContainer: React.FunctionComponent<ProjectContainerProps> = ({
     isStandaloneProjectLevel,
     loadedChannelId,
     isOwnerOfChannel,
+    isLoadingProjectOrLevel,
+    pageHasError,
     dispatch,
   ]);
 
