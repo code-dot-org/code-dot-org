@@ -39,8 +39,54 @@ describe('describeSourceFiles', () => {
     expect(describeSourceFiles(empty)).toBe('filename: blank.css\n');
   });
 
-  it('always leaves out validation and support files', () => {
-    expect(describeSourceFiles(source)).not.toContain('check.js');
+  it('always leaves out validation and system support files', () => {
+    const withSystemSupport: MultiFileSource = {
+      folders: {},
+      files: {
+        ...source.files,
+        f: {
+          id: 'f',
+          name: 'grid.json',
+          contents: '[]',
+          folderId: '0',
+          type: ProjectFileType.SYSTEM_SUPPORT,
+        },
+      },
+    };
+    const out = describeSourceFiles(withSystemSupport);
+    expect(out).not.toContain('check.js');
+    expect(out).not.toContain('grid.json');
+  });
+
+  it('marks support files as not visible to the student', () => {
+    const withSupport: MultiFileSource = {
+      folders: source.folders,
+      files: {
+        a: {id: 'a', name: 'script.js', contents: 'go();', folderId: '0'},
+        b: {
+          id: 'b',
+          name: 'helpers.js',
+          contents: 'function go() {}',
+          folderId: 'f1',
+          type: ProjectFileType.SUPPORT,
+        },
+        c: {
+          id: 'c',
+          name: 'hero.png',
+          contents: '',
+          folderId: '0',
+          url: 'http://i',
+          type: ProjectFileType.SUPPORT,
+        },
+      },
+    };
+    expect(describeSourceFiles(withSupport)).toBe(
+      [
+        'filename: script.js\n```\ngo();\n```',
+        '/css/helpers.js is not visible to the student:\nfilename: /css/helpers.js\n```\nfunction go() {}\n```',
+        'hero.png is not visible to the student:\nimage: hero.png',
+      ].join('\n\n')
+    );
   });
 
   it('leaves out excluded extensions', () => {

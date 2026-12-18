@@ -15,7 +15,8 @@ export interface DescribeSourceFilesOptions {
 
 /**
  * Describes a student's files as text for a model: each file's path and
- * fenced contents, images as file path alone.
+ * fenced contents, images as file path alone. A support file is marked as
+ * not visible to the student.
  */
 export function describeSourceFiles(
   source: MultiFileSource,
@@ -34,11 +35,15 @@ export function describeSourceFiles(
     )
     .map(file => {
       const filePath = getFilePath(file, source.folders);
+      const hiddenNote =
+        file.type === ProjectFileType.SUPPORT
+          ? `${filePath} is not visible to the student:\n`
+          : '';
       // Image/binary files are stored as asset URLs with no text contents.
       if (file.url) {
-        return `image: ${filePath}`;
+        return `${hiddenNote}image: ${filePath}`;
       }
-      return `filename: ${filePath}\n${codeBlock(
+      return `${hiddenNote}filename: ${filePath}\n${codeBlock(
         file.contents?.slice(0, maxFileChars)
       )}`;
     });
