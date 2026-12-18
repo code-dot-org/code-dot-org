@@ -279,13 +279,13 @@ describe('DatasetWizard', () => {
       expect(toggle).toHaveAttribute('aria-expanded', 'true');
       expect(
         document.getElementById(toggle.getAttribute('aria-controls')!)
-      ).toContainElement(screen.getByRole('table', {name: 'CSV editor'}));
+      ).toContainElement(screen.getByRole('grid', {name: 'CSV editor'}));
 
       fireEvent.click(toggle);
 
       expect(toggle).toHaveAttribute('aria-expanded', 'false');
       expect(
-        screen.queryByRole('table', {name: 'CSV editor'})
+        screen.queryByRole('grid', {name: 'CSV editor'})
       ).not.toBeInTheDocument();
       fireEvent.click(saveButton());
       await screen.findByText(/The dataset is saved/);
