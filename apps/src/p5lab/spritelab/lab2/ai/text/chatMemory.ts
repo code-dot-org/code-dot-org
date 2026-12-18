@@ -1,6 +1,3 @@
-// The chat history behind the memory blocks. Without them every ask AI
-// block is its own conversation.
-
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
