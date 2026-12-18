@@ -65,8 +65,7 @@
       # This should be run after the commit_content job that happens on the levelbuilder
       # environment.
       # merge_lb_to_staging is also known as DTS or "deploy to staging"
-      # Pausing during Hour of AI code freeze
-      # cronjob at:'35 7 * * *', do:deploy_dir('bin', 'cron', 'merge_lb_to_staging')
+      cronjob at:'35 7 * * *', do:deploy_dir('bin', 'cron', 'merge_lb_to_staging')
 
 
       # This should be run after the commit_content job that happens on the levelbuilder
@@ -83,9 +82,8 @@
     end
 
     if node.chef_environment == 'levelbuilder'
-      # Pausing during Hour of AI code freeze
-      # cronjob at:'30 7 * * *', do:deploy_dir('bin', 'cron', 'commit_content'), monitor: 'commit_content_0730'
-      # cronjob at:'18 9 * * *', do:deploy_dir('bin', 'cron', 'commit_content'), monitor: 'commit_content_0918'
+      cronjob at:'30 7 * * *', do:deploy_dir('bin', 'cron', 'commit_content'), monitor: 'commit_content_0730'
+      cronjob at:'18 9 * * *', do:deploy_dir('bin', 'cron', 'commit_content'), monitor: 'commit_content_0918'
     end
 
 
@@ -131,8 +129,8 @@
       cronjob at: '*/5 2-11 * * *', do: "#{deploy_dir('bin', 'cron', 'perform_job')} ProjectStorage::AnonymousGeoBackfillingJob '{\"limit\": 100000}'", monitor: 'project_storage_anonymous_geo_backfilling_job'
 
       # Bounds delayed_job worker memory growth between deploys.
-      # 03:00 PST, but 04:00 PDT: Ubuntu's cron ignores CRON_TZ.
-      cronjob at:'0 11 * * 1-5', do:deploy_dir('bin', 'restart-active-job-workers')
+      # 03:00 and 16:00 PST, but 04:00 and 17:00 PDT: Ubuntu's cron ignores CRON_TZ.
+      cronjob at:'0 0,11 * * *', do:deploy_dir('bin', 'restart-active-job-workers')
     end
 
     # 'daemons' in all environments.

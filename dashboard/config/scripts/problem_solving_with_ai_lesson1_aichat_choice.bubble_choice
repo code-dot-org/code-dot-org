@@ -8,3 +8,7 @@ level 'problem-solving-with-ai-lesson1-aichat-stoneage'
 level 'problem-solving-with-ai-lesson1-aichat-3'
 
 uses_lab2
+
+markdown <<MARKDOWN
+navigation_type 'next_level'
+MARKDOWN

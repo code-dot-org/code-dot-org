@@ -1,4 +1,4 @@
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import debounce from 'lodash/debounce';

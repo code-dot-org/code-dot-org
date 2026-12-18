@@ -24,6 +24,11 @@ jest.mock('@cdo/apps/sharedComponents/BrowserTextToSpeechWrapper', () => ({
   useBrowserTextToSpeech: () => mockBrowserTts,
 }));
 
+const mockWatchTranslation = sinon.stub();
+jest.mock('@cdo/apps/localization/watchTranslation', () => ({
+  watchTranslation: (...args) => mockWatchTranslation(...args),
+}));
+
 let fakeAudios = [];
 
 const DEFAULT_PROPS = {
@@ -152,12 +157,12 @@ describe('InlineAudio', function () {
     await act(() => {
       component.instance().toggleAudio();
     });
-    waitFor(() => {
+    await waitFor(() => {
       component.update();
       expect(component.state().playing).to.be.true;
     });
     component.instance().toggleAudio();
-    waitFor(() => {
+    await waitFor(() => {
       expect(component.state().playing).to.be.false;
     });
   });
@@ -167,9 +172,9 @@ describe('InlineAudio', function () {
       <InlineAudio assetUrl={function () {}} ttsAutoplayEnabled={true} />
     );
 
-    waitFor(() => {
-      expect(component.state().playing).to.be.true;
-    });
+    // FakeAudio.play resolves a promise; let its then-callback set state.
+    await act(() => Promise.resolve());
+    expect(component.state().playing).to.be.true;
   });
 
   it('when playAudio resolves, state.playing set to true', async () => {
@@ -177,18 +182,16 @@ describe('InlineAudio', function () {
       <InlineAudio assetUrl={function () {}} ttsAutoplayEnabled={false} />
     );
 
-    waitFor(async () => {
-      expect(component.state().playing).to.be.false;
-      await component.instance().playAudio();
-      expect(component.state().playing).to.be.true;
-    });
+    expect(component.state().playing).to.be.false;
+    await act(() => component.instance().playAudio());
+    expect(component.state().playing).to.be.true;
   });
 
-  it('only initializes Audio once', function () {
+  it('only initializes Audio once', async function () {
     sinon.spy(window, 'Audio');
     const component = getComponent(<InlineAudio {...DEFAULT_PROPS} />);
 
-    waitFor(() => {
+    await waitFor(() => {
       expect(window.Audio).to.have.been.calledOnce;
       component.instance().playAudio();
       expect(window.Audio).to.have.been.calledOnce;
@@ -202,16 +205,17 @@ describe('InlineAudio', function () {
 
   it('handles source update gracefully, stopping audio', async function () {
     const wrapper = mount(<InlineAudio {...DEFAULT_PROPS} />);
-    waitFor(async () => {
-      const component = wrapper.at(0);
-      await component.instance().playAudio();
-      expect(component.state().playing).to.be.true;
+    const component = wrapper.at(0);
+    await act(() => component.instance().playAudio());
+    expect(component.state().playing).to.be.true;
 
+    const audio = component.state().audio;
+    act(() => {
       wrapper.setProps({src: 'state2'});
-      expect(component.state().audio).to.be.undefined;
-      expect(component.state().playing).to.be.false;
-      expect(component.state().error).to.be.false;
     });
+    expect(component.state().audio).not.to.equal(audio);
+    expect(component.state().playing).to.be.false;
+    expect(component.state().error).to.be.false;
   });
 
   it('calls addToQueue for each InlineAudio rendered', () => {
@@ -703,6 +707,112 @@ describe('InlineAudio', function () {
       mockBrowserTts.isTtsAvailable = false;
       renderConnected();
       expect(screen.queryByRole('button')).to.be.null;
+    });
+  });
+
+  describe('on a LocalizeJS page shown in another language', () => {
+    const SOURCE = 'Drag a block.';
+    let content, speak, stopWatching;
+
+    beforeEach(() => {
+      jest.spyOn(localization, 'isLocalizeJS').mockReturnValue(true);
+      content = renderedContent(SOURCE);
+      speak = sinon.stub().returns(new EventTarget());
+      stopWatching = sinon.spy();
+      mockWatchTranslation.reset();
+      mockWatchTranslation.returns(stopWatching);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    const PROPS = {
+      locale: 'en_us',
+      speechLocale: 'es-MX',
+      speechFallbackEnabled: true,
+      sourceSpeechEnabled: true,
+    };
+
+    function renderControl(props = {}, addToQueue = () => {}) {
+      return render(
+        <AudioQueueContext.Provider
+          value={{
+            addToQueue,
+            playNextAudio: () => {},
+            clearQueue: () => {},
+            isPlaying: {current: false},
+            claimPlayback: () => {},
+            releasePlayback: () => {},
+          }}
+        >
+          <InlineAudio
+            {...DEFAULT_PROPS}
+            {...PROPS}
+            contentRef={content}
+            speak={speak}
+            cancelSpeech={() => {}}
+            {...props}
+          />
+        </AudioQueueContext.Provider>
+      );
+    }
+
+    function settleTranslation() {
+      const [, , onSettled] = mockWatchTranslation.firstCall.args;
+      act(() => onSettled());
+    }
+
+    it('queues autoplay only once the translation settles', () => {
+      const addToQueue = sinon.spy();
+      renderControl({ttsAutoplayEnabled: true}, addToQueue);
+      expect(mockWatchTranslation).to.have.been.calledOnceWith(
+        content.current,
+        SOURCE
+      );
+      expect(addToQueue).not.to.have.been.called;
+      settleTranslation();
+      expect(addToQueue).to.have.been.calledOnce;
+    });
+
+    it('does not wait when autoplay is off', () => {
+      renderControl();
+      expect(mockWatchTranslation).not.to.have.been.called;
+    });
+
+    it('stops waiting when unmounted', () => {
+      const {unmount} = renderControl({ttsAutoplayEnabled: true});
+      unmount();
+      expect(stopWatching).to.have.been.calledOnce;
+    });
+
+    it('plays the English recording for text LocalizeJS left untranslated', async () => {
+      renderControl();
+      act(() => {
+        fakeAudios[0].dispatchEvent(new Event('canplay'));
+      });
+      fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
+      await waitFor(
+        () => expect(screen.getByRole('button', {name: 'Pause audio'})).to.exist
+      );
+      expect(speak).not.to.have.been.called;
+    });
+
+    it('speaks untranslated text in English when the recording fails', () => {
+      renderControl({sourceSpeechText: 'Drag one block.'});
+      failMp3();
+      fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
+      expect(speak).to.have.been.calledOnceWith('Drag one block.', 'en-US');
+    });
+
+    it('speaks translated text in the language of the page', () => {
+      renderControl({sourceSpeechText: 'Drag one block.'});
+      act(() => {
+        fakeAudios[0].dispatchEvent(new Event('canplay'));
+      });
+      content.current.textContent = 'Arrastra un bloque.';
+      fireEvent.click(screen.getByRole('button', {name: 'Play audio'}));
+      expect(speak).to.have.been.calledOnceWith('Arrastra un bloque.', 'es-MX');
     });
   });
 

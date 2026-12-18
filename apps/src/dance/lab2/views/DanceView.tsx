@@ -55,7 +55,7 @@ import {
 import {TOOLBOX_BLOCKS} from '@cdo/apps/lab2/constants';
 import {useBlocklySettings} from '@cdo/apps/lab2/hooks/useBlocklySettings';
 import {useLevelActivityMetrics} from '@cdo/apps/lab2/hooks/useLevelActivityMetrics';
-import useLevelEditMode from '@cdo/apps/lab2/hooks/useLevelEditMode';
+import useLevelMode from '@cdo/apps/lab2/hooks/useLevelMode';
 import {setPageError} from '@cdo/apps/lab2/lab2Redux';
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import {ProgressManagerContext} from '@cdo/apps/lab2/progress/ProgressContainer';
@@ -205,7 +205,7 @@ const DanceView: React.FunctionComponent<{
     };
   }, [currentSongMetadata, loadedMusicProject, guideMode]);
 
-  const WorkspaceAlert = useLevelEditMode<DanceLevelProperties>(
+  const WorkspaceAlert = useLevelMode<DanceLevelProperties>(
     levelProperties.id,
     !!levelProperties.projectTemplateLevelName,
     useCallback(

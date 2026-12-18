@@ -6,13 +6,6 @@ module User::AiAccessible
   TEACHER_PREVERIFICATION_PILOT = 'teacher-preverification'.freeze
   SPRITELAB2_AI_PILOT = 'ai-in-your-program-pilot'.freeze
 
-  # Chat apis trust the client to decide if it can access chat features
-  # This allows us the flexibility to do things like experiment with new
-  # lab types with low friction.
-  def trust_chat_client?(client_type)
-    client_type == AI_CHAT_CLIENT_TYPES[:EXPERIMENTAL]
-  end
-
   # Lesson deep dive is not tied to a level, so essential-only access does not unlock it.
   def can_use_lesson_deep_dive?
     return false unless DCDO.get('lesson-deep-dive-enabled', true)
@@ -96,9 +89,10 @@ module User::AiAccessible
     return false if client_type == AI_CHAT_CLIENT_TYPES[:THEATER_DESCRIPTION] && !DCDO.get("theater-ai-descriptions-enabled", false)
     return false if client_type == AI_CHAT_CLIENT_TYPES[:LESSON_DEEP_DIVE] && !can_use_lesson_deep_dive?
     return false if client_type == AI_CHAT_CLIENT_TYPES[:CURRICULUM_GENERATOR] && !levelbuilder?
+    return false if client_type == AI_CHAT_CLIENT_TYPES[:INTERNAL] && !levelbuilder?
     return false if client_type == AI_CHAT_CLIENT_TYPES[:SPRITELAB_ASK_AI] && spritelab_ask_ai_refusal
 
-    has_aichat_access?(level_id) || trust_chat_client?(client_type)
+    has_aichat_access?(level_id)
   end
 
   private def aichat_essential_for_level?(level_id)

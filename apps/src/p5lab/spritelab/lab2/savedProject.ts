@@ -1,37 +1,71 @@
-// A saved project keeps its scenes inside `source`, where every lab keeps a
-// student's work. While it runs, the lab keeps them beside `source`. Only
-// this module knows both shapes.
+// A saved project keeps its scenes inside `source`, each with its program
+// under `workspace`; an earlier one keeps them beside `source`. The lab works
+// with them beside `source`, each program under `source`. This module reads
+// both saved shapes and writes the first.
 
 import {isEqual} from 'lodash';
+
+import type {WorkspaceSerialization} from '@cdo/apps/blockly/types';
 
 import {unpackSources} from './packedWorld';
 import type {Scene, Sources} from './types';
 
-type ScenesSource = {scenes: Scene[]};
+type SavedScene = Omit<Scene, 'source'> & {
+  workspace?: WorkspaceSerialization;
+  source?: WorkspaceSerialization;
+};
+type ScenesSource = {scenes: SavedScene[]};
 
 const holdsScenes = (source: unknown): source is ScenesSource =>
   !!source &&
   typeof source === 'object' &&
   Array.isArray((source as ScenesSource).scenes);
 
-// In the lab's shape, `source` is empty once the scenes hold every program.
+// Shared, so that two reads of the same project compare equal by identity.
 const NO_PROGRAM: Sources['source'] = {};
 
-// Remembers the saved `source` object for each list of scenes, so that an
-// update which leaves the scenes alone saves the very same object. The lab
-// counts an update as a student's edit when a top-level key is replaced, so
-// a new `source` object each time would make every update look like one.
-const savedSourceOf = new WeakMap<Scene[], ScenesSource>();
+// Each saved list is converted once, so that two reads of the same project
+// give the same scenes.
+const labScenesOf = new WeakMap<SavedScene[], Scene[]>();
+// The saved list each lab list was read from or written as, so that a list
+// the lab left alone reads back as the very same list.
+const savedScenesOf = new WeakMap<Scene[], SavedScene[]>();
 
-/** A stored project in the shape the lab works with. A level's start
-    sources, and a project with no scenes yet, are in that shape already. */
+function toLabScenes(saved: SavedScene[]): Scene[] {
+  let scenes = labScenesOf.get(saved);
+  if (!scenes) {
+    scenes = saved.map(scene => {
+      if (!scene || typeof scene !== 'object' || !('workspace' in scene)) {
+        return scene as Scene;
+      }
+      const {workspace, ...rest} = scene;
+      return {...rest, source: workspace};
+    });
+    labScenesOf.set(saved, scenes);
+    savedScenesOf.set(scenes, saved);
+  }
+  return scenes;
+}
+
+function toSavedScenes(scenes: Scene[]): SavedScene[] {
+  let saved = savedScenesOf.get(scenes);
+  if (!saved) {
+    saved = scenes.map(({source, ...rest}) =>
+      source === undefined ? rest : {...rest, workspace: source}
+    );
+    savedScenesOf.set(scenes, saved);
+    labScenesOf.set(saved, scenes);
+  }
+  return saved;
+}
+
+/** A stored project in the shape the lab works with. */
 export function fromSaved(saved: Sources): Sources {
   const source: unknown = saved.source;
   if (!holdsScenes(source)) {
     return saved;
   }
-  savedSourceOf.set(source.scenes, source);
-  return {...saved, source: NO_PROGRAM, scenes: source.scenes};
+  return {...saved, source: NO_PROGRAM, scenes: toLabScenes(source.scenes)};
 }
 
 /** The lab's project in the shape it is saved in. A project with no scenes
@@ -41,18 +75,12 @@ export function toSaved(sources: Sources): Sources {
   if (!scenes?.length) {
     return sources;
   }
-  let source = savedSourceOf.get(scenes);
-  if (!source) {
-    source = {scenes};
-    savedSourceOf.set(scenes, source);
-  }
-  return {...rest, source};
+  return {...rest, source: {scenes: toSavedScenes(scenes)}};
 }
 
-/** One update of the stored project: `update` runs on the lab's shape and
-    its result is stored in the saved shape. An update that changes nothing
-    returns the stored project itself, so a project in the earlier shape is
-    rewritten only when something in it changes. */
+/** Runs `update` on the project in the lab's shape and returns the result in
+    the saved shape. When the update changes nothing, even by rebuilding
+    equal values, returns the stored project, so nothing is saved. */
 export function updateSaved(
   saved: Sources,
   update: (sources: Sources) => Sources
@@ -60,4 +88,26 @@ export function updateSaved(
   const sources = unpackSources(fromSaved(saved));
   const updated = update(sources);
   return isEqual(updated, sources) ? saved : toSaved(updated);
+}
+
+// Keys that are not considered student edits.
+const BOOKKEEPING_KEYS: ReadonlySet<keyof Sources> = new Set<keyof Sources>([
+  'chosenBlocks',
+  'freeplayIntroSeen',
+  'inRestrictedShareMode',
+  'teacherHasConfirmedUploadWarning',
+]);
+
+/** Whether a stored project changed in a way a student made, in either
+    saved shape. The top-level program is not read once there are scenes. */
+export function isStudentEdit(prevSaved: Sources, nextSaved: Sources) {
+  const prev = fromSaved(prevSaved);
+  const next = fromSaved(nextSaved);
+  const ignoreSource = !!prev.scenes?.length && !!next.scenes?.length;
+  return (Object.keys({...prev, ...next}) as (keyof Sources)[]).some(
+    key =>
+      !BOOKKEEPING_KEYS.has(key) &&
+      !(ignoreSource && key === 'source') &&
+      prev[key] !== next[key]
+  );
 }

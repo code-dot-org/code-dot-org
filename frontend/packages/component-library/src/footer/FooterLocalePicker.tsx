@@ -1,7 +1,7 @@
 import {Skeleton} from '@mui/material';
 import {styled} from '@mui/material/styles';
 
-import {SimpleDropdown} from '@/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@/dropdown';
 
 import type {FooterLanguageOption} from './Footer.types';
 
@@ -25,10 +25,8 @@ interface FooterLocalePickerProps {
 }
 
 /**
- * Language picker: renders a SimpleDropdown when languages are ready,
- * or a skeleton placeholder while they load. SimpleDropdown is the DSCO
- * dropdown primitive — DSCO is the design-system home for Dropdowns
- * (no MUI replacement exists yet, per MIGRATION_STATUS.md).
+ * Language picker: renders a MuiSimpleDropdown (a native select) when
+ * languages are ready, or a skeleton placeholder while they load.
  *
  * @param props - {@link FooterLocalePickerProps}
  */

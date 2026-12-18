@@ -10,11 +10,14 @@
       "is_migrated": true,
       "simple_progress": true,
       "simple_progress_image": "/blockly/media/hoai2026/logo.png",
+      "topic_tags": [
+        "ai"
+      ],
       "tts": true
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-11-13 20:33:23 UTC",
+    "serialized_at": "2026-12-17 13:55:27 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -356,6 +359,9 @@
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-video-intro_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -378,6 +384,9 @@
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-try-the-demo_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -400,6 +409,9 @@
       "activity_section_position": 3,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-make-a-character_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -422,6 +434,9 @@
       "activity_section_position": 4,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-set-as-player_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -444,6 +459,9 @@
       "activity_section_position": 5,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-treasure_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -466,6 +484,9 @@
       "activity_section_position": 6,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-make-your-world_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -488,6 +509,9 @@
       "activity_section_position": 7,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-what-happens-when-collected_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -510,6 +534,9 @@
       "activity_section_position": 8,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-set-the-scene_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -532,6 +559,9 @@
       "activity_section_position": 9,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-friend-or-foe_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -554,6 +584,9 @@
       "activity_section_position": 10,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-what-are-they-doing_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -576,6 +609,9 @@
       "activity_section_position": 11,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-when-you-meet_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -598,6 +634,9 @@
       "activity_section_position": 12,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-a-whole-new-scene_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -620,6 +659,9 @@
       "activity_section_position": 13,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-continue-the-quest_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
@@ -642,6 +684,9 @@
       "activity_section_position": 14,
       "assessment": false,
       "properties": {
+        "level_keys": [
+          "hoai2026-dev-free-play_final_2026"
+        ],
         "progression": "Quest Builder"
       },
       "bonus": false,
