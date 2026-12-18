@@ -145,6 +145,13 @@ const EVENTS = {
   SORT_BY_FAMILY_NAME: 'Sorted by family name',
   SORT_BY_DISPLAY_NAME: 'Sorted by display name',
 
+  // Section Setup: recommended courses
+  RECOMMENDED_COURSES_SECTION_SETUP_VISITED:
+    'Visit Section Setup With Recommended Courses',
+  RECOMMENDED_COURSE_TILE_CLICKED: 'Click Recommended Course Tile',
+  DECIDE_LATER_CHECKBOX_CLICKED: 'Click Decide Later Checkbox',
+  COURSE_UNIT_CHANGED_IN_DROPDOWN: 'Change Assigned Course Unit In Dropdown',
+
   // Section table on teacher My Dashboard
   SECTION_TABLE_PRINT_LOGIN_CARDS_CLICKED:
     'Section table print login cards clicked',

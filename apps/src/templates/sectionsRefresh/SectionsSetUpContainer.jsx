@@ -41,6 +41,30 @@ const FORM_ID = 'sections-set-up-container';
 const SECTIONS_API = '/api/v1/sections';
 const NEW = 'New';
 
+/**
+ * Returns the course properties of the Section Setup Completed event.
+ * @param {?{source: ('card'|'quick_assign_table'), courseKey: string}} courseSelection
+ *   The section's course offering key and how it was picked; null when the
+ *   section has no course.
+ * @param {?Object[]} recommendedCourses The courses the recommended courses
+ *   banner showed, as CourseOffering#summarize_for_catalog hashes; null when
+ *   the banner was not shown.
+ * @returns {{courseName: ?string, isRecommendedCourse: boolean, courseSelectionSource: ?string}}
+ */
+export const courseSelectionProperties = (
+  courseSelection,
+  recommendedCourses
+) => {
+  const courseKey = courseSelection?.courseKey ?? null;
+  return {
+    courseName: courseKey,
+    isRecommendedCourse: !!recommendedCourses?.some(
+      course => course.key === courseKey
+    ),
+    courseSelectionSource: courseSelection?.source ?? null,
+  };
+};
+
 // Custom hook to update the list of sections to create
 // Currently, this hook returns three things:
 //   - sections: list of objects that represent the sections to create
@@ -145,6 +169,8 @@ export default function SectionsSetUpContainer({
 
   const isNewSection = !sectionToBeEdited;
   const initialSectionRef = useRef(sectionToBeEdited);
+  const recommendedCoursesRef = useRef(null);
+  const courseSelectionRef = useRef(null);
 
   const caret = isOpen => (isOpen ? 'caret-down' : 'caret-right');
 
@@ -180,6 +206,10 @@ export default function SectionsSetUpContainer({
         sectionPairProgramSelection: section.pairingAllowed,
         flowVersion: NEW,
         isOnTeacherDashboard: location.pathname.includes('teacher_dashboard'),
+        ...courseSelectionProperties(
+          courseSelectionRef.current,
+          recommendedCoursesRef.current
+        ),
       });
     }
     /*
@@ -483,6 +513,12 @@ export default function SectionsSetUpContainer({
               setIsEditInProgress: setIsEditInProgress,
               sectionCourse: sections[0].course || consolidatedCourseData(),
               initialParticipantType: sections[0].participantType,
+              onRecommendedCoursesShown: courses => {
+                recommendedCoursesRef.current = courses;
+              },
+              onCourseSelectionChange: selection => {
+                courseSelectionRef.current = selection;
+              },
             }}
           />
 
