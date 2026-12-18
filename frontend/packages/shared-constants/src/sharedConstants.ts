@@ -333,7 +333,7 @@ export const AiChatProviderByModelId = {
 export const AiChatClientTypes = {
   "AI_CHAT_LAB": "ai-chat-lab",
   "AI_TUTOR": "ai-tutor",
-  "EXPERIMENTAL": "experimental",
+  "INTERNAL": "internal",
   "LESSON_DEEP_DIVE": "lesson-deep-dive",
   "ADAPTIVE": "adaptive",
   "THEATER_DESCRIPTION": "theater-description",
@@ -342,13 +342,14 @@ export const AiChatClientTypes = {
 } as const;
 
 export const AdaptivePromptKeys = {
-  "STEP_INSTRUCTIONS": "step-instructions"
+  "STEP_INSTRUCTIONS": "step-instructions",
+  "PROJECT_GENERATION": "project-generation"
 } as const;
 
 export const AiChatReadTimeouts = {
   "ai-chat-lab": 30,
   "ai-tutor": 30,
-  "experimental": 60,
+  "internal": 60,
   "lesson-deep-dive": 60,
   "adaptive": 30,
   "theater-description": 30,

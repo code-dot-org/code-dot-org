@@ -1,9 +1,7 @@
 import {Components, Theme} from '@mui/material/styles';
 
-// Shared dimension tokens — select and skeleton must stay in sync.
+// The skeleton's width; FooterLocalePicker passes the same value.
 const SELECT_MIN_WIDTH = '8.5rem';
-// Icon sits at insetInlineEnd: 0.25rem; this clearance keeps text from sliding under it.
-const SELECT_ICON_CLEARANCE = '1.25rem';
 
 /**
  * MuiFooter slot overrides for the code.org theme.
@@ -82,46 +80,6 @@ export const FOOTER_OVERRIDES: Components<Theme>['MuiFooter'] = {
       },
     }),
     localeSelect: ({theme}: {theme: Theme}) => ({
-      // Border on InputBase so it wraps both the select text and the
-      // absolutely-positioned dropdown icon — avoids the icon being clipped
-      // outside the select element's own border box.
-      '& .MuiInputBase-root': {
-        border: '1px solid var(--neutral-white-alpha-40)',
-        borderRadius: '0.25rem',
-      },
-      // Target the native <select> via a stable ancestor class + element
-      // selector, giving (0,2,1) specificity to beat MUI's doubled hash
-      // class (0,2,0) without relying on variant-specific class names.
-      '& .MuiInputBase-root select.MuiNativeSelect-select': {
-        color: 'var(--text-neutral-inverse)',
-        paddingTop: '0.25rem',
-        paddingBottom: '0.25rem',
-        paddingInlineStart: '0.375rem',
-        paddingInlineEnd: SELECT_ICON_CLEARANCE,
-        fontSize: 'var(--font-size-body-xs)',
-        minWidth: SELECT_MIN_WIDTH,
-        // Keyboard focus ring — replaces the suppressed browser default.
-        '&:focus-visible': {
-          outline: '2px solid var(--text-neutral-inverse)',
-          outlineOffset: '2px',
-          backgroundColor: 'var(--background-neutral-primary-inverse)',
-          borderRadius: '0.25rem',
-        },
-        // Suppress pointer-click outline; :focus-visible handles keyboard.
-        '&:focus:not(:focus-visible)': {
-          backgroundColor: 'var(--background-neutral-primary-inverse)',
-          borderRadius: '0.25rem',
-        },
-      },
-      '& .MuiNativeSelect-icon': {
-        color: 'var(--text-neutral-inverse)',
-        insetInlineEnd: '0.25rem',
-        insetInlineStart: 'unset',
-      },
-      /* Remove the default MUI underline on NativeSelect */
-      '& .MuiInput-underline:before, & .MuiInput-underline:after': {
-        display: 'none',
-      },
       '& .MuiSkeleton-root': {
         width: SELECT_MIN_WIDTH,
         height: '1.5rem',
@@ -131,17 +89,6 @@ export const FOOTER_OVERRIDES: Components<Theme>['MuiFooter'] = {
       // Full-width on narrow viewports so the select is touch-friendly.
       [`@media (max-width: ${theme.breakpoints.values.sm}px)`]: {
         width: '100%',
-        '& .MuiFormControl-root': {
-          width: '100%',
-        },
-        '& .MuiInputBase-root': {
-          width: '100%',
-        },
-        '& .MuiInputBase-root select.MuiNativeSelect-select': {
-          minWidth: 'unset',
-          width: '100%',
-          paddingInlineEnd: SELECT_ICON_CLEARANCE,
-        },
       },
     }),
     copyright: ({theme}: {theme: Theme}) => ({

@@ -83,6 +83,48 @@ describe('Localization', () => {
     });
   });
 
+  describe('waitForDictionary', () => {
+    async function loadLocalize(language: string) {
+      const localize = await initLocalize();
+      const handlers: Record<string, (data: unknown) => void> = {};
+      localize.getLanguage = jest.fn().mockReturnValue(language);
+      localize.on = ((event: string, handler: (data: unknown) => void) => {
+        handlers[event] = handler;
+      }) as LocalizeJS['on'];
+      const localization = new Localization();
+      await localization.waitUntilLoaded();
+      return {localization, handlers};
+    }
+
+    it('resolves false without LocalizeJS', async () => {
+      expect(await new Localization().waitForDictionary()).toBe(false);
+    });
+
+    it('resolves false for the source language', async () => {
+      const {localization} = await loadLocalize('source');
+      expect(await localization.waitForDictionary()).toBe(false);
+    });
+
+    it('resolves false for English', async () => {
+      const {localization} = await loadLocalize('en-US');
+      expect(await localization.waitForDictionary()).toBe(false);
+    });
+
+    it('resolves true once the dictionary for the language arrives', async () => {
+      const {localization, handlers} = await loadLocalize('es-MX');
+      const waiting = localization.waitForDictionary();
+      await Promise.resolve();
+      handlers.dictionaryAdded('es-MX');
+      expect(await waiting).toBe(true);
+    });
+
+    it('resolves true at once when the dictionary is already here', async () => {
+      const {localization, handlers} = await loadLocalize('es-MX');
+      handlers.dictionaryAdded('es-MX');
+      expect(await localization.waitForDictionary()).toBe(true);
+    });
+  });
+
   describe('set locale', () => {
     it('should call into Localize.setLanguage when available', async () => {
       const localize = await initLocalize();
