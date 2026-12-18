@@ -42,6 +42,12 @@ const ProjectContainer: React.FunctionComponent<ProjectContainerProps> = ({
     state => state.lab.channel && state.lab.channel.isOwner
   );
   const isReadOnlyForSave = useAppSelector(isReadOnlyAndShouldNotBeSaved);
+  const isLoadingProjectOrLevel = useAppSelector(
+    state => state.lab.isLoadingProjectOrLevel
+  );
+  const hasPageError = useAppSelector(
+    state => state.lab.pageError !== undefined
+  );
 
   const dispatch = useAppDispatch();
 
@@ -119,6 +125,11 @@ const ProjectContainer: React.FunctionComponent<ProjectContainerProps> = ({
     // Ensure the header is cleared when we have a change,
     // then possibly load a new header if the level has one.
     dispatch(clearHeader());
+    // The next level can be on the same project, so the channel does not
+    // show when a load is done.
+    if (isLoadingProjectOrLevel || hasPageError) {
+      return;
+    }
     // If there is no channel, we can't load a header.
     if (loadedChannelId && isOwnerOfChannel) {
       if (isStandaloneProjectLevel) {
@@ -146,6 +157,8 @@ const ProjectContainer: React.FunctionComponent<ProjectContainerProps> = ({
     isStandaloneProjectLevel,
     loadedChannelId,
     isOwnerOfChannel,
+    isLoadingProjectOrLevel,
+    hasPageError,
     dispatch,
   ]);
 
