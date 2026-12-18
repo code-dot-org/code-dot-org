@@ -943,6 +943,11 @@ export default class SpriteLab2Engine extends SpriteLab {
     // Once per run, not on every pass of a block in a loop.
     let refusalShown = false;
     const canAskAi = () => {
+      // The preview re-runs on every edit, so asking there would spend a
+      // student's AI usage keystroke by keystroke. AI blocks wait for Play.
+      if (this.holdFirstFrame_) {
+        return false;
+      }
       const refusal = askAiRefusal(getStore().getState().currentUser);
       if (refusal && !refusalShown) {
         refusalShown = true;
