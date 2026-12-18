@@ -1,0 +1,86 @@
+// A saved project may keep its scenes inside `source` rather than beside it,
+// each with its program under `workspace`. The lab works with them beside
+// `source`, each program under `source`; this module reads both shapes.
+
+import {isEqual} from 'lodash';
+
+import type {WorkspaceSerialization} from '@cdo/apps/blockly/types';
+
+import {unpackSources} from './packedWorld';
+import type {Scene, Sources} from './types';
+
+type SavedScene = Omit<Scene, 'source'> & {
+  workspace?: WorkspaceSerialization;
+  source?: WorkspaceSerialization;
+};
+type ScenesSource = {scenes: SavedScene[]};
+
+const holdsScenes = (source: unknown): source is ScenesSource =>
+  !!source &&
+  typeof source === 'object' &&
+  Array.isArray((source as ScenesSource).scenes);
+
+// Shared, so that two reads of the same project compare equal by identity.
+const NO_PROGRAM: Sources['source'] = {};
+
+// Each saved list is converted once, so that two reads of the same project
+// give the same scenes.
+const labScenesOf = new WeakMap<SavedScene[], Scene[]>();
+
+function toLabScenes(saved: SavedScene[]): Scene[] {
+  let scenes = labScenesOf.get(saved);
+  if (!scenes) {
+    scenes = saved.map(scene => {
+      if (!scene || typeof scene !== 'object' || !('workspace' in scene)) {
+        return scene as Scene;
+      }
+      const {workspace, ...rest} = scene;
+      return {...rest, source: workspace};
+    });
+    labScenesOf.set(saved, scenes);
+  }
+  return scenes;
+}
+
+/** A stored project in the shape the lab works with. */
+export function fromSaved(saved: Sources): Sources {
+  const source: unknown = saved.source;
+  if (!holdsScenes(source)) {
+    return saved;
+  }
+  return {...saved, source: NO_PROGRAM, scenes: toLabScenes(source.scenes)};
+}
+
+/** Runs `update` on the project in the lab's shape. When the update changes
+    nothing, even by rebuilding equal values, returns the stored project
+    rather than the converted copy, so nothing is saved. */
+export function updateSaved(
+  saved: Sources,
+  update: (sources: Sources) => Sources
+): Sources {
+  const sources = unpackSources(fromSaved(saved));
+  const updated = update(sources);
+  return isEqual(updated, sources) ? saved : updated;
+}
+
+// Keys that are not considered student edits.
+const BOOKKEEPING_KEYS: ReadonlySet<keyof Sources> = new Set<keyof Sources>([
+  'chosenBlocks',
+  'freeplayIntroSeen',
+  'inRestrictedShareMode',
+  'teacherHasConfirmedUploadWarning',
+]);
+
+/** Whether a stored project changed in a way a student made, in either
+    saved shape. The top-level program is not read once there are scenes. */
+export function isStudentEdit(prevSaved: Sources, nextSaved: Sources) {
+  const prev = fromSaved(prevSaved);
+  const next = fromSaved(nextSaved);
+  const ignoreSource = !!prev.scenes?.length && !!next.scenes?.length;
+  return (Object.keys({...prev, ...next}) as (keyof Sources)[]).some(
+    key =>
+      !BOOKKEEPING_KEYS.has(key) &&
+      !(ignoreSource && key === 'source') &&
+      prev[key] !== next[key]
+  );
+}
