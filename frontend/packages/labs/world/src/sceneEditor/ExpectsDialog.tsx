@@ -8,6 +8,7 @@ import {useState} from 'react';
 
 import {MuiDialog as Dialog} from '@code-dot-org/component-library/dialog';
 
+import {cellStyle, type StockPicture} from '../actors/stock/picture';
 import {DEFAULT_BACKDROP_COLOR} from '../engine';
 
 import styles from './sceneEditor.module.css';
@@ -22,8 +23,11 @@ export interface ExpectsDialogProps {
   /** The game's other actors, any of which could be given it. */
   actors: ReadonlyArray<{path: string; name: string; picture?: string}>;
   onGive: (path: string) => void;
-  /** Stock actors that can already, each added at a press: a Ladder. */
-  stock?: ReadonlyArray<{id: string; name: string; picture?: string}>;
+  /**
+   * Stock actors that can already, each added at a press: a Ladder. An
+   * animated one is shown by its sheet's first cell.
+   */
+  stock?: ReadonlyArray<{id: string; name: string; picture?: StockPicture}>;
   onStock?: (id: string) => void;
   /** Make a new actor, and give it this once it is made. */
   onNew?: () => void;
@@ -75,7 +79,13 @@ export const ExpectsDialog = ({
                         className={styles.expectsThumb}
                         style={{background: DEFAULT_BACKDROP_COLOR}}
                       >
-                        {actor.picture && <img src={actor.picture} alt="" />}
+                        {actor.picture?.cell ? (
+                          <span style={cellStyle(actor.picture)} />
+                        ) : (
+                          actor.picture && (
+                            <img src={actor.picture.url} alt="" />
+                          )
+                        )}
                       </span>
                       Add a {actor.name}
                     </button>

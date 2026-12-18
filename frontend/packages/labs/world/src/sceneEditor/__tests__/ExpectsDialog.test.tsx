@@ -3,6 +3,8 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
+import {stockActorById} from '../../actors/stock';
+import {stockActorPicture} from '../../actors/stock/picture';
 import {asAbility} from '../../blockly/expectations';
 import {ExpectsDialog} from '../ExpectsDialog';
 
@@ -69,6 +71,32 @@ describe('the question', () => {
     expect(screen.queryByText('There is no other actor yet.')).toBeNull();
     fireEvent.click(screen.getByRole('button', {name: 'Add a Ladder'}));
     expect(onStock).toHaveBeenCalledWith('ladder');
+  });
+
+  it('shows an animated ready-made actor by its first frame, not its sheet', () => {
+    render(
+      <ExpectsDialog
+        kindName="Hero"
+        phrase="can be collected"
+        asks="What"
+        actors={[]}
+        stock={[
+          {
+            id: 'coin',
+            name: 'Coin',
+            picture: stockActorPicture(stockActorById('coin')!),
+          },
+        ]}
+        onStock={vi.fn()}
+        onGive={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    const button = screen.getByRole('button', {name: 'Add a Coin'});
+    expect(button.querySelector('img')).toBeNull();
+    const cell = button.querySelector<HTMLElement>('span > span')!;
+    expect(cell.style.backgroundImage).toContain('url(');
+    expect(cell.style.width).toBe('32px');
   });
 
   it('offers to make one, where making one is allowed', () => {

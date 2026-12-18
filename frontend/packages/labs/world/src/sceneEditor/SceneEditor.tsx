@@ -39,9 +39,9 @@ import type {EnhanceTarget} from '../actors/enhance/enhancements';
 import {stockActorsWearing, withExpected} from '../actors/enhance/giveExpected';
 import {importStockActor} from '../actors/importStockActor';
 import {stockActorById} from '../actors/stock';
+import {stockActorPicture} from '../actors/stock/picture';
 import {offersActor, useAppBuilder} from '../appBuilder';
 import {isBackgroundPath} from '../appearance/backgroundsFolder';
-import {STOCK_SPRITES} from '../appearance/stock';
 import {usePicturePicker} from '../appearance/usePicturePicker';
 import {useProjectImages} from '../appearance/useProjectImages';
 import {projectActorIcons} from '../blockly/actorIconMeta';
@@ -2063,19 +2063,11 @@ export const SceneEditor = ({
               held => pathFor(files, held.path) === `actors/${actor.id}`,
             ),
         )
-        .map(actor => {
-          const look = lookOf(actor.contents);
-          return {
-            id: actor.id,
-            name: actor.name,
-            picture:
-              look?.kind === 'sprite'
-                ? STOCK_SPRITES.find(
-                    sprite => `${sprite.id}.png` === look.value,
-                  )?.dataUrl
-                : undefined,
-          };
-        })}
+        .map(actor => ({
+          id: actor.id,
+          name: actor.name,
+          picture: stockActorPicture(actor),
+        }))}
       onStock={
         withheld.has('scene-new-actor')
           ? undefined
