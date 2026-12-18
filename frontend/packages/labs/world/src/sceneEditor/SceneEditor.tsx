@@ -26,6 +26,7 @@ import SegmentedButtons from '@code-dot-org/component-library/segmentedButtons';
 import TextField from '@code-dot-org/component-library/textField';
 import {PanelContainer} from '@code-dot-org/lab/components';
 import {useMaybeLevelProperties} from '@code-dot-org/lab/contexts';
+import {useAppSelector} from '@code-dot-org/lab/redux';
 
 import {requestActorDelete} from '../actors/actorDelete';
 import {purposeOf, type PaletteTab} from '../actors/actorPurpose';
@@ -66,7 +67,7 @@ import {
 } from '../blockly/projectModules';
 import {placementKey} from '../blockly/scenePlacements';
 import {parseScreenData} from '../blockly/screenData';
-import {setRevealer} from '../callouts/reveal';
+import {reveal, setRevealer} from '../callouts/reveal';
 import {GeneratedCodeView} from '../debug/GeneratedCodeView';
 import {JavaScriptButton} from '../debug/JavaScriptButton';
 import {ShowCodeContext} from '../debug/showCode';
@@ -126,6 +127,16 @@ import {
   withoutWornPicture,
   type LocalPicture,
 } from './localPictures';
+import {
+  gameBlocks,
+  markSeen,
+  newBlocksShown,
+  offeredBlocks,
+  type OfferedBlock,
+  seenIn,
+  setNewBlocksShown,
+} from './newBlocks';
+import {NewBlocksDialog} from './NewBlocksDialog';
 import {PlaceHeading} from './PlaceHeading';
 import {PlacementScriptEditor} from './PlacementScriptEditor';
 import {placesOf} from './PlaceSwitcher';
@@ -1047,6 +1058,93 @@ export const SceneEditor = ({
   const storedKind = readGameKind(files[mainScreenPath] ?? '');
   const gameKind =
     levelKind ?? (isGameKind(storedKind) ? storedKind : undefined);
+
+  // New blocks, announced the first time this game's drawers offer them
+  // (specs/NEW_BLOCKS.md). Worked out from the rules and the actors only,
+  // so moving things about the scene does not ask again.
+  const channel = useAppSelector(state => state.lab.channel?.id) ?? 'local';
+  const blockSourceKey = Object.entries(files)
+    .filter(([path]) => path.startsWith('rules/') || path.endsWith('.actor'))
+    .map(([path, text]) => `${path}\n${text}`)
+    .join('\n');
+  const offered = useMemo(
+    () => (starter && !isReadOnly ? offeredBlocks(files) : null),
+    [starter, isReadOnly, blockSourceKey],
+  );
+  const [starterCode, setStarterCode] = useState(false);
+  const [announced, setAnnounced] = useState<OfferedBlock[] | null>(null);
+  // A drawer to open once the code view has mounted to open it.
+  const [toReveal, setToReveal] = useState<{
+    drawer: string;
+    block: string;
+  } | null>(null);
+  useEffect(() => {
+    if (toReveal && starterCode) {
+      setToReveal(null);
+      void reveal({kind: 'toolbox', ...toReveal});
+    }
+  }, [toReveal, starterCode]);
+  // While the game is being set up, what it starts with is not news: the
+  // opening is due, as `openingDue` has it, or asking about the player.
+  const settingUp =
+    (!levelKind &&
+      storedKind === undefined &&
+      !openingPutOff &&
+      actorOptions.every(
+        ([, path]) =>
+          purposeOf(files[`${pathFor(files, path)}.actor`]) === 'interface',
+      )) ||
+    !!playerAsked;
+  const holding = settingUp || !!asking || !!explained || !!announced;
+  useEffect(() => {
+    if (!offered) {
+      return;
+    }
+    const seen = seenIn(channel);
+    if (!seen || settingUp) {
+      markSeen(channel, offered.keys());
+      return;
+    }
+    if (holding) {
+      return;
+    }
+    const fresh = [...offered.values()].filter(one => !seen.has(one.type));
+    if (!fresh.length) {
+      return;
+    }
+    // A moment's wait: a question an ability asks opens just after it
+    // lands, and holds this until it is answered.
+    const wait = window.setTimeout(() => {
+      markSeen(
+        channel,
+        fresh.map(one => one.type),
+      );
+      if (newBlocksShown()) {
+        setAnnounced(fresh);
+      }
+    }, 400);
+    return () => window.clearTimeout(wait);
+  }, [offered, channel, settingUp, holding]);
+  const announcedDefinitions = useMemo(
+    () => (announced ? gameBlocks(files) : []),
+    [announced],
+  );
+  const newBlocksDialog = announced && (
+    <NewBlocksDialog
+      blocks={announced}
+      definitions={announcedDefinitions}
+      onClose={keepShowing => {
+        setNewBlocksShown(keepShowing);
+        setAnnounced(null);
+      }}
+      onShow={(drawer, type, keepShowing) => {
+        setNewBlocksShown(keepShowing);
+        setAnnounced(null);
+        setStarterCode(true);
+        setToReveal({drawer, block: type});
+      }}
+    />
+  );
   const writeWorldLayers = (layers: WorldLayerDoc[]) =>
     writeMainScreen(contents => writeScreenWorldLayers(contents, layers));
   const game = screenFileDocument.world!;
@@ -1186,7 +1284,6 @@ export const SceneEditor = ({
     step: NonNullable<typeof script>;
     blockId: string;
   } | null>(null);
-  const [starterCode, setStarterCode] = useState(false);
   /** Whether a starter level's code shows the JavaScript it becomes. */
   const [starterJs, setStarterJs] = useState(false);
   const pickOn = document.scriptKind === 'screen' ? 'screen' : 'scene';
@@ -1287,6 +1384,7 @@ export const SceneEditor = ({
           </div>
           {howItWorks}
           {starter && !explained && <ExplainBlockButton />}
+          {newBlocksDialog}
         </ShowCodeContext.Provider>
       );
     }
@@ -1317,6 +1415,7 @@ export const SceneEditor = ({
         </div>
         {howItWorks}
         {starter && !explained && <ExplainBlockButton />}
+        {newBlocksDialog}
       </ShowCodeContext.Provider>
     );
   }
@@ -2285,6 +2384,7 @@ export const SceneEditor = ({
       </div>
       {expectsDialog}
       {howItWorks}
+      {newBlocksDialog}
       {openingDialog}
     </div>
   );

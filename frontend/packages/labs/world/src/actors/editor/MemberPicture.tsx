@@ -23,10 +23,15 @@ import styles from './actorEditor.module.css';
 import type {MemberPalette} from './memberPalette';
 
 export interface MemberPictureProps {
-  palette: MemberPalette;
+  palette: Pick<MemberPalette, 'blocks'>;
   type: string;
-  /** What the picture says: the member's reading (`memberReading`). */
-  label: string;
+  /** What its sockets hold, as a drawer fills them. */
+  inputs?: object;
+  /**
+   * What the picture says: the member's reading (`memberReading`). Absent,
+   * the drawn block's own words.
+   */
+  label?: string;
 }
 
 /** Room around the block, in pixels. */
@@ -40,12 +45,18 @@ const OPTIONS: Blockly.BlocklyOptions = {
   zoom: {controls: false, wheel: false, startScale: 0.9},
 };
 
-export const MemberPicture = ({palette, type, label}: MemberPictureProps) => {
+export const MemberPicture = ({
+  palette,
+  type,
+  inputs,
+  label,
+}: MemberPictureProps) => {
   const {theme} = useWorldBlocklyTheme();
   const drawing = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState<{width: number; height: number} | null>(
     null,
   );
+  const [said, setSaid] = useState('');
   // React 18 does not know `inert`, so it is set on the element.
   useEffect(() => {
     drawing.current?.setAttribute('inert', '');
@@ -53,9 +64,12 @@ export const MemberPicture = ({palette, type, label}: MemberPictureProps) => {
   const startBlocks = useMemo(
     () =>
       ({
-        blocks: {languageVersion: 0, blocks: [{type, x: 0, y: 0}]},
+        blocks: {
+          languageVersion: 0,
+          blocks: [{type, x: 0, y: 0, ...(inputs ? {inputs} : {})}],
+        },
       }) as unknown as BlocklySerialization,
-    [type],
+    [type, inputs],
   );
   // Measured once the block is laid out on the page, and the view moved so
   // the block's corner is the workspace's.
@@ -74,6 +88,13 @@ export const MemberPicture = ({palette, type, label}: MemberPictureProps) => {
     workspace.addChangeListener(unwarn);
     // Drawn now: a queued render measures as the block it was before.
     Blockly.renderManagement.triggerQueuedRenders(workspace);
+    // A field and the socket it stands in both say "this actor"; once.
+    setSaid(
+      (workspace.getTopBlocks(false)[0]?.toString() ?? '').replace(
+        /\b(\w+(?: \w+)*) \1\b/g,
+        '$1',
+      ),
+    );
     const box = workspace.getBlocksBoundingBox();
     const scale = workspace.scale || 1;
     setSize({
@@ -86,7 +107,11 @@ export const MemberPicture = ({palette, type, label}: MemberPictureProps) => {
     });
   }, []);
   return (
-    <span role="img" aria-label={label} className={styles.memberPicture}>
+    <span
+      role="img"
+      aria-label={label ?? said}
+      className={styles.memberPicture}
+    >
       <span
         ref={drawing}
         aria-hidden="true"

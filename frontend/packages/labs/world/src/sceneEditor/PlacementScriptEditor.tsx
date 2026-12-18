@@ -43,7 +43,6 @@ import {setEditingActor} from '../blockly/editingRule';
 import {type EventChoice} from '../blockly/eventChoices';
 import type {FileKind} from '../blockly/fileKind';
 import {eventsNarrowerFor, eventsUnheardBy} from '../blockly/kindEvents';
-import {projectKindTraits} from '../blockly/kindTraits';
 import {localizeBlocks, localizeToolbox} from '../blockly/localizeBlocks';
 import {
   MisplacedBlocksPlugin,
@@ -52,6 +51,7 @@ import {
 import {setCurrentPlacements} from '../blockly/moduleOptions';
 import {setPlacementPicker} from '../blockly/placementPick';
 import {projectOwnMetas, projectRuleMetas} from '../blockly/projectModules';
+import {revealInToolbox, type ToolboxHost} from '../blockly/revealInToolbox';
 import {standInBlocks} from '../blockly/standInBlocks';
 import {
   onlyBlocks,
@@ -62,6 +62,7 @@ import {DesignSystemToolboxPlugin, withAddRules} from '../blockly/toolboxStyle';
 import {useSectionWorkspace} from '../blockly/useSectionWorkspace';
 import {markCode} from '../blockly/workspaceRoots';
 import {useWorldBlocklyTheme} from '../blockly/worldBlocklyTheme';
+import {setRevealer, waitFor} from '../callouts/reveal';
 import {useWorldSources} from '../files/useWorldSources';
 import {refreshFor} from '../library/refreshRegistries';
 import {MAIN_SCREEN_PATH} from '../mainWorld';
@@ -69,6 +70,7 @@ import {noteSelection} from '../rules/explainBlockMenu';
 import {projectFiles} from '../runtime/projectFiles';
 import {withAnyKind, withoutLoneLeads, withSimpleBlocks} from '../starterMode';
 
+import {wornInProject} from './newBlocks';
 import styles from './sceneEditor.module.css';
 
 const plugins = [
@@ -81,16 +83,6 @@ const plugins = [
   DesignSystemToolboxPlugin,
 ];
 
-/** Every trait some actor in the project wears, `requires` included. */
-const wornInProject = (files: Readonly<Record<string, string>>): Set<string> =>
-  new Set(
-    Object.entries(projectKindTraits(files))
-      // By path only: the table also keys each kind by its ref.
-      .filter(([key]) =>
-        Object.prototype.hasOwnProperty.call(files, `${key}.actor`),
-      )
-      .flatMap(([, traits]) => traits),
-  );
 export interface PlacementScriptEditorProps {
   /** What the header says this is: the placement's name and kind, or the scene. */
   title: string;
@@ -294,6 +286,29 @@ export const PlacementScriptEditor = ({
     return () => {
       loadedWorkspace.current = null;
     };
+  }, []);
+
+  // A drawer opened from outside: "Show me" in the new blocks' dialog, as
+  // the file editor answers it (`BlocklyFileEditor`).
+  useEffect(() => {
+    setRevealer('toolbox', async step => {
+      const workspace = await waitFor(() => workspaceRef.current);
+      if (!workspace) {
+        return false;
+      }
+      try {
+        return revealInToolbox(
+          workspace as unknown as ToolboxHost,
+          step,
+          node =>
+            Blockly.getFocusManager().focusNode(node as Blockly.IFocusableNode),
+          act => void Blockly.renderManagement.finishQueuedRenders().then(act),
+        );
+      } catch {
+        return false;
+      }
+    });
+    return () => setRevealer('toolbox', null);
   }, []);
 
   const handleChange = (event: Blockly.Events.Abstract) => {

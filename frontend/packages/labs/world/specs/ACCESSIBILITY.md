@@ -1265,3 +1265,19 @@ BUILT with `blockly/memberTraits` (specs/EVENT_TRAITS.md, "Blocks").
   name, "How does this work?", and a tooltip. **Gap:** a block selected by
   keyboard has not been tried, nor whether Tab from the workspace reaches the
   button before the rest of the page.
+
+### New blocks dialog (specs/NEW_BLOCKS.md)
+
+- The dialog is labeled by its heading. Each drawer is a section labeled
+  by its "In ⟨drawer⟩" heading, and its new blocks are a list.
+- Each block picture is `role="img"`, named by the drawn block's own words
+  (Blockly's `toString`, with a field and the socket it stands in said
+  once): "when this actor collects actor".
+- "Show me" buttons are named "Show me ⟨drawer⟩". The drawer opens with
+  focus on the toolbox and the first new block ringed, as a callout's
+  reveal does.
+- The sheen is decoration; it runs once and not at all under reduced
+  motion.
+- GAP: the pictures' names say a menu's current choice ("actor") without
+  saying it is a menu; the drawer itself is where a block can be used.
+

@@ -1,0 +1,95 @@
+.dialog {
+  width: min(720px, 92vw);
+  max-height: min(760px, 88vh);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: inherit;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.header,
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.footer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each block, and the light that passes over it once. */
+.block {
+  position: relative;
+  overflow: hidden;
+  padding: 0.5rem 0.75rem;
+  border: var(--lab-border-default);
+  border-radius: 6px;
+}
+
+.block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.55) 45%,
+    rgb(255 255 255 / 0.15) 55%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: sheen 1.4s ease-out 0.3s 1 both;
+  animation-delay: inherit;
+}
+
+@keyframes sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block::after {
+    animation: none;
+    display: none;
+  }
+}
+
+.picture {
+  display: block;
+  overflow-x: auto;
+}

@@ -18,6 +18,12 @@ import type {SceneDoc} from '../sceneModel';
  * The heavy half: a canvas, replaced by the document it was handed — and
  * the two ways into a workspace, as buttons.
  */
+// No lab store: the new blocks' record keys by a channel there is none of.
+vi.mock('@code-dot-org/lab/redux', async original => ({
+  ...(await original<object>()),
+  useAppSelector: () => undefined,
+}));
+
 vi.mock('../SceneStage', () => ({
   SceneStage: (props: {
     doc: SceneDoc;
