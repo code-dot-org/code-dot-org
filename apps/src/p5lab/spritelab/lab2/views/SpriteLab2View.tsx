@@ -29,6 +29,7 @@ import {
   getAppOptionsEditingExemplar,
 } from '@cdo/apps/lab2/projects/utils';
 import {setIsStandaloneCollapsed} from '@cdo/apps/lab2/redux/lab2ViewRedux';
+import {ObjectiveItem} from '@cdo/apps/lab2/types';
 import HeaderActionButton from '@cdo/apps/lab2/views/components/HeaderActionButton';
 import IconButtonWithTooltip from '@cdo/apps/lab2/views/components/IconButtonWithTooltip';
 import ResourcePanel from '@cdo/apps/lab2/views/components/Instructions/ResourcePanel';
@@ -83,7 +84,7 @@ import {refreshAnimationDropdownThumbnails} from '../blockly/imagePickerFields';
 import {localizeLevelText} from '../blockly/localizeLevelText';
 import {codeFromSavedScene} from '../blockly/savedSceneCode';
 import {withoutAiBlocks} from '../blockly/toolbox/aiBlocks';
-import {activeCallout, calloutSelector} from '../callouts';
+import {activeCallout, calloutSelector, clickedCallout} from '../callouts';
 import defaultSources from '../defaultSources.json';
 import {categoriesForType, imageTypeFromCategories} from '../imageGallery';
 import {countImageOrigins, originOfImageInRole} from '../imageOrigin';
@@ -285,7 +286,8 @@ const EMPTY_ANIMATION_LIST = {orderedKeys: [], propsByKey: {}};
 
 // Focused controls own the game keys pressed on them (see the
 // swallowOnControls effect).
-const INTERACTIVE_CONTROLS = 'button, a, input, select, textarea';
+const INTERACTIVE_CONTROLS =
+  'button, a, input, select, textarea, [role="button"]';
 
 const NO_EARLIER_LEVELS: readonly SpriteLab2LevelProperties[] = [];
 
@@ -1059,6 +1061,34 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     scene: activeScene.id,
   });
 
+  // The arrow summoned by clicking marked text or a checklist item in the
+  // instructions. It
+  // stays until clicked again, the game starts or restarts, or the level
+  // changes, and it outranks the level's own callout.
+  const [clickedCalloutId, setClickedCalloutId] = useState<string>();
+  const onInstructionsTextClick = useCallback((id: string) => {
+    setClickedCalloutId(previous => (previous === id ? undefined : id));
+  }, []);
+  // A checklist item's id names a spot the same way clickable text does.
+  const onObjectiveClick = useCallback(
+    ({id}: ObjectiveItem) => {
+      if (id) {
+        onInstructionsTextClick(id);
+      }
+    },
+    [onInstructionsTextClick]
+  );
+  const clicked = useMemo(
+    () =>
+      clickedCalloutId
+        ? clickedCallout(clickedCalloutId, activeTab)
+        : undefined,
+    [clickedCalloutId, activeTab]
+  );
+  useEffect(() => {
+    setClickedCalloutId(undefined);
+  }, [currentLevelId]);
+
   // The World palette selection lives here so it survives leaving the tab
   // (WorldTab unmounts when hidden).
   const [worldPaletteSelection, setWorldPaletteSelection] = useState<
@@ -1560,6 +1590,8 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
         return prelude + code;
       });
       dispatch(setIsRunning(true));
+      // Starting or restarting the game dismisses a clicked hint.
+      setClickedCalloutId(undefined);
       requestThumbnail(scene.id);
       engine.runProgram(program, referencedImages);
     },
@@ -2475,7 +2507,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
           }
         />
       )}
-      {callout && !isLevelEditMode && (
+      {callout && !clicked && !isLevelEditMode && (
         <Callout
           selector={calloutSelector(callout)}
           direction={callout.direction}
@@ -2485,6 +2517,15 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               direction: callout.fallback.direction,
             }
           }
+        />
+      )}
+      {clicked && !isLevelEditMode && (
+        // Remount per click so the bounce restarts.
+        <Callout
+          key={clickedCalloutId}
+          selector={clicked.selector}
+          direction={clicked.direction}
+          fallback={clicked.fallback}
         />
       )}
       {showCatalogArrow && catalogOffered && (
@@ -2521,6 +2562,10 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             isRunning={isRunning}
             hasRun={hasRun}
             hasEdited={hasEdited}
+            handleInstructionsTextClick={onInstructionsTextClick}
+            // While the game plays, the spots the hints point at are off
+            // the page, so the hints turn off.
+            clickableTextDisabled={playing}
             settings={[...blocklySettings, themeSetting, ...gameAudio.settings]}
             className={classNames(
               moduleStyles.instructionsColumn,
@@ -2531,6 +2576,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             // The objectives checklist, and the Continue button it enables,
             // render inside the instructions panel.
             objectives={objectives.active ? objectives : undefined}
+            onObjectiveClick={playing ? undefined : onObjectiveClick}
             hideContinueIfDisabled
             continueButtonColor="success"
             footerButtons={
