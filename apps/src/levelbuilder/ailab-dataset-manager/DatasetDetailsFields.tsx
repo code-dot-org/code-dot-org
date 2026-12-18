@@ -1,6 +1,6 @@
 import Alert from '@code-dot-org/component-library/alert';
 import Checkbox from '@code-dot-org/component-library/checkbox';
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import React, {useId, useMemo} from 'react';
