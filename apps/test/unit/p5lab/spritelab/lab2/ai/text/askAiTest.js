@@ -116,7 +116,7 @@ describe('askAiText', () => {
     );
   });
 
-  it('leaves that out when nothing is remembered', async () => {
+  it('leaves the memory preamble out of the system prompt when nothing is remembered', async () => {
     await askAiText('and your name?');
     expect(generateText.mock.calls[0][0].system).toBe(SYSTEM_PROMPT);
   });

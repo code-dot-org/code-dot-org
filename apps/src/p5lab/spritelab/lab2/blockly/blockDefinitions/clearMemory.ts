@@ -11,7 +11,7 @@ const definition: BlockJson = {
   style: BlockStyles.DEFAULT,
   tooltip:
     'Forget the questions and answers so far, so the next ask AI block ' +
-    'starts a fresh conversation. Memory stays on.',
+    'starts a fresh conversation. Your memory limit does not change.',
 };
 
 const generator: GeneratorFunction = () => 'clearMemory();\n';
