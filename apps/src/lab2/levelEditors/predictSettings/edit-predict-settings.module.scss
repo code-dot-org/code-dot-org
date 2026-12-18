@@ -2,6 +2,11 @@
   margin: 5px 0;
 }
 
+// Outranks the MuiFormControl root's margin.
+.fieldArea:global(.MuiFormControl-root) {
+  margin: 5px 0;
+}
+
 .label {
   font-family: var(--font-family-main);
   font-weight: 600;

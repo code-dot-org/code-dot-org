@@ -86,7 +86,7 @@ export const FOOTER_OVERRIDES: Components<Theme>['MuiFooter'] = {
         borderRadius: '0.25rem',
         backgroundColor: 'var(--neutral-white-alpha-20)',
       },
-      // Full-width on narrow viewports so the select is touch-friendly.
+      // The slot spans narrow viewports; the select keeps its content width.
       [`@media (max-width: ${theme.breakpoints.values.sm}px)`]: {
         width: '100%',
       },
