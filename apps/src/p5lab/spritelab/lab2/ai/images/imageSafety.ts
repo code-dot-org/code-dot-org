@@ -13,6 +13,8 @@ import {
   isTextSafe,
 } from '@cdo/apps/aichat/api/client/helpers/safetyHelpers';
 import DCDO from '@cdo/apps/dcdo';
+import {labAichatContext} from '@cdo/apps/p5lab/spritelab/lab2/ai/aichatContext';
+import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 import type {RawImage} from './imageGeneration';
 
@@ -67,7 +69,12 @@ export async function checkPromptSafety(text: string): Promise<void> {
   }
   let safe: boolean;
   try {
-    safe = await isTextSafe(text, 'input_filter');
+    safe = await isTextSafe(
+      text,
+      'input_filter',
+      undefined,
+      labAichatContext(AiChatClientTypes.INTERNAL)
+    );
   } catch (error) {
     Observability.metrics.count(PROMPT_SAFETY_METRIC, 1, {
       result: 'error',
@@ -94,7 +101,11 @@ export async function checkImageSafety(raw: RawImage): Promise<void> {
       mediaType: raw.mediaType,
       uint8Array: raw.uint8Array,
     } as GeneratedFile,
-    {appName: 'spritelab', runLlmJudge: isImageSafetyEnabled()}
+    {
+      appName: 'spritelab',
+      runLlmJudge: isImageSafetyEnabled(),
+      aichatContext: labAichatContext(AiChatClientTypes.INTERNAL),
+    }
   );
   // Both verdicts on one count: the (moderation x judge) disagreement matrix
   // is the evidence for whether each layer earns its keep.

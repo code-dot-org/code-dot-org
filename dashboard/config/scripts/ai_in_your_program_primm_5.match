@@ -1,0 +1,13 @@
+name 'ai-in-your-program-primm-5'
+title 'Prompt Building Blocks'
+description 'Match each block with its purpose when building a prompt for an application'
+question 'add context'
+answer 'The facts'
+question 'set persona to'
+answer 'The voice'
+question 'set output format to'
+answer 'The style'
+question 'add constraint'
+answer 'The limits'
+
+allow_multiple_attempts true

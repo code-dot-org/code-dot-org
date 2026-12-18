@@ -1,7 +1,6 @@
 import {act, renderHook} from '@testing-library/react-hooks';
 
 import {generateProject} from '@cdo/apps/adaptive/ai/generateProject';
-import {PROJECT_PROMPT_VERSION} from '@cdo/apps/adaptive/ai/projectPrompt';
 import {LevelStep} from '@cdo/apps/adaptive/types';
 import {
   UseGenerateProjectOptions,
@@ -47,6 +46,7 @@ const generated = {
   description: 'A site about Rex.',
   sources: seeded,
   traceId: 'ab'.repeat(16),
+  templateHash: 'template-hash',
 };
 
 const options = (
@@ -110,7 +110,7 @@ describe('useGenerateProject', () => {
           adaptive: {
             description: 'A site about Rex.',
             generationTraceId: 'ab'.repeat(16),
-            generationPromptVersion: PROJECT_PROMPT_VERSION,
+            generationTemplateHash: 'template-hash',
           },
         },
       },

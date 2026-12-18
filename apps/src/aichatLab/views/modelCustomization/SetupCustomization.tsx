@@ -1,4 +1,4 @@
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import Slider, {SliderProps} from '@code-dot-org/component-library/slider';
 import {Button as MuiButton, Typography} from '@mui/material';
