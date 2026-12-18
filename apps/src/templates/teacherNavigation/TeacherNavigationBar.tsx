@@ -1,4 +1,4 @@
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {TagProps} from '@code-dot-org/component-library/tags';
 import {Typography} from '@mui/material';
 import _ from 'lodash';

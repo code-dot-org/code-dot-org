@@ -11,8 +11,7 @@ import {getModel} from '@cdo/apps/aichat/api/client/helpers/modelHelpers';
 import {isTextSafe} from '@cdo/apps/aichat/api/client/helpers/safetyHelpers';
 import {generateText} from '@cdo/apps/aiGateway';
 import DCDO from '@cdo/apps/dcdo';
-import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
-import {getStore} from '@cdo/apps/redux';
+import {labAichatContext} from '@cdo/apps/p5lab/spritelab/lab2/ai/aichatContext';
 import {
   CurrentUserState,
   SpritelabAskAiRefusal,
@@ -158,14 +157,7 @@ export function cleanAnswer(text: string): string {
 }
 
 function aichatContext() {
-  const state = getStore().getState();
-  const currentLevelId = state.progress.currentLevelId;
-  return {
-    clientType: AiChatClientTypes.SPRITELAB_ASK_AI,
-    currentLevelId: currentLevelId ? parseInt(currentLevelId, 10) : null,
-    scriptId: state.progress.scriptId ?? null,
-    channelId: Lab2Registry.getInstance().getProjectManager()?.getChannelId(),
-  };
+  return labAichatContext(AiChatClientTypes.SPRITELAB_ASK_AI);
 }
 
 function clipPrompt(text: string): string {

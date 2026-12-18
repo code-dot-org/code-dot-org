@@ -1,15 +1,32 @@
 # `componentLibrary/dropdown/simpleDropdown`
 
-### Status: `Ready for dev`
+[MuiSimpleDropdown](MuiSimpleDropdown.tsx) is the MUI version of the
+deprecated DSCO [SimpleDropdown](SimpleDropdown.tsx). It takes the same props,
+so moving a call site over changes only its import.
 
-## Consuming This Component
+```javascript
+import {MuiSimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
+```
 
-This package exports one styled React component: [SimpleDropdown](SimpleDropdown.tsx). You can import it like this:
+It renders the legacy DOM: one `<label>`, which takes `className`, wrapping
+the label text, a native `<select>` and the helper or error text. Other props
+land on the `<select>`. The look comes from CdoTheme: the shared field
+overrides `MuiFormControl`, `MuiFormLabel`, `MuiFormHelperText` and
+`MuiInputBase`, which TextField also uses, and `MuiNativeSelect` for what
+only a select has (in [styleOverrides](../../themes/code.org/styleOverrides)).
+`size` xs, s, m, l and `color` black, gray, white map onto MUI's
+`extraSmall`, `small`, `medium`, `large` and `primary`, `secondary`, `white`.
+
+The legacy component still resolves until it is deleted:
 
 ```javascript
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
 ```
 
-For guidelines on how to use these components and the features they offer, [visit Storybook](https://code-dot-org.github.io/dsco_)
-(link to be updated once code-dot-org storybook will be public.).
-Or run storybook locally and go to [Design System / Simple Dropdown](http://localhost:9001/?path=/docs/designsystem-dropdown-simple-dropdown--default-dropdown).
+See [DROPDOWN_MIGRATION_TO_MUI.md](../DROPDOWN_MIGRATION_TO_MUI.md) for the
+migration and the legacy behaviors kept for now. To move a legacy call site,
+use the [codemod](../../../codemods/README.md#simpledropdown-to-muits). For
+props and examples, see DesignSystem / Dropdown / MuiSimpleDropdown in
+Storybook.

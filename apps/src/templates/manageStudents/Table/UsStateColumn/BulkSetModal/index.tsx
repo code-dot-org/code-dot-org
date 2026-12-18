@@ -1,4 +1,4 @@
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import Modal from '@code-dot-org/component-library/modal';
 import React, {useState} from 'react';
 import {connect} from 'react-redux';
