@@ -18,10 +18,18 @@ import CustomDropdown, {
 
 import moduleStyles from './../customDropdown.module.scss';
 
+/**
+ * @deprecated Use `MuiIconDropdownOption` from `@code-dot-org/component-library/dropdown/iconDropdown`.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface IconDropdownOption extends CustomDropdownOption {
   icon: FontAwesomeV6IconProps;
 }
 
+/**
+ * @deprecated Use `MuiIconDropdownProps` from `@code-dot-org/component-library/dropdown`.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface IconDropdownProps
   extends DropdownFormFieldRelatedProps,
     AriaAttributes {
@@ -121,6 +129,10 @@ const IconDropdownMenu: React.FunctionComponent<
  *
  * Design System: Icon Dropdown Component.
  * Used to render dropdowns with a list of options with icons.
+ *
+ * @deprecated Use `MuiIconDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
+ * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
+ * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
  */
 const IconDropdown: React.FunctionComponent<IconDropdownProps> = ({
   name,

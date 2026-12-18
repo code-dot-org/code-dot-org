@@ -15,6 +15,7 @@ import {FORM_LABEL_OVERRIDES} from './formLabel';
 import {ICON_BUTTON_OVERRIDES} from './iconButton';
 import {INPUT_BASE_OVERRIDES} from './inputBase';
 import {LINK_OVERRIDES} from './link';
+import {NATIVE_SELECT_OVERRIDES} from './nativeSelect';
 import {TOOLTIP_OVERRIDES} from './tooltip';
 import {TYPOGRAPHY_OVERRIDES} from './typography';
 
@@ -41,4 +42,5 @@ export const STYLE_OVERRIDES: Components<Theme> = {
   MuiFormLabel: FORM_LABEL_OVERRIDES,
   MuiFormHelperText: FORM_HELPER_TEXT_OVERRIDES,
   MuiInputBase: INPUT_BASE_OVERRIDES,
+  MuiNativeSelect: NATIVE_SELECT_OVERRIDES,
 };

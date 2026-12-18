@@ -1,9 +1,9 @@
 /**
  * Design-system MUI module augmentations: Button, IconButton, and
- * Breadcrumbs custom sizes, colors, and variants; the field's `large` size
- * and `white` color on FormControl and InputBase; anchor attrs on
- * ButtonOwnProps; Typography variants matching the design-system type scale;
- * and the MuiFooter custom component slot declarations.
+ * Breadcrumbs custom sizes, colors, and variants; the field's `extraSmall`
+ * and `large` sizes and `white` color on FormControl and InputBase; anchor
+ * attrs on ButtonOwnProps; Typography variants matching the design-system
+ * type scale; and the MuiFooter custom component slot declarations.
  */
 
 import '@mui/material/Button';
@@ -67,9 +67,11 @@ declare module '@mui/material/IconButton' {
   }
 }
 
-// MuiTextField maps the legacy l size and white color onto these.
+// MuiTextField and MuiSimpleDropdown map the legacy sizes and white color
+// onto these; only MuiSimpleDropdown uses extraSmall.
 declare module '@mui/material/FormControl' {
   interface FormControlPropsSizeOverrides {
+    extraSmall: true;
     large: true;
   }
 
@@ -80,6 +82,7 @@ declare module '@mui/material/FormControl' {
 
 declare module '@mui/material/InputBase' {
   interface InputBasePropsSizeOverrides {
+    extraSmall: true;
     large: true;
   }
 

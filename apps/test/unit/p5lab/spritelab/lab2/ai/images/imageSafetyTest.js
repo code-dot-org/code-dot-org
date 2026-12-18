@@ -9,15 +9,21 @@ import {
   ImageSafetyError,
   markHandled,
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/images/imageSafety';
+import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
 jest.mock('@cdo/apps/aichat/api/client/helpers/safetyHelpers', () => ({
   isTextSafe: jest.fn(),
   checkGeneratedImageSafety: jest.fn(),
 }));
 jest.mock('@cdo/apps/dcdo', () => ({get: jest.fn()}));
+jest.mock('@cdo/apps/p5lab/spritelab/lab2/ai/aichatContext', () => ({
+  labAichatContext: clientType => ({clientType}),
+}));
 jest.mock('@code-dot-org/core/plugins/observability', () => ({
   metrics: {count: jest.fn()},
 }));
+
+const internalContext = {clientType: AiChatClientTypes.INTERNAL};
 
 const raw = {
   uint8Array: new Uint8Array([1, 2, 3]),
@@ -38,7 +44,12 @@ describe('SpriteLab2 image safety checks', () => {
   it('a safe prompt passes', async () => {
     isTextSafe.mockResolvedValue(true);
     await expect(checkPromptSafety('a nice dog')).resolves.toBeUndefined();
-    expect(isTextSafe).toHaveBeenCalledWith('a nice dog', 'input_filter');
+    expect(isTextSafe).toHaveBeenCalledWith(
+      'a nice dog',
+      'input_filter',
+      undefined,
+      internalContext
+    );
   });
 
   it('a flagged prompt throws with the prompt phase', async () => {
@@ -57,7 +68,7 @@ describe('SpriteLab2 image safety checks', () => {
     await expect(checkImageSafety(raw)).resolves.toBeUndefined();
     expect(checkGeneratedImageSafety).toHaveBeenCalledWith(
       expect.objectContaining({base64: raw.base64, mediaType: 'image/png'}),
-      {appName: 'spritelab', runLlmJudge: true}
+      {appName: 'spritelab', runLlmJudge: true, aichatContext: internalContext}
     );
   });
 

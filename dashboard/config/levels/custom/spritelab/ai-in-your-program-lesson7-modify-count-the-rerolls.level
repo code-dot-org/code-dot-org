@@ -1,0 +1,803 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-18T00:10:54.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "embed": "false",
+    "instructions_important": "false",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "level_mode": {
+      "kind": "code"
+    },
+    "toolbox_definition": {
+      "kind": "flyoutToolbox",
+      "contents": [
+
+      ]
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "8df736c7-96f6-4c1a-a221-77ab0e97a311",
+          "6fff1271-289d-482f-af88-acb774f6d0fc",
+          "140b1874-8c63-4224-ab01-a0590e9c1728",
+          "fa1dbf2d-9bde-4d83-947e-c1435d5609aa"
+        ],
+        "propsByKey": {
+          "8df736c7-96f6-4c1a-a221-77ab0e97a311": {
+            "name": "hero",
+            "frameCount": 1,
+            "frameDelay": 2,
+            "looping": true,
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson7-hero/uuid/5c53327f-7b98-4e25-9572-a8e8503846ae.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "sourceSize": {
+              "x": 512,
+              "y": 512
+            },
+            "trimmed": false,
+            "categories": [
+
+            ],
+            "subject": "character"
+          },
+          "6fff1271-289d-482f-af88-acb774f6d0fc": {
+            "name": "narrator",
+            "frameCount": 1,
+            "frameDelay": 2,
+            "looping": true,
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson7-hero/uuid/33b38f3a-db5d-4dd5-8bf3-2422123721e5.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "sourceSize": {
+              "x": 512,
+              "y": 512
+            },
+            "trimmed": false,
+            "categories": [
+
+            ],
+            "subject": "character"
+          },
+          "140b1874-8c63-4224-ab01-a0590e9c1728": {
+            "name": "dice",
+            "frameCount": 1,
+            "frameDelay": 2,
+            "looping": true,
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson7-hero/uuid/d36fa85e-dfb7-446c-bda1-7aebae64760c.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "sourceSize": {
+              "x": 512,
+              "y": 512
+            },
+            "trimmed": false,
+            "categories": [
+
+            ],
+            "subject": "character"
+          },
+          "fa1dbf2d-9bde-4d83-947e-c1435d5609aa": {
+            "name": "rooftop",
+            "frameCount": 1,
+            "frameDelay": 2,
+            "looping": true,
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson7-hero/uuid/1cb278e5-f14b-4320-a338-17ba7ea0c726.png",
+            "frameSize": {
+              "x": 400,
+              "y": 400
+            },
+            "sourceSize": {
+              "x": 400,
+              "y": 400
+            },
+            "trimmed": false,
+            "categories": [
+              "backgrounds"
+            ]
+          }
+        }
+      },
+      "source": {
+        "variables": [
+          {
+            "name": "power",
+            "id": "v_power"
+          },
+          {
+            "name": "rerolls",
+            "id": "v_rerolls"
+          }
+        ],
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false,
+              "editable": false,
+              "next": {
+                "block": {
+                  "type": "spritelab2_makeSpriteAtPosition",
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "fields": {
+                    "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"dice\"</field>",
+                    "POSITION": "<field name=\"POSITION\">left</field>"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "spritelab2_makeSpriteAtPosition",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"hero\"</field>",
+                        "POSITION": "<field name=\"POSITION\">right</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_setSizes",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "fields": {
+                            "PROPERTY": "\"scale\""
+                          },
+                          "inputs": {
+                            "SPRITE": {
+                              "block": {
+                                "type": "gamelab_getAllSprites",
+                                "deletable": false,
+                                "movable": false,
+                                "editable": false
+                              }
+                            },
+                            "N": {
+                              "block": {
+                                "type": "math_number",
+                                "deletable": false,
+                                "movable": false,
+                                "editable": false,
+                                "fields": {
+                                  "NUM": 55
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPromptWithChoices",
+                              "deletable": false,
+                              "movable": false,
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "fields": {
+                                      "TEXT": "Pick a power"
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "v_power"
+                                      }
+                                    }
+                                  }
+                                },
+                                "A": {
+                                  "block": {
+                                    "type": "text",
+                                    "fields": {
+                                      "TEXT": "flying"
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "text",
+                                    "fields": {
+                                      "TEXT": "invisible"
+                                    }
+                                  }
+                                },
+                                "C": {
+                                  "block": {
+                                    "type": "text",
+                                    "fields": {
+                                      "TEXT": "super speed"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "gamelab_whenPromptAnswered",
+              "x": 20,
+              "y": 390,
+              "deletable": false,
+              "movable": false,
+              "editable": false,
+              "inputs": {
+                "VAR": {
+                  "block": {
+                    "type": "variables_get",
+                    "extraState": {
+                    },
+                    "fields": {
+                      "VAR": {
+                        "id": "v_power"
+                      }
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "AIDSC2Blocks_addContext",
+                  "deletable": false,
+                  "movable": false,
+                  "fields": {
+                    "LABEL": "Power:"
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "variables_get",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "v_power"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "AIDSC2Blocks_sayAiAnswer",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"hero\"</field>"
+                            }
+                          }
+                        },
+                        "PROMPT": {
+                          "block": {
+                            "type": "text",
+                            "fields": {
+                              "TEXT": "Write a one-sentence intro for a new superhero."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "gamelab_spriteClicked",
+              "x": 20,
+              "y": 540,
+              "deletable": false,
+              "movable": false,
+              "fields": {
+                "CONDITION": "\"when\""
+              },
+              "inputs": {
+                "SPRITE": {
+                  "block": {
+                    "type": "gamelab_allSpritesWithAnimation",
+                    "fields": {
+                      "ANIMATION": "<field name=\"ANIMATION\">\"dice\"</field>"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "fields": {
+                    "VAR": {
+                      "id": "v_rerolls"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 3
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "math_change",
+                      "fields": {
+                        "VAR": {
+                          "id": "v_rerolls"
+                        }
+                      },
+                      "inputs": {
+                        "DELTA": {
+                          "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": -1
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_spriteSayValue",
+                          "inputs": {
+                            "SPRITE": {
+                              "block": {
+                                "type": "gamelab_allSpritesWithAnimation",
+                                "fields": {
+                                  "ANIMATION": "<field name=\"ANIMATION\">\"dice\"</field>"
+                                }
+                              }
+                            },
+                            "SPEECH": {
+                              "block": {
+                                "type": "variables_get",
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "v_rerolls"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "AIDSC2Blocks_sayAiAnswer",
+                              "inputs": {
+                                "SPRITE": {
+                                  "block": {
+                                    "type": "gamelab_allSpritesWithAnimation",
+                                    "fields": {
+                                      "ANIMATION": "<field name=\"ANIMATION\">\"hero\"</field>"
+                                    }
+                                  }
+                                },
+                                "PROMPT": {
+                                  "block": {
+                                    "type": "text",
+                                    "fields": {
+                                      "TEXT": "Write a one-sentence intro for a new superhero."
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Count the Rerolls",
+          "source": {
+            "variables": [
+              {
+                "name": "rerolls",
+                "id": "v_rerolls"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "cr_run",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "cr_bg",
+                      "deletable": false,
+                      "movable": false,
+                      "editable": false,
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"rooftop\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "gamelab_makeNewSpriteAnon",
+                          "id": "cr_dice",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"dice\"</field>"
+                          },
+                          "inputs": {
+                            "LOCATION": {
+                              "block": {
+                                "type": "gamelab_location_picker",
+                                "id": "cr_loc",
+                                "deletable": false,
+                                "movable": false,
+                                "editable": false,
+                                "fields": {
+                                  "LOCATION": "{\"x\":355,\"y\":85}"
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "spritelab2_makeSpriteAtPosition",
+                              "id": "cr_hero",
+                              "deletable": false,
+                              "movable": false,
+                              "editable": false,
+                              "fields": {
+                                "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"hero\"</field>",
+                                "POSITION": "<field name=\"POSITION\">right</field>"
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "gamelab_setSizes",
+                                  "id": "cr_sz1",
+                                  "deletable": false,
+                                  "movable": false,
+                                  "editable": false,
+                                  "fields": {
+                                    "PROPERTY": "<field name=\"PROPERTY\">\"scale\"</field>"
+                                  },
+                                  "inputs": {
+                                    "SPRITE": {
+                                      "block": {
+                                        "type": "gamelab_getAllSprites",
+                                        "id": "cr_all",
+                                        "deletable": false,
+                                        "movable": false,
+                                        "editable": false
+                                      }
+                                    },
+                                    "N": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "id": "cr_n100",
+                                        "deletable": false,
+                                        "movable": false,
+                                        "fields": {
+                                          "NUM": 100
+                                        },
+                                        "editable": false
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "gamelab_setSizes",
+                                      "id": "cr_sz2",
+                                      "deletable": false,
+                                      "movable": false,
+                                      "editable": false,
+                                      "fields": {
+                                        "PROPERTY": "<field name=\"PROPERTY\">\"scale\"</field>"
+                                      },
+                                      "inputs": {
+                                        "SPRITE": {
+                                          "block": {
+                                            "type": "gamelab_allSpritesWithAnimation",
+                                            "id": "cr_dsp",
+                                            "deletable": false,
+                                            "movable": false,
+                                            "editable": false,
+                                            "fields": {
+                                              "ANIMATION": "<field name=\"ANIMATION\">\"dice\"</field>"
+                                            }
+                                          }
+                                        },
+                                        "N": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "id": "cr_n60",
+                                            "deletable": false,
+                                            "movable": false,
+                                            "fields": {
+                                              "NUM": 60
+                                            },
+                                            "editable": false
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "variables_set",
+                                          "id": "cr_set",
+                                          "deletable": false,
+                                          "movable": false,
+                                          "extraState": {
+                                          },
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "v_rerolls"
+                                            }
+                                          },
+                                          "inputs": {
+                                            "VALUE": {
+                                              "block": {
+                                                "type": "math_number",
+                                                "id": "cr_n0",
+                                                "deletable": false,
+                                                "movable": false,
+                                                "fields": {
+                                                  "NUM": 0
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "AIDSC2Blocks_spriteSayValue",
+                                              "id": "cr_say0",
+                                              "deletable": false,
+                                              "movable": false,
+                                              "editable": false,
+                                              "inputs": {
+                                                "SPRITE": {
+                                                  "block": {
+                                                    "type": "gamelab_allSpritesWithAnimation",
+                                                    "id": "cr_hsp",
+                                                    "deletable": false,
+                                                    "movable": false,
+                                                    "editable": false,
+                                                    "fields": {
+                                                      "ANIMATION": "<field name=\"ANIMATION\">\"hero\"</field>"
+                                                    }
+                                                  }
+                                                },
+                                                "SPEECH": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "id": "cr_txt",
+                                                    "deletable": false,
+                                                    "movable": false,
+                                                    "editable": false,
+                                                    "fields": {
+                                                      "TEXT": "Click the dice to reroll!"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "cr_click",
+                  "x": 20,
+                  "y": 560,
+                  "deletable": false,
+                  "movable": false,
+                  "editable": false,
+                  "fields": {
+                    "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": "cr_csp",
+                        "deletable": false,
+                        "movable": false,
+                        "editable": false,
+                        "fields": {
+                          "ANIMATION": "<field name=\"ANIMATION\">\"dice\"</field>"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "math_change",
+                      "id": "cr_chg",
+                      "deletable": false,
+                      "movable": false,
+                      "fields": {
+                        "VAR": {
+                          "id": "v_rerolls"
+                        }
+                      },
+                      "inputs": {
+                        "DELTA": {
+                          "shadow": {
+                            "type": "math_number",
+                            "id": "cr_n1",
+                            "fields": {
+                              "NUM": 1
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "AIDSC2Blocks_spriteSayValue",
+                          "id": "cr_say",
+                          "deletable": false,
+                          "movable": false,
+                          "editable": false,
+                          "inputs": {
+                            "SPRITE": {
+                              "block": {
+                                "type": "gamelab_allSpritesWithAnimation",
+                                "id": "cr_dsp2",
+                                "deletable": false,
+                                "movable": false,
+                                "editable": false,
+                                "fields": {
+                                  "ANIMATION": "<field name=\"ANIMATION\">\"dice\"</field>"
+                                }
+                              }
+                            },
+                            "SPEECH": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "cr_get",
+                                "deletable": false,
+                                "movable": false,
+                                "editable": false,
+                                "extraState": {
+                                },
+                                "fields": {
+                                  "VAR": {
+                                    "id": "v_rerolls"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "objectives": {
+      "title": "**Count the Rerolls**",
+      "collapsedText": "Count the Rerolls",
+      "items": [
+        {
+          "id": "run1",
+          "text": "Select **Run** and click the dice three times. What does the dice say?",
+          "check": {
+            "kind": "play"
+          }
+        },
+        {
+          "id": "start",
+          "text": "Change `set rerolls to 0` so `rerolls` starts at 3.",
+          "check": {
+            "kind": "play"
+          }
+        },
+        {
+          "id": "down",
+          "text": "Change `change rerolls by 1` so the count goes down.",
+          "check": {
+            "kind": "play"
+          }
+        },
+        {
+          "id": "run2",
+          "text": "Run it and click the dice three times.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "long_instructions": "## Count the Rerolls\n\nGoal: Turn the reroll counter into a rerolls-left counter.\n\nClick the dice to reroll. Right now the dice counts how many times you've rerolled.\n\nYou're done when the dice counts down 2, 1, 0.",
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-18T00:10:54.349+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson7-make-rerolls\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson7-make-rerolls\"},{\"changed_at\":\"2026-12-18 00:11:44 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 00:11:45 +0000\",\"changed\":[\"toolbox_definition\",\"objectives\",\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]"
+}]]></config>
+  <blocks/>
+</GamelabJr>
