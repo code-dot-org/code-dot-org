@@ -13,19 +13,19 @@ export class ChatMemory {
   private messages: ChatMessage[] = [];
 
   // A question and its answer are two messages. 0 turns memory off.
-  keepLast(count: unknown): void {
+  setMemoryLimit(count: unknown): void {
     const requested = Math.round(Number(count));
     this.limit = Number.isFinite(requested)
       ? Math.min(Math.max(requested, 0), MAX_REMEMBERED_MESSAGES)
       : 0;
-    this.trim();
+    this.truncateHistoryToLimit();
   }
 
-  clear(): void {
+  clearHistory(): void {
     this.messages = [];
   }
 
-  remember(question: string, answer: string): void {
+  storeMessages(question: string, answer: string): void {
     if (!this.limit) {
       return;
     }
@@ -33,14 +33,14 @@ export class ChatMemory {
       {role: 'user', content: question},
       {role: 'assistant', content: answer}
     );
-    this.trim();
+    this.truncateHistoryToLimit();
   }
 
   get history(): ChatMessage[] {
     return [...this.messages];
   }
 
-  private trim(): void {
+  private truncateHistoryToLimit(): void {
     const extra = this.messages.length - this.limit;
     if (extra > 0) {
       this.messages = this.messages.slice(extra);

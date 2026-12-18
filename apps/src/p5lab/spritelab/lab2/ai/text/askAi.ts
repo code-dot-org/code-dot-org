@@ -221,9 +221,7 @@ async function isStudentPromptSafe(
   return safe;
 }
 
-// A question with remembered messages behind it travels as a chat, and
-// on its own as a plain prompt.
-function asChat(prompt: string, history: ChatMessage[]) {
+function promptWithHistory(prompt: string, history: ChatMessage[]) {
   return history.length
     ? {messages: [...history, {role: 'user' as const, content: prompt}]}
     : {prompt};
@@ -238,7 +236,7 @@ async function requestAnswer(
     {
       model: getModel(AiChatModelIds.GEMINI_2_5_FLASH),
       system: buildSystemPrompt(studentPrompt),
-      ...asChat(prompt, history),
+      ...promptWithHistory(prompt, history),
       temperature: 1,
     },
     {phase: 'generation', aichatContext: aichatContext()}
@@ -258,7 +256,7 @@ async function requestChoice(
     {
       model: getModel(AiChatModelIds.GEMINI_2_5_FLASH),
       system: buildSystemPrompt(studentPrompt, CHOICE_SYSTEM_PROMPT),
-      ...asChat(prompt, history),
+      ...promptWithHistory(prompt, history),
       output: Output.object({schema: z.object({answer: z.enum(numbers)})}),
       temperature: 0,
     },

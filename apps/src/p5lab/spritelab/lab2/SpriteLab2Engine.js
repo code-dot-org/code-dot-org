@@ -978,8 +978,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       'setOutputFormat'
     );
     library.commands.addConstraint = aiCommand(promptLayers, 'addConstraint');
-    library.commands.turnOnMemory = aiCommand(chatMemory, 'keepLast');
-    library.commands.clearMemory = aiCommand(chatMemory, 'clear');
+    library.commands.turnOnMemory = aiCommand(chatMemory, 'setMemoryLimit');
+    library.commands.clearMemory = aiCommand(chatMemory, 'clearHistory');
     const askAi = (variableName, setterCallback, request) => {
       if (pending.has(variableName) || !canAskAi()) {
         return;
@@ -1014,18 +1014,21 @@ export default class SpriteLab2Engine extends SpriteLab {
           }
         });
     };
-    // The question and the answer join the memory, so a later question
-    // can build on them.
-    const askAndRemember = (question, variableName, setterCallback, request) =>
+    const askAndStoreMessages = (
+      question,
+      variableName,
+      setterCallback,
+      request
+    ) =>
       askAi(variableName, setterCallback, () =>
         request(chatMemory.history).then(answer => {
-          chatMemory.remember(question, answer);
+          chatMemory.storeMessages(question, answer);
           return answer;
         })
       );
     library.commands.askAI = (promptText, variableName, setterCallback) => {
       const question = String(promptText ?? '');
-      askAndRemember(question, variableName, setterCallback, history =>
+      askAndStoreMessages(question, variableName, setterCallback, history =>
         askAiText(question, promptLayers.prompt, history)
       );
     };
@@ -1039,7 +1042,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     ) => {
       const question = String(promptText ?? '');
       const choices = toChoices(choice1, choice2, choice3);
-      askAndRemember(question, variableName, setterCallback, history =>
+      askAndStoreMessages(question, variableName, setterCallback, history =>
         choices.length
           ? askAiChoice(question, choices, promptLayers.prompt, history)
           : askAiText(question, promptLayers.prompt, history)
