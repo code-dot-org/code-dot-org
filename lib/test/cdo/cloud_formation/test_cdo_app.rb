@@ -57,6 +57,17 @@ module Cdo
         Open3.capture2('bash', '-c', script).first
       end
 
+      def test_create_preserves_ad_hocs_for_recovery
+        app = stub(stack_name: 'adhoc-example', filename: 'example.yml')
+        manager = AWS::CloudFormation.new(stack: app, preserve_failed_stack: true, log: Logger.new(nil))
+        manager.expects(:stack_action).with(:create, {disable_rollback: true})
+        manager.send(:apply_changes, {change_set_type: 'CREATE'}, 'change-set', :create)
+
+        standard = AWS::CloudFormation.new(stack: app, log: Logger.new(nil))
+        standard.expects(:stack_action).with(:create, {on_failure: 'DO_NOTHING'})
+        standard.send(:apply_changes, {change_set_type: 'CREATE'}, 'change-set', :create)
+      end
+
       def test_only_failed_updates_disable_rollback
         %w[CREATE_FAILED UPDATE_FAILED UPDATE_COMPLETE].each do |status|
           app = stub(stack_name: 'adhoc-example', filename: 'example.yml')

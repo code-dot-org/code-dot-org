@@ -171,7 +171,12 @@ module AWS
           stack_options[:stack_policy_body] = stack_policy
           stack_options[:stack_policy_during_update_body] = stack_policy if action == :update
         end
-        stack_options[:on_failure] = 'DO_NOTHING' if action == :create
+        # Only DisableRollback allows a subsequent update from CREATE_FAILED.
+        if options[:preserve_failed_stack]
+          stack_options[:disable_rollback] = true
+        else
+          stack_options[:on_failure] = 'DO_NOTHING'
+        end
 
         stack_action(action, stack_options)
       else
