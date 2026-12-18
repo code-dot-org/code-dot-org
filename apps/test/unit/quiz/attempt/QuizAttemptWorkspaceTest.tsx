@@ -8,10 +8,10 @@ import {
 } from '@cdo/apps/code-studio/progressRedux';
 import {nextLevelId} from '@cdo/apps/code-studio/progressReduxSelectors';
 import {navigateToNextLevelOrFinish} from '@cdo/apps/lab2/progress/continueOrFinishLesson';
-import {ANSWER_AUTOSAVE_DELAY_MS} from '@cdo/apps/quiz/attempt/QuizAttemptLayout';
 import QuizAttemptWorkspace from '@cdo/apps/quiz/attempt/QuizAttemptWorkspace';
 import {QuizAttemptData} from '@cdo/apps/quiz/attempt/types';
 import useQuizAttempt from '@cdo/apps/quiz/attempt/useQuizAttempt';
+import {ANSWER_AUTOSAVE_DELAY_MS} from '@cdo/apps/quiz/attempt/useSavedQuizResponses';
 import {QuizQuestionSummary} from '@cdo/apps/quiz/types';
 
 jest.mock('@cdo/apps/quiz/attempt/useQuizAttempt');

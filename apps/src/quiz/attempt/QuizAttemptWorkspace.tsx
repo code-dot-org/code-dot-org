@@ -11,7 +11,9 @@ import {AppName} from '@cdo/apps/lab2/types';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 
 import QuizAttemptLayout, {QuizAttemptDisplayProps} from './QuizAttemptLayout';
+import {QuizQuestionResponseData} from './types';
 import useQuizAttempt from './useQuizAttempt';
+import useSavedQuizResponses from './useSavedQuizResponses';
 
 import styles from './quiz-attempt-workspace.module.scss';
 
@@ -28,10 +30,21 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   QuizAttemptWorkspaceProps
 > = ({appName, levelId, unitId, ...displayProps}) => {
   const dispatch = useAppDispatch();
-  const attemptState = useQuizAttempt({
+  const {
+    attempt,
+    isLoading,
+    error,
+    beginAttempt,
+    finishAttempt,
+    submitQuestionResponse,
+  } = useQuizAttempt({
     levelId,
     unitId,
     userId: displayProps.viewAsUserId,
+  });
+  const {settleSaves, ...responseProps} = useSavedQuizResponses({
+    attempt,
+    submitQuestionResponse,
   });
   const hasNextLevel = useAppSelector(
     state => nextLevelId(state) !== undefined
@@ -52,12 +65,28 @@ const QuizAttemptWorkspace: React.FunctionComponent<
     }
   };
 
-  // Targets the level the attempt was for, not whichever quiz is current
-  // by the time the finish request resolves.
-  const handleAttemptFinished = () => {
-    pendingReportRef.current = Promise.resolve(
-      dispatch(sendSuccessReportForLevel(levelId.toString(), appName))
-    );
+  const handleSubmit = async () => {
+    await settleSaves();
+    // Send the student's current answers with submit, so grading is based
+    // on what they see on screen rather than whatever autosave last landed.
+    const responseDataByQuestionId: Record<number, QuizQuestionResponseData> =
+      {};
+    for (const [id, response] of Object.entries(
+      responseProps.responsesByQuestionId
+    )) {
+      responseDataByQuestionId[Number(id)] = response.responseData;
+    }
+    // Targets the level the attempt was for, not whichever quiz is current
+    // by the time this resolves.
+    const requestLevelId = levelId;
+    try {
+      await finishAttempt(responseDataByQuestionId);
+      pendingReportRef.current = Promise.resolve(
+        dispatch(sendSuccessReportForLevel(requestLevelId.toString(), appName))
+      );
+    } catch {
+      // Already recorded as a user-facing error in useQuizAttempt.
+    }
   };
 
   const handleNextLevel = async () => {
@@ -82,11 +111,15 @@ const QuizAttemptWorkspace: React.FunctionComponent<
   return (
     <QuizAttemptLayout
       {...displayProps}
-      {...attemptState}
+      {...responseProps}
+      attempt={attempt}
+      isLoading={isLoading}
+      error={error}
+      beginAttempt={beginAttempt}
+      onSubmit={handleSubmit}
       hasNextLevel={hasNextLevel}
       onNextLevel={handleNextLevel}
       onAttemptBegun={handleAttemptBegun}
-      onAttemptFinished={handleAttemptFinished}
     />
   );
 };
