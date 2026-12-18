@@ -1,8 +1,18 @@
 import labReducer, {
   onLevelChange,
+  setLoadedPredictResponse,
   setProjectSharingMetadata,
+  setUpWithLevel,
 } from '@cdo/apps/lab2/lab2Redux';
 import {LevelProperties, ShareFailure} from '@cdo/apps/lab2/types';
+
+jest.mock('@cdo/apps/lab2/projects/userLevelsApi', () => ({
+  getPredictResponse: jest.fn(),
+}));
+jest.mock('@cdo/apps/lab2/projects/ProjectManagerFactory', () => ({
+  __esModule: true,
+  default: {getProjectManager: jest.fn(), getProjectManagerForLevel: jest.fn()},
+}));
 
 // weblab2 is one of the open-ended project types whose owner can disable
 // sharing; spritelab is not, which is what the appName cases check.
@@ -121,5 +131,80 @@ describe('onLevelChange', () => {
     expect(state.shareFailure).toBeNull();
     expect(state.projectSharingDisabled).toBeFalsy();
     expect(state.isTeacherOfProjectOwner).toBeUndefined();
+  });
+});
+
+describe('setUpWithLevel', () => {
+  const PREDICT_LEVEL: LevelProperties = {
+    ...WEBLAB2_LEVEL,
+    predictSettings: {isPredictLevel: true},
+  } as LevelProperties;
+
+  const getPredictResponse = jest.requireMock(
+    '@cdo/apps/lab2/projects/userLevelsApi'
+  ).getPredictResponse as jest.Mock;
+  const getProjectManagerForLevel = jest.requireMock(
+    '@cdo/apps/lab2/projects/ProjectManagerFactory'
+  ).default.getProjectManagerForLevel as jest.Mock;
+
+  // Runs the thunk and returns the predict responses it loaded, in order.
+  async function loadedPredictResponses(
+    payload: Parameters<typeof setUpWithLevel>[0]
+  ) {
+    const dispatched: {type: string; payload?: unknown}[] = [];
+    const dispatch = (action: unknown) => {
+      if (action && typeof action === 'object' && 'type' in action) {
+        dispatched.push(action as {type: string; payload?: unknown});
+      }
+      return action;
+    };
+    await setUpWithLevel(payload)(
+      dispatch as never,
+      (() => ({lab: {}})) as never,
+      undefined
+    );
+    return dispatched
+      .filter(action => action.type === setLoadedPredictResponse.type)
+      .map(action => action.payload);
+  }
+
+  beforeEach(() => {
+    getPredictResponse.mockReset().mockResolvedValue('saved answer');
+    getProjectManagerForLevel.mockReset().mockResolvedValue(null);
+  });
+
+  it('loads the saved predict response on a level that uses no project', async () => {
+    const responses = await loadedPredictResponses({
+      levelId: 1,
+      scriptId: 2,
+      levelProperties: {...PREDICT_LEVEL, usesProjects: false},
+    });
+
+    expect(getPredictResponse).toHaveBeenCalledWith(1, 2, undefined);
+    expect(responses).toEqual(['saved answer']);
+    expect(getProjectManagerForLevel).not.toHaveBeenCalled();
+  });
+
+  it('clears the predict response on a level that is not a predict level and uses no project', async () => {
+    const responses = await loadedPredictResponses({
+      levelId: 1,
+      scriptId: 2,
+      levelProperties: {...WEBLAB2_LEVEL, usesProjects: false},
+    });
+
+    expect(getPredictResponse).not.toHaveBeenCalled();
+    expect(responses).toEqual(['']);
+  });
+
+  it('loads the saved predict response when the lab manages its own project', async () => {
+    const responses = await loadedPredictResponses({
+      levelId: 1,
+      scriptId: 2,
+      levelProperties: PREDICT_LEVEL,
+      managesOwnProject: true,
+    });
+
+    expect(responses).toEqual(['saved answer']);
+    expect(getProjectManagerForLevel).not.toHaveBeenCalled();
   });
 });

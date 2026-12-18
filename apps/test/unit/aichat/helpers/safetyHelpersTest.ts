@@ -165,6 +165,23 @@ describe('safetyHelpers', () => {
       await expect(isImageSafe(file)).resolves.toBe(false);
     });
 
+    it('passes a caller-provided context to the gateway', async () => {
+      mockClassification('OK');
+      const aichatContext = {
+        clientType: 'internal',
+        currentLevelId: 7,
+        scriptId: null,
+        channelId: undefined,
+      } as Parameters<typeof isImageSafe>[2];
+
+      await isImageSafe(file, undefined, aichatContext);
+
+      expect(mockGenerateText).toHaveBeenCalledWith(expect.anything(), {
+        phase: 'llm_safety_judge',
+        aichatContext,
+      });
+    });
+
     // The DCDO flag gates at the call sites, so an unconditional call
     // always judges.
     it('judges even when the aichat DCDO flag is off — callers gate', async () => {
@@ -211,6 +228,24 @@ describe('safetyHelpers', () => {
       await expect(
         checkGeneratedImageSafety(file, {runLlmJudge: true})
       ).resolves.toEqual({moderation: 'safe', judge: 'ok'});
+    });
+
+    it('passes a caller-provided context to the judge', async () => {
+      mockModerateImage.mockResolvedValue('safe');
+      mockClassification('OK');
+      const aichatContext = {
+        clientType: 'internal',
+        currentLevelId: 7,
+        scriptId: null,
+        channelId: undefined,
+      } as Parameters<typeof isImageSafe>[2];
+
+      await checkGeneratedImageSafety(file, {runLlmJudge: true, aichatContext});
+
+      expect(mockGenerateText).toHaveBeenCalledWith(expect.anything(), {
+        phase: 'llm_safety_judge',
+        aichatContext,
+      });
     });
 
     it('skips the judge when not asked; Azure still runs', async () => {

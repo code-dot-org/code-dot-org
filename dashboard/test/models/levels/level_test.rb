@@ -1496,6 +1496,46 @@ class LevelTest < ActiveSupport::TestCase
     assert_nil properties["showRubric"]
   end
 
+  # A fresh hash each time: the model edits predict settings in place when saving.
+  def read_only_predict_settings
+    {'isPredictLevel' => true, 'solution' => 'x', 'questionType' => 'freeResponse', 'codeEditableAfterSubmit' => false}
+  end
+
+  test "uses_projects? is true for a channel-backed level and for a project level" do
+    assert create(:pythonlab).uses_projects?
+    assert create(:weblab2, is_project_level: true).uses_projects?
+    refute create(:level, game: create(:game, app: 'maze')).uses_projects?
+  end
+
+  test "usesProjects is a boolean for a level backed by a project template, never the template itself" do
+    template = create(:pythonlab)
+    level = create(:pythonlab, project_template_level_name: template.name)
+    assert_equal template, level.project_template_level
+
+    assert_equal true, level.channel_backed?
+    assert_equal true, level.uses_projects?
+    assert_equal true, level.summarize_for_lab2_properties(nil)[:usesProjects]
+  end
+
+  test "uses_projects? is false for a predict level whose code is never editable" do
+    [:pythonlab, :music, :weblab2, :javalab].each do |type|
+      level = create(type, predict_settings: read_only_predict_settings)
+      assert level.predict_level?, type
+      refute level.uses_projects?, type
+    end
+  end
+
+  test "uses_projects? is true for a predict level whose code is editable after submit" do
+    level = create(:pythonlab, predict_settings: read_only_predict_settings.merge('codeEditableAfterSubmit' => true))
+    assert level.uses_projects?
+  end
+
+  test "summarize_for_lab2_properties reports usesProjects from uses_projects?" do
+    assert_equal true, create(:pythonlab).summarize_for_lab2_properties(nil)[:usesProjects]
+    read_only_predict = create(:pythonlab, predict_settings: read_only_predict_settings)
+    assert_equal false, read_only_predict.summarize_for_lab2_properties(nil)[:usesProjects]
+  end
+
   test "summarize_for_lab2_properties omits levelbuilder generator state" do
     script = create(:script, :in_single_unit_course)
     lesson_group = create(:lesson_group, script: script)

@@ -146,6 +146,11 @@ cat <<JSON > $FIRST_BOOT
     "version": "$CHEF_VERSION"
   },
 <% end -%>
+<% unless database -%>
+  "cdo-mysql": {
+    "local_server": true
+  },
+<% end -%>
 <% if daemon -%>
   "cdo-apps": {
     "daemon": true

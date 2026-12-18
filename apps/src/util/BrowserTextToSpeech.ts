@@ -1,6 +1,7 @@
 import markdownToTxt from 'markdown-to-txt';
 
 import DCDO from '@cdo/apps/dcdo';
+import {LOCALIZE_SOURCE_LANGUAGE} from '@cdo/apps/localization/Localization';
 import {DefaultLocale} from '@cdo/generated-scripts/sharedConstants';
 
 import currentLocale from './currentLocale';
@@ -34,8 +35,6 @@ function onTtsAvailable(callback: (isAvailable: boolean) => void) {
 function isTtsAvailable() {
   return ttsAvailable;
 }
-
-const LOCALIZE_SOURCE_LANGUAGE = 'source';
 
 /** Untranslated text is read with an English voice, not the page language's. */
 function speechLocaleFor(displayedLocale: string, untranslated = false) {

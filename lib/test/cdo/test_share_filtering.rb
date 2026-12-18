@@ -487,6 +487,32 @@ class ShareFilteringTest < Minitest::Test
     assert_nil ShareFiltering.find_pii_failure(ShareFiltering.extract_text_quest_builder(project).join(' '))
   end
 
+  def test_extract_text_quest_builder_reads_scenes_saved_inside_source
+    project = generate_quest_builder_project
+    saved_scenes = project['scenes'].map {|scene| scene.except('source').merge('workspace' => scene['source'])}
+    inside = project.except('scenes').merge('source' => {'scenes' => saved_scenes})
+    assert_equal ['Hello!', 'You win!'], ShareFiltering.extract_text_quest_builder(inside)
+  end
+
+  def test_extract_text_quest_builder_prefers_scenes_inside_source
+    project = generate_quest_builder_project
+    both = project.merge('source' => {'scenes' => [project['scenes'].last]})
+    assert_equal ['You win!'], ShareFiltering.extract_text_quest_builder(both)
+  end
+
+  def test_extract_text_quest_builder_reads_source_not_workspace_of_a_scene_beside_source
+    project = generate_quest_builder_project
+    project['scenes'].each {|scene| scene['workspace'] = {}}
+    assert_equal ['Hello!', 'You win!'], ShareFiltering.extract_text_quest_builder(project)
+  end
+
+  def test_extract_text_quest_builder_reads_workspace_not_source_of_a_scene_inside_source
+    project = generate_quest_builder_project
+    scene = project['scenes'].first.merge('workspace' => project['scenes'].last['source'])
+    inside = project.except('scenes').merge('source' => {'scenes' => [scene]})
+    assert_equal ['You win!'], ShareFiltering.extract_text_quest_builder(inside)
+  end
+
   def test_extract_text_quest_builder_reads_the_top_level_source_of_a_file_with_no_scenes
     program = generate_quest_builder_project['source']
     assert_equal ['starting code'], ShareFiltering.extract_text_quest_builder({'source' => program})
