@@ -228,8 +228,8 @@ const AiChatAccessControls: React.FC = () => {
                   className={style.controlDescription}
                   variant="body4"
                 >
-                  Socratic chat-based Tutor used for completing tasks in the
-                  course and available in Labs to answer questions.
+                  Grants access to our student-facing AI features, including but
+                  not limited to Chat Lab and AI Tutor.
                 </Typography>
               </div>
               {!accessToggle && (
@@ -270,8 +270,10 @@ const AiChatAccessControls: React.FC = () => {
                     className={style.controlDescription}
                     variant="body4"
                   >
-                    Extension activities available for students at the end of a
-                    lesson. Includes video and audio recording.
+                    Enables extension activities available for students at the
+                    end of a lesson in select units. Includes video and audio
+                    recording and AI evaluation of those transcripts. Only
+                    available if AI Chat Tools is also enabled.
                   </Typography>
                 </div>
                 <Toggle
