@@ -215,6 +215,22 @@ describe('StandardsField', () => {
     expect(checkboxes[0]).toBeChecked();
   });
 
+  it('starts a fresh search each time the menu opens', async () => {
+    mockFrameworksAndSearch([CS_01]);
+    renderField();
+    await openMenu();
+    await chooseFramework('csta');
+    await search('3A');
+
+    fireEvent.click(screen.getByRole('button', {name: 'Done'}));
+    await openMenu();
+
+    expect(screen.getByRole('combobox', {name: 'Framework'})).toHaveValue('');
+    expect(screen.getByRole('textbox', {name: 'Search standards'})).toHaveValue(
+      ''
+    );
+  });
+
   it('narrows a search to the chosen framework', async () => {
     const getSpy = mockFrameworksAndSearch([CS_01]);
     renderField();

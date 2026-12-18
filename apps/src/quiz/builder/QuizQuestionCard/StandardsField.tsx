@@ -88,6 +88,10 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
   useEffect(() => {
     if (isOpen) {
       searchRef.current?.focus();
+    } else {
+      // Each opening starts a fresh search.
+      setSearch('');
+      setFramework(ALL_FRAMEWORKS);
     }
   }, [isOpen]);
 
