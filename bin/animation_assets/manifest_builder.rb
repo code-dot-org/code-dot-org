@@ -2,11 +2,12 @@ require 'aws-sdk-s3'
 require 'ruby-progressbar'
 require 'optparse'
 require 'parallel'
-require File.expand_path('../../../dashboard/config/environment', __FILE__)
+require File.expand_path('../../dashboard/config/environment', __dir__)
 require_relative '../../lib/cdo/aws/s3'
 require_relative '../../deployment'
 require_relative '../../lib/cdo/cdo_cli'
 require_relative '../../lib/cdo/png_utils'
+require_relative '../../lib/cdo/safe_download_path'
 require_relative './constants'
 include CdoCli
 
@@ -134,11 +135,16 @@ class ManifestBuilder
       # the success case.
       objects = animation_objects[name]
 
-      json_destination = File.expand_path("#{DOWNLOAD_DESTINATION}/#{objects['json'].key}")
-      png_destination = File.expand_path("#{DOWNLOAD_DESTINATION}/#{objects['png'].key}")
+      next "#{name} is missing its .json or .png object and has been skipped." unless objects['json'] && objects['png']
 
-      # Make sure there's a directory to put the downloaded files in
-      `mkdir -p #{File.dirname json_destination}`
+      json_destination = SafeDownloadPath.resolve(DOWNLOAD_DESTINATION, objects['json'].key)
+      png_destination = SafeDownloadPath.resolve(DOWNLOAD_DESTINATION, objects['png'].key)
+      unless json_destination && png_destination
+        next "Skipped #{objects['json'].key.inspect} and #{objects['png'].key.inspect}: unsafe S3 key."
+      end
+
+      FileUtils.mkdir_p(File.dirname(json_destination))
+      FileUtils.mkdir_p(File.dirname(png_destination))
 
       # Download the JSON file and PNG file
       begin

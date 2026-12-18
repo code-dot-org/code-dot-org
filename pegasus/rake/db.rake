@@ -1,4 +1,5 @@
 require lib_dir 'cdo/data/logging/rake_task_event_logger'
+require lib_dir 'cdo/sequel'
 include TimedTaskWithLogging
 
 Sequel.extension :migration
@@ -8,20 +9,25 @@ def migrations_dir
 end
 
 # Creates the MySQL database with the given database if it doesn't exist already.
-def create_database(uri)
-  db = URI.parse(uri)
-  execute_db_statement(db, "CREATE DATABASE IF NOT EXISTS #{db.path.slice!(1..-1)}")
+def create_database(name)
+  execute_db_statement("CREATE DATABASE IF NOT EXISTS #{name}")
 end
 
 # Drops the MySQL database
-def drop_database(uri)
-  db = URI.parse(uri)
-  execute_db_statement(db, "DROP DATABASE #{db.path.slice!(1..-1)}")
+def drop_database(name)
+  execute_db_statement("DROP DATABASE #{name}")
 end
 
-def execute_db_statement(db, statement)
-  require_relative '../../lib/cdo/mysql_console_helper'
-  MysqlConsoleHelper.run(db, statement, warn: false)
+# Runs `statement` as the `writer` SQL user without selecting a database, since the statement may create it.
+def execute_db_statement(statement)
+  credential = CDO.db_credential_writer
+  server = Cdo::Sequel.mysql2_uri(
+    host: CDO.db_endpoint_writer,
+    port: CDO.db_endpoint_writer_port,
+    username: credential['username'],
+    password: credential['password']
+  )
+  Sequel.connect(server, test: false) {|db| db.run(statement)}
 end
 
 namespace :db do
@@ -37,7 +43,7 @@ namespace :db do
 
   desc 'Ensures that Pegasus database is created'
   timed_task_with_logging :ensure_created do
-    create_database CDO.pegasus_db_writer
+    create_database CDO.pegasus_db_name
   end
 
   desc 'Recreate the pegasus database (test only)'
@@ -48,7 +54,7 @@ namespace :db do
     unless [:test].include? CDO.rack_env
       raise Exception.new 'Dropping the database is only permitted in test environment.'
     end
-    drop_database CDO.pegasus_db_writer
+    drop_database CDO.pegasus_db_name
   end
 
   desc 'Perform migration up to latest migration available'

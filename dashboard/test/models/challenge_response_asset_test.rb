@@ -24,6 +24,33 @@ class ChallengeResponseAssetTest < ActiveSupport::TestCase
     end
   end
 
+  describe '#summarize' do
+    before do
+      AWS::S3.stubs(:user_content_bucket).returns('test-user-content')
+      AWS::S3.stubs(:presigned_download_url).returns('https://s3.example/download')
+    end
+
+    it 'includes a download URL for an unexpired asset' do
+      asset = create(:challenge_response_asset)
+
+      summary = asset.summarize
+
+      _(summary[:expired]).must_equal false
+      _(summary[:download_url]).must_equal 'https://s3.example/download'
+    end
+
+    it 'marks an asset expired and omits its download URL after the S3 expiry' do
+      asset = create(:challenge_response_asset)
+
+      Timecop.travel(ChallengeResponseAsset::EXPIRY.from_now) do
+        summary = asset.summarize
+
+        _(summary[:expired]).must_equal true
+        _(summary).wont_include :download_url
+      end
+    end
+  end
+
   describe '#destroy' do
     before do
       AWS::S3.stubs(:user_content_bucket).returns('test-user-content')
