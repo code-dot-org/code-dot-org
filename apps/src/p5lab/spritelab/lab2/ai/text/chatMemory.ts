@@ -4,7 +4,7 @@ export interface ChatMessage {
 }
 
 // The limit counts exchanges: a question and its answer together.
-export const MAX_REMEMBERED_EXCHANGES = 5;
+export const MAX_REMEMBERED_EXCHANGES = 10;
 
 const MESSAGES_PER_EXCHANGE = 2;
 
