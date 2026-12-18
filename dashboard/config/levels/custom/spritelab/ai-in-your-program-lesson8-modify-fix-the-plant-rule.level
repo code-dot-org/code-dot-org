@@ -1,0 +1,426 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-18T01:59:56.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "#### Modify: Fix the Plant Rule\r\n\r\nThe plant should be calm at water level 4, but it asks for water. Fix the rule, then give the else path a calm prompt.\r\n\r\n*Example: “Change the condition so level 4 takes the else path.”*",
+    "teacher_markdown": "**What to look for:** The code uses “water level ≤ 4”, so level 4 takes the yes path. The flowchart says level 4 takes the else path. Students compare the two, then change the condition to “water level < 4”. Ask: What is the lowest number that gets the yes path now?\r\n\r\n**Else prompt:** The else path starts with a plain prompt. Students rewrite it so the plant sounds calm and happy. The AI writes the message, and the rule still picks the path.\r\n\r\n**Tip:** Have students run level 3 again after the fix to check they did not break the yes path.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "level_mode": {
+      "kind": "code"
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+
+        ],
+        "propsByKey": {
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "variables": [
+              {
+                "name": "water level",
+                "id": "var-water-level"
+              },
+              {
+                "name": "reply",
+                "id": "var-reply"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "b1qyg9",
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "b2i0wh",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Windowsill\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "b30rjt",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Plant\"</field>",
+                            "POSITION": "<field name=\"POSITION\">center</field>"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "b5w5wk",
+                              "fields": {
+                                "VAR": {
+                                  "id": "var-water-level",
+                                  "name": "water level",
+                                  "type": ""
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "id": "b45kkx",
+                                    "fields": {
+                                      "NUM": 4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 20
+                },
+                {
+                  "type": "gamelab_spriteClicked",
+                  "id": "b745u6",
+                  "fields": {
+                    "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+                  },
+                  "inputs": {
+                    "SPRITE": {
+                      "block": {
+                        "type": "gamelab_allSpritesWithAnimation",
+                        "id": "b6oxiv",
+                        "fields": {
+                          "ANIMATION": "<field name=\"ANIMATION\">\"Plant\"</field>"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "b178xi1",
+                      "extraState": {
+                        "hasElse": true
+                      },
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "id": "b10sr6l",
+                            "fields": {
+                              "OP": "LTE"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "b82a8w",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "var-water-level",
+                                      "name": "water level",
+                                      "type": ""
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "b9ebi9",
+                                  "fields": {
+                                    "NUM": 4
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "spritelab2_askAI",
+                            "id": "b1368g9",
+                            "inputs": {
+                              "PROMPT": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "b118e3t",
+                                  "fields": {
+                                    "TEXT": "Write one short, worried plea for water from a thirsty plant."
+                                  }
+                                }
+                              },
+                              "VAR": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "b12e9y1",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "var-reply",
+                                      "name": "reply",
+                                      "type": ""
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "ELSE": {
+                          "block": {
+                            "type": "spritelab2_askAI",
+                            "id": "b165rm0",
+                            "inputs": {
+                              "PROMPT": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "b14uj82",
+                                  "fields": {
+                                    "TEXT": "Write one short note from a plant."
+                                  }
+                                }
+                              },
+                              "VAR": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "b15z84n",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "var-reply",
+                                      "name": "reply",
+                                      "type": ""
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 170
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "b1969ew",
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "b18qzri",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-reply",
+                            "name": "reply",
+                            "type": ""
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "gamelab_spriteSayTime",
+                      "id": "b236w81",
+                      "inputs": {
+                        "SPRITE": {
+                          "block": {
+                            "type": "gamelab_allSpritesWithAnimation",
+                            "id": "b20yw5n",
+                            "fields": {
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Plant\"</field>"
+                            }
+                          }
+                        },
+                        "TEXT1": {
+                          "block": {
+                            "type": "variables_get",
+                            "id": "b21io7x",
+                            "extraState": {
+                            },
+                            "fields": {
+                              "VAR": {
+                                "id": "var-reply",
+                                "name": "reply",
+                                "type": ""
+                              }
+                            }
+                          }
+                        },
+                        "NUM": {
+                          "block": {
+                            "type": "math_number",
+                            "id": "b22rz33",
+                            "fields": {
+                              "NUM": 20
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 450
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "block",
+          "type": "logic_compare",
+          "id": "b3wcnw",
+          "fields": {
+            "OP": "LT"
+          },
+          "inputs": {
+            "A": {
+              "block": {
+                "type": "variables_get",
+                "id": "b18gj6",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-water-level",
+                    "name": "water level",
+                    "type": ""
+                  }
+                }
+              }
+            },
+            "B": {
+              "block": {
+                "type": "math_number",
+                "id": "b24zd3",
+                "fields": {
+                  "NUM": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_askAI",
+          "id": "b6i2n3",
+          "inputs": {
+            "PROMPT": {
+              "block": {
+                "type": "text",
+                "id": "b4b8by",
+                "fields": {
+                  "TEXT": "Write one short, calm thank-you from a happy plant."
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "b5vyf7",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kind": "flyoutToolbox"
+    },
+    "objectives": {
+      "title": "**Modify: Fix the Plant Rule**",
+      "items": [
+        {
+          "text": "Fix the rule so water level 4 is calm. Write a calm else prompt. Run and click the plant.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-18 02:25:16 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:31 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:31 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:31 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:37 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

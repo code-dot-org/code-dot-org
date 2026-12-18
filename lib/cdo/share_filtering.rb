@@ -48,10 +48,8 @@ module ShareFiltering
     'sketchlab' => :extract_text_sketchlab,
     'quest_builder' => :extract_text_quest_builder,
   }.freeze
-  # Project types whose student code is not in main.json's `source`.
-  # Their extractor is given the whole file.
-  # TODO: save quest_builder's scenes inside `source`. Files saved before that
-  # keep them beside it, so the whole file is still read for them.
+  # Project types whose extractor is given the whole of main.json: their
+  # scenes may be saved beside `source` rather than inside it.
   WHOLE_PROJECT_TYPES = %w[quest_builder].freeze
 
   # Searches for a sharing failure given a program and locale.
@@ -173,14 +171,18 @@ module ShareFiltering
     end
     return [] unless project.is_a?(Hash)
 
-    # TODO: before migrating quest_builder's scenes into `source`, include reading
-    # them there too, so no project is saved where this check does not look.
-    scenes = project['scenes'].is_a?(Array) ? project['scenes'].select {|scene| scene.is_a?(Hash)} : []
+    # Scenes inside `source` win over scenes beside it, as in the lab.
+    inside_scenes = project['source']['scenes'] if project['source'].is_a?(Hash)
+    inside = inside_scenes.is_a?(Array)
+    scenes = inside ? inside_scenes : project['scenes']
+    scenes = scenes.is_a?(Array) ? scenes.select {|scene| scene.is_a?(Hash)} : []
     # A file with no scenes runs its top-level `source` as its one scene.
     scenes = [{'source' => project['source']}] if scenes.empty?
     texts = []
     scenes.each do |scene|
-      source = scene['source']
+      # The program the lab runs: a scene inside `source` keeps it under
+      # `workspace` when it has that key, any other scene under `source`.
+      source = inside && scene.key?('workspace') ? scene['workspace'] : scene['source']
       next unless source.is_a?(Hash)
       blocks = source['blocks'].is_a?(Hash) ? source['blocks']['blocks'] : nil
       blocks.each {|block| traverse_block(block, texts)} if blocks.is_a?(Array)

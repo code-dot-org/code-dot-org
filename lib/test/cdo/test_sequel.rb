@@ -141,6 +141,16 @@ class SequelTest < Minitest::Test
       end
   end
 
+  def test_reporting_uri_reads_through_the_reporting_endpoint_as_the_reader
+    CDO.stubs(:db_endpoint_proxy_reporting).returns('rds-proxy-reporting.example.com')
+    CDO.stubs(:db_endpoint_proxy_reporting_port).returns(3306)
+    CDO.stubs(:db_credential_reader).returns({'username' => 'reader', 'password' => 'not-a-secret'})
+    uri = URI.parse(Cdo::Sequel.reporting_uri('pegasus'))
+    assert_equal 'rds-proxy-reporting.example.com', uri.host
+    assert_equal 'reader', uri.user
+    assert_equal '/pegasus', uri.path
+  end
+
   # Nitro v6 instances drop the server's replies on TCP flows idle for 350s.
   def test_database_connection_pool_expires_connections_before_nitro_idle_timeout
     db = Cdo::Sequel.database_connection_pool('mysql2://root@localhost/dashboard')

@@ -20,7 +20,9 @@ require 'aws-sdk-s3'
 require 'ruby-progressbar'
 require 'optparse'
 require 'parallel'
+require 'fileutils'
 require_relative '../../deployment'
+require_relative '../../lib/cdo/safe_download_path'
 require_relative '../../lib/cdo/cdo_cli'
 include CdoCli
 
@@ -145,11 +147,16 @@ class ManifestBuilder
       # the success case.
       objects = sound_objects[name]
 
-      json_destination = File.expand_path("#{DOWNLOAD_DESTINATION}/#{objects['json'].key}")
-      mp3_destination = File.expand_path("#{DOWNLOAD_DESTINATION}/#{objects['mp3'].key}")
+      next "#{name} is missing its .json or .mp3 object and has been skipped." unless objects['json'] && objects['mp3']
 
-      # Make sure there's a directory to put the downloaded files in
-      `mkdir -p #{File.dirname json_destination}`
+      json_destination = SafeDownloadPath.resolve(DOWNLOAD_DESTINATION, objects['json'].key)
+      mp3_destination = SafeDownloadPath.resolve(DOWNLOAD_DESTINATION, objects['mp3'].key)
+      unless json_destination && mp3_destination
+        next "Skipped #{objects['json'].key.inspect} and #{objects['mp3'].key.inspect}: unsafe S3 key."
+      end
+
+      FileUtils.mkdir_p(File.dirname(json_destination))
+      FileUtils.mkdir_p(File.dirname(mp3_destination))
 
       # Download the JSON file and MP3 file
       begin
