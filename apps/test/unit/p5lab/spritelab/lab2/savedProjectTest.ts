@@ -121,6 +121,16 @@ describe('updateSaved', () => {
     expect(scenesIn(next)).toBe(scenesIn(stored));
     expect(isStudentEdit(stored, next)).toBe(false);
   });
+
+  it('does not count a flag-only update that rewrites the earlier shape', () => {
+    const stored = loaded({source: program('whenRun'), scenes: scenesOf()});
+    const next = updateSaved(stored, sources => ({
+      ...sources,
+      freeplayIntroSeen: true,
+    }));
+    expect(next.scenes).toBeUndefined();
+    expect(isStudentEdit(stored, next)).toBe(false);
+  });
 });
 
 describe('toSaved', () => {

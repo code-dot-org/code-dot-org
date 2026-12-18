@@ -24,11 +24,11 @@ const holdsScenes = (source: unknown): source is ScenesSource =>
 // Shared, so that two reads of the same project compare equal by identity.
 const NO_PROGRAM: Sources['source'] = {};
 
-// Each saved list is converted once, so that two reads of the same project
-// give the same scenes.
+// For each saved scenes array, the lab array it was converted to, so that
+// two reads of the same project give the same lab array.
 const labScenesOf = new WeakMap<SavedScene[], Scene[]>();
-// The saved list each lab list was read from or written as, so that a list
-// the lab left alone reads back as the very same list.
+// For each lab scenes array, the saved array it was read from or written
+// as, so that an array the lab left alone reads back as the very same one.
 const savedScenesOf = new WeakMap<Scene[], SavedScene[]>();
 
 function toLabScenes(saved: SavedScene[]): Scene[] {
@@ -59,7 +59,8 @@ function toSavedScenes(scenes: Scene[]): SavedScene[] {
   return saved;
 }
 
-/** A stored project in the shape the lab works with. */
+/** Converts a stored project to the shape the lab works with. A project
+    already in that shape is returned as it is. */
 export function fromSaved(saved: Sources): Sources {
   const source: unknown = saved.source;
   if (!holdsScenes(source)) {
@@ -68,8 +69,8 @@ export function fromSaved(saved: Sources): Sources {
   return {...saved, source: NO_PROGRAM, scenes: toLabScenes(source.scenes)};
 }
 
-/** The lab's project in the shape it is saved in. A project with no scenes
-    yet keeps its one program in `source`. */
+/** Converts the lab's project to the shape it is saved in. A project with
+    no scenes yet keeps its one program in `source`. */
 export function toSaved(sources: Sources): Sources {
   const {scenes, ...rest} = sources;
   if (!scenes?.length) {
