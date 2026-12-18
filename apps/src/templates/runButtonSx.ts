@@ -30,8 +30,9 @@ export function getRunButtonSx(setupBlockColor?: string | null): SxProps {
     '&:active, a&:active': {
       color: RUN_BUTTON_FOREGROUND,
     },
-    // A disabled button ignores mouse clicks but still responds to taps on a
-    // touchscreen. pointer-events: none makes it ignore taps too.
+    // Older jQuery code sets `disabled` attributes on buttons directly
+    // occasionally, and we want those styles to behave the same way as
+    // `Mui-disabled` buttons.
     '&.Mui-disabled, &:disabled': {
       backgroundColor: 'var(--background-neutral-octonary)',
       color: 'var(--text-neutral-white-fixed)',
