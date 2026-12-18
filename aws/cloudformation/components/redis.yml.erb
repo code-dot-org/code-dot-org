@@ -40,6 +40,7 @@
       Description: 'Publish Redis primary endpoint to application configuration setting CDO.redis_url'
       Name: !Sub "CfnStack/${AWS::StackName}/redis_url"
       SecretString: !Sub "rediss://${RedisGroup.PrimaryEndPoint.Address}:${RedisGroup.PrimaryEndPoint.Port}"
+<% if alarms -%>
   # CloudWatch Alarms for Redis
   #
   # Based on:
@@ -174,4 +175,5 @@
                   Value: !Sub "${RedisGroup}-<%= cluster_id.to_s.rjust(3, '0') %>"
             Period: 60
             Stat: Maximum
+<% end -%>
 <% end -%>
