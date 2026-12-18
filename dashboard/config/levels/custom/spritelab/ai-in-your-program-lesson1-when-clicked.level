@@ -41,19 +41,21 @@
     "hide_pause_button": "false",
     "enable_big_playspace": "false",
     "toolbox_definition": {
-      "kind": "flyoutToolbox",
       "contents": [
         {
           "kind": "block",
           "type": "spritelab2_makeSpriteAtPosition",
+          "id": "Q#q@FIh2o[}W6:6)V.~9",
           "fields": {
-            "ANIMATION_NAME": "\"Sprite 1\"",
-            "POSITION": "right"
-          }
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "<field name=\"POSITION\">right</field>"
+          },
+          "enabled": true
         },
         {
           "kind": "block",
           "type": "gamelab_spriteSay",
+          "id": "HIHEJT/WL1@zW.yVU[71",
           "fields": {
             "SPEECH": ""
           },
@@ -62,55 +64,43 @@
               "block": {
                 "type": "gamelab_allSpritesWithAnimation",
                 "fields": {
-                  "ANIMATION": "\"Sprite 1\""
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
                 }
               }
             }
-          }
+          },
+          "enabled": true
         },
         {
           "kind": "block",
           "type": "gamelab_spriteClicked",
+          "id": "p^27f/c/Ph_h8):c7VY=",
           "fields": {
-            "CONDITION": "\"when\""
+            "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
           },
           "inputs": {
             "SPRITE": {
               "block": {
                 "type": "gamelab_allSpritesWithAnimation",
                 "fields": {
-                  "ANIMATION": "\"Sprite 1\""
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
                 }
               }
             }
           },
-          "next": {
-            "block": {
-              "type": "gamelab_spriteSay",
-              "fields": {
-                "SPEECH": ""
-              },
-              "inputs": {
-                "SPRITE": {
-                  "block": {
-                    "type": "gamelab_allSpritesWithAnimation",
-                    "fields": {
-                      "ANIMATION": "\"Sprite 1\""
-                    }
-                  }
-                }
-              }
-            }
-          }
+          "enabled": true
         },
         {
           "kind": "block",
           "type": "gamelab_setBackgroundImageAs",
+          "id": "l%]@_jPks_?,}*KFTFXJ",
           "fields": {
             "IMG": "<field name=\"IMG\">null</field>"
-          }
+          },
+          "enabled": true
         }
-      ]
+      ],
+      "kind": "flyoutToolbox"
     },
     "start_sources": {
       "animations": {
@@ -597,7 +587,7 @@
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-12-03T22:49:31.396+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson1-project-template\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson1-project-template\"},{\"changed_at\":\"2026-12-03 22:49:43 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 22:50:02 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:45:09 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:56:18 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:56:52 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 18:54:47 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:29:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 00:10:44 +0000\",\"changed\":[\"starter_images\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 01:06:22 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:09:38 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:24:45 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:24:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:26:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:48:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:09:26 +0000\",\"changed\":[\"starter_images\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:24:44 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:24:55 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 05:22:08 +0000\",\"changed\":[\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:07:27 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:47:20 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:02:43 +0000\",\"changed\":[\"long_instructions\",\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 22:15:51 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-12-03T22:49:31.396+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson1-project-template\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson1-project-template\"},{\"changed_at\":\"2026-12-03 22:49:43 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 22:50:02 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:45:09 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:56:18 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-03 23:56:52 +0000\",\"changed\":[],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 18:54:47 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-09 19:29:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 00:10:44 +0000\",\"changed\":[\"starter_images\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 01:06:22 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:09:38 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:24:45 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:24:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:26:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 02:48:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:09:26 +0000\",\"changed\":[\"starter_images\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:24:44 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 03:24:55 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-10 05:22:08 +0000\",\"changed\":[\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:07:27 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 19:47:20 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 21:02:43 +0000\",\"changed\":[\"long_instructions\",\"objectives\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-11 22:15:51 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 20:11:32 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":23979,\"changed_by_email\":\"kyra.patton+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>
