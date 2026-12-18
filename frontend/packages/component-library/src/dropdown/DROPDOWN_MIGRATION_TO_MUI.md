@@ -524,11 +524,11 @@ Migrate (only when all 79 consumer files are moved):
   DSCO for" to "Use MUI for", via `MuiSimpleDropdown`. Dropdown stays under
   DSCO for the menu family.
 - `apps/.eslintrc.js`: `no-restricted-imports` paths entries for
-  `@code-dot-org/component-library/dropdown` with
-  `importNames: ['SimpleDropdown', 'SimpleDropdownProps']` and for
-  `@code-dot-org/component-library/dropdown/simpleDropdown` with
-  `importNames: ['default', 'SimpleDropdownProps']`, each with a message
-  naming the codemod.
+  `@code-dot-org/component-library/dropdown` and
+  `@code-dot-org/component-library/dropdown/simpleDropdown`, each with
+  `importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default']` (one
+  list covers both paths' legacy exports) and a message naming the codemod.
+  Only apps is guarded; `frontend/packages` has no such rule.
 
 ## Risks
 
@@ -683,18 +683,20 @@ Codemod: it rewrote the imports of all 78 sources. Hand work:
   restored to an import-only diff. A re-run over those files brings the
   reprint back.
 - `FooterLocalePicker.tsx` JSDoc and a comment in `UnitSelectorV2.jsx`.
-- Fifteen consumer stylesheets, per the residue above: rules on the
+- Consumer stylesheets, per the residue above: rules on the
   dropdown root raised to `label.x`, rules on the bare `select` raised to
   the MUI classes, `::after` chevron rules moved to `.MuiNativeSelect-icon`,
   and required-asterisk rules kept off the chevron span.
+- The AI Lab dataset manager (`levelbuilder/ailab-dataset-manager`:
+  `ColumnFields.tsx`, `DatasetDetailsFields.tsx`, `DatasetList.tsx`)
+  reached staging after the sweep, on the legacy name; the codemod moved
+  its three imports when staging was merged into the last chunk.
 
 Found outside the moved files, not edited:
 
-- `sectionProgressV2/progress-table-v2.module.scss` and
-  `teacherPanel/teacher-panel.module.scss` style `SortByNameDropdown` with
-  a one-class `.sortDropdown` that now loses to `MuiFormControl`. Fix:
-  `label.sortDropdown`.
 - `apps/style/code-studio/legacy.scss` (`.languageSelect` under
   `body.background-dark, body.music-black`) targets the dropped `::after`
   chevron; `I18nDropdown/style.scss` now paints the same colours, so all of
-  it but the `::before` globe colour can go.
+  it but the `::before` globe colour can go. The separate
+  `#page-small-footer select { background-color: initial }` rule must stay:
+  it keeps the dark footer's select transparent.

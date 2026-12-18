@@ -1,4 +1,4 @@
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import Modal from '@code-dot-org/component-library/modal';
 import PropTypes from 'prop-types';
 import React, {useState, useEffect} from 'react';
