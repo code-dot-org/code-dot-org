@@ -59,7 +59,8 @@ function toSavedScenes(scenes: Scene[]): SavedScene[] {
   return saved;
 }
 
-/** A stored project in the shape the lab works with. */
+/** Converts a stored project to the shape the lab works with. A project
+    already in that shape is returned as it is. */
 export function fromSaved(saved: Sources): Sources {
   const source: unknown = saved.source;
   if (!holdsScenes(source)) {
@@ -68,8 +69,8 @@ export function fromSaved(saved: Sources): Sources {
   return {...saved, source: NO_PROGRAM, scenes: toLabScenes(source.scenes)};
 }
 
-/** The lab's project in the shape it is saved in. A project with no scenes
-    yet keeps its one program in `source`. */
+/** Converts the lab's project to the shape it is saved in. A project with
+    no scenes yet keeps its one program in `source`. */
 export function toSaved(sources: Sources): Sources {
   const {scenes, ...rest} = sources;
   if (!scenes?.length) {
