@@ -40,6 +40,7 @@ class GamelabJr < Gamelab
     enable_big_playspace
     uses_lab2
     level_mode
+    level_config
     image_role_defaults
     add_blocks
     pinned_scene
@@ -66,6 +67,8 @@ class GamelabJr < Gamelab
   # project: nothing the student does there is saved.
   def channel_backed?
     return false if properties['no_project'].to_s == 'true'
+    config = properties['level_config']
+    return false if config.is_a?(Hash) && config['noProject'] == true
     super
   end
 
