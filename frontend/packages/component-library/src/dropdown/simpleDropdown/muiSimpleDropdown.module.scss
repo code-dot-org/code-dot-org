@@ -12,7 +12,7 @@
   position: relative;
   // Undoes TextField's 18.75rem minimum in the shared FormControl override.
   min-width: auto;
-  // Red in both themes, as legacy; --text-error-primary is white in Dark.
+
   --cdo-field-error-text: var(--sentiment-error-50);
 
   &.white {
