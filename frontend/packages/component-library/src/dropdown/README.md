@@ -22,7 +22,25 @@ to [Design System / Action Dropdown](http://localhost:9001/?path=/story/designsy
 
 The entry point moves to MUI in two runs. `SimpleDropdown` is migrating now:
 use [MuiSimpleDropdown](simpleDropdown/README.md), which takes the same props.
-The menu family, `CustomDropdown`, `ActionDropdown`, `IconDropdown` and
-`CheckboxDropdown`, follows in a second run and stays on DSCO until then. See
-[DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the
+See [DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the
 [codemod](../../codemods/README.md#simpledropdown-to-muits).
+
+The menu family is migrating: use `MuiCustomDropdown`, `MuiActionDropdown`,
+`MuiCheckboxDropdown` and `MuiIconDropdown`, which take the legacy props
+unchanged. The legacy names still resolve until they are deleted.
+
+```javascript
+import {MuiCustomDropdown} from '@code-dot-org/component-library/dropdown';
+```
+
+`MuiCustomDropdown` keeps the legacy ids and menu. The root is a MUI
+`FormControl`; the field-style trigger is the `<button>` input of an
+`InputBase`, whose root draws no box. Children still read and set the open
+state with `useDropdownContext`. The menu sits inside the root's
+`FormControl` context, so a MUI form part placed in it (`InputBase`,
+`FormControlLabel`, `FormLabel`, `FormHelperText`) takes the dropdown's
+error, size and colour; give such a part its own `FormControl`.
+
+See [the menu family part](DROPDOWN_MIGRATION_TO_MUI.md#second-run-the-menu-family-re-260)
+of DROPDOWN_MIGRATION_TO_MUI.md and the
+[codemod](../../codemods/README.md#menudropdowns-to-muits).
