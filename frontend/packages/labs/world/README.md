@@ -209,6 +209,11 @@ anyone else's work, and nothing selects it silently — a build has to ask for i
 Prefer two orgs and `VITE_WORLD_SANDBOX=https://<org>-sandbox.github.io/` if you
 have them.
 
+`yarn build:cloud` is the same build for the root of a `*.code.org` host
+(CodeAI Cloud, `<name>.internal.code.org`): base `/`, and FontAwesome Pro from
+`dsco.code.org`, whose CORS allows code.org origins and no others. It too runs
+learner code on the lab's origin, which here also carries the SSO session.
+
 Sharing an origin means the lab's mock-API worker and the sandbox's build worker
 are both service workers on one origin. They coexist because the sandbox
 surfaces live under `sandbox/`, so the build worker's scope is narrower and each
@@ -285,6 +290,7 @@ the last thing a deployed demo fetches from anywhere else.
 - `yarn build` — library build (ESM + CJS + d.ts)
 - `yarn build:demo` — static demo build → `dist-demo/` (see Deploying the demo)
 - `yarn build:pages` — the same, built for `<host>/world-lab/` on one origin
+- `yarn build:cloud` — the same, at `/` on a code.org host, with Pro icons
 - `yarn preview:demo` — serve `dist-demo/` on :5139 and :5202
 - `yarn typecheck` — `tsc -b --noEmit`
 - `yarn test` — Vitest

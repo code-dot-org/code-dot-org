@@ -33,6 +33,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "build:cloud": "VITE_WORLD_SANDBOX=same-origin yarn build:demo",
     "build:demo": "yarn setup:world && vite build --mode demo",
     "build:demos": "vitest --run --config vitest.record.config.ts",
     "build:effect-stills": "node scripts/build-effect-stills.mjs",
