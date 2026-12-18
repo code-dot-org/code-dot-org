@@ -303,6 +303,23 @@ describe('askAiChoice', () => {
     );
   });
 
+  it('sends the question and its choices after the remembered messages', async () => {
+    const history = [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ];
+    await askAiChoice('is a whale a fish?', ['yes', 'no'], {}, history);
+    const [options] = generateText.mock.calls[0];
+    expect(options.prompt).toBeUndefined();
+    expect(options.messages).toEqual([
+      ...history,
+      {
+        role: 'user',
+        content: 'Question: is a whale a fish?\nAnswer choices:\n1. yes\n2. no',
+      },
+    ]);
+  });
+
   it("adds the student's system prompt after the choice rules", async () => {
     await askAiChoice('pick one', ['yes', 'no'], {
       instructions: 'Pick the silliest one.',

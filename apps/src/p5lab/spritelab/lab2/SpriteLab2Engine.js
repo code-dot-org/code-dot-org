@@ -1014,15 +1014,19 @@ export default class SpriteLab2Engine extends SpriteLab {
           }
         });
     };
+    // The question and the answer join the memory, so a later question
+    // can build on them.
+    const askAndRemember = (question, variableName, setterCallback, request) =>
+      askAi(variableName, setterCallback, () =>
+        request(chatMemory.history).then(answer => {
+          chatMemory.remember(question, answer);
+          return answer;
+        })
+      );
     library.commands.askAI = (promptText, variableName, setterCallback) => {
       const question = String(promptText ?? '');
-      askAi(variableName, setterCallback, () =>
-        askAiText(question, promptLayers.prompt, chatMemory.history).then(
-          answer => {
-            chatMemory.remember(question, answer);
-            return answer;
-          }
-        )
+      askAndRemember(question, variableName, setterCallback, history =>
+        askAiText(question, promptLayers.prompt, history)
       );
     };
     library.commands.askAIWithChoices = (
@@ -1035,10 +1039,10 @@ export default class SpriteLab2Engine extends SpriteLab {
     ) => {
       const question = String(promptText ?? '');
       const choices = toChoices(choice1, choice2, choice3);
-      askAi(variableName, setterCallback, () =>
+      askAndRemember(question, variableName, setterCallback, history =>
         choices.length
-          ? askAiChoice(question, choices, promptLayers.prompt)
-          : askAiText(question, promptLayers.prompt)
+          ? askAiChoice(question, choices, promptLayers.prompt, history)
+          : askAiText(question, promptLayers.prompt, history)
       );
     };
     return library;

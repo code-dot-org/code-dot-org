@@ -1,12 +1,11 @@
 // The chat history behind the memory blocks. Without them every ask AI
-// block is its own conversation, which is how the lab works by default.
+// block is its own conversation.
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
 }
 
-// Enough for a short back-and-forth without crowding out the question.
 export const MAX_REMEMBERED_MESSAGES = 10;
 
 export class ChatMemory {

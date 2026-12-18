@@ -1,7 +1,8 @@
 // Text answers for the "ask AI" blocks. The question and the student's
 // prompt are judged alongside generation rather than before. A
 // free-form reply is judged again; a picked choice is not, since it was
-// judged with the question.
+// judged with the question. Remembered messages are not judged again
+// either: each went through the judges when it was asked or answered.
 
 import * as Observability from '@code-dot-org/core/plugins/observability';
 import {Output} from 'ai';
@@ -220,6 +221,14 @@ async function isStudentPromptSafe(
   return safe;
 }
 
+// A question with remembered messages behind it travels as a chat, and
+// on its own as a plain prompt.
+function asChat(prompt: string, history: ChatMessage[]) {
+  return history.length
+    ? {messages: [...history, {role: 'user' as const, content: prompt}]}
+    : {prompt};
+}
+
 async function requestAnswer(
   prompt: string,
   studentPrompt: StudentPrompt,
@@ -229,9 +238,7 @@ async function requestAnswer(
     {
       model: getModel(AiChatModelIds.GEMINI_2_5_FLASH),
       system: buildSystemPrompt(studentPrompt),
-      ...(history.length
-        ? {messages: [...history, {role: 'user' as const, content: prompt}]}
-        : {prompt}),
+      ...asChat(prompt, history),
       temperature: 1,
     },
     {phase: 'generation', aichatContext: aichatContext()}
@@ -243,14 +250,15 @@ async function requestAnswer(
 async function requestChoice(
   prompt: string,
   options: string[],
-  studentPrompt: StudentPrompt
+  studentPrompt: StudentPrompt,
+  history: ChatMessage[]
 ): Promise<string> {
   const numbers = options.map((_, i) => String(i + 1)) as [string, ...string[]];
   const {output} = await generateText(
     {
       model: getModel(AiChatModelIds.GEMINI_2_5_FLASH),
       system: buildSystemPrompt(studentPrompt, CHOICE_SYSTEM_PROMPT),
-      prompt,
+      ...asChat(prompt, history),
       output: Output.object({schema: z.object({answer: z.enum(numbers)})}),
       temperature: 0,
     },
@@ -341,8 +349,6 @@ async function ask({
   return text;
 }
 
-// Earlier messages went through the judges when they were asked and
-// answered, so only the new question is judged here.
 export function askAiText(
   prompt: string,
   studentPrompt: StudentPrompt = {},
@@ -360,7 +366,8 @@ export function askAiText(
 export function askAiChoice(
   prompt: string,
   choices: [string, ...string[]],
-  studentPrompt: StudentPrompt = {}
+  studentPrompt: StudentPrompt = {},
+  history: ChatMessage[] = []
 ): Promise<string> {
   const options = [...new Set(choices)];
   if (options.length === 1) {
@@ -377,7 +384,7 @@ export function askAiChoice(
     metric: ASK_AI_CHOICE_METRIC,
     question,
     studentPrompt: withoutFormat,
-    generate: () => requestChoice(question, options, withoutFormat),
+    generate: () => requestChoice(question, options, withoutFormat, history),
     judgeAnswer: false,
   });
 }

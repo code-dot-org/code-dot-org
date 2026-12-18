@@ -140,7 +140,7 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
     summary: 'Lets the AI see what was asked and answered before.',
     body:
       'A question and its answer are two messages, so **4** covers the last ' +
-      'two questions. Answer choices are never remembered.',
+      'two questions, whether the AI wrote the answer or picked it.',
   },
   spritelab2_clearMemory: {
     title: 'Clear memory',
