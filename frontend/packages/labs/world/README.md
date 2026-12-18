@@ -245,6 +245,55 @@ Serving requirements, learned by getting them wrong:
 `phaser.esm.js` (8.8) — inside the 1GB Pages site limit and the 100MB per-file
 limit, but Pages will not compress the wasm.
 
+### CodeAI Cloud (an internal code.org host)
+
+`yarn build:cloud` (above) deploys to CodeAI Cloud as a static site at
+`https://<name>.internal.code.org/`, behind code.org Google sign-in. The live
+one is `world-lab`. The CodeAI Cloud plugin's `/codeai-cloud:deploy` walks
+through the same steps; by hand, with `CLI` set to the plugin's command:
+
+    CLI="node $(ls -d ~/.claude/plugins/cache/codeai-marketplace/codeai-cloud/*/ | sort -V \
+      | tail -1)skills/deploy/scripts/codeai-cloud.cjs"
+
+Deploy from a folder of its own, never from `dist-demo/`, which every build
+replaces, nor from a checkout of the Pages site, whose remote is elsewhere and
+whose build has the wrong base. The folder holds the build plus the two files
+`init` writes, `codeai-cloud.yaml` and `.github/workflows/deploy.yml`.
+
+Once, to make the folder:
+
+    yarn build:cloud
+    mkdir ~/world-lab-cloud && rsync -a dist-demo/ ~/world-lab-cloud/
+    cd ~/world-lab-cloud && $CLI init .    # a static site, tier internal
+
+`init` takes the owner from `git config user.email`. Check that
+`codeai-cloud.yaml` names your code.org address before the first ship: the
+owner is who may ship and destroy the project, and `$CLI share <email>` adds
+another.
+
+Each time, to deploy what is checked out:
+
+    yarn build:cloud
+    rsync -a --delete --exclude codeai-cloud.yaml --exclude .github \
+      --exclude .gitignore dist-demo/ ~/world-lab-cloud/
+    cd ~/world-lab-cloud && $CLI ship . --json -m "what changed"
+
+- The excludes keep `init`'s files; without them `--delete` removes them.
+- A change to `frontend/packages/blockly` reaches the build only through that
+  package's `dist/`: run `yarn build` there first.
+- `ship` asks for a Google sign-in when the last one, good for a week, has run
+  out (`$CLI login`). It needs no GitHub account and no AWS credentials.
+- With `--json` it prints nothing until the deploy is done: about fifteen
+  minutes the first time, less after. It ends with `"status": "succeeded"`
+  and the URL.
+- Do not look the hostname up before `ship` says it is ready. A lookup made too
+  early caches "no such host" for about fifteen minutes, and the deploy looks
+  broken when it is not.
+
+After a deploy, check in the browser: icons drawn (an empty box means the
+CDN refused the host), `vendor/esbuild.wasm` served as `application/wasm` (if
+not, running a program does nothing), and both service workers registered.
+
 ### Icons
 
 The design system loads FontAwesome **Pro** from `dsco.code.org`, and that CDN
