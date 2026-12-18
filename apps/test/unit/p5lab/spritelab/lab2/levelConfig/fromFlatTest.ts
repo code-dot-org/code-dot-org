@@ -2,7 +2,10 @@
 
 import {levelConfigFromFlat} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/fromFlat';
 import {levelTabs} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/levelTabs';
-import {parseLevelConfig} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/schema';
+import {
+  levelConfigSchema,
+  parseLevelConfig,
+} from '@cdo/apps/p5lab/spritelab/lab2/levelConfig/schema';
 import {LevelMode, tabsForMode} from '@cdo/apps/p5lab/spritelab/lab2/levelMode';
 
 const converted = (levelMode?: LevelMode, more = {}) =>
@@ -23,16 +26,15 @@ describe('levelConfigFromFlat', () => {
     });
   });
 
-  it('writes the free play intro into the instructions group, on any level', () => {
+  it('writes the free play intro as the intro dialog, on any level', () => {
     const freePlay = converted({kind: 'freeplay'}, {freeplayIntro: true});
     expect(freePlay.config.freePlay).toEqual({});
-    expect(freePlay.config.instructions).toEqual({
-      startCollapsed: true,
-      questBuilderIntro: true,
-    });
+    expect(freePlay.config.instructions).toEqual({startCollapsed: true});
+    expect(freePlay.config.introDialog).toBe('questBuilder');
     const code = converted({kind: 'code'}, {freeplayIntro: true});
     expect(code.config.freePlay).toBeUndefined();
-    expect(code.config.instructions).toEqual({questBuilderIntro: true});
+    expect(code.config.instructions).toBeUndefined();
+    expect(code.config.introDialog).toBe('questBuilder');
     expect(code.dropped).toEqual([]);
   });
 
@@ -44,6 +46,25 @@ describe('levelConfigFromFlat', () => {
     expect(shared.config.startOver).toEqual({toFirstLevel: true});
     expect(parseLevelConfig(shared.config).problems).toEqual([]);
     expect(converted({kind: 'code'}).config.startOver).toBeUndefined();
+  });
+
+  it("writes every group, in the schema's order", () => {
+    const {config} = converted(
+      {kind: 'freeplay', startTab: 'Play'},
+      {
+        pinnedScene: {id: 'scene-1', name: 'Scene 1'},
+        objectives: {title: 'Steps', items: [{text: 'Run it.'}]},
+        callouts: [{target: 'continue', direction: 'up'}],
+        blockCatalog: true,
+        noProject: true,
+        freeplayIntro: true,
+        projectTemplateLevelName: 'a-template',
+      }
+    );
+    const groups = Object.keys(levelConfigSchema.shape);
+    expect(Object.keys(config)).toEqual(
+      groups.filter(group => group !== 'edits')
+    );
   });
 
   it('writes an image level as a level that edits images alone', () => {

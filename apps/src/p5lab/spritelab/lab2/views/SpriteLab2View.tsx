@@ -1657,14 +1657,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // start sources.
   useEffect(() => {
     setShowFreeplayIntro(
-      !!config.instructions?.questBuilderIntro &&
+      config.introDialog === 'questBuilder' &&
         isEditable &&
         !isLevelEditMode &&
         labReady &&
         !currentSources.freeplayIntroSeen
     );
   }, [
-    config.instructions?.questBuilderIntro,
+    config.introDialog,
     isEditable,
     labReady,
     currentSources.freeplayIntroSeen,

@@ -585,14 +585,14 @@ export const levelConfigSchema = z
           title: 'Start collapsed',
           description: 'The instructions panel starts collapsed to its tab.',
         }),
-        questBuilderIntro: z.boolean().optional().meta({
-          title: 'Quest Builder intro dialog',
-          description:
-            "Quest Builder's free play intro dialog opens the first time the student arrives.",
-        }),
       })
       .optional()
       .meta({title: 'Instructions', feature: 'Instructions options'}),
+    introDialog: z.enum(['questBuilder']).optional().meta({
+      title: 'Intro dialog',
+      description:
+        'A dialog that opens the first time the student arrives. "questBuilder" is the Quest Builder free play intro.',
+    }),
   })
   .superRefine((config, context) => {
     const parts = editableParts(config);

@@ -10,6 +10,7 @@ import {
   Focus,
   LEVEL_CONFIG_VERSION,
   LevelConfig,
+  levelConfigSchema,
   PROJECT_PARTS,
   ProjectPart,
 } from './schema';
@@ -237,11 +238,6 @@ export function levelConfigFromFlat(properties: FlatProperties): {
         ? properties.imageRoleDefaults
         : undefined,
   });
-  const instructions = onlySet({
-    startCollapsed: freePlay || undefined,
-    questBuilderIntro: on(properties.freeplayIntro) || undefined,
-  });
-
   const config = onlySet({
     version: LEVEL_CONFIG_VERSION,
     focus: focus === 'code' ? undefined : focus,
@@ -262,7 +258,8 @@ export function levelConfigFromFlat(properties: FlatProperties): {
       ? {toFirstLevel: true}
       : undefined,
     freePlay: freePlay ? {} : undefined,
-    instructions: present(instructions) ? instructions : undefined,
+    instructions: freePlay ? {startCollapsed: true} : undefined,
+    introDialog: on(properties.freeplayIntro) ? 'questBuilder' : undefined,
   }) as LevelConfig;
 
   const wanted = PROJECT_PARTS.filter(part => parts.has(part));
@@ -274,27 +271,11 @@ export function levelConfigFromFlat(properties: FlatProperties): {
 }
 
 // The groups in the order the schema lists them.
-const ORDER: (keyof LevelConfig)[] = [
-  'version',
-  'focus',
-  'edits',
-  'images',
-  'world',
-  'scenes',
-  'blocks',
-  'objectives',
-  'callouts',
-  'noProject',
-  'startOver',
-  'freePlay',
-  'instructions',
-];
-
 function orderedConfig(config: LevelConfig): LevelConfig {
+  const order = Object.keys(levelConfigSchema.shape) as (keyof LevelConfig)[];
   return Object.fromEntries(
-    ORDER.filter(key => config[key] !== undefined).map(key => [
-      key,
-      config[key],
-    ])
+    order
+      .filter(key => config[key] !== undefined)
+      .map(key => [key, config[key]])
   ) as LevelConfig;
 }
