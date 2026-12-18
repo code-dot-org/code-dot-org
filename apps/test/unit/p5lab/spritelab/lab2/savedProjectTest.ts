@@ -2,6 +2,7 @@ import {WorkspaceSerialization} from '@cdo/apps/blockly/types';
 import {
   fromSaved,
   isStudentEdit,
+  toSaved,
   updateSaved,
 } from '@cdo/apps/p5lab/spritelab/lab2/savedProject';
 import type {Scene, Sources} from '@cdo/apps/p5lab/spritelab/lab2/types';
@@ -83,14 +84,70 @@ describe('updateSaved', () => {
     ).toBe(stored);
   });
 
-  it('runs the update on the lab shape and returns its result', () => {
+  it('runs the update on the lab shape and returns its result saved', () => {
     const stored = loaded({source: {scenes: savedScenesOf()}});
     const next = updateSaved(stored, sources => ({
       ...sources,
       chosenBlocks: ['x'],
     }));
     expect(next.chosenBlocks).toEqual(['x']);
-    expect(next.scenes).toEqual(scenesOf());
+    expect(fromSaved(next).scenes).toEqual(scenesOf());
+  });
+
+  it('writes the new shape when a project in the earlier shape changes', () => {
+    const stored = loaded({
+      source: program('whenRun'),
+      scenes: scenesOf(),
+      animations: ANIMATIONS,
+    });
+    const next = updateSaved(stored, sources => ({
+      ...sources,
+      scenes: [...(sources.scenes ?? []), {id: 'scene-3', name: 'Scene 3'}],
+    }));
+    expect(Object.keys(next).sort()).toEqual(['animations', 'source']);
+    expect(next.source).toEqual({
+      scenes: [...savedScenesOf(), {id: 'scene-3', name: 'Scene 3'}],
+    });
+  });
+
+  it('keeps the stored scenes when only a flag changes', () => {
+    const stored = loaded({source: {scenes: savedScenesOf()}});
+    const next = updateSaved(stored, sources => ({
+      ...sources,
+      chosenBlocks: ['x'],
+    }));
+    const scenesIn = (sources: Sources) =>
+      (sources.source as unknown as {scenes: unknown[]}).scenes;
+    expect(scenesIn(next)).toBe(scenesIn(stored));
+    expect(isStudentEdit(stored, next)).toBe(false);
+  });
+});
+
+describe('toSaved', () => {
+  it('saves scenes inside source, each program under workspace', () => {
+    const saved = toSaved({
+      source: program('whenRun'),
+      scenes: scenesOf(),
+      animations: ANIMATIONS,
+      chosenBlocks: ['burst'],
+    });
+    expect(saved).toEqual({
+      source: {scenes: savedScenesOf()},
+      animations: ANIMATIONS,
+      chosenBlocks: ['burst'],
+    });
+    expect('scenes' in saved).toBe(false);
+  });
+
+  it('gives back the same project when read again', () => {
+    const sources = fromSaved(loaded({source: {scenes: savedScenesOf()}}));
+    expect(fromSaved(loaded(toSaved(sources)))).toEqual(sources);
+    expect(fromSaved(toSaved(sources)).scenes).toBe(sources.scenes);
+  });
+
+  it('keeps the one program in source while there are no scenes', () => {
+    const untouched: Sources = {source: program('whenRun')};
+    expect(toSaved(untouched)).toBe(untouched);
   });
 });
 
