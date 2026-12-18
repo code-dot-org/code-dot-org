@@ -191,8 +191,19 @@ aws secretsmanager get-secret-value \\
 SH
 chmod +x $CHEF_CDO_APP
 # Run chef-client as root with SUDO_USER set to `ubuntu`.
+<% if rack_env?(:adhoc) && frontends -%>
+STATUS=FAILURE
+if sudo -u ubuntu bash -c "sudo $CHEF_CDO_APP"; then
+  STATUS=SUCCESS
+<% unless daemon -%>
+  # Frontends boot from this image without running the Dashboard recipe again.
+  systemctl enable dashboard.service || STATUS=FAILURE
+<% end -%>
+fi
+<% else -%>
 sudo -u ubuntu bash -c "sudo $CHEF_CDO_APP"
 [ $? -eq 0 ] && STATUS=SUCCESS || STATUS=<%=daemon ? 'SUCCESS' : 'FAILURE'%>
+<% end -%>
 
 <% unless daemon -%>
 # Workaround for version-controlled files modified by seed.
