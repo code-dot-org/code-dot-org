@@ -1,11 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
-import {MatchPairs} from './match/types';
-import {
-  isMultipleSelectResponse,
-  QuizQuestionResponse,
-  QuizQuestionResponseData,
-} from './types';
+import {QuizQuestionResponse, QuizQuestionResponseData} from './types';
 import {UseQuizAttemptState} from './useQuizAttempt';
 
 // How long typing must pause before a free response answer autosaves.
@@ -13,11 +8,13 @@ export const ANSWER_AUTOSAVE_DELAY_MS = 1000;
 
 export interface QuizResponseProps {
   responsesByQuestionId: Record<number, QuizQuestionResponse>;
-  onSelectChoice: (questionId: number, choiceId: string) => void;
-  onToggleChoice: (questionId: number, choiceId: string) => void;
-  onChangeAnswerText: (questionId: number, answerText: string) => void;
-  onBlurAnswerText: (questionId: number) => void;
-  onChangePairs: (questionId: number, pairs: MatchPairs) => void;
+  // How the answer is saved depends on its question type.
+  onChangeResponse: (
+    questionId: number,
+    response: QuizQuestionResponse
+  ) => void;
+  // Retries a free response save that has not gone through.
+  onBlurResponse: (questionId: number) => void;
 }
 
 interface SavedQuizResponses extends QuizResponseProps {
@@ -112,29 +109,6 @@ export default function useSavedQuizResponses({
     });
   };
 
-  const handleSelectChoice = (questionId: number, choiceId: string) =>
-    saveChoiceResponse(questionId, {
-      questionType: 'MultipleChoiceQuestion',
-      responseData: {selectedChoiceId: choiceId},
-    });
-
-  const handleToggleChoice = (questionId: number, choiceId: string) => {
-    const previous = responsesByQuestionId[questionId];
-    const selectedChoiceIds =
-      (previous &&
-        isMultipleSelectResponse(previous) &&
-        previous.responseData.selectedChoiceIds) ||
-      [];
-    saveChoiceResponse(questionId, {
-      questionType: 'MultipleSelectQuestion',
-      responseData: {
-        selectedChoiceIds: selectedChoiceIds.includes(choiceId)
-          ? selectedChoiceIds.filter(id => id !== choiceId)
-          : [...selectedChoiceIds, choiceId],
-      },
-    });
-  };
-
   // Unlike a choice, a failed save keeps the text: rolling back would
   // erase what the student typed.
   const saveAnswerText = (questionId: number, answerText: string) => {
@@ -152,33 +126,40 @@ export default function useSavedQuizResponses({
       });
   };
 
-  // Debounced - saves after typing pauses, not every keystroke.
-  const handleChangeAnswerText = (questionId: number, answerText: string) => {
-    setResponsesByQuestionId(prev => ({
-      ...prev,
-      [questionId]: {
-        questionType: 'FreeResponseQuestion',
-        responseData: {answerText},
-      },
-    }));
-    unsavedAnswerTextsRef.current[questionId] = answerText;
-    clearTimeout(answerAutosaveTimersRef.current[questionId]);
-    answerAutosaveTimersRef.current[questionId] = setTimeout(
-      () => saveAnswerText(questionId, answerText),
-      ANSWER_AUTOSAVE_DELAY_MS
-    );
-  };
-
-  // Do not rollback state update on failed save -- submit resends pairs.
-  const handleChangePairs = (questionId: number, pairs: MatchPairs) => {
-    const responseData = {pairs};
-    setResponsesByQuestionId(prev => ({
-      ...prev,
-      [questionId]: {questionType: 'MatchQuestion', responseData},
-    }));
-    queueResponseWrite(questionId, responseData).catch(() => {
-      // Already recorded as a user-facing error in useQuizAttempt.
-    });
+  const handleChangeResponse = (
+    questionId: number,
+    response: QuizQuestionResponse
+  ) => {
+    switch (response.questionType) {
+      case 'MultipleChoiceQuestion':
+      case 'MultipleSelectQuestion':
+        saveChoiceResponse(questionId, response);
+        return;
+      case 'FreeResponseQuestion': {
+        // Debounced - saves after typing pauses, not every keystroke.
+        const answerText = response.responseData.answerText ?? '';
+        setResponsesByQuestionId(prev => ({...prev, [questionId]: response}));
+        unsavedAnswerTextsRef.current[questionId] = answerText;
+        clearTimeout(answerAutosaveTimersRef.current[questionId]);
+        answerAutosaveTimersRef.current[questionId] = setTimeout(
+          () => saveAnswerText(questionId, answerText),
+          ANSWER_AUTOSAVE_DELAY_MS
+        );
+        return;
+      }
+      case 'MatchQuestion':
+        // Do not rollback state update on failed save -- submit resends pairs.
+        setResponsesByQuestionId(prev => ({...prev, [questionId]: response}));
+        queueResponseWrite(questionId, response.responseData).catch(() => {
+          // Already recorded as a user-facing error in useQuizAttempt.
+        });
+        return;
+      default: {
+        // A new question type fails to compile here until it gets a case.
+        const unhandledResponse: never = response;
+        return unhandledResponse;
+      }
+    }
   };
 
   const handleBlurAnswerText = (questionId: number) => {
@@ -201,11 +182,8 @@ export default function useSavedQuizResponses({
 
   return {
     responsesByQuestionId,
-    onSelectChoice: handleSelectChoice,
-    onToggleChoice: handleToggleChoice,
-    onChangeAnswerText: handleChangeAnswerText,
-    onBlurAnswerText: handleBlurAnswerText,
-    onChangePairs: handleChangePairs,
+    onChangeResponse: handleChangeResponse,
+    onBlurResponse: handleBlurAnswerText,
     settleSaves,
   };
 }
