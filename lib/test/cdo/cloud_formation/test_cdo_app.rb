@@ -32,7 +32,8 @@ module Cdo
         assert_equal 't3.2xlarge', template.dig('Parameters', 'DaemonInstanceType', 'Default')
         assert_equal 'Daemon', resources.dig('WebServerAMI', 'DependsOn')
         assert_equal 'WebServerAMI', resources.dig('AMICreateabcde', 'DependsOn')
-        refute resources.key?('FrontendHighMemoryAlarm')
+        assert resources.key?('RedisGroup')
+        refute(resources.values.any? {|resource| resource['Type'] == 'AWS::CloudWatch::Alarm'})
 
         statements = resources.dig('DaemonRole', 'Properties', 'Policies', 0, 'PolicyDocument', 'Statement')
         refresh = statements.find {|s| Array(s['Action']).include?('autoscaling:StartInstanceRefresh')}
@@ -84,10 +85,16 @@ module Cdo
         end
       end
 
-      def test_alarm_has_a_topic_when_enabled
+      def test_enabled_alarms_have_notification_topics
         resources = render_adhoc(alarms: true).fetch('Resources')
-        assert resources.key?('InfraWorkdayUrgent')
-        assert_equal ['InfraWorkdayUrgent'], resources.dig('FrontendHighMemoryAlarm', 'Properties', 'AlarmActions')
+        assert resources.key?('FrontendHighMemoryAlarm')
+        assert resources.key?('RedisCPUUsageAlarm')
+        resources.each do |name, resource|
+          next unless resource['Type'] == 'AWS::CloudWatch::Alarm'
+          resource.dig('Properties', 'AlarmActions').to_a.each do |topic|
+            assert_equal 'AWS::SNS::Topic', resources.dig(topic, 'Type'), "#{name} references #{topic}"
+          end
+        end
       end
 
       def test_single_instance_has_no_daemon_dependency
