@@ -42,7 +42,7 @@ export abstract class AiTutorContextHelper<AiTutorParams extends object> {
     const {
       sourceCode,
       hiddenSourceCode,
-      hiddenFilePaths,
+      sourceCodeHiddenFilePaths,
       readOnlySourceCode,
       validationContents,
       validationResults,
@@ -79,8 +79,11 @@ export abstract class AiTutorContextHelper<AiTutorParams extends object> {
         ? `${EXAMPLES_LOCATION_INTRO} ${this.examplesLocation}`
         : '',
       consoleOutput ? `${CONSOLE_OUTPUT_INTRO} ${consoleOutput}` : '',
-      // Kept last: the tutor follows this less often when the files come after it.
-      hiddenFilePaths?.length ? hiddenFilesReminder(hiddenFilePaths) : '',
+      // After sourceCode: the tutor obeys the reminder less often when the
+      // file contents come after it.
+      sourceCodeHiddenFilePaths?.length
+        ? hiddenFilesReminder(sourceCodeHiddenFilePaths)
+        : '',
     ]
       .filter(Boolean)
       .join('\n\n');

@@ -1,4 +1,8 @@
-import {MultiFileSource, ProjectFileType} from '@cdo/apps/lab2/types';
+import {
+  MultiFileSource,
+  ProjectFile,
+  ProjectFileType,
+} from '@cdo/apps/lab2/types';
 import {getFileExtension} from '@cdo/apps/lab2/utils/multiFileSourceUtils';
 
 import {codeBlock} from './codeBlock';
@@ -15,8 +19,7 @@ export interface DescribeSourceFilesOptions {
 
 /**
  * Describes a student's files as text for a model: each file's path and
- * fenced contents, images as file path alone. A support file is marked as
- * not visible to the student.
+ * fenced contents, images as file path alone.
  */
 export function describeSourceFiles(
   source: MultiFileSource,
@@ -28,10 +31,9 @@ export function describeSourceFiles(
 ): string {
   const parts = describedFiles(source, excludeExtensions).map(file => {
     const filePath = getFilePath(file, source.folders);
-    const hiddenNote =
-      file.type === ProjectFileType.SUPPORT
-        ? `${filePath} is not visible to the student:\n`
-        : '';
+    const hiddenNote = isHiddenFromStudent(file)
+      ? `${filePath} is not visible to the student:\n`
+      : '';
     // Image/binary files are stored as asset URLs with no text contents.
     if (file.url) {
       return `${hiddenNote}image: ${filePath}`;
@@ -43,18 +45,17 @@ export function describeSourceFiles(
   return withinBudget(parts, maxTotalChars).join('\n\n');
 }
 
-/**
- * The paths of the support files describeSourceFiles marks as not visible
- * to the student.
- */
 export function hiddenFilePaths(
   source: MultiFileSource,
   excludeExtensions: string[] = []
 ): string[] {
   return describedFiles(source, excludeExtensions)
-    .filter(file => file.type === ProjectFileType.SUPPORT)
+    .filter(isHiddenFromStudent)
     .map(file => getFilePath(file, source.folders));
 }
+
+const isHiddenFromStudent = (file: ProjectFile) =>
+  file.type === ProjectFileType.SUPPORT;
 
 function describedFiles(source: MultiFileSource, excludeExtensions: string[]) {
   return Object.values(source.files).filter(
