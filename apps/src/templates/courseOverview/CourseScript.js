@@ -14,6 +14,7 @@ import SafeMarkdown from '@cdo/apps/templates/SafeMarkdown';
 import {sectionForDropdownShape} from '@cdo/apps/templates/teacherDashboard/shapes';
 import {sectionsForDropdown} from '@cdo/apps/templates/teacherDashboard/teacherSectionsReduxSelectors';
 import experiments from '@cdo/apps/util/experiments';
+import {stripGlobalEditionPrefix} from '@cdo/apps/util/globalEdition';
 import i18n from '@cdo/locale';
 
 import MultipleAssignButton from '../MultipleAssignButton';
@@ -121,7 +122,9 @@ class CourseScript extends React.Component {
     let unitPath = `${path}${location.search}`;
     if (location.pathname.includes('/teacher_dashboard')) {
       if (experiments.isEnabled(experiments.MODULARITY)) {
-        unitPath = `/teacher_dashboard/sections/${selectedSectionId}${path}`;
+        unitPath = `/teacher_dashboard/sections/${selectedSectionId}${stripGlobalEditionPrefix(
+          path
+        )}`;
       } else {
         unitPath = `/teacher_dashboard/sections/${selectedSectionId}/unit/${name}`;
       }
