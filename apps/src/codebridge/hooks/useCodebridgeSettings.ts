@@ -16,8 +16,6 @@ import {useAppSelector, useAppDispatch} from '@cdo/apps/util/reduxHooks';
 import useThemeSetting from '../../lab2/hooks/useThemeSetting';
 import {useCodebridgeContext} from '../codebridgeContext';
 
-import {hasBothLayouts} from './useSavedLayout';
-
 // fontSizeOptions contains a list of value/localized text from the FontSize enum,
 // e.g., [{value: 'Tiny', text: 'Tiny'}, {value: 'Small', text: 'Small'}, ...]
 const fontSizeOptions = [
@@ -134,6 +132,8 @@ export function useCodebridgeSettings(): Setting[] {
   ];
 
   const hasConsole = codebridgeLabsWithConsole.includes(appName);
+  const hasBothLayouts =
+    config.layoutComponents.horizontal && config.layoutComponents.vertical;
 
   return [
     {
@@ -165,7 +165,7 @@ export function useCodebridgeSettings(): Setting[] {
       onChange: handleAutocompleteChange,
     },
     useThemeSetting(appName),
-    ...(!widgetView && hasBothLayouts(config)
+    ...(!widgetView && hasBothLayouts
       ? [
           {
             id: 'layout',

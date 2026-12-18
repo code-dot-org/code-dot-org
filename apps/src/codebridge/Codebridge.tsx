@@ -1,9 +1,6 @@
 import {CodebridgeContextProvider} from '@codebridge/codebridgeContext';
-import {
-  useSavedLayout,
-  useSyncValidationOverride,
-  useZoomTracker,
-} from '@codebridge/hooks';
+import {LayoutKey} from '@codebridge/constants';
+import {useSyncValidationOverride, useZoomTracker} from '@codebridge/hooks';
 import {setWidgetViewShowCode} from '@codebridge/redux/workspaceRedux';
 import {
   ConfigType,
@@ -30,7 +27,9 @@ import {getAppOptionsEditBlocks} from '@cdo/apps/lab2/projects/utils';
 import {isProjectOwner} from '@cdo/apps/lab2/redux/lab2ReduxSelectors';
 import {ProjectSources} from '@cdo/apps/lab2/types';
 import {LifecycleEvent} from '@cdo/apps/lab2/utils/LifecycleNotifier';
+import UserPreferences from '@cdo/apps/lib/util/UserPreferences';
 import FlaggedImageModal from '@cdo/apps/sharedComponents/FlaggedImageModal';
+import {SignInState} from '@cdo/apps/templates/currentUserRedux';
 import {useAppDispatch, useAppSelector} from '@cdo/apps/util/reduxHooks';
 import {AiChatClientTypes} from '@cdo/generated-scripts/sharedConstants';
 
@@ -189,7 +188,22 @@ export const Codebridge = React.memo(
       isWidgetView,
     ]);
 
-    useSavedLayout(appName, config, setConfig);
+    const signInState = useAppSelector(state => state.currentUser.signInState);
+    useEffect(() => {
+      const hasBothLayouts =
+        config.layoutComponents.horizontal && config.layoutComponents.vertical;
+      if (signInState !== SignInState.SignedIn || !hasBothLayouts) {
+        return;
+      }
+      new UserPreferences()
+        .getCodebridgeLayout(appName)
+        .then((savedLayout: LayoutKey | null) => {
+          if (savedLayout && savedLayout !== config.activeLayout) {
+            setConfig({...config, activeLayout: savedLayout});
+          }
+        });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [appName, signInState]);
 
     // Send analytics when user zooms in/out (will be compared to user updating font size via settings).
     useZoomTracker(appName);

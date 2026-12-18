@@ -3,8 +3,6 @@ import $ from 'jquery';
 
 import Lab2Registry from '@cdo/apps/lab2/Lab2Registry';
 import HttpClient from '@cdo/apps/util/HttpClient';
-// editor_settings is shallow-merged on save, so a nested per-app hash would
-// drop other apps' layouts; each app gets its own top-level key instead.
 const layoutSettingKey = appName => `${appName}Layout`;
 
 export default class UserPreferences extends Record({userId: 'me'}) {
