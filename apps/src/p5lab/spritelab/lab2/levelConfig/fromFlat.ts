@@ -33,6 +33,7 @@ export type FlatProperties = Pick<
   | 'callouts'
   | 'starterImages'
   | 'noProject'
+  | 'projectTemplateLevelName'
 >;
 
 const PART_OF_TAB: Record<string, ProjectPart> = {
@@ -193,7 +194,7 @@ export function levelConfigFromFlat(properties: FlatProperties): {
       onlySet({
         id: pinned.id,
         name: pinned.name,
-        source: pinned.source,
+        workspace: pinned.source,
         world: pattern && {
           pattern,
           ...onlySet({roles: properties.worldStartRoles}),
@@ -206,7 +207,7 @@ export function levelConfigFromFlat(properties: FlatProperties): {
         onlySet({
           id: extra.id,
           name: extra.name,
-          source: extra.source,
+          workspace: extra.source,
           world: extraPattern && {
             pattern: extraPattern,
             ...onlySet({roles: extra.worldStartRoles}),
@@ -236,9 +237,10 @@ export function levelConfigFromFlat(properties: FlatProperties): {
         ? properties.imageRoleDefaults
         : undefined,
   });
-  if (on(properties.freeplayIntro) && !freePlay) {
-    dropped.push('freeplay_intro: the level is not free play');
-  }
+  const instructions = onlySet({
+    startCollapsed: freePlay || undefined,
+    questBuilderIntro: on(properties.freeplayIntro) || undefined,
+  });
 
   const config = onlySet({
     version: LEVEL_CONFIG_VERSION,
@@ -254,10 +256,13 @@ export function levelConfigFromFlat(properties: FlatProperties): {
     objectives: present(steps) ? steps : undefined,
     callouts: list(properties.callouts),
     noProject: on(properties.noProject) || undefined,
-    freePlay: freePlay
-      ? onlySet({intro: on(properties.freeplayIntro) || undefined})
+    // Levels with a project template share one project, so Start Over
+    // sends the student back to the first level.
+    startOver: properties.projectTemplateLevelName
+      ? {toFirstLevel: true}
       : undefined,
-    instructions: freePlay ? {startCollapsed: true} : undefined,
+    freePlay: freePlay ? {} : undefined,
+    instructions: present(instructions) ? instructions : undefined,
   }) as LevelConfig;
 
   const wanted = PROJECT_PARTS.filter(part => parts.has(part));
@@ -280,6 +285,7 @@ const ORDER: (keyof LevelConfig)[] = [
   'objectives',
   'callouts',
   'noProject',
+  'startOver',
   'freePlay',
   'instructions',
 ];

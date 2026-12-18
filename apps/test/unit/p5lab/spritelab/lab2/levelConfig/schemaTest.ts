@@ -68,7 +68,7 @@ describe('levelConfigSchema', () => {
   });
 
   it('takes free play with the instructions shown or collapsed', () => {
-    expect(parseLevelConfig({freePlay: {intro: true}}).problems).toEqual([]);
+    expect(parseLevelConfig({freePlay: {}}).problems).toEqual([]);
     expect(
       parseLevelConfig({freePlay: {}, instructions: {startCollapsed: true}})
         .problems

@@ -229,7 +229,7 @@ const scene = z.strictObject({
     placeholder: 'Scene 1',
     description: 'What the student sees, when the level creates the scene.',
   }),
-  source: workspace.optional().meta({
+  workspace: workspace.optional().meta({
     title: 'Starting code',
     description: "The scene's code when the level creates it.",
   }),
@@ -563,26 +563,32 @@ export const levelConfigSchema = z
       description:
         "The level runs with no project: the student sees the level's own content, and nothing they do is saved. For a demo to play.",
     }),
-    freePlay: z
+    startOver: z
       .strictObject({
-        intro: z.boolean().optional().meta({
-          title: 'Intro dialog',
+        toFirstLevel: z.boolean().optional().meta({
+          title: 'Returns to the first level',
           description:
-            'The intro dialog opens the first time the student arrives.',
+            "After Start Over resets the level, the student goes to the lesson's first level. For a lesson whose levels share one project.",
         }),
       })
       .optional()
-      .meta({
-        title: 'Free play',
-        feature: 'Free play',
-        description:
-          "The unit's open level, where the student builds what they like. Analytics record its events as free play.",
-      }),
+      .meta({title: 'Start Over', feature: 'Start Over options'}),
+    freePlay: z.strictObject({}).optional().meta({
+      title: 'Free play',
+      feature: 'Free play',
+      description:
+        "The unit's open level, where the student builds what they like. Analytics record its events as free play.",
+    }),
     instructions: z
       .strictObject({
         startCollapsed: z.boolean().optional().meta({
           title: 'Start collapsed',
           description: 'The instructions panel starts collapsed to its tab.',
+        }),
+        questBuilderIntro: z.boolean().optional().meta({
+          title: 'Quest Builder intro dialog',
+          description:
+            "Quest Builder's free play intro dialog opens the first time the student arrives.",
         }),
       })
       .optional()

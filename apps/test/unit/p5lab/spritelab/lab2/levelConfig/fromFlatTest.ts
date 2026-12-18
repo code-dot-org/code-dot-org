@@ -23,15 +23,27 @@ describe('levelConfigFromFlat', () => {
     });
   });
 
-  it('carries the free play intro on a free play level alone', () => {
+  it('writes the free play intro into the instructions group, on any level', () => {
     const freePlay = converted({kind: 'freeplay'}, {freeplayIntro: true});
-    expect(freePlay.config.freePlay).toEqual({intro: true});
-    expect(freePlay.dropped).toEqual([]);
+    expect(freePlay.config.freePlay).toEqual({});
+    expect(freePlay.config.instructions).toEqual({
+      startCollapsed: true,
+      questBuilderIntro: true,
+    });
     const code = converted({kind: 'code'}, {freeplayIntro: true});
     expect(code.config.freePlay).toBeUndefined();
-    expect(code.dropped).toEqual([
-      'freeplay_intro: the level is not free play',
-    ]);
+    expect(code.config.instructions).toEqual({questBuilderIntro: true});
+    expect(code.dropped).toEqual([]);
+  });
+
+  it('sends Start Over to the first level only when the level shares a project', () => {
+    const shared = converted(
+      {kind: 'code'},
+      {projectTemplateLevelName: 'a-template'}
+    );
+    expect(shared.config.startOver).toEqual({toFirstLevel: true});
+    expect(parseLevelConfig(shared.config).problems).toEqual([]);
+    expect(converted({kind: 'code'}).config.startOver).toBeUndefined();
   });
 
   it('writes an image level as a level that edits images alone', () => {
@@ -103,14 +115,14 @@ describe('levelConfigFromFlat', () => {
     expect(config.noProject).toBe(true);
   });
 
-  it("keeps a pinned scene's program as the starting scene's source", () => {
+  it("keeps a pinned scene's program as the starting scene's workspace", () => {
     const source = {blocks: {languageVersion: 0, blocks: []}};
     const {config} = levelConfigFromFlat({
       levelMode: {kind: 'code'},
       pinnedScene: {id: 'scene-1', name: 'Scene 1', source},
     });
     expect(config.scenes?.starting).toEqual([
-      {id: 'scene-1', name: 'Scene 1', source},
+      {id: 'scene-1', name: 'Scene 1', workspace: source},
     ]);
     expect(parseLevelConfig(config).problems).toEqual([]);
   });

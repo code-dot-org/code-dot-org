@@ -298,8 +298,8 @@ const isToolboxMode = getAppOptionsEditBlocks() === TOOLBOX_BLOCKS;
 const START_OVER_MESSAGE =
   "This deletes your blocks and your images. You can't undo it.";
 const START_OVER_RETURNS_MESSAGE = `${START_OVER_MESSAGE} You'll start again from the first level.`;
-// Start Over on a level outside a lesson resets only that level. A level
-// with no project (no_project) has no saved work of the student's to lose.
+// A level with no project (no_project) has no saved work of the student's
+// to lose.
 const START_OVER_RESETS_LEVEL_MESSAGE =
   'This puts the level back the way it started.';
 const START_OVER_LEAVES_MESSAGE = "You'll start again from the first level.";
@@ -392,15 +392,16 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     }
   }, [activeTab]);
   const currentLevelId = useAppSelector(state => state.progress.currentLevelId);
-  // The project is shared by every level of the lesson, so Start Over sends
-  // the student back to the lesson's first level to remake it; a level
-  // outside a lesson has no first level to go to and resets itself in place.
-  // A level with no project (no_project) is not editable but is offered
-  // Start Over all the same, since it also leaves for the first level.
+  // A level with no project (no_project) is not editable, and still
+  // offers Start Over.
   const projectless = levelProperties.usesProjects === false;
   const startOverOffered = isEditable || projectless;
-  const firstLevelId = useAppSelector(
-    state => getCurrentLevels(state)?.[0]?.id as string | undefined
+  // The lesson's first level, where Start Over sends the student on a
+  // level that sets startOver.toFirstLevel. Undefined outside a lesson.
+  const levelIdAfterStartOver = useAppSelector(state =>
+    config.startOver?.toFirstLevel
+      ? (getCurrentLevels(state)?.[0]?.id as string | undefined)
+      : undefined
   );
   const scriptId = useAppSelector(state => state.progress.scriptId);
   const hasNextLevel = useAppSelector(
@@ -654,17 +655,17 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   const pinnedSceneSource = useMemo(
     () =>
       isLevelEditMode
-        ? pinnedScene?.source
-        : localizeLevelText(pinnedScene?.source),
-    [pinnedScene?.source]
+        ? pinnedScene?.workspace
+        : localizeLevelText(pinnedScene?.workspace),
+    [pinnedScene?.workspace]
   );
   const extraScene = useMemo(
     () =>
-      isLevelEditMode || !levelExtraScene?.source
+      isLevelEditMode || !levelExtraScene?.workspace
         ? levelExtraScene
         : {
             ...levelExtraScene,
-            source: localizeLevelText(levelExtraScene.source),
+            workspace: localizeLevelText(levelExtraScene.workspace),
           },
     [levelExtraScene]
   );
@@ -697,7 +698,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
               {
                 id: extraScene.id,
                 name: extraScene.name,
-                source: extraScene.source,
+                source: extraScene.workspace,
               },
             ]
           : []),
@@ -1656,14 +1657,14 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
   // start sources.
   useEffect(() => {
     setShowFreeplayIntro(
-      !!config.freePlay?.intro &&
+      !!config.instructions?.questBuilderIntro &&
         isEditable &&
         !isLevelEditMode &&
         labReady &&
         !currentSources.freeplayIntroSeen
     );
   }, [
-    config.freePlay?.intro,
+    config.instructions?.questBuilderIntro,
     isEditable,
     labReady,
     currentSources.freeplayIntroSeen,
@@ -2430,7 +2431,9 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
       {showStartOver && startOverOffered && (
         <StartOverDialog
           onConfirm={() => {
-            const leaving = !!firstLevelId && firstLevelId !== currentLevelId;
+            const leaving =
+              !!levelIdAfterStartOver &&
+              levelIdAfterStartOver !== currentLevelId;
             reportEvent(
               EVENTS.HOAI2026_START_OVER,
               {outcome: 'confirm', toFirstLevel: leaving},
@@ -2445,7 +2448,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
             startOver();
             setShowStartOver(false);
             if (leaving) {
-              dispatch(navigateToLevelId(firstLevelId));
+              dispatch(navigateToLevelId(levelIdAfterStartOver));
             }
           }}
           onCancel={() => {
@@ -2459,10 +2462,10 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
           type="custom"
           message={
             projectless
-              ? firstLevelId
+              ? levelIdAfterStartOver
                 ? START_OVER_LEAVES_MESSAGE
                 : START_OVER_RESETS_LEVEL_MESSAGE
-              : firstLevelId
+              : levelIdAfterStartOver
               ? START_OVER_RETURNS_MESSAGE
               : START_OVER_MESSAGE
           }

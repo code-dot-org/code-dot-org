@@ -11,7 +11,6 @@ interface FreeplayIntroDialogProps {
   onClose: () => void;
 }
 
-/** Opens once on arrival at the free play level. */
 const FreeplayIntroDialog: React.FunctionComponent<
   FreeplayIntroDialogProps
 > = ({onClose}) => (
