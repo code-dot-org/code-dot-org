@@ -325,7 +325,8 @@ before that call, and the colours always follow the theme being set.
 
 DEF-39. The package's renderer is Blockly's _thrasos_, named `cdo-thrasos`.
 It draws a disabled block with the class `blocklyDisabled` and without
-Blockly's cross-hatch pattern. Highlighting is Blockly's.
+Blockly's cross-hatch pattern, its paths at half fill and stroke opacity, as
+the legacy labs draw one. Highlighting is Blockly's.
 
 DEF-40. A theme is dark when its name contains `dark` (`isDarkTheme`).
 

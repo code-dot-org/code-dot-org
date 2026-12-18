@@ -72,6 +72,21 @@ class CdoConstantsProvider extends Blockly.blockRendering.ConstantProvider {
     }
   }
 
+  /**
+   * A disabled block drawn at half strength, as the legacy labs draw it
+   * (`apps/src/blockly/addons/cdoCss.ts`): `CdoPathObject` sets the class in
+   * place of Blockly's cross-hatch, and nothing else styled it.
+   */
+  protected getCSS_(selector: string): string[] {
+    return [
+      ...super.getCSS_(selector),
+      `${selector} .blocklyDisabled .blocklyPath {`,
+      'fill-opacity: 0.5;',
+      'stroke-opacity: 0.5;',
+      '}',
+    ];
+  }
+
   protected generateSecondaryColour_(inputColour: string): string {
     if (this.isDarkTheme) {
       return (

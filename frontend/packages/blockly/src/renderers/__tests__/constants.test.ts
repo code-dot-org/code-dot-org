@@ -82,6 +82,19 @@ describe('definitions.md: renderer constants', () => {
     expect(secondaryUnder('my-dark')).toBe('#999999');
   });
 
+  it('DEF-39: a disabled block is drawn at half opacity', () => {
+    const css = (
+      new CdoConstantsProvider([]) as unknown as {
+        getCSS_(selector: string): string[];
+      }
+    )
+      .getCSS_('.cdo')
+      .join('\n');
+    expect(css).toContain('.cdo .blocklyDisabled .blocklyPath {');
+    expect(css).toContain('fill-opacity: 0.5;');
+    expect(css).toContain('stroke-opacity: 0.5;');
+  });
+
   it('DEF-40: a theme is dark when its name contains dark', () => {
     const named = (name: string) => ({name}) as Blockly.Theme;
     expect(isDarkTheme(named('my-dark'))).toBe(true);
