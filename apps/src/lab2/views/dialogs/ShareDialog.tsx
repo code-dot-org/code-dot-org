@@ -102,7 +102,7 @@ const SubmitButtonInfo: React.FunctionComponent<{
 }> = ({submissionStatus, onSubmitClick}) => {
   const lab2SubmitProjectEnabled = DCDO.get(
     'lab2-submit-project-enabled',
-    true
+    true,
   ) as boolean;
   if (!lab2SubmitProjectEnabled) {
     return null;
@@ -197,17 +197,16 @@ const ShareDialog: React.FunctionComponent<{
   if (dialogId === 'hoai2026') {
     const unshareable = isAbusive || !!shareFailure;
     return (
-      <div data-theme={theme}>
-        <Hoai2026Congrats
-          onClose={handleClose}
-          shareUrl={unshareable || userSharingDisabled ? undefined : shareUrl}
-          projectType={projectType}
-          onRemix={unshareable ? undefined : remix}
-          certificateUrl={finishUrl}
-          shareDisabled={shareWait.isWithheld}
-          showShareSpinner={shareWait.showSpinner}
-        />
-      </div>
+      <Hoai2026Congrats
+        theme={theme}
+        onClose={handleClose}
+        shareUrl={unshareable || userSharingDisabled ? undefined : shareUrl}
+        projectType={projectType}
+        onRemix={unshareable ? undefined : remix}
+        certificateUrl={finishUrl}
+        shareDisabled={shareWait.isWithheld}
+        showShareSpinner={shareWait.showSpinner}
+      />
     );
   }
 
@@ -215,26 +214,25 @@ const ShareDialog: React.FunctionComponent<{
   // answers: the student may have fixed the flagged text since.
   if (shareWait.isWithheld) {
     return shareWait.showSpinner ? (
-      <div data-theme={theme}>
-        <Modal
-          title={i18n.shareTitle()}
-          onClose={handleClose}
-          customContent={
-            <div className={moduleStyles.shareCheckWait}>
-              <FontAwesomeV6Icon
-                iconName="spinner"
-                animationType="spin"
-                role="status"
-                aria-label={i18n.loading()}
-              />
-            </div>
-          }
-          primaryButtonProps={{
-            onClick: handleClose,
-            children: i18n.cancel(),
-          }}
-        />
-      </div>
+      <Modal
+        data-theme={theme}
+        title={i18n.shareTitle()}
+        onClose={handleClose}
+        customContent={
+          <div className={moduleStyles.shareCheckWait}>
+            <FontAwesomeV6Icon
+              iconName="spinner"
+              animationType="spin"
+              role="status"
+              aria-label={i18n.loading()}
+            />
+          </div>
+        }
+        primaryButtonProps={{
+          onClick: handleClose,
+          children: i18n.cancel(),
+        }}
+      />
     ) : null;
   }
 
@@ -243,21 +241,20 @@ const ShareDialog: React.FunctionComponent<{
       ? ` Flagged text: "${shareFailure.content}"`
       : '';
     return (
-      <div data-theme={theme}>
-        <Modal
-          title={SHARE_FAILURE_TITLE}
-          description={
-            (SHARE_FAILURE_MESSAGE_PREFIXES[shareFailure.type] ??
-              SHARE_FAILURE_FALLBACK_PREFIX) +
-            SHARE_FILTER_MESSAGE_SUFFIX +
-            flaggedText
-          }
-          primaryButtonProps={{
-            onClick: handleClose,
-            children: i18n.ok(),
-          }}
-        />
-      </div>
+      <Modal
+        data-theme={theme}
+        title={SHARE_FAILURE_TITLE}
+        description={
+          (SHARE_FAILURE_MESSAGE_PREFIXES[shareFailure.type] ??
+            SHARE_FAILURE_FALLBACK_PREFIX) +
+          SHARE_FILTER_MESSAGE_SUFFIX +
+          flaggedText
+        }
+        primaryButtonProps={{
+          onClick: handleClose,
+          children: i18n.ok(),
+        }}
+      />
     );
   }
 
@@ -274,16 +271,15 @@ const ShareDialog: React.FunctionComponent<{
   }
 
   return sharingDisabled() ? (
-    <div data-theme={theme}>
-      <Modal
-        title={i18n.sharingDisabledTitle()}
-        description={i18n.sharingBlockedByTeacherOpenEndedProjects()}
-        primaryButtonProps={{
-          onClick: () => dispatch(hideShareDialog()),
-          children: i18n.ok(),
-        }}
-      />
-    </div>
+    <Modal
+      data-theme={theme}
+      title={i18n.sharingDisabledTitle()}
+      description={i18n.sharingBlockedByTeacherOpenEndedProjects()}
+      primaryButtonProps={{
+        onClick: () => dispatch(hideShareDialog()),
+        children: i18n.ok(),
+      }}
+    />
   ) : (
     <FocusLock>
       <div className={moduleStyles.dialogContainer} data-theme={theme}>

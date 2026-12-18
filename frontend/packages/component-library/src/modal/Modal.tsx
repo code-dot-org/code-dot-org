@@ -4,7 +4,7 @@ import {
   Typography as MuiTypography,
 } from '@mui/material';
 import classnames from 'classnames';
-import {HTMLAttributes, ReactNode, useRef} from 'react';
+import {HTMLAttributes, ReactNode, useState} from 'react';
 
 import CustomDialog from '@/dialog/CustomDialog';
 
@@ -82,8 +82,8 @@ const Modal: React.FunctionComponent<ModalProps> = ({
   imagePlacement = 'top',
   ...HTMLAttributes
 }) => {
-  const contentRef = useRef<HTMLDivElement>(null);
-  useTabStopWhileOverflowing(contentRef);
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  useTabStopWhileOverflowing(content);
 
   // Deprecation warning for mode prop
   if (mode) {
@@ -118,7 +118,7 @@ const Modal: React.FunctionComponent<ModalProps> = ({
       </div>
       <hr />
       <div
-        ref={contentRef}
+        ref={setContent}
         className={classnames(
           moduleStyles.modalContentSection,
           moduleStyles[`modalContentSection-${imagePlacement}-imagePlacement`],

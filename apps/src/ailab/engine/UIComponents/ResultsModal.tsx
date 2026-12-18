@@ -1,7 +1,7 @@
 import {CustomDialog} from '@code-dot-org/component-library/dialog';
 import Tabs from '@code-dot-org/component-library/tabs';
 import {Button, Typography} from '@mui/material';
-import React, {useEffect, useId, useRef} from 'react';
+import React, {useCallback, useId} from 'react';
 
 import AllResults from './AllResults';
 import ResultsDetails from './ResultsDetails';
@@ -18,11 +18,11 @@ interface ResultsModalProps {
 
 const ResultsModal = ({initialTab, onClose}: ResultsModalProps) => {
   const titleId = useId();
-  const titleRowRef = useRef<HTMLDivElement>(null);
 
-  // CustomDialog's first focus comes after this and keeps focus already inside the dialog.
-  useEffect(() => {
-    titleRowRef.current
+  // A ref, not an effect: the dialog's portal mounts the title row after this component's effects run.
+  // CustomDialog's first focus comes later and keeps focus already inside the dialog.
+  const focusSelectedTab = useCallback((titleRow: HTMLDivElement | null) => {
+    titleRow
       ?.closest('[role="dialog"]')
       ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
       ?.focus();
@@ -35,7 +35,7 @@ const ResultsModal = ({initialTab, onClose}: ResultsModalProps) => {
       className={styles.dialog}
       onClose={onClose}
     >
-      <div ref={titleRowRef} className={styles.titleRow}>
+      <div ref={focusSelectedTab} className={styles.titleRow}>
         <Typography id={titleId} variant="h3" component="h2">
           Results
         </Typography>
