@@ -1,0 +1,28 @@
+<FreeResponse>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 52,
+  "created_at": "2026-12-17T20:41:08.000Z",
+  "level_num": "custom",
+  "user_id": 23972,
+  "properties": {
+    "encrypted": "false",
+    "title": "Trace the Value: Two Variables",
+    "long_instructions": "Goal: Trace what `costume` holds after two picks.\r\n\r\nRead this new hero program.\r\n\r\n![Two-variable hero code. When run, it asks the user to pick a costume and saves the pick in costume. When costume is answered, it adds the costume as context and asks the AI model for a hero intro. When aiAnswer is answered, the hero says it. When the narrator is clicked, it asks the user to pick a sidekick and saves the pick in sidekick. When sidekick is answered, it adds the sidekick and the costume as context and asks the AI model for a sentence about the hero meeting the sidekick.](https://images.code.org/280ddbc0d1791658496f41b234ab9d76-L7-S7-level6-code.png)\r\n\r\nYou pick \"a red cape\". Then you click the narrator and pick \"a robot dog\". When the hero says its second answer, what does `costume` hold? How do you know?",
+    "stay_on_level_after_submit": "false",
+    "submittable": "false",
+    "allow_multiple_attempts": "false",
+    "height": "100",
+    "placeholder": "costume holds … because …",
+    "encrypted_solution": "MSdjgRPkRLQpfiwlLmV/Ruwhb7yujdGEaBZDgoc1bHpvtN+H1rtSdLSSpqcP\nvygsFm1afWJxa8IvXeCnwVQsRQTR09Nyh3wTc3UUOm34YnJiSXSUxIb76tA5\nmcmmPJs/RKaU+M49LmFJU2WCGriieVstxhdlk7+KyrEEphKvoRi1h3VerhJ3\nsDWUhqZH18GYumlIYst8j3ydUMliqGak0BOSDFPkFHTli7nhrNWWzvnvx0F6\ne0WkBLsxux31ZEb1mnRrmR+rQqbwi5z1PaA9+zNVvln80kwP+mbVod4Qiq41\nb143FlwolaJuDAUWStcnACQKUdL0nph6fvrDZjFMBrUhciocWRGXAWcbMheV\nilIonj0If+F4B2pZypfgjq+dnhAhnPNdfdCMRm1p/bVqMfBSg176ZVLgENVc\n7QiLMcPv+DcupmtI1qgTlvIkazfQAXTGOOqLjSWNIHh5ahrcLnfirGwLY5bV\nNJFI8+7ojGy+Rtpcn/h7FBVAcZWbnfsJOwuDbHQD0/gM4z5o1t7Zzg==\n",
+    "allow_user_uploads": "false",
+    "peer_reviewable": "false",
+    "optional": "false",
+    "skip_dialog": true,
+    "skip_sound": true
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-17 22:29:09 +0000\",\"changed\":[\"name\",\"published\",\"title\",\"long_instructions\",\"encrypted_solution\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:30:16 +0000\",\"changed\":[\"long_instructions\",\"encrypted_solution\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:31:44 +0000\",\"changed\":[\"long_instructions\",\"placeholder\",\"encrypted_solution\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 01:05:11 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":23972,\"changed_by_email\":\"julian.jackson+levelbuilder@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+</FreeResponse>
