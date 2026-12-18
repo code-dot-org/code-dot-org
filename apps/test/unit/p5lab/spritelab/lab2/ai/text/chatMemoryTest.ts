@@ -1,6 +1,6 @@
 import {
   ChatMemory,
-  MAX_REMEMBERED_MESSAGES,
+  MAX_REMEMBERED_EXCHANGES,
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/text/chatMemory';
 
 describe('ChatMemory', () => {
@@ -10,9 +10,9 @@ describe('ChatMemory', () => {
     expect(memory.history).toEqual([]);
   });
 
-  it('keeps a question and its answer once it is turned on', () => {
+  it('keeps a question with its answer', () => {
     const memory = new ChatMemory();
-    memory.setMemoryLimit(4);
+    memory.setMemoryLimit(1);
     memory.storeMessages('who are you?', 'a wizard');
     expect(memory.history).toEqual([
       {role: 'user', content: 'who are you?'},
@@ -20,31 +20,28 @@ describe('ChatMemory', () => {
     ]);
   });
 
-  it('drops the oldest messages past the limit', () => {
+  it('drops the oldest exchange past the limit', () => {
+    const memory = new ChatMemory();
+    memory.setMemoryLimit(1);
+    memory.storeMessages('first?', 'one');
+    memory.storeMessages('second?', 'two');
+    expect(memory.history).toEqual([
+      {role: 'user', content: 'second?'},
+      {role: 'assistant', content: 'two'},
+    ]);
+  });
+
+  it('keeps as many exchanges as the limit allows', () => {
     const memory = new ChatMemory();
     memory.setMemoryLimit(2);
     memory.storeMessages('first?', 'one');
     memory.storeMessages('second?', 'two');
-    expect(memory.history).toEqual([
-      {role: 'user', content: 'second?'},
-      {role: 'assistant', content: 'two'},
-    ]);
-  });
-
-  it('drops an answer left without its question', () => {
-    const memory = new ChatMemory();
-    memory.setMemoryLimit(3);
-    memory.storeMessages('first?', 'one');
-    memory.storeMessages('second?', 'two');
-    expect(memory.history).toEqual([
-      {role: 'user', content: 'second?'},
-      {role: 'assistant', content: 'two'},
-    ]);
+    expect(memory.history).toHaveLength(4);
   });
 
   it('forgets everything when cleared, and keeps remembering after', () => {
     const memory = new ChatMemory();
-    memory.setMemoryLimit(4);
+    memory.setMemoryLimit(2);
     memory.storeMessages('first?', 'one');
     memory.clearHistory();
     expect(memory.history).toEqual([]);
@@ -54,7 +51,7 @@ describe('ChatMemory', () => {
 
   it('forgets everything when turned off with 0', () => {
     const memory = new ChatMemory();
-    memory.setMemoryLimit(4);
+    memory.setMemoryLimit(2);
     memory.storeMessages('first?', 'one');
     memory.setMemoryLimit(0);
     expect(memory.history).toEqual([]);
@@ -66,9 +63,9 @@ describe('ChatMemory', () => {
     for (let i = 0; i < 10; i++) {
       memory.storeMessages(`question ${i}`, `answer ${i}`);
     }
-    expect(memory.history).toHaveLength(MAX_REMEMBERED_MESSAGES);
+    expect(memory.history).toHaveLength(MAX_REMEMBERED_EXCHANGES * 2);
 
-    memory.setMemoryLimit(2.4);
+    memory.setMemoryLimit(1.4);
     expect(memory.history).toHaveLength(2);
 
     memory.setMemoryLimit('lots');
@@ -77,7 +74,7 @@ describe('ChatMemory', () => {
 
   it('hands out a copy of the history', () => {
     const memory = new ChatMemory();
-    memory.setMemoryLimit(2);
+    memory.setMemoryLimit(1);
     memory.storeMessages('who are you?', 'a wizard');
     memory.history.pop();
     expect(memory.history).toHaveLength(2);

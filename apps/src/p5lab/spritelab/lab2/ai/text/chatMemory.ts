@@ -3,17 +3,20 @@ export interface ChatMessage {
   content: string;
 }
 
-export const MAX_REMEMBERED_MESSAGES = 10;
+// The limit counts exchanges: a question and its answer together.
+export const MAX_REMEMBERED_EXCHANGES = 5;
+
+const MESSAGES_PER_EXCHANGE = 2;
 
 export class ChatMemory {
   private limit = 0;
   private messages: ChatMessage[] = [];
 
-  // A question and its answer are two messages. 0 turns memory off.
-  setMemoryLimit(count: unknown): void {
-    const requested = Math.round(Number(count));
+  // 0 turns memory off.
+  setMemoryLimit(exchanges: unknown): void {
+    const requested = Math.round(Number(exchanges));
     this.limit = Number.isFinite(requested)
-      ? Math.min(Math.max(requested, 0), MAX_REMEMBERED_MESSAGES)
+      ? Math.min(Math.max(requested, 0), MAX_REMEMBERED_EXCHANGES)
       : 0;
     this.truncateHistoryToLimit();
   }
@@ -38,13 +41,9 @@ export class ChatMemory {
   }
 
   private truncateHistoryToLimit(): void {
-    const extra = this.messages.length - this.limit;
+    const extra = this.messages.length - this.limit * MESSAGES_PER_EXCHANGE;
     if (extra > 0) {
       this.messages = this.messages.slice(extra);
-    }
-    // An answer with no question above it reads as a reply to nothing.
-    if (this.messages[0]?.role === 'assistant') {
-      this.messages.shift();
     }
   }
 }
