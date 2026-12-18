@@ -18,6 +18,9 @@ namespace :adhoc do
         cdn_enabled: ENV.fetch('CDN_ENABLED', nil),
         alarms: ENV.fetch('ALARMS', nil)
       )),
+      # A full stack can spend four hours on the daemon, two on the image and 50 minutes on frontends.
+      wait_timeout: @template.frontends ? 8.hours : nil,
+      preserve_failed_stack: true,
       log: CDO.log,
       verbose: ENV.fetch('VERBOSE', nil),
       quiet: ENV.fetch('QUIET', nil),
@@ -60,7 +63,7 @@ Note: Consumes AWS resources until `adhoc:stop` is called.'
 
     desc 'Launch a full-stack adhoc environment with auto-scaling frontends,
 daemon CI server, cache clusters and CDN.
-Note: Consumes AWS resources until `adhoc:stop` is called.'
+Use adhoc:delete to tear down the entire stack.'
     timed_task_with_logging start: :environment do
       Rake::Task['adhoc:start'].invoke
     end

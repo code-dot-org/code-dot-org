@@ -59,6 +59,10 @@ frontend_device_name ||= '/dev/sda1'
     # Signal when the instance is fully provisioned and ready for AMI creation.
   AMICreate<%=commit_hash%>:
     Type: AWS::CloudFormation::WaitCondition
+<% if rack_env?(:adhoc) -%>
+    # Start the image timeout only after the daemon finishes provisioning.
+    DependsOn: WebServerAMI
+<% end -%>
     CreationPolicy:
       ResourceSignal:
         Timeout: <%=ami_timeout%>
@@ -66,6 +70,9 @@ frontend_device_name ||= '/dev/sda1'
 
   WebServerAMI:
     Type: AWS::EC2::Instance
+<% if rack_env?(:adhoc) -%>
+    DependsOn: <%=daemon%>
+<% end -%>
     Properties:
       ImageId: <%=image_id%>
       InstanceType: <%=instance_type%>
@@ -284,6 +291,7 @@ frontend_device_name ||= '/dev/sda1'
         MaxCapacityBreachBehavior: IncreaseMaxCapacity
         MaxCapacityBuffer: 4  # Usage increases 2-3X  from 5AM to 6:30AM PT
 
+<% if alarms -%>
   FrontendHighMemoryAlarm:
     Type: AWS::CloudWatch::Alarm
     Properties:
@@ -309,3 +317,4 @@ frontend_device_name ||= '/dev/sda1'
       Threshold: 87
       ComparisonOperator: GreaterThanOrEqualToThreshold
       TreatMissingData: ignore
+<% end -%>

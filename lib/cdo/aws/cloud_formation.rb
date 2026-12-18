@@ -171,11 +171,21 @@ module AWS
           stack_options[:stack_policy_body] = stack_policy
           stack_options[:stack_policy_during_update_body] = stack_policy if action == :update
         end
-        stack_options[:on_failure] = 'DO_NOTHING' if action == :create
+        # Only DisableRollback allows a subsequent update from CREATE_FAILED.
+        if options[:preserve_failed_stack]
+          stack_options[:disable_rollback] = true
+        else
+          stack_options[:on_failure] = 'DO_NOTHING'
+        end
 
         stack_action(action, stack_options)
       else
-        cfn.execute_change_set(change_set_name: change_set_id)
+        execution = {change_set_name: change_set_id}
+        # CloudFormation requires preservation when resuming a failed deployment.
+        if action == :update && options[:preserve_failed_stack] && %w[CREATE_FAILED UPDATE_FAILED].include?(@stack_resource.stack_status)
+          execution[:disable_rollback] = true
+        end
+        cfn.execute_change_set(execution)
         start = Time.now
         wait_for_stack(action) {tail_events(start)}
       end
@@ -342,7 +352,7 @@ module AWS
           # TODO: lower this back to 1.5 hours once we're no longer building
           # Node.js from source as part of adhoc creation, which right now is
           # making this often take longer than that.
-          w.max_attempts = 2.5.hours / w.delay
+          w.max_attempts = (options[:wait_timeout] || 2.5.hours) / w.delay
           w.before_wait do
             yield
             print '.' unless options[:quiet]
@@ -355,7 +365,7 @@ module AWS
           nil
         end
         if action == :create
-          log.info 'Stack will remain in its half-created state for debugging. To delete, run `rake adhoc:stop`.'
+          log.info 'Stack will remain in its half-created state for debugging.'
         end
         raise "\nError on #{action}."
       end
