@@ -105,6 +105,21 @@ describe('askAiText', () => {
     ]);
   });
 
+  it('tells the model what the remembered messages are', async () => {
+    await askAiText('and your name?', {}, [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ]);
+    expect(generateText.mock.calls[0][0].system).toContain(
+      'earlier questions from this same student'
+    );
+  });
+
+  it('leaves that out when nothing is remembered', async () => {
+    await askAiText('and your name?');
+    expect(generateText.mock.calls[0][0].system).toBe(SYSTEM_PROMPT);
+  });
+
   it('judges only the new question, not the remembered messages', async () => {
     await askAiText('and your name?', {}, [
       {role: 'user', content: 'who are you?'},
@@ -318,6 +333,16 @@ describe('askAiChoice', () => {
         content: 'Question: is a whale a fish?\nAnswer choices:\n1. yes\n2. no',
       },
     ]);
+  });
+
+  it('tells the model what the remembered messages are', async () => {
+    await askAiChoice('is a whale a fish?', ['yes', 'no'], {}, [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ]);
+    expect(generateText.mock.calls[0][0].system).toContain(
+      'earlier questions from this same student'
+    );
   });
 
   it("adds the student's system prompt after the choice rules", async () => {
