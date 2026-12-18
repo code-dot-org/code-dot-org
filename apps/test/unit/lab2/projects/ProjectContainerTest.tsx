@@ -18,6 +18,7 @@ jest.mock('@cdo/apps/code-studio/header', () => ({
 jest.mock('@cdo/apps/lab2/lab2Redux', () => ({setUpWithLevel: jest.fn()}));
 jest.mock('@cdo/apps/lab2/hooks/useLifecycleNotifier');
 jest.mock('@cdo/apps/lab2/redux/lab2ReduxSelectors', () => ({
+  ...jest.requireActual('@cdo/apps/lab2/redux/lab2ReduxSelectors'),
   isReadOnlyAndShouldNotBeSaved: () => false,
 }));
 jest.mock('@cdo/apps/lab2/views/LevelPropertiesWrapper', () => ({
@@ -50,7 +51,7 @@ interface PageState {
   pageError?: {errorMessage: string};
 }
 
-function setState({
+function mockPageState({
   levelProperties,
   isLoadingProjectOrLevel = false,
   pageError,
@@ -74,20 +75,29 @@ const container = () => (
   </ProjectContainer>
 );
 
+function startMoveToLevelOnSameProject(nextLevel: LevelProperties) {
+  mockPageState({levelProperties: LEVEL_ONE});
+  const {rerender} = render(container());
+  jest.clearAllMocks();
+
+  mockPageState({levelProperties: nextLevel, isLoadingProjectOrLevel: true});
+  rerender(container());
+  return rerender;
+}
+
 function moveToLevelOnSameProject(
   nextLevel: LevelProperties,
   afterLoad: Partial<PageState> = {}
 ) {
-  setState({levelProperties: LEVEL_ONE});
-  const {rerender} = render(container());
-  showHeaderForProjectBacked.mockClear();
-
-  setState({levelProperties: nextLevel, isLoadingProjectOrLevel: true});
+  const rerender = startMoveToLevelOnSameProject(nextLevel);
+  mockPageState({levelProperties: nextLevel, ...afterLoad});
   rerender(container());
-  expect(showHeaderForProjectBacked).not.toHaveBeenCalled();
+}
 
-  setState({levelProperties: nextLevel, ...afterLoad});
-  rerender(container());
+function expectNoProjectHeaderShown() {
+  expect(header.showProjectHeader).not.toHaveBeenCalled();
+  expect(header.showHeaderForProjectBacked).not.toHaveBeenCalled();
+  expect(header.showMinimalProjectHeader).not.toHaveBeenCalled();
 }
 
 describe('ProjectContainer', () => {
@@ -96,13 +106,19 @@ describe('ProjectContainer', () => {
   });
 
   it('shows share and remix on the first level', () => {
-    setState({levelProperties: LEVEL_ONE});
+    mockPageState({levelProperties: LEVEL_ONE});
     render(container());
 
     expect(showHeaderForProjectBacked).toHaveBeenCalledTimes(1);
     expect(showHeaderForProjectBacked).toHaveBeenCalledWith({
       showShareAndRemix: true,
     });
+  });
+
+  it('shows no project header while the next level loads', () => {
+    startMoveToLevelOnSameProject({...LEVEL_TWO, hideShareAndRemix: true});
+
+    expectNoProjectHeaderShown();
   });
 
   it('shows share and remix again after moving to a level on the same project', () => {
@@ -127,6 +143,6 @@ describe('ProjectContainer', () => {
       pageError: {errorMessage: 'setUpWithLevel failed'},
     });
 
-    expect(showHeaderForProjectBacked).not.toHaveBeenCalled();
+    expectNoProjectHeaderShown();
   });
 });
