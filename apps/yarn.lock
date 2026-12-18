@@ -9393,6 +9393,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/mustache@npm:^4.2.6":
+  version: 4.2.6
+  resolution: "@types/mustache@npm:4.2.6"
+  checksum: 10/56a9b979a9984d4f8b370ccdf04b54ae07f055b9e7326a526cf86b2fac73b04576cc71c83edaceaaf80038817520cbe2405f73623200a8ce03dcdd1e578e5016
+  languageName: node
+  linkType: hard
+
 "@types/node-fetch@npm:^2.1.2":
   version: 2.6.11
   resolution: "@types/node-fetch@npm:2.6.11"
@@ -12033,6 +12040,7 @@ __metadata:
     "@types/js-cookie": "npm:^3.0.6"
     "@types/mime-types": "npm:^3"
     "@types/mocha": "npm:^10.0.1"
+    "@types/mustache": "npm:^4.2.6"
     "@types/papaparse": "npm:^5.3.14"
     "@types/qrcode.react": "npm:^1.0.5"
     "@types/rails__actioncable": "npm:^8.0.3"
