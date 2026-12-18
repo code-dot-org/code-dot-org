@@ -1,9 +1,9 @@
 # Security Policy
 
 CodeAI welcomes reports of vulnerabilities, privacy issues, and exposed data.
-Email **security@code.org** to report an issue privately. Our Bugcrowd queue
-is closed. We cannot offer bounties for new reports at this time. If a paid
-program opens again, we’ll post its reporting instructions here.
+Email **security@code.org** to report an issue privately. We cannot offer
+bounties for new reports at this time. If a paid program opens again,
+we’ll post its reporting instructions here.
 
 The [Vulnerability Disclosure Policy](https://code.org/security) governs
 authorized research, disclosure, and safe harbor. This guide lists the
@@ -30,23 +30,23 @@ security@code.org before going further.
 ## Scope
 
 You may report a suspected vulnerability in any CodeAI-owned or operated
-asset. The hosted research environment has two in-scope targets:
+asset, including the public marketing website. The hosted research
+environment has two in-scope targets:
 
-- `adhoc-bugcrowd.cdn-code.org`
+- `adhoc-bugcrowd.cdn-code.org` (marketing site; currently unavailable)
 - `adhoc-bugcrowd-studio.cdn-code.org`
 
 Testing any other hosted target requires our prior written authorization.
-This includes production sites. The engagement explicitly excludes
-`hourofcode.com` and `advocacy.code.org`. Report issues in third-party
+This includes production sites. `hourofcode.com` and `advocacy.code.org`
+are out of scope for testing. Report issues in third-party
 systems to their owners. For local research, see the
 [setup instructions](SETUP.md).
 
 ## Using the test environment
 
 Use separate test accounts for teacher and student roles and use synthetic
-classroom data. The Bugcrowd engagement used `@bugcrowdninja.com` addresses
-for test accounts. If you need a test account or are unsure which address
-to use, email security@code.org before starting. Keep request volume low.
+classroom data. If you need a test account, email security@code.org
+before starting. Keep request volume low.
 The environment may be unavailable for 15–25 minutes during updates.
 
 Check the hostname when following links. Some course catalog links lead to
