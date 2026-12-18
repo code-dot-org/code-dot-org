@@ -19,6 +19,10 @@ const DOCUMENTATION_LOCATION_INTRO =
   'Here is where the student can find the documentation:';
 const EXAMPLES_LOCATION_INTRO =
   'Here is where the student can find example projects:';
+const hiddenFilesReminder = (paths: string[]) =>
+  `The student cannot see or open these files: ${paths.join(
+    ', '
+  )}. Do not name these files, do not tell the student to look at or change them, and do not put their code in your reply or its code list. Describe what they provide as built into the level.`;
 const CONSOLE_OUTPUT_INTRO = `Here is the output currently shown in the student's debug console, limited to the last ${MAX_CONSOLE_LINES} lines:`;
 
 /*
@@ -38,6 +42,7 @@ export abstract class AiTutorContextHelper<AiTutorParams extends object> {
     const {
       sourceCode,
       hiddenSourceCode,
+      hiddenFilePathsInSourceCode,
       readOnlySourceCode,
       validationContents,
       validationResults,
@@ -74,6 +79,11 @@ export abstract class AiTutorContextHelper<AiTutorParams extends object> {
         ? `${EXAMPLES_LOCATION_INTRO} ${this.examplesLocation}`
         : '',
       consoleOutput ? `${CONSOLE_OUTPUT_INTRO} ${consoleOutput}` : '',
+      // After sourceCode, which holds these files: the tutor obeys the
+      // reminder less often when it comes first.
+      hiddenFilePathsInSourceCode?.length
+        ? hiddenFilesReminder(hiddenFilePathsInSourceCode)
+        : '',
     ]
       .filter(Boolean)
       .join('\n\n');
