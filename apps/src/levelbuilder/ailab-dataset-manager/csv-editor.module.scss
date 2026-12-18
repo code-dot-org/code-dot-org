@@ -1,0 +1,116 @@
+@use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
+@use '@code-dot-org/component-library-styles/typography.module.scss' as
+  typography;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-p-xs);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-p-xs);
+}
+
+.paging {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-p-xxs);
+  margin-left: auto;
+}
+
+.scroller {
+  max-height: 480px;
+  overflow: auto;
+}
+
+.table {
+  margin: 0;
+  // Collapsed borders stay behind when sticky cells move.
+  border-collapse: separate;
+  border-spacing: 0;
+
+  // Resets the site-wide th style.
+  th,
+  td {
+    @include typography.body-three;
+    margin: 0;
+    padding: var(--spacing-p-xs) var(--spacing-p-s) var(--spacing-p-xs) 0;
+    border: none;
+    border-bottom: 1px solid var(--borders-neutral-primary);
+    background-color: transparent;
+    color: var(--text-neutral-primary);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  thead th {
+    @include typography.strong;
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    border-bottom-color: var(--borders-neutral-solid);
+    background-color: var(--background-neutral-primary);
+    color: var(--text-neutral-secondary);
+  }
+
+  tbody th {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    background-color: var(--background-neutral-primary);
+    color: var(--text-neutral-secondary);
+  }
+
+  thead th:first-child {
+    z-index: 3;
+    left: 0;
+  }
+
+  label {
+    min-width: 0;
+  }
+
+  input {
+    width: 8rem;
+  }
+
+  // Matches the small MuiTextField of the column names.
+  .cell {
+    display: block;
+    box-sizing: border-box;
+    width: 8rem;
+    margin: 0;
+    padding: 0.3125rem 0.625rem;
+    border: 1px solid var(--borders-neutral-solid);
+    border-radius: 0.25rem;
+    background-color: var(--background-neutral-primary);
+    color: var(--text-neutral-primary);
+    caret-color: var(--text-brand-secondary);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    resize: none;
+    // stylelint 15 predates field-sizing.
+    // stylelint-disable-next-line property-no-unknown
+    field-sizing: content;
+
+    &:focus-visible {
+      @include mixins.focus-styles;
+    }
+
+    &[aria-invalid='true'] {
+      background-color: var(--background-warning-light);
+    }
+  }
+}
+
+.cellWithAction {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-p-xxs);
+}

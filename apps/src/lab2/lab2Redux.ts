@@ -162,23 +162,39 @@ export const setUpWithLevel = createAsyncThunk<
     const levelProperties = payload.levelProperties;
     Lab2Registry.getInstance().setAppName(levelProperties.appName);
 
-    // If projects are disabled on this level, or this lab manages loading its own project,
-    // skip loading projects data.
-    if (!levelProperties.usesProjects || payload.managesOwnProject) {
-      setProjectAndLevelData(
-        {levelProperties},
-        thunkAPI.signal.aborted,
-        thunkAPI.dispatch,
-        thunkAPI.getState
-      );
-      return;
-    }
-
     // If we are in a block edit mode or are editing or viewing exemplars,
     // we don't use a channel id.
-    // We can skip creating a project manager and just set the level data.
     const isEditMode = !!getAppOptionsEditBlocks();
-    if (isEditMode || isViewingExemplar || isEditingExemplar) {
+    const isLevelEditOrExemplar =
+      isEditMode || isViewingExemplar || isEditingExemplar;
+
+    // A saved predict response belongs to the level, not to a project, so it
+    // loads whether or not the level uses one.
+    if (!isLevelEditOrExemplar) {
+      // We only can load predict responses if we have a script id.
+      if (levelProperties.predictSettings?.isPredictLevel && payload.scriptId) {
+        const predictResponse =
+          (await getPredictResponse(
+            payload.levelId,
+            payload.scriptId,
+            payload.userId
+          )) || '';
+        thunkAPI.dispatch(setLoadedPredictResponse(predictResponse));
+      } else {
+        // If this isn't a predict level, reset the response to an empty string
+        // to avoid potentially confusing behavior.
+        thunkAPI.dispatch(setLoadedPredictResponse(''));
+      }
+    }
+
+    // If projects are disabled on this level, this lab manages loading its own
+    // project, or this is a level edit or exemplar mode, skip creating a
+    // project manager and just set the level data.
+    if (
+      !levelProperties.usesProjects ||
+      payload.managesOwnProject ||
+      isLevelEditOrExemplar
+    ) {
       setProjectAndLevelData(
         {levelProperties},
         thunkAPI.signal.aborted,
@@ -186,22 +202,6 @@ export const setUpWithLevel = createAsyncThunk<
         thunkAPI.getState
       );
       return;
-    }
-
-    // If we have a predict level, we should try to load the existing response.
-    // We only can load predict responses if we have a script id.
-    if (levelProperties.predictSettings?.isPredictLevel && payload.scriptId) {
-      const predictResponse =
-        (await getPredictResponse(
-          payload.levelId,
-          payload.scriptId,
-          payload.userId
-        )) || '';
-      thunkAPI.dispatch(setLoadedPredictResponse(predictResponse));
-    } else {
-      // If this isn't a predict level, reset the response to an empty string
-      // to avoid potentially confusing behavior.
-      thunkAPI.dispatch(setLoadedPredictResponse(''));
     }
 
     // Create a new project manager. If we have a channel id,
@@ -276,6 +276,28 @@ export const setUpWithLevel = createAsyncThunk<
   }
 });
 
+interface ProjectSharingMetadata {
+  appName: LevelProperties['appName'];
+  abuseScore?: number;
+  sharingDisabled?: boolean;
+  shareFailure?: ShareFailure | null;
+  isTeacherOfProjectOwner?: boolean;
+}
+
+function applyProjectSharingMetadata(
+  state: LabState,
+  payload: ProjectSharingMetadata
+) {
+  state.isBlockedAbuse =
+    typeof payload.abuseScore === 'number' &&
+    payload.abuseScore >= ABUSE_SCORE_BLOCK_THRESHOLD;
+  state.shareFailure = payload.shareFailure ?? null;
+  state.projectSharingDisabled =
+    payload.sharingDisabled &&
+    OPEN_ENDED_LAB2_PROJECT_TYPES.includes(payload.appName);
+  state.isTeacherOfProjectOwner = payload.isTeacherOfProjectOwner;
+}
+
 // SLICE
 
 const labSlice = createSlice({
@@ -328,14 +350,16 @@ const labSlice = createSlice({
       state.channel = action.payload.channel;
       state.levelProperties = levelProperties;
       state.initialSources = action.payload.initialSources;
-      state.isBlockedAbuse =
-        typeof action.payload.abuseScore === 'number' &&
-        action.payload.abuseScore >= ABUSE_SCORE_BLOCK_THRESHOLD;
-      state.shareFailure = action.payload.shareFailure ?? null;
-      state.projectSharingDisabled =
-        action.payload.sharingDisabled &&
-        OPEN_ENDED_LAB2_PROJECT_TYPES.includes(levelProperties.appName);
-      state.isTeacherOfProjectOwner = action.payload.isTeacherOfProjectOwner;
+      applyProjectSharingMetadata(state, {
+        ...action.payload,
+        appName: levelProperties.appName,
+      });
+    },
+    setProjectSharingMetadata(
+      state,
+      action: PayloadAction<ProjectSharingMetadata>
+    ) {
+      applyProjectSharingMetadata(state, action.payload);
     },
     setIsShareView(state, action: PayloadAction<boolean>) {
       state.isShareView = action.payload;
@@ -348,9 +372,6 @@ const labSlice = createSlice({
     },
     setPermissions(state, action: PayloadAction<string[]>) {
       state.permissions = action.payload;
-    },
-    setIsTeacherOfProjectOwner(state, action: PayloadAction<boolean>) {
-      state.isTeacherOfProjectOwner = action.payload;
     },
     setIsBlockedAbuse(state, action: PayloadAction<boolean>) {
       state.isBlockedAbuse = action.payload;
@@ -569,8 +590,8 @@ export const {
   onLevelChange,
   setPermissions,
   setChannel,
-  setIsTeacherOfProjectOwner,
   setIsBlockedAbuse,
+  setProjectSharingMetadata,
   setShareFailure,
   setShareCheckPending,
   setIsFullScreenView,

@@ -86,6 +86,7 @@ module TestRunUtils
     s3_client = Aws::S3::Client.new
     require 'zlib'
     require 'stringio'
+    require 'cdo/sequel'
 
     seed_data = begin
       response = s3_client.get_object(bucket: bucket_name, key: s3_key)
@@ -97,10 +98,17 @@ module TestRunUtils
 
     seed_file = Tempfile.new(['db_seed', '.sql'])
     auto_inc = 's/ AUTO_INCREMENT=[0-9]*\b//'
-    writer = URI.parse(CDO.dashboard_db_writer || 'mysql://root@localhost/dashboard_test')
-    database = writer.path[1..]
-    writer.path = ''
-    opts = MysqlConsoleHelper.options(writer)
+    admin = CDO.db_credential_admin
+    server = URI.parse(
+      Cdo::Sequel.mysql2_uri(
+        host: CDO.db_endpoint_writer,
+        port: CDO.db_endpoint_writer_port,
+        username: admin['username'],
+        password: admin['password']
+      )
+    )
+    database = CDO.dashboard_db_name
+    opts = MysqlConsoleHelper.options(server)
     mysqldump_opts = "mysqldump #{opts} --skip-comments --set-gtid-purged=OFF --no-tablespaces"
 
     if seed_data

@@ -1,5 +1,6 @@
-import {fireEvent, render, screen} from '@testing-library/react';
-import {useState} from 'react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {useEffect, useRef, useState} from 'react';
 import {vi} from 'vitest';
 
 import {CustomDialog, CustomDialogProps} from './../index';
@@ -10,6 +11,11 @@ const description = (
 
 const getPanel = () => screen.getByRole('dialog');
 const getRoot = () => getPanel().closest('.MuiDialog-root') as HTMLElement;
+const getFocusContainer = (panel: HTMLElement) =>
+  panel.closest('.MuiDialog-container') as HTMLElement;
+// The transition's onEntered, and the first-control focus with it, fires on a zero timeout.
+const settle = () =>
+  act(() => new Promise<void>(resolve => setTimeout(resolve, 10)));
 
 describe('CustomDialog Component', () => {
   const defaultProps: CustomDialogProps = {
@@ -125,21 +131,138 @@ describe('CustomDialog Component', () => {
     expect(document.body.style.paddingRight).toBe('');
   });
 
-  it('should call the onClose handler when the escape key is pressed', () => {
+  it('should call the onClose handler when Escape is pressed with focus inside', async () => {
+    const user = userEvent.setup();
     render(<CustomDialog {...defaultProps} />);
-    fireEvent.keyDown(document, {key: 'Escape', code: 'Escape'});
+    await waitFor(() =>
+      expect(screen.getByLabelText('Close dialog')).toHaveFocus(),
+    );
+
+    await user.keyboard('{Escape}');
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('should let an Escape pressed inside the dialog reach the document listener', () => {
+  it('should ignore Escape pressed with focus outside the dialog', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Outside</button>
+        <CustomDialog {...defaultProps} />
+      </>,
+    );
+    await settle();
+
+    screen.getByRole('button', {name: 'Outside'}).focus();
+    await user.keyboard('{Escape}');
+    fireEvent.keyDown(document, {key: 'Escape', code: 'Escape'});
+
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+  });
+
+  it('should take back focus that fell to body, so Escape still closes it', async () => {
+    const user = userEvent.setup();
+    const Steps = () => {
+      const [asked, setAsked] = useState(false);
+      return (
+        <CustomDialog {...defaultProps}>
+          {description}
+          {asked ? (
+            <p>Delete this scene?</p>
+          ) : (
+            <button type="button" onClick={() => setAsked(true)}>
+              Delete
+            </button>
+          )}
+        </CustomDialog>
+      );
+    };
+    render(<Steps />);
+    await user.click(await screen.findByRole('button', {name: 'Delete'}));
+    await waitFor(() => expect(getPanel()).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should take back focus that a disabled control dropped, so Escape still closes it', async () => {
+    const user = userEvent.setup();
+    const Saving = ({saving}: {saving: boolean}) => (
+      <CustomDialog {...defaultProps}>
+        {description}
+        <button type="button" disabled={saving}>
+          Save
+        </button>
+      </CustomDialog>
+    );
+    const {rerender} = render(<Saving saving={false} />);
+    const save = screen.getByRole('button', {name: 'Save'});
+    await waitFor(() => expect(save).toHaveFocus());
+
+    // Chrome blurs a control to body when it becomes disabled; jsdom does neither, so do both by hand.
+    act(() => {
+      save.blur();
+      rerender(<Saving saving />);
+    });
+    await waitFor(() => expect(getPanel()).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('should leave focus on body when it left for an overlay outside the dialog', async () => {
+    const user = userEvent.setup();
+    const Host = ({inside}: {inside: boolean}) => (
+      <>
+        <aside>
+          <p>Drawer text</p>
+          <button type="button">Drawer</button>
+        </aside>
+        <CustomDialog {...defaultProps}>
+          {description}
+          {inside && <button type="button">Inside</button>}
+        </CustomDialog>
+      </>
+    );
+    const {rerender} = render(<Host inside />);
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'Inside'})).toHaveFocus(),
+    );
+
+    await user.click(screen.getByRole('button', {name: 'Drawer'}));
+    await user.click(screen.getByText('Drawer text'));
+    rerender(<Host inside={false} />);
+    // Longer than the 50ms MUI's trap waits before it checks focus.
+    await act(() => new Promise<void>(resolve => setTimeout(resolve, 100)));
+
+    expect(document.body).toHaveFocus();
+  });
+
+  it('should keep an Escape it handles from reaching document listeners', () => {
+    const onDocumentKeyDown = vi.fn();
+    document.addEventListener('keydown', onDocumentKeyDown);
     render(<CustomDialog {...defaultProps} />);
     fireEvent.keyDown(screen.getByLabelText('Close dialog'), {
       key: 'Escape',
       code: 'Escape',
     });
+    document.removeEventListener('keydown', onDocumentKeyDown);
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+    expect(onDocumentKeyDown).not.toHaveBeenCalled();
+  });
+
+  it('should let Escape reach document listeners when there is no onClose', () => {
+    const onDocumentKeyDown = vi.fn();
+    document.addEventListener('keydown', onDocumentKeyDown);
+    render(<CustomDialog {...defaultProps} onClose={undefined} />);
+    fireEvent.keyDown(getPanel(), {key: 'Escape', code: 'Escape'});
+    document.removeEventListener('keydown', onDocumentKeyDown);
+
+    expect(onDocumentKeyDown).toHaveBeenCalledTimes(1);
+    expect(getPanel()).toBeInTheDocument();
   });
 
   it('should not close on a backdrop click', () => {
@@ -286,7 +409,7 @@ describe('CustomDialog Component', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(2);
   });
 
-  it('should focus the first focusable element on mount and restore focus on unmount', () => {
+  it('should focus the first focusable element once entered and restore focus on unmount', async () => {
     const Host = () => {
       const [isOpen, setIsOpen] = useState(false);
       return (
@@ -311,8 +434,9 @@ describe('CustomDialog Component', () => {
     opener.focus();
     fireEvent.click(opener);
 
-    expect(document.activeElement).toBe(
-      screen.getByRole('button', {name: 'First'}),
+    expect(document.activeElement).toBe(getFocusContainer(getPanel()));
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'First'})).toHaveFocus(),
     );
 
     fireEvent.click(screen.getByLabelText('Close dialog'));
@@ -321,22 +445,156 @@ describe('CustomDialog Component', () => {
     expect(document.activeElement).toBe(opener);
   });
 
-  it('should wrap Tab and Shift+Tab inside the panel', () => {
+  it('should skip disabled controls when choosing the first focusable element', async () => {
     render(
       <CustomDialog {...defaultProps}>
         <p id="dsco-dialog-description">Description</p>
-        <button type="button">First</button>
+        <button type="button" disabled>
+          Disabled
+        </button>
+        <button type="button">Enabled</button>
       </CustomDialog>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'Enabled'})).toHaveFocus(),
+    );
+  });
+
+  it('should pass over a match that cannot take focus, such as a hidden input', async () => {
+    render(
+      <CustomDialog {...defaultProps}>
+        <p id="dsco-dialog-description">Description</p>
+        <input type="hidden" name="token" value="t" />
+        <button type="button">Visible</button>
+      </CustomDialog>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'Visible'})).toHaveFocus(),
+    );
+  });
+
+  it('should keep focus that a mount effect moved into the panel', async () => {
+    const Host = () => {
+      const inputRef = useRef<HTMLInputElement>(null);
+      useEffect(() => inputRef.current?.focus(), []);
+      return (
+        <CustomDialog {...defaultProps}>
+          <p id="dsco-dialog-description">Description</p>
+          <button type="button">First</button>
+          <input aria-label="Target" ref={inputRef} />
+        </CustomDialog>
+      );
+    };
+    render(<Host />);
+    await settle();
+
+    expect(screen.getByRole('textbox', {name: 'Target'})).toHaveFocus();
+  });
+
+  it('should leave focus on an outside control that took it before the dialog entered', async () => {
+    const Overlay = () => {
+      const ref = useRef<HTMLInputElement>(null);
+      useEffect(() => ref.current?.focus(), []);
+      return <input ref={ref} aria-label="Overlay" />;
+    };
+    render(
+      <>
+        <CustomDialog {...defaultProps}>
+          <p id="dsco-dialog-description">Description</p>
+          <button type="button">First</button>
+        </CustomDialog>
+        <Overlay />
+      </>,
+    );
+    await settle();
+
+    expect(screen.getByRole('textbox', {name: 'Overlay'})).toHaveFocus();
+  });
+
+  it('should focus the panel when it has nothing focusable', async () => {
+    render(
+      <CustomDialog aria-label="Nothing to focus">{description}</CustomDialog>,
+    );
+    await settle();
+
+    expect(getPanel()).toHaveFocus();
+    expect(getPanel()).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('should let focus move to a control outside the dialog', async () => {
+    render(
+      <>
+        <button type="button">Outside</button>
+        <CustomDialog {...defaultProps}>
+          <p id="dsco-dialog-description">Description</p>
+          <button type="button">First</button>
+        </CustomDialog>
+      </>,
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'First'})).toHaveFocus(),
+    );
+
+    screen.getByRole('button', {name: 'Outside'}).focus();
+    await settle();
+
+    expect(screen.getByRole('button', {name: 'Outside'})).toHaveFocus();
+  });
+
+  it('should wrap Tab and Shift+Tab inside the panel', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Before</button>
+        <CustomDialog {...defaultProps}>
+          <p id="dsco-dialog-description">Description</p>
+          <button type="button">First</button>
+        </CustomDialog>
+        <button type="button">After</button>
+      </>,
     );
     const first = screen.getByRole('button', {name: 'First'});
     const last = screen.getByLabelText('Close dialog');
+    await waitFor(() => expect(first).toHaveFocus());
 
-    last.focus();
-    fireEvent.keyDown(document, {key: 'Tab'});
-    expect(document.activeElement).toBe(first);
+    await user.tab();
+    expect(last).toHaveFocus();
 
-    fireEvent.keyDown(document, {key: 'Tab', shiftKey: true});
-    expect(document.activeElement).toBe(last);
+    await user.tab();
+    expect(first).toHaveFocus();
+
+    await user.tab({shift: true});
+    expect(last).toHaveFocus();
+  });
+
+  it('should restore focus to an opener inside the dialog underneath', async () => {
+    const Nested = ({second}: {second: boolean}) => (
+      <>
+        <CustomDialog aria-label="First">
+          <p id="dsco-dialog-description">First</p>
+          <button type="button">Opener</button>
+        </CustomDialog>
+        {second && (
+          <CustomDialog aria-label="Second">
+            <p id="dsco-dialog-description">Second</p>
+            <button type="button">In second</button>
+          </CustomDialog>
+        )}
+      </>
+    );
+    const {rerender} = render(<Nested second={false} />);
+    const opener = screen.getByRole('button', {name: 'Opener'});
+    await waitFor(() => expect(opener).toHaveFocus());
+
+    rerender(<Nested second />);
+    await waitFor(() =>
+      expect(screen.getByRole('button', {name: 'In second'})).toHaveFocus(),
+    );
+
+    rerender(<Nested second={false} />);
+    await waitFor(() => expect(opener).toHaveFocus());
   });
 
   describe('with two dialogs open', () => {
@@ -392,26 +650,126 @@ describe('CustomDialog Component', () => {
       },
     );
 
-    it('should call both onClose handlers on Escape', () => {
-      const onFirstClose = vi.fn();
-      const onSecondClose = vi.fn();
+    it('should focus the dialog opened last and wrap Tab inside it', async () => {
+      const user = userEvent.setup();
       render(
         <>
-          <CustomDialog aria-label="First" onClose={onFirstClose}>
+          <CustomDialog aria-label="First">
             <p id="dsco-dialog-description">First</p>
+            <button type="button">In first</button>
           </CustomDialog>
-          <CustomDialog aria-label="Second" onClose={onSecondClose}>
+          <CustomDialog aria-label="Second">
             <p id="dsco-dialog-description">Second</p>
+            <button type="button">In second</button>
           </CustomDialog>
         </>,
       );
-      fireEvent.keyDown(screen.getByRole('dialog', {name: 'Second'}), {
-        key: 'Escape',
-        code: 'Escape',
+      await waitFor(() =>
+        expect(screen.getByRole('button', {name: 'In second'})).toHaveFocus(),
+      );
+
+      await user.tab();
+      expect(screen.getByRole('button', {name: 'In second'})).toHaveFocus();
+
+      await user.tab({shift: true});
+      expect(screen.getByRole('button', {name: 'In second'})).toHaveFocus();
+    });
+
+    describe('on Escape', () => {
+      const onFirstClose = vi.fn();
+      const onSecondClose = vi.fn();
+      const renderBoth = () =>
+        render(
+          <>
+            <CustomDialog aria-label="First" onClose={onFirstClose}>
+              <p id="dsco-dialog-description">First</p>
+            </CustomDialog>
+            <CustomDialog aria-label="Second" onClose={onSecondClose}>
+              <p id="dsco-dialog-description">Second</p>
+            </CustomDialog>
+          </>,
+        );
+
+      it('should close only the dialog opened last', () => {
+        renderBoth();
+        fireEvent.keyDown(screen.getByRole('dialog', {name: 'Second'}), {
+          key: 'Escape',
+          code: 'Escape',
+        });
+
+        expect(onFirstClose).not.toHaveBeenCalled();
+        expect(onSecondClose).toHaveBeenCalledTimes(1);
       });
 
-      expect(onFirstClose).toHaveBeenCalledTimes(1);
-      expect(onSecondClose).toHaveBeenCalledTimes(1);
+      it('should ignore Escape pressed inside the dialog underneath', () => {
+        renderBoth();
+        fireEvent.keyDown(screen.getByRole('dialog', {name: 'First'}), {
+          key: 'Escape',
+          code: 'Escape',
+        });
+
+        expect(onFirstClose).not.toHaveBeenCalled();
+        expect(onSecondClose).not.toHaveBeenCalled();
+      });
+
+      it('should close only an inner dialog opened inside the outer one', () => {
+        const Nested = ({inner}: {inner: boolean}) => (
+          <CustomDialog aria-label="First" onClose={onFirstClose}>
+            <p id="dsco-dialog-description">First</p>
+            {inner && (
+              <CustomDialog aria-label="Second" onClose={onSecondClose}>
+                <p id="dsco-dialog-description">Second</p>
+              </CustomDialog>
+            )}
+          </CustomDialog>
+        );
+        const {rerender} = render(<Nested inner={false} />);
+        rerender(<Nested inner />);
+        fireEvent.keyDown(screen.getByRole('dialog', {name: 'Second'}), {
+          key: 'Escape',
+          code: 'Escape',
+        });
+
+        expect(onFirstClose).not.toHaveBeenCalled();
+        expect(onSecondClose).toHaveBeenCalledTimes(1);
+      });
+
+      it('should give focus a control dropped in an inner dialog back to the inner one', async () => {
+        const user = userEvent.setup();
+        const Step = () => {
+          const [next, setNext] = useState(false);
+          return next ? (
+            <p>Step 2</p>
+          ) : (
+            <button type="button" onClick={() => setNext(true)}>
+              Next
+            </button>
+          );
+        };
+        const Nested = ({inner}: {inner: boolean}) => (
+          <CustomDialog aria-label="First" onClose={onFirstClose}>
+            <p id="dsco-dialog-description">First</p>
+            {inner && (
+              <CustomDialog aria-label="Second" onClose={onSecondClose}>
+                <p id="dsco-dialog-description">Second</p>
+                <Step />
+              </CustomDialog>
+            )}
+          </CustomDialog>
+        );
+        const {rerender} = render(<Nested inner={false} />);
+        await settle();
+        rerender(<Nested inner />);
+        await user.click(await screen.findByRole('button', {name: 'Next'}));
+        await waitFor(() =>
+          expect(screen.getByRole('dialog', {name: 'Second'})).toHaveFocus(),
+        );
+
+        await user.keyboard('{Escape}');
+
+        expect(onFirstClose).not.toHaveBeenCalled();
+        expect(onSecondClose).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

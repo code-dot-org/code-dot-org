@@ -78,15 +78,86 @@ class QuizTest < ActiveSupport::TestCase
     assert quiz.valid?
   end
 
+  test "an exam cannot show any feedback" do
+    quiz = create(:quiz, purpose: 'exam', show_correctness: false, show_questions_after_submit: false, reveal_answer_explanation: false)
+    assert quiz.valid?
+
+    quiz.show_correctness = true
+    refute quiz.valid?
+    assert_includes quiz.errors[:show_correctness].join, 'exam'
+
+    quiz.show_correctness = false
+    quiz.show_questions_after_submit = true
+    refute quiz.valid?
+    assert_includes quiz.errors[:show_questions_after_submit].join, 'exam'
+
+    # reveal needs the other two on to be set at all, so flip them with it.
+    quiz.show_correctness = true
+    quiz.reveal_answer_explanation = true
+    refute quiz.valid?
+    assert_includes quiz.errors[:reveal_answer_explanation].join, 'exam'
+  end
+
+  test "a non-exam quiz may show feedback" do
+    quiz = create(:quiz, purpose: 'practice', show_correctness: true, show_questions_after_submit: true, reveal_answer_explanation: true)
+    assert quiz.valid?
+  end
+
   test "summarize_for_lab2_properties gives a multiple select question's choices but not its answer key" do
     quiz = create(:quiz)
     question = create(:multiple_select_question)
     create(:quiz_question_placement, level: quiz, quiz_question: question)
+    script_level = create(:script_level, levels: [quiz])
 
-    quiz_question = quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions].sole
+    quiz_question = quiz.summarize_for_lab2_properties(script_level.script, script_level, nil)[:quizQuestions].sole
     assert_equal 'MultipleSelectQuestion', quiz_question[:type]
     assert_equal %w(a b c), (quiz_question[:choices].map {|c| c['id']})
     refute quiz_question.key?(:correctChoiceIds)
+  end
+
+  test "summarize_for_lab2_properties reports readOnly only while the lesson is released read-only to the user" do
+    student = create(:student)
+    quiz = create(:quiz, purpose: 'exam')
+    unit = create(:unit)
+    lesson = create(:lesson, script: unit, lockable: true)
+    script_level = create(:script_level, script: unit, lesson: lesson, levels: [quiz], assessment: true)
+
+    refute quiz.summarize_for_lab2_properties(unit, script_level, student)[:readOnly], 'locked'
+    UserLevel.update_lockable_state(student.id, quiz.id, unit.id, false, false)
+    refute quiz.summarize_for_lab2_properties(unit, script_level, student)[:readOnly], 'editable'
+    UserLevel.update_lockable_state(student.id, quiz.id, unit.id, false, true)
+    assert quiz.summarize_for_lab2_properties(unit, script_level, student)[:readOnly], 'read-only'
+    refute quiz.summarize_for_lab2_properties(nil, nil, student)[:readOnly], 'outside a unit'
+  end
+
+  test "summarize_for_lab2_properties withholds questions in a unit while the lesson is locked" do
+    student = create(:student)
+    quiz = create(:quiz, purpose: 'exam')
+    create(:quiz_question_placement, level: quiz, quiz_question: create(:multiple_choice_question))
+    unit = create(:unit)
+    lesson = create(:lesson, script: unit, lockable: true)
+    script_level = create(:script_level, script: unit, lesson: lesson, levels: [quiz], assessment: true)
+
+    assert_empty quiz.summarize_for_lab2_properties(unit, script_level, nil)[:quizQuestions], 'signed out'
+    assert_empty quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions], 'locked'
+    UserLevel.update_lockable_state(student.id, quiz.id, unit.id, false, false)
+    assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions].size, 'editable'
+    UserLevel.update_lockable_state(student.id, quiz.id, unit.id, false, true)
+    assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions].size, 'read-only'
+    # The read-only flag outlives the automatic relock.
+    travel(UserLevel::AUTOLOCK_PERIOD + 1.minute) do
+      assert_empty quiz.summarize_for_lab2_properties(unit, script_level, student)[:quizQuestions], 'relocked after read-only'
+    end
+    assert_equal 1, quiz.summarize_for_lab2_properties(unit, script_level, create(:authorized_teacher))[:quizQuestions].size, 'verified teacher'
+  end
+
+  test "summarize_for_lab2_properties sends no questions outside a unit" do
+    quiz = create(:quiz)
+    create(:quiz_question_placement, level: quiz, quiz_question: create(:multiple_choice_question))
+    create(:script_level, levels: [quiz])
+
+    assert_empty quiz.summarize_for_lab2_properties(nil, nil, nil)[:quizQuestions], 'signed out'
+    assert_empty quiz.summarize_for_lab2_properties(nil, nil, create(:levelbuilder))[:quizQuestions], 'levelbuilder'
   end
 
   test "questions come from placements" do

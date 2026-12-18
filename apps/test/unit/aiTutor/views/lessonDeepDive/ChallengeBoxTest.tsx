@@ -21,6 +21,11 @@ jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
   default: {sendEvent: jest.fn()},
 }));
 
+jest.mock('@code-dot-org/lesson-deep-dive', () => ({
+  ...jest.requireActual('@code-dot-org/lesson-deep-dive'),
+  VideoCanvas: jest.requireActual('../../../../util/stubVideoCanvas').default,
+}));
+
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => jest.fn(),
@@ -44,12 +49,6 @@ jest.mock('@cdo/apps/aichat/api/client', () => ({
 jest.mock('@cdo/apps/util/moderateImage', () => ({
   moderateImage: jest.fn(async () => 'safe'),
 }));
-
-// See the stub for what it reproduces of the real canvas, and why.
-jest.mock(
-  '@cdo/apps/aiTutor/views/lessonDeepDive/ChallengeActivities/VideoCanvas',
-  () => jest.requireActual('../../../../util/stubVideoCanvas')
-);
 
 // React Flow does not render in jsdom; the whiteboard canvas is stubbed out.
 // The stub's button reports one node through updateSources, simulating the
@@ -120,7 +119,14 @@ const fakeChallengeResponse = (
   is_final: true,
   approved: false,
   created_at: '2024-01-01T12:00:00Z',
-  assets: [{id: 9, asset_type: 'whiteboard_image', download_url: null}],
+  assets: [
+    {
+      id: 9,
+      asset_type: 'whiteboard_image',
+      download_url: null,
+      expired: false,
+    },
+  ],
   reactions: [],
   ...overrides,
 });

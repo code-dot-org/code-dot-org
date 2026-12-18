@@ -1,0 +1,64 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-01T21:20:55.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "display_name": "Gym Fitness Score",
+    "long_instructions": "##Do This:\r\n\r\nWrite a Python program that implements the flowchart you built for this scenario in Level 1. Match it diamond-for-diamond with if/elif/else, and only ask about assisted form with `input()` inside the branch where your flowchart actually nests that question.\r\n\r\n**Run your program** with these three inputs and record in your activity guide what it prints for each:\r\n* Mile run, under 14\r\n* Push-ups, 14 and up\r\n* Push-ups, under 14, did not use assisted form",
+    "thumbnail_url": "https://images.code.org/9be57e6269da310b05b8180f307c63c6-heart-rate.png",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+        "debug",
+        "documentation",
+        "example",
+        "explainCode",
+        "hint",
+        "pseudocode"
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "# Gym Fitness Score\n\nevent = input(\"Which event? (mile_run/pushups): \")\n\n# write your if/elif/else chain here, following your flowchart exactly.\n\n\n\nprint(\"Your Gold result is \" + str(gold))",
+          "folderId": "0",
+          "active": false
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "encrypted_exemplar_sources": "A3vaHWcrNLyiKjVtNgHDFXFU4wUoGwMZZd5XD39qeii5wGPevnxczbgEwyFi\nWMD1VtUw+hiun2p9xPlDbE2m33rSwIF1oO1W9B9lPC7EzMqFu9SsGFkXtXFb\nk0TLnpjiuuOvVNa1zg5dwpWZvEsTt5ltIy8+nm5Kxb+WkklzsYq0IEDmhOxr\n19umssj6lnq0daQQMHsGDxZCDja1L/M9BBo1XFBXIkgICuRedXjBpoIGJ6hz\nDl50Ve3nhrfLshKBU+CvRwFpsPiWpAL7JIQ/Ie2Wes9SGjCaAzb2fmoi5suU\nRCPMGDTfBE9mMJ3vH9C2gPDp/S4jMoaCvb8E7Oxu5y+dIRfTNWJmSn3J15ol\n13qdT5dWGOOQsPW5KGmLdLDuFKGEVyG9Fl7/i6eQAGAOsC72gillkIKwwloz\noKWHStGqOHtXI0AEe0JIlMboTMtfBMq4sXFjLvceF7gGxD20PUd5IJNzHIdQ\nthp2Gqmzy7YKydnZAixpWSyiigUB+Oekb016cTPY/X2aLSQG5suY/7dcgzOY\n63Ary73JFOzM7mNmv6bD3ZKKhw6M+6DfnNgB3XLqFeBcNkVYM7RXmpQp5hNs\nGyC4GPyFfAdRQ55N65E2OQXZBDaCPufclYn/FLKbOHJ/cHR5R3rj+FMwaADv\nO2WwIrP1VVFNoZGxWnO87ow4qWCMQV9923RJZiZsKqGDUVEoYGHC4u3YAIga\neYLvkZAvZjHWoSyUR5uaedafYemt5WEB7kmJiQgrXRG4C+77Tdbef7k52Ask\nvNxp6HYoWkya2oO9Qt46ZSWJerfoNltStwIRPlJudc6UrDtIXohu7x6cmv26\nMCRG6Sv8OqGk04PJqxIKAHNc5bbXEoLyNQj3FtUjRpHdDunxDp5l2Vue3Zka\nADYkvTxpI2HaEDjljR8CASe+vVV+ZOOplDRP1x9KPbVDyF1on1Wmd8RcE+C0\nQWcS169GTa5BHQrw6/TxpbWPUYcpUgwixdmUYbjy8SBp1Ko+E+vbSP4fQrQz\nkRWOG3fI/DVnUls/7f39GuAqBMQF6As7GB1gEJQfH9AR33v/yYEn2PsdTBw/\nPbpsPCQ+mR37C7JRfXaoyaOjma5cjQ==\n",
+    "bubble_choice_description": "Write the Python code for your gym fitness score flowchart and test it against three athlete scenarios.",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import contextlib\nimport io\nfrom unittest import TestCase\nfrom unittest.mock import patch\n\n\ndef make_keyword_input(answers):\n    \"\"\"Returns an input() replacement that answers based on keywords\n    found in the prompt text, rather than call order.\"\"\"\n    def _input(prompt=\"\"):\n        prompt_lower = prompt.lower()\n        for keyword, answer in answers.items():\n            if keyword in prompt_lower:\n                return answer\n        raise AssertionError(\n            f\"input() was called with a prompt we didn't recognize: \\\"{prompt}\\\". \"\n            f\"Expected it to mention one of: {list(answers.keys())}.\"\n        )\n    return _input\n\n\nclass TestGymFitnessScore(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n\n    def _run(self, answers):\n        namespace = {}\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=make_keyword_input(answers)), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), namespace)\n        return stdout.getvalue()\n\n    def _assert_result(self, answers, expected_value, description):\n        try:\n            output = self._run(answers)\n        except Exception as e:\n            self.fail(f\"{description}: program raised an error: {e}\")\n        self.assertIn(\n            str(expected_value),\n            output,\n            f\"{description}: expected a result of {expected_value}, but got: {output.strip()}\"\n        )\n\n    def test_mile_run_under_14(self):\n        \"\"\"Mile run, under 14 -> 12:00\"\"\"\n        self._assert_result(\n            {\"event\": \"mile_run\", \"age\": \"under14\", \"assist\": \"no\"},\n            \"12:00\",\n            \"Mile run, under 14\"\n        )\n\n    def test_pushups_14_and_up(self):\n        \"\"\"Push-ups, 14 and up -> 20\"\"\"\n        self._assert_result(\n            {\"event\": \"pushups\", \"age\": \"14+\", \"assist\": \"no\"},\n            20,\n            \"Push-ups, 14 and up\"\n        )\n\n    def test_pushups_under_14_no_assist(self):\n        \"\"\"Push-ups, under 14, did not use assisted form -> 15\"\"\"\n        self._assert_result(\n            {\"event\": \"pushups\", \"age\": \"under14\", \"assist\": \"no\"},\n            15,\n            \"Push-ups, under 14, did not use assisted form\"\n        )\n\n    def test_does_not_ask_for_assisted_form_when_not_needed(self):\n        \"\"\"Doesn't ask about assisted form for push-ups, 14 and up,\n        where the flowchart never nests that question\"\"\"\n        asked_prompts = []\n\n        def _input(prompt=\"\"):\n            asked_prompts.append(prompt.lower())\n            if \"event\" in prompt.lower():\n                return \"pushups\"\n            elif \"age\" in prompt.lower():\n                return \"14+\"\n            elif \"assist\" in prompt.lower():\n                return \"yes\"\n            raise AssertionError(f\"Unexpected input() prompt: {prompt}\")\n\n        stdout = io.StringIO()\n        with patch(\"builtins.input\", side_effect=_input), contextlib.redirect_stdout(stdout):\n            exec(compile(self.source, \"main.py\", \"exec\"), {})\n\n        self.assertFalse(\n            any(\"assist\" in p for p in asked_prompts),\n            \"Your program asked about assisted form even for push-ups, 14 and up, where your flowchart \"\n            \"shouldn't nest that question. Only ask about assisted form inside the branch that actually needs it.\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-01T21:20:55.843+00:00\",\"changed\":[\"cloned from \\\"csp-unit2-lesson15-st-write-choice-b_27_28\\\"\"],\"cloned_from\":\"csp-unit2-lesson15-st-write-choice-b_27_28\"},{\"changed_at\":\"2026-12-01 21:21:47 +0000\",\"changed\":[\"display_name\",\"long_instructions\",\"thumbnail_url\",\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:21:56 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:22:05 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:22:15 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-01 21:25:29 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:57:39 +0000\",\"changed\":[\"predict_settings\",\"ai_tutor_prompt_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:58:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-04 17:58:37 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

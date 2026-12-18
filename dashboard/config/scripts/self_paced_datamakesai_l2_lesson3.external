@@ -1,0 +1,22 @@
+name 'self-paced-DataMakesAI-L2-Lesson3'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Lesson 3: Who Writes the Rules?
+
+In Lessons 1 and 2, people wrote every rule. Lesson 3 asks a bigger question: does a computer only follow orders, or can it learn its own rules?
+
+After a quick warm-up, students participate in two main activities:
+
+* In the **Spam Patrol** activity, pairs write exact rules to block junk email. Unfortunately, students can't control every case, and you'll lead them to understand why certain rules break. A spammer types "Fr3e" and slips past a rule against "FREE."
+
+* Next, in the simulated **Gaming Chat Algorithm**, students further this knowledge by deciding which messages get through a fake gaming chat.
+
+On the next page, you'll play the same gaming chat your students will see. Your job is the same as theirs: figure out how the chat decides. As you play, ask yourself which rules a person probably wrote and which ones the computer might have learned.
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+<p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 700; color: #06338D;">Good to Know</p>
+<p style="margin: 0; font-size: 16px; color: #121212;">In class, students engage in the <b>Gaming Chat Algorithm</b> activity in pairs and stop to talk at each "Stop and Think" panel. On the level after it, they sort the chat's seven rules into two groups: human-written and computer-learned. You'll see how that sort turns out on the page after the chat.</p>
+</div>
+MARKDOWN

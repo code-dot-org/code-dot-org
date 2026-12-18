@@ -135,7 +135,7 @@ describe('ResultsBar', () => {
     renderBar([{label: 'animal', features: ['legs'], accuracy: '80.00'}]);
     fireEvent.click(allResultsButton());
 
-    fireEvent.keyDown(document, {key: 'Escape'});
+    fireEvent.keyDown(screen.getByRole('dialog'), {key: 'Escape'});
 
     expect(screen.queryByRole('dialog')).toBeNull();
   });

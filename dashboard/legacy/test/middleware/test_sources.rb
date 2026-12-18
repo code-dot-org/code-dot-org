@@ -183,7 +183,7 @@ class SourcesTest < FilesApiTestBase
   def test_get_source_blocks_profanity_violations
     # Given a Play Lab program with a privacy violation
     filename = MAIN_JSON
-    file_data = File.read(File.expand_path('../../fixtures/privacy-profanity/playlab-normal-source.json', __FILE__))
+    file_data = File.read(File.expand_path('../fixtures/privacy-profanity/playlab-normal-source.json', __dir__))
     file_headers = {'CONTENT_TYPE' => 'application/json'}
     Projects.any_instance.stubs(:get).returns({projectType: 'playlab'})
     @api.put_object(filename, file_data, file_headers)
@@ -211,7 +211,7 @@ class SourcesTest < FilesApiTestBase
 
   def test_get_source_blocks_privacy_violations
     filename = MAIN_JSON
-    file_data = File.read(File.expand_path('../../fixtures/privacy-profanity/playlab-privacy-violation-source.json', __FILE__))
+    file_data = File.read(File.expand_path('../fixtures/privacy-profanity/playlab-privacy-violation-source.json', __dir__))
     file_headers = {'CONTENT_TYPE' => 'application/json'}
     Projects.any_instance.stubs(:get).returns({projectType: 'playlab'})
     @api.put_object(filename, file_data, file_headers)
@@ -257,7 +257,7 @@ class SourcesTest < FilesApiTestBase
 
   def test_policy_channel_api
     filename = MAIN_JSON
-    file_data = File.read(File.expand_path('../../fixtures/privacy-profanity/playlab-privacy-violation-source.json', __FILE__))
+    file_data = File.read(File.expand_path('../fixtures/privacy-profanity/playlab-privacy-violation-source.json', __dir__))
     file_headers = {'CONTENT_TYPE' => 'application/json'}
     Projects.any_instance.stubs(:get).returns({projectType: 'playlab'})
     @api.put_object(filename, file_data, file_headers)
@@ -275,7 +275,7 @@ class SourcesTest < FilesApiTestBase
 
   def test_get_source_blocks_sketchlab_profanity_violations
     filename = MAIN_JSON
-    file_data = File.read(File.expand_path('../../fixtures/privacy-profanity/sketchlab-normal-source.json', __FILE__))
+    file_data = File.read(File.expand_path('../fixtures/privacy-profanity/sketchlab-normal-source.json', __dir__))
     file_headers = {'CONTENT_TYPE' => 'application/json'}
     Projects.any_instance.stubs(:get).returns({projectType: 'sketchlab'})
     @api.put_object(filename, file_data, file_headers)
@@ -307,7 +307,7 @@ class SourcesTest < FilesApiTestBase
     Projects.any_instance.stubs(:get).returns({projectType: 'sketchlab'})
 
     # A phone number in a text node is a violation
-    violation_data = File.read(File.expand_path('../../fixtures/privacy-profanity/sketchlab-privacy-violation-source.json', __FILE__))
+    violation_data = File.read(File.expand_path('../fixtures/privacy-profanity/sketchlab-privacy-violation-source.json', __dir__))
     @api.put_object(filename, violation_data, file_headers)
     assert successful?
     policy_check_response = @api.channel_policy_violation
@@ -315,7 +315,7 @@ class SourcesTest < FilesApiTestBase
     assert_equal true, JSON.parse(policy_check_response)['has_violation']
 
     # A clean source is not
-    clean_data = File.read(File.expand_path('../../fixtures/privacy-profanity/sketchlab-normal-source.json', __FILE__))
+    clean_data = File.read(File.expand_path('../fixtures/privacy-profanity/sketchlab-normal-source.json', __dir__))
     @api.put_object(filename, clean_data, file_headers)
     assert successful?
     policy_check_response = @api.channel_policy_violation
@@ -881,7 +881,7 @@ class SourcesTest < FilesApiTestBase
   def test_rejects_source_nested_deeper_than_the_limit
     file_headers = {'CONTENT_TYPE' => 'application/json'}
 
-    # 500 blocks nest 1003 levels deep, past ShareFiltering::JSON_MAX_DEPTH.
+    # 500 blocks nest 1003 levels deep, past ProjectJson::MAX_DEPTH.
     @api.put_object(MAIN_JSON, main_json_with_stack(500), file_headers)
     assert_equal 413, last_response.status
 
@@ -893,7 +893,7 @@ class SourcesTest < FilesApiTestBase
     # the one this test is about.
     DCDO.stubs(:get).with('s3_timeout', 15).returns(15)
     DCDO.stubs(:get).with('s3_slow_request', 15).returns(15)
-    DCDO.stubs(:get).with('share_filtering_blockly_json_max_depth', ShareFiltering::JSON_MAX_DEPTH).returns(100)
+    DCDO.stubs(:get).with('share_filtering_blockly_json_max_depth', ProjectJson::MAX_DEPTH).returns(100)
     file_headers = {'CONTENT_TYPE' => 'application/json'}
 
     @api.put_object(MAIN_JSON, main_json_with_stack(60), file_headers)

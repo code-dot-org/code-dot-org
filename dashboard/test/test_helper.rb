@@ -5,7 +5,7 @@ require 'tmpdir'
 require_relative '../../lib/cdo/ci_utils'
 
 if defined? ActiveRecord
-  ActiveRecord::Migration&.check_pending!
+  ActiveRecord::Migration&.check_all_pending!
 end
 
 # This is a workaround for https://github.com/kern/minitest-reporters/issues/230
@@ -38,7 +38,7 @@ if defined? CDO
 end
 Rails.application&.reload_routes! if defined?(Rails) && defined?(Rails.application)
 
-require File.expand_path('../../config/environment', __FILE__)
+require File.expand_path('../config/environment', __dir__)
 
 # ... then, we apply some unit-test-specific configuration. We cannot target
 # the config layer from this file because Spring may have already loaded the
@@ -87,7 +87,7 @@ require 'testing/vcr_cassettes'
 require 'parallel_tests/test/runtime_logger'
 
 class ActiveSupport::TestCase
-  ActiveRecord::Migration.check_pending!
+  ActiveRecord::Migration.check_all_pending!
 
   class_attribute :vcr_cassette_library_dir, instance_writer: false, default: Rails.root.join('test/vcr_cassettes').to_s
 

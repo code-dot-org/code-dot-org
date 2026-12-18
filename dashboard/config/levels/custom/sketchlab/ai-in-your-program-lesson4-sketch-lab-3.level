@@ -1,0 +1,53 @@
+<Sketchlab>
+  <config><![CDATA[{
+  "game_id": 75,
+  "created_at": "2026-12-11T22:18:08.000Z",
+  "level_num": "custom",
+  "user_id": 18603,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "#Flowchart a Scenario\r\n\r\nRead the scenario in at the top of the canvas.\r\n\r\nWith your partner, decide how you can best represent the _questions_ and _actions_ that Amara made in the scenario. \r\n\r\nDrag the flowchart symbols provided in order to construct a flowchart to describe the scenario.",
+    "hide_share_and_remix": "false",
+    "require_edit_to_continue": "true",
+    "project_template_level_name": "ai-in-your-program-lesson4-sketch-lab-template-3",
+    "display_name": "Amara",
+    "bubble_choice_description": "Amara runs the snack table at her school's basketball games.",
+    "thumbnail_url": "https://images.code.org/d81c73d93b776e1baa53e2e2660ad678-amara.jpg",
+    "exemplar_sources": {
+      "source": {
+        "nodes": [
+          {
+            "id": "54f85c3b-4d60-456f-8380-b19559e32667",
+            "type": "image",
+            "data": {
+              "src": "/level_starter_assets/ai-in-your-program-lesson4-sketch-lab-3/uuid/f0df9d44-5035-46e2-b808-e9044dfa571f.png",
+              "altText": ""
+            },
+            "position": {
+              "x": -266.13355775848197,
+              "y": -224.6707679736807
+            },
+            "width": 958.0108923035443,
+            "height": 1142.0833310932537,
+            "measured": {
+              "width": 958,
+              "height": 1142
+            },
+            "dragging": false
+          }
+        ],
+        "edges": [
+
+        ],
+        "viewport": {
+          "x": 333.576546579959,
+          "y": 221.86623776725355,
+          "zoom": 0.870550563296124
+        }
+      }
+    }
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-11T22:18:08.352+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson4-sketch-lab-2\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson4-sketch-lab-2\"},{\"changed_at\":\"2026-12-11 22:18:33 +0000\",\"changed\":[\"long_instructions\",\"project_template_level_name\",\"display_name\",\"bubble_choice_description\",\"thumbnail_url\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 20:46:08 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]"
+}]]></config>
+</Sketchlab>

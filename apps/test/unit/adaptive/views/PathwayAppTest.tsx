@@ -194,8 +194,14 @@ jest.mock('@cdo/apps/aichat/api/shouldUseAiGateway', () => ({
   setAiGatewayOptIn: (optIn: boolean) => mockSetAiGatewayOptIn(optIn),
 }));
 const mockAiEnabled = jest.fn(() => false);
+const mockAiAvailable = jest.fn(() => false);
 jest.mock('@cdo/apps/adaptive/ai/access', () => ({
   isAdaptiveAiEnabled: () => mockAiEnabled(),
+  isAdaptiveAiAvailable: () => mockAiAvailable(),
+}));
+const mockFetchPromptTemplate = jest.fn();
+jest.mock('@cdo/apps/adaptive/ai/langfuse/prompt', () => ({
+  fetchPromptTemplate: (...args: unknown[]) => mockFetchPromptTemplate(...args),
 }));
 const mockDispatch = jest.fn();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -279,6 +285,8 @@ describe('PathwayApp', () => {
     mockSetAiGatewayOptIn.mockClear();
     mockDcdoGet.mockReset().mockImplementation(fallback => fallback);
     mockAiEnabled.mockReturnValue(false);
+    mockAiAvailable.mockReturnValue(false);
+    mockFetchPromptTemplate.mockReset();
     mockLoad.mockResolvedValue(EMPTY_PROGRESS);
     // No channel name; a signed-in student for the callouts' storage keys.
     mockUseAppSelector.mockImplementation(sel =>
@@ -349,6 +357,52 @@ describe('PathwayApp', () => {
     mockAiEnabled.mockReturnValue(false);
     await renderSettled();
     expect(mockSetAiGatewayOptIn).toHaveBeenLastCalledWith(false);
+  });
+
+  it('fetches the instructions template on mount only while adaptive AI is available', async () => {
+    await renderSettled();
+    expect(mockFetchPromptTemplate).not.toHaveBeenCalled();
+
+    mockAiAvailable.mockReturnValue(true);
+    await renderSettled();
+    expect(mockFetchPromptTemplate).toHaveBeenCalledWith(
+      'step-instructions',
+      3
+    );
+  });
+
+  it('fetches the project template on mount only for a pathway that builds a project', async () => {
+    mockAiAvailable.mockReturnValue(true);
+    await renderSettled();
+    expect(mockFetchPromptTemplate).not.toHaveBeenCalledWith(
+      'project-generation',
+      3
+    );
+
+    const buildStep = {
+      id: 'build',
+      title: 'Build',
+      kind: 'level' as const,
+      level: 'build-level',
+      project: true as const,
+      projectPrompt: 'A one-page site.',
+    };
+    await renderSettled({
+      ...pathway,
+      checkpoints: [
+        ...pathway.checkpoints,
+        {
+          id: 'build',
+          title: 'Build',
+          description: 'Build it.',
+          steps: [buildStep],
+        },
+      ],
+    });
+    expect(mockFetchPromptTemplate).toHaveBeenCalledWith(
+      'project-generation',
+      3
+    );
   });
 
   it('shows the map once anything has been started', async () => {

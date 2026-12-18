@@ -1,0 +1,37 @@
+name 'self-paced-DataMakesAI-L2-Closing'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Section 2 Wrap Up
+
+In three lessons, students went from sorting cards by hand to asking who writes the rules inside a real system. Here's how the pieces fit together.
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 24px 0;">
+<div style="flex: 1 1 200px; padding: 16px; border: 1px solid #D3D6DA; border-radius: 10px; background-color: #FFFFFF;">
+<p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4C42CF;">Lesson 1</p>
+<p style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: #121212;">Sorting depends on features.</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">The same cards can be sorted many ways. It depends on what you pay attention to.</p>
+</div>
+<div style="flex: 1 1 200px; padding: 16px; border: 1px solid #D3D6DA; border-radius: 10px; background-color: #FFFFFF;">
+<p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4C42CF;">Lesson 2</p>
+<p style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: #121212;">A tree can be traced and fixed.</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">Following a wrong prediction back shows which question sent it the wrong way.</p>
+</div>
+<div style="flex: 1 1 200px; padding: 16px; border: 1px solid #D3D6DA; border-radius: 10px; background-color: #FFFFFF;">
+<p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4C42CF;">Lesson 3</p>
+<p style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: #121212;">Rules can be written or learned.</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">Most systems use both. Learned rules come from examples, and that's where Section 3 picks up.</p>
+</div>
+</div>
+
+## Reflect
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px 5px 20px; margin: 16px 0 24px 0;">
+<p style="margin: 0 0 12px 0; font-size: 16px; color: #121212;">In all three lessons, students hit a moment where something doesn't work: two rules fit the same cards, the platypus lands in the wrong group, or a spam rule breaks. How will you respond in that moment so students keep figuring it out instead of waiting for you to give the answer?</p>
+</div>
+
+## Up Next
+
+<p style="font-size: 16px;"><strong>Section 3: Data Choices Shape Models.</strong> Students meet training data: the examples a model learns from, and the choices people make about what goes in.</p>
+MARKDOWN

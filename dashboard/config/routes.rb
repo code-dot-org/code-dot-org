@@ -441,6 +441,13 @@ Dashboard::Application.routes.draw do
       end
     end
 
+    resources :ailab_datasets, only: [:index, :new, :create, :edit, :destroy], constraints: {id: /[A-Za-z0-9_-]+/} do
+      member do
+        get :csv
+        get :metadata
+      end
+    end
+
     resources :levels do
       collection do
         get 'get_filtered_levels'
@@ -449,6 +456,11 @@ Dashboard::Application.routes.draw do
       member do
         get 'get_rubric'
         get 'embed_level'
+        # The widget2 editor's old address; see Widget2Controller#edit.
+        get 'edit_blocks/widget2_sources', to: redirect {|_, request|
+          id = request.params[:widget2]
+          Widget2Helper.valid_widget2_id?(id) ? "/widget2/#{id}/edit" : '/widget2'
+        }
         get 'edit_blocks/:type', to: 'levels#edit_blocks', as: 'edit_blocks'
         get 'edit_exemplar', to: 'levels#edit_exemplar', as: 'edit_exemplar'
         get 'build_quiz_questions'
@@ -494,6 +506,7 @@ Dashboard::Application.routes.draw do
     resources :course_offerings, only: [:edit, :update], param: 'key' do
       collection do
         get 'quick_assign_course_offerings'
+        get 'recommended_course_offerings'
       end
     end
 
@@ -690,6 +703,7 @@ Dashboard::Application.routes.draw do
     resources :standards, only: [] do
       collection do
         get :search
+        get :frameworks
       end
     end
 
@@ -1036,6 +1050,7 @@ Dashboard::Application.routes.draw do
     get 'professional-learning/workshops_as_organizer_for_pl_page', to: 'pd/professional_learning#workshops_as_organizer_for_pl_page'
     get 'professional-learning/workshops_as_program_manager_for_pl_page', to: 'pd/professional_learning#workshops_as_program_manager_for_pl_page'
     get 'professional-learning/regional_workshop_data/:zip_code', to: 'pd/professional_learning#regional_workshop_data'
+    get 'professional-learning/workshop_catalog_data', to: 'pd/professional_learning#workshop_catalog_data'
 
     namespace :pd do
       # React-router will handle sub-routes on the client.
@@ -1423,6 +1438,7 @@ Dashboard::Application.routes.draw do
     get '/form/:path', to: 'foorm/simple_survey_forms#show'
 
     get 'widget2', to: 'widget2#index'
+    get 'widget2/:widget2_id/edit', to: 'widget2#edit'
     post 'widget2/:widget2_id/update_code', to: 'widget2#update_code'
     post 'widget2/new', to: 'widget2#new'
 
@@ -1507,6 +1523,7 @@ Dashboard::Application.routes.draw do
     get '/ai_prompt_management/get_phoenix_prompt', to: 'ai_prompt_management#get_phoenix_prompt'
     post '/ai_observability/add_internal_ai_tutor_dataset_item', to: 'ai_observability#add_internal_ai_tutor_dataset_item'
     post '/adaptive/traces', to: 'adaptive_traces#create'
+    get '/adaptive/prompts/:key', to: 'adaptive_prompts#show'
 
     resources :aichat_requests, only: [:create, :update]
     post '/aichat_request/start_chat_completion', to: 'aichat_requests#start_chat_completion'
