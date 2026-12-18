@@ -73,6 +73,52 @@ export const FREE_ICON_SHIMS: Shim[] = [
     glyph: '\\f57d',
     substitute: 'earth-americas',
   },
+  {
+    // The simple lab's When drawer. A bell without the ringing lines.
+    name: 'bell-ring',
+    glyph: '\\f0f3',
+    substitute: 'bell',
+  },
+  {
+    // The simple lab's Control drawer. A brain without the circuit traces.
+    name: 'brain-circuit',
+    glyph: '\\f5dc',
+    substitute: 'brain',
+  },
+  {
+    // The simple lab's Ask drawer: the question mark without the cloud.
+    name: 'cloud-question',
+    glyph: '\\f059',
+    substitute: 'circle-question',
+  },
+  {
+    // The scene stage's layer order menu. One chevron moves one layer, two
+    // move to the end, so the four still tell each other apart.
+    name: 'bring-front',
+    glyph: '\\f102',
+    substitute: 'angles-up',
+  },
+  {
+    name: 'bring-forward',
+    glyph: '\\f106',
+    substitute: 'angle-up',
+  },
+  {
+    name: 'send-backward',
+    glyph: '\\f107',
+    substitute: 'angle-down',
+  },
+  {
+    name: 'send-back',
+    glyph: '\\f103',
+    substitute: 'angles-down',
+  },
+  {
+    // A block design's "new row" chip: words continue on the line below.
+    name: 'turn-down-left',
+    glyph: '\\f149',
+    substitute: 'arrow-turn-down',
+  },
 ];
 
 /** The stylesheet those shims amount to. */
