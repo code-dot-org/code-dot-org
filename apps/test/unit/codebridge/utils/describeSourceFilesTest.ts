@@ -1,4 +1,7 @@
-import {describeSourceFiles} from '@codebridge/utils/describeSourceFiles';
+import {
+  describeSourceFiles,
+  hiddenFilePaths,
+} from '@codebridge/utils/describeSourceFiles';
 
 import {MultiFileSource, ProjectFileType} from '@cdo/apps/lab2/types';
 
@@ -58,7 +61,7 @@ describe('describeSourceFiles', () => {
     expect(out).not.toContain('grid.json');
   });
 
-  it('marks support files as not visible to the student', () => {
+  describe('support files', () => {
     const withSupport: MultiFileSource = {
       folders: source.folders,
       files: {
@@ -78,15 +81,35 @@ describe('describeSourceFiles', () => {
           url: 'http://i',
           type: ProjectFileType.SUPPORT,
         },
+        d: {
+          id: 'd',
+          name: 'plan.md',
+          contents: 'plan',
+          folderId: '0',
+          type: ProjectFileType.SUPPORT,
+        },
       },
     };
-    expect(describeSourceFiles(withSupport)).toBe(
-      [
-        'filename: script.js\n```\ngo();\n```',
-        '/css/helpers.js is not visible to the student:\nfilename: /css/helpers.js\n```\nfunction go() {}\n```',
-        'hero.png is not visible to the student:\nimage: hero.png',
-      ].join('\n\n')
-    );
+
+    it('marks them as not visible to the student', () => {
+      expect(
+        describeSourceFiles(withSupport, {excludeExtensions: ['md']})
+      ).toBe(
+        [
+          'filename: script.js\n```\ngo();\n```',
+          '/css/helpers.js is not visible to the student:\nfilename: /css/helpers.js\n```\nfunction go() {}\n```',
+          'hero.png is not visible to the student:\nimage: hero.png',
+        ].join('\n\n')
+      );
+    });
+
+    it('lists the paths of the ones it describes', () => {
+      expect(hiddenFilePaths(withSupport, ['md'])).toEqual([
+        '/css/helpers.js',
+        'hero.png',
+      ]);
+      expect(hiddenFilePaths(source)).toEqual([]);
+    });
   });
 
   it('leaves out excluded extensions', () => {

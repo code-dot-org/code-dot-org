@@ -1,6 +1,8 @@
 export interface AiTutorContext {
   sourceCode?: string;
   hiddenSourceCode?: string;
+  /** Paths of files in sourceCode that the student cannot see. */
+  hiddenFilePaths?: string[];
   readOnlySourceCode?: string;
   validationContents?: string;
   validationResults?: string;

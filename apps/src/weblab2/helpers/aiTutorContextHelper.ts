@@ -1,4 +1,7 @@
-import {describeSourceFiles} from '@codebridge/utils/describeSourceFiles';
+import {
+  describeSourceFiles,
+  hiddenFilePaths,
+} from '@codebridge/utils/describeSourceFiles';
 
 import {AiTutorContextHelper} from '@cdo/apps/aiTutor/helpers/aiTutorContextHelper';
 import {AiTutorContext} from '@cdo/apps/aiTutor/types';
@@ -31,6 +34,9 @@ export class AiTutorWebLab2ContextHelper extends AiTutorContextHelper<AiTutorWeb
 
     return {
       sourceCode,
+      hiddenFilePaths: source
+        ? hiddenFilePaths(source, LANGUAGES_TO_EXCLUDE_FROM_CONTEXT)
+        : undefined,
       longInstructions,
       hasEdited,
       hasRun,
