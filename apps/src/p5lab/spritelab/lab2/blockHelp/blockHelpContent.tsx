@@ -135,6 +135,20 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
       'Every rule you add stays, so you can stack a few, like **Never ' +
       'mention cats**.',
   },
+  spritelab2_turnOnMemory: {
+    title: 'Turn on memory',
+    summary: 'Lets the AI see what was asked and answered before.',
+    body:
+      'A question and its answer are two messages, so **4** covers the last ' +
+      'two questions. Answer choices are never remembered.',
+  },
+  spritelab2_clearMemory: {
+    title: 'Clear memory',
+    summary: 'Forgets the questions and answers so far.',
+    body:
+      'The next **ask AI** block starts a fresh conversation, and memory ' +
+      'stays on.',
+  },
   spritelab2_playSound: {
     title: 'Play sound',
     animation: {src: animPlaySound, alt: 'The play sound block in action.'},

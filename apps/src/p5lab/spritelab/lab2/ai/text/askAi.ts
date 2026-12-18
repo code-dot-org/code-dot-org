@@ -22,6 +22,7 @@ import {
   SpritelabAskAiRefusals,
 } from '@cdo/generated-scripts/sharedConstants';
 
+import {ChatMessage} from './chatMemory';
 import {StudentPrompt} from './promptLayers';
 
 const ASK_AI_DCDO_KEY = 'spritelab-lab2-ask-ai-enabled';
@@ -221,13 +222,16 @@ async function isStudentPromptSafe(
 
 async function requestAnswer(
   prompt: string,
-  studentPrompt: StudentPrompt
+  studentPrompt: StudentPrompt,
+  history: ChatMessage[]
 ): Promise<string> {
   const {text} = await generateText(
     {
       model: getModel(AiChatModelIds.GEMINI_2_5_FLASH),
       system: buildSystemPrompt(studentPrompt),
-      prompt,
+      ...(history.length
+        ? {messages: [...history, {role: 'user' as const, content: prompt}]}
+        : {prompt}),
       temperature: 1,
     },
     {phase: 'generation', aichatContext: aichatContext()}
@@ -337,15 +341,18 @@ async function ask({
   return text;
 }
 
+// Earlier messages went through the judges when they were asked and
+// answered, so only the new question is judged here.
 export function askAiText(
   prompt: string,
-  studentPrompt: StudentPrompt = {}
+  studentPrompt: StudentPrompt = {},
+  history: ChatMessage[] = []
 ): Promise<string> {
   return ask({
     metric: ASK_AI_METRIC,
     question: prompt,
     studentPrompt,
-    generate: () => requestAnswer(prompt, studentPrompt),
+    generate: () => requestAnswer(prompt, studentPrompt, history),
     judgeAnswer: true,
   });
 }

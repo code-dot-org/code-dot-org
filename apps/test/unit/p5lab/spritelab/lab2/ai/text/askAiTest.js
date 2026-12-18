@@ -84,6 +84,36 @@ describe('askAiText', () => {
     ]);
   });
 
+  it('sends just the question when memory is off', async () => {
+    await askAiText('why did the cat nap?');
+    const [options] = generateText.mock.calls[0];
+    expect(options.prompt).toBe('why did the cat nap?');
+    expect(options.messages).toBeUndefined();
+  });
+
+  it('sends the question after the remembered messages', async () => {
+    const history = [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ];
+    await askAiText('and your name?', {}, history);
+    const [options] = generateText.mock.calls[0];
+    expect(options.prompt).toBeUndefined();
+    expect(options.messages).toEqual([
+      ...history,
+      {role: 'user', content: 'and your name?'},
+    ]);
+  });
+
+  it('judges only the new question, not the remembered messages', async () => {
+    await askAiText('and your name?', {}, [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ]);
+    const [first] = isTextSafe.mock.calls;
+    expect(first[0]).toBe('and your name?');
+  });
+
   it('sends the SPRITELAB_ASK_AI client type', async () => {
     await askAiText('hello');
     const [, extra] = generateText.mock.calls[0];
