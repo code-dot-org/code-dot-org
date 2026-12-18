@@ -8,11 +8,9 @@
       %li= link_to "see callouts (#{@level.available_callouts(@script_level).count})", show_callouts: '1'
       - if @level.is_a? Gamelab
         %li= link_to 'view animation JSON', '', onclick: 'window.viewExportableAnimationList(); return false'
-      -# Curriculum writers rarely need to edit standalone project levels, and accidental edits to these levels
-      -# can be quite disruptive. As a workaround you can navigate directly to the edit url for these levels.
-      - is_standalone_project = Policies::StandaloneProjects.project_level_name?(@level.name)
-      - if Rails.application.config.levelbuilder_mode  && !is_standalone_project
-        - if can? :edit, @level
+      - if Rails.application.config.levelbuilder_mode
+        - is_level_editable = !@level.immutable_on_levelbuilder?
+        - if can?(:edit, @level) && is_level_editable
           %li
             = link_to '[E]dit', edit_level_path(@level), { accesskey: 'e', title: "Edit this level. Can use the browser-dependent accesskey shortcut for quick access." }
             - if @level.is_a? Blockly
@@ -33,7 +31,7 @@
                   %li= link_to "e[x]emplar", edit_exemplar_level_path(@level), { accesskey: 'x'}
         - else
           %li (Cannot edit)
-        - if can? :delete, @level
+        - if can?(:delete, @level) && is_level_editable
           %li= link_to 'delete', level_path(@level), method: :delete, data: { confirm: t('crud.confirm') }, style: 'color: red'
         - if can? :clone, @level
           %li

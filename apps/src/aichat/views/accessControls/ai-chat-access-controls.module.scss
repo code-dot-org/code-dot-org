@@ -29,7 +29,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 60px;
   padding: 10px 0;
+}
+
+.controlText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.controlDescription {
+  color: var(--text-neutral-tertiary);
 }
 
 .labelWithTag {

@@ -1,7 +1,7 @@
 import {Typography} from '@mui/material';
 import {FC} from 'react';
 
-import {assetWithUrl} from './assetUtils';
+import {assetWithUrl, isExpired} from './assetUtils';
 import {type ChallengeResponseDetail} from './types';
 
 import styles from './project-view.module.scss';
@@ -39,6 +39,13 @@ const ProjectStage: FC<ProjectStageProps> = ({detail}) => {
           src={whiteboard.download_url}
           alt={`${detail.user_name}'s whiteboard project`}
         />
+      );
+    }
+    if (isExpired(detail)) {
+      return (
+        <Typography variant="body3" className={styles.expiredText}>
+          This project has expired
+        </Typography>
       );
     }
     return null;

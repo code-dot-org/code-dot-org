@@ -4,6 +4,7 @@ class AdaptivePromptsController < ApplicationController
 
   PROMPTS = {
     SharedConstants::ADAPTIVE_PROMPT_KEYS[:STEP_INSTRUCTIONS] => 'adaptive/step-instructions',
+    SharedConstants::ADAPTIVE_PROMPT_KEYS[:PROJECT_GENERATION] => 'adaptive/project-generation',
   }.freeze
   HIT_TTL = 60.minutes
   # Misses are cached too, so a down Langfuse costs a request a minute, not one per page load.
