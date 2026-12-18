@@ -31,7 +31,7 @@ if %w(staging test adhoc).include?(node.chef_environment)
   pdftk_file = 'pdftk-java_3.0.9-1_all.deb'
   pdftk_local_file = "#{Chef::Config[:file_cache_path]}/#{pdftk_file}"
   remote_file pdftk_local_file do
-    source "https://mirrors.kernel.org/ubuntu/pool/universe/p/pdftk-java/#{pdftk_file}"
+    source "https://archive.ubuntu.com/ubuntu/pool/universe/p/pdftk-java/#{pdftk_file}"
     checksum "e14dfd5489e7becb5d825baffc67ce1104e154cd5c8b445e1974ce0397078fdb"
     action :create_if_missing
   end

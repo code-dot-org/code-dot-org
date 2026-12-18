@@ -174,19 +174,20 @@ cat <<SH > $CHEF_CDO_APP
 #!/bin/bash
 # Provisions the Code.org application using Chef.
 # Invokes chef-client with fetched config attributes and provided run-list.
+set -e
 CHEF_CONFIG=\$(mktemp)
+trap 'rm -f "\$CHEF_CONFIG"' EXIT
 aws secretsmanager get-secret-value \\
   --region $REGION \\
   --secret-id ${ChefConfig} \\
   --version-stage AWSCURRENT \\
   --query SecretString \\
   --output text \\
-  > \$CHEF_CONFIG
+  > "\$CHEF_CONFIG"
 /opt/chef/bin/chef-client \\
   --runlist '$RUN_LIST' \\
   --chef-license accept-silent \\
-  --json-attributes \$CHEF_CONFIG
-rm -f "\$CHEF_CONFIG"
+  --json-attributes "\$CHEF_CONFIG"
 SH
 chmod +x $CHEF_CDO_APP
 # Run chef-client as root with SUDO_USER set to `ubuntu`.
