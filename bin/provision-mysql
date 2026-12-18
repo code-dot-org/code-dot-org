@@ -1,14 +1,16 @@
 #!/usr/bin/env ruby
 require_relative '../deployment'
+require 'cdo/database_server_variables'
 require 'cdo/sql_user_provisioner'
 
 # Provision the non-root `writer` and `reader` MySQL users. These users must exist before pretty much any Rails or
-# legacy Pegasus / Sequel code initializes.
+# legacy Pegasus / Sequel code initializes. Also set the MySQL global variables that the Aurora cluster parameter group
+# sets.
 
 result = Cdo::SqlUserProvisioner.provision_from_config!
 
 if result.nil?
-  puts "Skipping: CloudFormation provisions these users on Aurora cluster #{CDO.db_cluster_id}."
+  puts "Skipping: CloudFormation provisions the SQL users and server variables on Aurora cluster #{CDO.db_cluster_id}."
   exit
 end
 
@@ -17,4 +19,8 @@ result[:provisioned].each do |username|
 end
 result[:skipped].each do |username|
   puts "Skipped '#{username}': same as the admin user (db_credential_* not pointed at a non-root user)."
+end
+
+Cdo::DatabaseServerVariables.provision_from_config!.each do |name, value|
+  puts "Set global #{name} = #{value} on #{CDO.db_endpoint_writer}."
 end
