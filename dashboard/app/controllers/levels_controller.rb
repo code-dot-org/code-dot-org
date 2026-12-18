@@ -598,13 +598,11 @@ class LevelsController < ApplicationController
       script_level = ScriptLevel.find_by(id: params[:scriptLevelId].to_i)
     end
 
-    is_standalone_project = Policies::StandaloneProjects.project_level_name?(@level.name)
+    is_level_editable = !@level.immutable_on_levelbuilder?
 
-    # Curriculum writers rarely need to edit standalone project levels, and accidental edits to these levels
-    # can be quite disruptive. As a workaround you can navigate directly to the edit url for these levels.
     # We allow editing from the test environment to enable UI testing of the edit page.
-    if (Rails.application.config.levelbuilder_mode || rack_env?(:test)) && !is_standalone_project
-      can_edit_level = can? :edit, @level
+    if Rails.application.config.levelbuilder_mode || rack_env?(:test)
+      can_edit_level = can?(:edit, @level) && is_level_editable
 
       if can_edit_level
         links[@level.name] << {text: '[E]dit', url: edit_level_path(@level), access_key: 'e'}
@@ -678,7 +676,7 @@ class LevelsController < ApplicationController
     render json: {
       links: links,
       can_clone: can?(:clone, @level),
-      can_delete: can?(:delete, @level),
+      can_delete: can?(:delete, @level) && is_level_editable,
       level_name: @level.name,
       script_level_path_links: script_level_path_links,
       parent_level_path_links: parent_level_path_links

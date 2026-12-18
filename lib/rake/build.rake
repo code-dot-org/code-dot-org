@@ -67,8 +67,8 @@ namespace :build do
       ChatClient.log 'Installing <b>dashboard</b> python dependencies'
       RakeUtils.python_venv_install
 
-      ChatClient.log 'Provisioning <b>dashboard</b> SQL users...'
-      RakeUtils.system deploy_dir('bin', 'provision-sql-users')
+      ChatClient.log 'Provisioning <b>dashboard</b> SQL users and MySQL server variables...'
+      RakeUtils.system deploy_dir('bin', 'provision-mysql')
 
       if CDO.daemon
         ChatClient.log 'Migrating <b>dashboard</b> database...'

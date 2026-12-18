@@ -13,9 +13,24 @@ const QUESTION: BankQuestion = {
   description: null,
   explanation: null,
   standards: [
-    {frameworkShortcode: 'csta', shortcode: '3B-AP-22', description: 'A'},
-    {frameworkShortcode: 'csta', shortcode: '3A-DA-11', description: 'B'},
-    {frameworkShortcode: 'csta', shortcode: '3A-DA-12', description: 'C'},
+    {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3B-AP-22',
+      description: 'A',
+    },
+    {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3A-DA-11',
+      description: 'B',
+    },
+    {
+      frameworkShortcode: 'csta',
+      frameworkName: 'CSTA',
+      shortcode: '3A-DA-12',
+      description: 'C',
+    },
   ],
   attachedToOtherQuizzes: true,
   deletable: false,
