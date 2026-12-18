@@ -65,7 +65,7 @@ describe('askAiText', () => {
     ]);
   });
 
-  it('sends its own client type, not the lab ambient one', async () => {
+  it('sends the SPRITELAB_ASK_AI client type', async () => {
     await askAiText('hello');
     const [, extra] = generateText.mock.calls[0];
     expect(extra.aichatContext.clientType).toBe(
@@ -74,8 +74,7 @@ describe('askAiText', () => {
     expect(extra.aichatContext.currentLevelId).toBe(7);
   });
 
-  // Left out, each judge falls back to the lab's ambient EXPERIMENTAL context,
-  // which the server trusts — bypassing the levelbuilder gate.
+  // A judge given no context takes the one in AichatContextManager.
   it('gives both safety judges the same client type', async () => {
     await askAiText('hello');
     expect(isTextSafe).toHaveBeenCalledTimes(2);
