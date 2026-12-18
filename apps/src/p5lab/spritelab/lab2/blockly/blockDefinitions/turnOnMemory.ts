@@ -9,7 +9,7 @@ const DEFAULT_REMEMBERED_EXCHANGES = 2;
 
 const definition: BlockJson = {
   type: TURN_ON_MEMORY_BLOCK_TYPE,
-  message0: 'turn on memory: keep last %1 questions and answers',
+  message0: 'turn on memory: keep last %1 messages',
   args0: [
     {
       type: 'field_number',
