@@ -37,8 +37,11 @@ export interface ObjectivesState extends ObjectivesChecklist {
     a teleport. */
 const TELEPORT_SLACK_PX = 4;
 
+const NO_IMAGES: ReadonlySet<string> = new Set();
+
 /** What the engine reports about the running player. */
 export interface PlayerProgressReport {
+  image: string;
   /** Image names of sprites the player overlaps this frame. */
   touching: string[];
   /** The player's feet, 0 at the floor to 1 at the top of the view. */
@@ -63,7 +66,9 @@ export interface PlayerProgressReport {
  */
 export function usePlayProgress(
   playing: boolean,
-  needs: RuntimeNeeds
+  needs: RuntimeNeeds,
+  /** Names of the sprite images that are objects. */
+  objectImages: ReadonlySet<string> = NO_IMAGES
 ): {
   runtime: RuntimeProgress;
   everPlayed: boolean;
@@ -83,6 +88,8 @@ export function usePlayProgress(
   const [everPlayed, setEverPlayed] = useState(false);
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  const objectImagesRef = useRef(objectImages);
+  objectImagesRef.current = objectImages;
 
   useEffect(() => {
     if (!playing) {
@@ -99,11 +106,17 @@ export function usePlayProgress(
         return;
       }
       if (needs.touch && report.touching.length) {
+        const metCharacter = report.touching.some(
+          name => !objectImagesRef.current.has(name)
+        );
+        const names = metCharacter
+          ? [report.image, ...report.touching]
+          : report.touching;
         setTouched(current => {
-          if (report.touching.every(name => current.has(name))) {
+          if (names.every(name => current.has(name))) {
             return current;
           }
-          return new Set([...current, ...report.touching]);
+          return new Set([...current, ...names]);
         });
       }
       if (needs.move) {

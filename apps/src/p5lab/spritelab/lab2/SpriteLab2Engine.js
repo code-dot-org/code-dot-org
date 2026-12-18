@@ -1856,6 +1856,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     });
     const feet = player.position.y + p.h;
     this.onPlayerProgress({
+      image: player.getAnimationLabel(),
       touching,
       height: Math.max(0, Math.min(1, (view.height - feet) / view.height)),
       x: player.position.x,
