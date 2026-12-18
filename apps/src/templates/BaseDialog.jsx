@@ -90,7 +90,7 @@ export default class BaseDialog extends React.Component {
 
     let bodyStyle, modalBodyStyle, xCloseStyle;
 
-    const {width, top, ...contentStyle} = this.props.style || {};
+    let {width, top, ...contentStyle} = this.props.style || {};
     let dialogStyle = {
       ...(width !== undefined && {width}),
       ...(top !== undefined && {top}),
@@ -107,6 +107,7 @@ export default class BaseDialog extends React.Component {
         ...dialogStyle,
         height: '80%',
       };
+      contentStyle = {...contentStyle, height: '100%'};
       modalBodyStyle = {
         ...modalBodyStyle,
         boxSizing: 'border-box',
