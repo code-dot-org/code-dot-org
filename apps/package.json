@@ -91,6 +91,7 @@
     "@types/js-cookie": "^3.0.6",
     "@types/mime-types": "^3",
     "@types/mocha": "^10.0.1",
+    "@types/mustache": "^4.2.6",
     "@types/react-bootstrap": "^0.32.36",
     "@types/react-csv": "^1.1.10",
     "@types/react-is": "^18.3.1",

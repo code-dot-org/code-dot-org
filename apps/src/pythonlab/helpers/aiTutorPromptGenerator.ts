@@ -26,7 +26,7 @@ type AnswerTypeGroup = {
   answerTypes: AiTutorAnswerType[];
 };
 
-const ANSWER_TYPE_GROUPS: AnswerTypeGroup[] = [
+export const ANSWER_TYPE_GROUPS: AnswerTypeGroup[] = [
   {
     heading: '### Build Modes (produce code now)',
     answerTypes: ['buildPython', 'buildCSV', 'buildJSON'],
@@ -50,7 +50,7 @@ const ANSWER_TYPE_GROUPS: AnswerTypeGroup[] = [
   },
 ];
 
-const generateFinalAnswerTypeList = (
+export const generateFinalAnswerTypeList = (
   answerTypes: AiTutorAnswerType[]
 ): AiTutorAnswerType[] => {
   let finalAnswerTypes = [...answerTypes];

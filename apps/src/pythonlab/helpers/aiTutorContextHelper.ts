@@ -18,6 +18,8 @@ const LANGUAGES_TO_EXCLUDE_FROM_CONTEXT = ['md'];
 
 import PythonValidationTracker from '../progress/PythonValidationTracker';
 
+import {PYTHONLAB_PHOENIX_PROMPT} from './phoenixPromptVariables';
+
 interface AiTutorPythonLabParams {
   source: MultiFileSource | undefined;
   validationFile: ProjectFile | undefined;
@@ -49,6 +51,7 @@ export class AiTutorPythonLabContextHelper extends AiTutorContextHelper<AiTutorP
   protected override documentationLocation: string = studio(
     '/docs/ide/pythonlab'
   );
+  protected override phoenixPromptName = PYTHONLAB_PHOENIX_PROMPT;
 
   override setAiTutorContext(params: AiTutorPythonLabParams): void {
     this.params = params;

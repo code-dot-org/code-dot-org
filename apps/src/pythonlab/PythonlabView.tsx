@@ -8,6 +8,8 @@ import {LanguageSupport} from '@codemirror/language';
 import React, {useContext, useEffect, useMemo, useState} from 'react';
 
 import {shouldShowAiTutor} from '@cdo/apps/aichat/helpers/aiChatAccess';
+import {usePhoenixPrompt} from '@cdo/apps/aiTutor/phoenix/phoenixPromptClient';
+import {renderTemplate} from '@cdo/apps/aiTutor/phoenix/promptTemplates';
 import {sendStartedReportIfNotStarted} from '@cdo/apps/code-studio/progressRedux';
 import {START_SOURCES} from '@cdo/apps/lab2/constants';
 import useLifecycleNotifier from '@cdo/apps/lab2/hooks/useLifecycleNotifier';
@@ -47,6 +49,10 @@ import {
   ALL_PYTHONLAB_ANSWER_TYPES,
   generateAiTutorPrompt,
 } from './helpers/aiTutorPromptGenerator';
+import {
+  PYTHONLAB_PHOENIX_PROMPT,
+  pythonLabSystemPromptVariables,
+} from './helpers/phoenixPromptVariables';
 import {useAiTutorResponseSchemaSettings} from './hooks/useAiTutorResponseSchemaSettings';
 import HorizontalLayout from './layout/HorizontalLayout';
 import ShareView from './layout/ShareView';
@@ -261,6 +267,24 @@ const PythonlabView: React.FunctionComponent<
     levelProperties.widgetView
   );
 
+  // With the use-phoenix-prompt experiment on, the system prompt and its video
+  // section are rendered from the template stored in Phoenix.
+  const phoenixPrompt = usePhoenixPrompt(PYTHONLAB_PHOENIX_PROMPT);
+  const useJsonSchema = !!aiTutorResponseSchemaSettings?.jsonSchema;
+  const phoenixSystemPrompt = useMemo(
+    () =>
+      phoenixPrompt &&
+      renderTemplate(
+        phoenixPrompt.systemPrompt,
+        pythonLabSystemPromptVariables(
+          levelProperties.aiTutorPromptSettings,
+          pythonLabVideoFiles,
+          useJsonSchema
+        )
+      ),
+    [phoenixPrompt, levelProperties.aiTutorPromptSettings, useJsonSchema]
+  );
+
   const onRun = async (
     runTests: boolean,
     dispatch: AppDispatch,
@@ -299,9 +323,9 @@ const PythonlabView: React.FunctionComponent<
           projectPickerSettings={projectPickerSettings}
           hiddenContextCallback={aiTutorHelper.getHiddenContextCallback()}
           aiTutorChatButtonData={[]}
-          aiTutorSystemPrompt={systemPrompt}
+          aiTutorSystemPrompt={phoenixSystemPrompt ?? systemPrompt}
           aiTutorResponseSchemaSettings={aiTutorResponseSchemaSettings}
-          tutorVideos={pythonLabVideoFiles}
+          tutorVideos={phoenixSystemPrompt ? undefined : pythonLabVideoFiles}
           enableUserAddedSelectionContext={isAiTutorVisible}
         />
       )}

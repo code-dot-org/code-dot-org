@@ -1,0 +1,53 @@
+{{! part: editor-context }}
+{{#sourceCode}}
+Here is the student's current code: {{{sourceCode}}}
+
+{{/sourceCode}}
+{{#hasNotRun}}
+The student has not run the source code.
+
+{{/hasNotRun}}
+{{#hasNotEdited}}
+The student has not edited the source code.
+
+{{/hasNotEdited}}
+{{#hiddenSourceCode}}
+Here is the hidden source code used to run this lesson. The student cannot view or modify this code so do not reference it in your response: {{{hiddenSourceCode}}}
+
+{{/hiddenSourceCode}}
+{{#readOnlySourceCode}}
+Here is the source code used to run this lesson. The student can view the code but cannot modify it: {{{readOnlySourceCode}}}
+
+{{/readOnlySourceCode}}
+{{#validationNotRun}}
+The student has not run test validation yet.
+
+{{/validationNotRun}}
+{{#validationContents}}
+Here is the validation code: {{{validationContents}}}
+
+{{/validationContents}}
+{{#validationResults}}
+Here are the validation test names along with their results, in JSON: {{{validationResults}}}
+
+{{/validationResults}}
+{{#longInstructions}}
+Here are the instructions: {{{longInstructions}}}
+
+{{/longInstructions}}
+{{#documentation}}
+Here is the documentation: {{{documentation}}}
+
+{{/documentation}}
+{{#documentationLocation}}
+Here is where the student can find the documentation: {{{documentationLocation}}}
+
+{{/documentationLocation}}
+{{#examplesLocation}}
+Here is where the student can find example projects: {{{examplesLocation}}}
+
+{{/examplesLocation}}
+{{#consoleOutput}}
+Here is the output currently shown in the student's debug console, limited to the last {{maxConsoleLines}} lines: {{{consoleOutput}}}
+
+{{/consoleOutput}}
