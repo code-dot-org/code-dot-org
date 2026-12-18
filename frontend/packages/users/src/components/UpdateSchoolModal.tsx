@@ -1,7 +1,7 @@
 import {Box, Button, Typography} from '@mui/material';
 import {useEffect, useRef, useState} from 'react';
 
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {Field, FormError} from '@code-dot-org/component-library/form';
 import TextField from '@code-dot-org/component-library/textField';
 import {useToast} from '@code-dot-org/component-library/toast';
