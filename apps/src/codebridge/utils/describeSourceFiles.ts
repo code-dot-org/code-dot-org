@@ -31,7 +31,7 @@ export function describeSourceFiles(
 ): string {
   const parts = describedFiles(source, excludeExtensions).map(file => {
     const filePath = getFilePath(file, source.folders);
-    const hiddenNote = isHiddenFromStudent(file)
+    const hiddenNote = isSupportFile(file)
       ? `${filePath} is not visible to the student:\n`
       : '';
     // Image/binary files are stored as asset URLs with no text contents.
@@ -50,11 +50,11 @@ export function hiddenFilePaths(
   excludeExtensions: string[] = []
 ): string[] {
   return describedFiles(source, excludeExtensions)
-    .filter(isHiddenFromStudent)
+    .filter(isSupportFile)
     .map(file => getFilePath(file, source.folders));
 }
 
-const isHiddenFromStudent = (file: ProjectFile) =>
+const isSupportFile = (file: ProjectFile) =>
   file.type === ProjectFileType.SUPPORT;
 
 function describedFiles(source: MultiFileSource, excludeExtensions: string[]) {

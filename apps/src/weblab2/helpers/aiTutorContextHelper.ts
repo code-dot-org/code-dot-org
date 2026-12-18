@@ -34,7 +34,7 @@ export class AiTutorWebLab2ContextHelper extends AiTutorContextHelper<AiTutorWeb
 
     return {
       sourceCode,
-      sourceCodeHiddenFilePaths: source
+      hiddenFilePathsInSourceCode: source
         ? hiddenFilePaths(source, LANGUAGES_TO_EXCLUDE_FROM_CONTEXT)
         : undefined,
       longInstructions,
