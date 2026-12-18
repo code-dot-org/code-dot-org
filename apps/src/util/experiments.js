@@ -51,6 +51,7 @@ experiments.LOCALIZEJS = 'localizejs';
 experiments.ACTIONCABLE_LOAD_TESTING = 'actioncable-load-testing';
 // Use AI Tutor system prompts from Langfuse
 experiments.USE_LANGFUSE_PROMPT = 'use-langfuse-prompt';
+experiments.USE_ARIZE_PROMPT = 'use-arize-prompt';
 // Enable AI lesson podcasts
 experiments.AI_LESSON_PODCASTS = 'ai-lesson-podcasts';
 // Use channel-id based preview urls on localhost for Web Lab 2
