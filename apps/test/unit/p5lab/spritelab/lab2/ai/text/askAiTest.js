@@ -12,6 +12,7 @@ import {
   askAiRefusal,
   buildSystemPrompt,
   CHOICE_SYSTEM_PROMPT,
+  choiceQuestion,
   cleanAnswer,
   isAskAiEnabled,
   MAX_CACHED_VERDICTS,
@@ -82,6 +83,51 @@ describe('askAiText', () => {
       'Because it was tired.',
       'output_filter',
     ]);
+  });
+
+  it('sends just the question when memory is off', async () => {
+    await askAiText('why did the cat nap?');
+    const [options] = generateText.mock.calls[0];
+    expect(options.prompt).toBe('why did the cat nap?');
+    expect(options.messages).toBeUndefined();
+  });
+
+  it('sends the question after the remembered messages', async () => {
+    const history = [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ];
+    await askAiText('and your name?', {}, history);
+    const [options] = generateText.mock.calls[0];
+    expect(options.prompt).toBeUndefined();
+    expect(options.messages).toEqual([
+      ...history,
+      {role: 'user', content: 'and your name?'},
+    ]);
+  });
+
+  it('tells the model what the remembered messages are', async () => {
+    await askAiText('and your name?', {}, [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ]);
+    expect(generateText.mock.calls[0][0].system).toContain(
+      'earlier questions from this same student'
+    );
+  });
+
+  it('leaves the memory preamble out of the system prompt when nothing is remembered', async () => {
+    await askAiText('and your name?');
+    expect(generateText.mock.calls[0][0].system).toBe(SYSTEM_PROMPT);
+  });
+
+  it('judges only the new question, not the remembered messages', async () => {
+    await askAiText('and your name?', {}, [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ]);
+    const [first] = isTextSafe.mock.calls;
+    expect(first[0]).toBe('and your name?');
   });
 
   it('sends the SPRITELAB_ASK_AI client type', async () => {
@@ -254,6 +300,20 @@ describe('askAiErrorMessage', () => {
   });
 });
 
+describe('choiceQuestion', () => {
+  it('numbers the choices under the question', () => {
+    expect(choiceQuestion('which is larger?', ['elephant', 'mouse'])).toBe(
+      'Question: which is larger?\nAnswer choices:\n1. elephant\n2. mouse'
+    );
+  });
+
+  it('numbers a repeated choice once, as the request does', () => {
+    expect(choiceQuestion('pick one', ['yes', 'no', 'yes'])).toBe(
+      'Question: pick one\nAnswer choices:\n1. yes\n2. no'
+    );
+  });
+});
+
 describe('askAiChoice', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -268,8 +328,33 @@ describe('askAiChoice', () => {
     ).resolves.toBe('no');
     const [{system, prompt}] = generateText.mock.calls[0];
     expect(system).toBe(CHOICE_SYSTEM_PROMPT);
-    expect(prompt).toBe(
-      'Question: is a whale a fish?\nAnswer choices:\n1. yes\n2. no'
+    expect(prompt).toBe(choiceQuestion('is a whale a fish?', ['yes', 'no']));
+  });
+
+  it('sends the question and its choices after the remembered messages', async () => {
+    const history = [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ];
+    await askAiChoice('is a whale a fish?', ['yes', 'no'], {}, history);
+    const [options] = generateText.mock.calls[0];
+    expect(options.prompt).toBeUndefined();
+    expect(options.messages).toEqual([
+      ...history,
+      {
+        role: 'user',
+        content: choiceQuestion('is a whale a fish?', ['yes', 'no']),
+      },
+    ]);
+  });
+
+  it('tells the model what the remembered messages are', async () => {
+    await askAiChoice('is a whale a fish?', ['yes', 'no'], {}, [
+      {role: 'user', content: 'who are you?'},
+      {role: 'assistant', content: 'a wizard'},
+    ]);
+    expect(generateText.mock.calls[0][0].system).toContain(
+      'earlier questions from this same student'
     );
   });
 
@@ -342,7 +427,22 @@ describe('askAiChoice', () => {
   it('answers with a lone choice without asking the model', async () => {
     await expect(askAiChoice('pick one', ['yes', 'yes'])).resolves.toBe('yes');
     expect(generateText).not.toHaveBeenCalled();
-    expect(isTextSafe).not.toHaveBeenCalled();
+  });
+
+  // Memory stores this exchange and sends it as unjudged history later.
+  it('judges the question behind a lone choice', async () => {
+    await askAiChoice('pick one', ['yes', 'yes']);
+    expect(isTextSafe.mock.calls[0].slice(0, 2)).toEqual([
+      choiceQuestion('pick one', ['yes']),
+      'input_filter',
+    ]);
+  });
+
+  it('refuses a lone choice whose question is flagged', async () => {
+    isTextSafe.mockResolvedValue(false);
+    await expect(askAiChoice('pick one', ['yes', 'yes'])).rejects.toThrow(
+      AskAiError
+    );
   });
 });
 
