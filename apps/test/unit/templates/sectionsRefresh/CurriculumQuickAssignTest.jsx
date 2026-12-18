@@ -2,11 +2,23 @@ import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon
 import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React, {act} from 'react';
 
+import DCDO from '@cdo/apps/dcdo';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
 import CurriculumQuickAssign from '@cdo/apps/templates/sectionsRefresh/CurriculumQuickAssign';
+import experiments from '@cdo/apps/util/experiments';
 import i18n from '@cdo/locale';
 
 window.fetch = jest.fn().mockResolvedValue({json: jest.fn()});
+
+// The banner renders Redux-connected catalog cards; RecommendedCoursesBannerTest
+// covers it, so here it only needs to be findable with its props.
+jest.mock(
+  '@cdo/apps/templates/sectionsRefresh/RecommendedCoursesBanner',
+  () => {
+    const RecommendedCoursesBanner = () => null;
+    return RecommendedCoursesBanner;
+  }
+);
 
 // Track mounted trees so each test tears its component down. The component
 // fetches on mount; leaving instances mounted lets their pending promises
@@ -73,6 +85,176 @@ describe('CurriculumQuickAssign', () => {
       i18n.courseBlocksGradeBandsHigh()
     );
     expect(wrapper.find('input[type="checkbox"]').length).toBe(1);
+  });
+
+  it('hides recommendations when the DCDO and experiment flags are off', () => {
+    const wrapper = render({
+      updateSection: () => {},
+      sectionCourse: {},
+      isNewSection: true,
+    });
+
+    expect(wrapper.find('RecommendedCoursesBanner')).toHaveLength(0);
+  });
+
+  describe('recommended courses', () => {
+    const RECOMMENDED_URL = '/course_offerings/recommended_course_offerings';
+
+    const OFFERED = {
+      key: 'ai-discoveries',
+      display_name: 'AI Discoveries',
+      course_offering_id: 73,
+    };
+    const NOT_OFFERED = {
+      key: 'not-offered',
+      display_name: 'Not Offered',
+      course_offering_id: 99,
+    };
+
+    const offerings = () => ({
+      middle: {
+        Course: {
+          'Year Long': [
+            {
+              id: 73,
+              key: 'ai-discoveries',
+              display_name: 'AI Discoveries',
+              course_versions: [
+                [
+                  700,
+                  {
+                    id: 700,
+                    key: '2026',
+                    name: 'AI Discoveries (2026)',
+                    type: 'UnitGroup',
+                    is_stable: true,
+                    is_recommended: true,
+                    locale_codes: ['en-US'],
+                    units: {
+                      900: {id: 900, name: 'U1', position: 1},
+                      901: {id: 901, name: 'U2', position: 2},
+                    },
+                  },
+                ],
+              ],
+            },
+          ],
+        },
+      },
+    });
+
+    let originalFetch, fetchSpy, experimentsSpy;
+    beforeEach(() => {
+      experimentsSpy = jest.spyOn(experiments, 'isEnabled');
+      originalFetch = window.fetch;
+      fetchSpy = window.fetch = jest.fn(url =>
+        Promise.resolve({
+          json: () =>
+            Promise.resolve(
+              url === RECOMMENDED_URL ? [OFFERED, NOT_OFFERED] : offerings()
+            ),
+        })
+      );
+    });
+
+    afterEach(() => {
+      window.fetch = originalFetch;
+      experimentsSpy.mockRestore();
+      DCDO.reset();
+    });
+
+    const fetchedRecommendations = () =>
+      fetchSpy.mock.calls.some(([url]) => url === RECOMMENDED_URL);
+
+    const renderWithBanner = async props => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(true);
+
+      const wrapper = render({isNewSection: true, ...props});
+      const banner = () => wrapper.find('RecommendedCoursesBanner');
+      await settle(wrapper, () => banner().length > 0);
+      return {wrapper, banner};
+    };
+
+    it('fetches and shows the offered ones when the DCDO and experiment flags are on', async () => {
+      const {banner} = await renderWithBanner({
+        updateSection: () => {},
+        sectionCourse: {},
+      });
+
+      expect(fetchedRecommendations()).toBe(true);
+      expect(banner().prop('recommendedCourses')).toEqual([OFFERED]);
+    });
+
+    it('assigns a course from its card without opening its grade band', async () => {
+      const updateSection = jest.fn();
+      const setIsEditInProgress = jest.fn();
+      const {wrapper, banner} = await renderWithBanner({
+        updateSection,
+        setIsEditInProgress,
+        sectionCourse: {},
+      });
+
+      act(() => banner().prop('onAssignClick')(OFFERED));
+      wrapper.update();
+
+      expect(updateSection).toHaveBeenCalledWith(
+        'course',
+        expect.objectContaining({
+          courseOfferingId: 73,
+          versionId: 700,
+          unitId: 900,
+        })
+      );
+      expect(setIsEditInProgress).toHaveBeenCalledWith(true);
+      expect(wrapper.find('QuickAssignTable')).toHaveLength(0);
+      expect(wrapper.text()).toContain(i18n.clearAssignedCurriculum());
+    });
+
+    it('un-assigns the course when its card is already assigned', async () => {
+      const updateSection = jest.fn();
+      const {wrapper, banner} = await renderWithBanner({
+        updateSection,
+        sectionCourse: {courseOfferingId: 73, versionId: 700, unitId: 900},
+      });
+      expect(banner().prop('assignedCourseOfferingId')).toBe(73);
+
+      act(() => banner().prop('onAssignClick')(OFFERED));
+      wrapper.update();
+
+      expect(updateSection).toHaveBeenCalledWith('course', {});
+    });
+
+    it('does not fetch them when editing an existing section', () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(true);
+
+      render({
+        updateSection: () => {},
+        sectionCourse: {},
+        initialParticipantType: 'student',
+        isNewSection: false,
+      });
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
+
+    it('does not fetch them when only the DCDO flag is on', () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(false);
+
+      render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
+
+    it('does not fetch them when only the experiment flag is on', () => {
+      experimentsSpy.mockReturnValue(true);
+
+      render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
+
+      expect(fetchedRecommendations()).toBe(false);
+    });
   });
 
   it('updates caret direction when clicked', () => {

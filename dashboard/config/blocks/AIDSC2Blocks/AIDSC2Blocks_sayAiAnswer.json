@@ -1,0 +1,19 @@
+{
+  "category": "AI",
+  "config": {
+    "func": "sayAiAnswer",
+    "blockText": "{SPRITE} say AI answer to {PROMPT}",
+    "args": [
+      {
+        "name": "SPRITE",
+        "type": "Sprite"
+      },
+      {
+        "name": "PROMPT",
+        "type": "String"
+      }
+    ],
+    "inline": true,
+    "style": "default"
+  }
+}

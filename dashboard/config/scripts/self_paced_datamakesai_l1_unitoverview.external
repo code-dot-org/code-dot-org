@@ -1,0 +1,77 @@
+name 'self-paced-DataMakesAI-L1-UnitOverview'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# What is Data Makes AI?
+
+Data Makes AI helps students understand and investigate the data and algorithms behind the technology they use every day. Throughout the unit, they work with relevant, engaging datasets and examine the impact those datasets have on real people. Here are four everyday examples you and your students will recognize:
+
+<div style="width:100%; border-radius:10px; overflow:hidden; margin:20px 0;">
+  <iframe src="https://atrejo-code.github.io/AID_26-27/unit-2/data-makes-ai-everyday-examples.html" title="Interactive: four everyday examples of AI that sorts and predicts" width="100%" height="420" style="border:none;"></iframe>
+</div>
+
+Each of these is a model making decisions from data that someone chose. In Data Makes AI, your students become the people making those choices.
+
+<p style="margin: 24px 0px 8px 0px;">Want to see the lessons themselves? Browse all 15 lessons, with their slides and teacher notes.</p>
+
+<div style="text-align: center; margin: 16px 0px 32px 0px;">
+  <a href="https://studio.code.org/courses/PLACEHOLDER-data-makes-ai" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #4C42CF; color: #FFFFFF; font-size: 16px; font-weight: 600; padding: 10px 20px; border-radius: 8px; text-decoration: none;">Go to the curriculum &rarr;</a>
+</div>
+
+## Quick Facts About the Curriculum
+
+<dl style="max-width: 760px; margin: 20px auto; border: 1px solid #D3D6DA; border-bottom: none; border-radius: 10px; overflow: hidden; font-size: 16px;">
+  <div style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #D3D6DA;">
+    <dt style="flex: 1 1 180px; margin: 0; padding: 10px 12px; background-color: #F1F2F4; font-weight: bold;">Unit Length</dt>
+    <dd style="flex: 3 1 260px; margin: 0; padding: 10px 12px;">15 lessons</dd>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #D3D6DA;">
+    <dt style="flex: 1 1 180px; margin: 0; padding: 10px 12px; background-color: #F1F2F4; font-weight: bold;">Grades</dt>
+    <dd style="flex: 3 1 260px; margin: 0; padding: 10px 12px;">6 to 8 (ages 11 to 14)</dd>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #D3D6DA;">
+    <dt style="flex: 1 1 180px; margin: 0; padding: 10px 12px; background-color: #F1F2F4; font-weight: bold;">Concepts Covered</dt>
+    <dd style="flex: 3 1 260px; margin: 0; padding: 10px 12px;">Features and classification, decision trees, training and test data, balanced and unbalanced data, tracing predictions, and accuracy versus fairness</dd>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #D3D6DA;">
+    <dt style="flex: 1 1 180px; margin: 0; padding: 10px 12px; background-color: #F1F2F4; font-weight: bold;">Tools</dt>
+    <dd style="flex: 3 1 260px; margin: 0; padding: 10px 12px;">AI Studio and Sketch Lab, plus printed cards and activity guides</dd>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #D3D6DA;">
+    <dt style="flex: 1 1 180px; margin: 0; padding: 10px 12px; background-color: #F1F2F4; font-weight: bold;">Devices</dt>
+    <dd style="flex: 3 1 260px; margin: 0; padding: 10px 12px;">Desktops and laptops</dd>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #D3D6DA;">
+    <dt style="flex: 1 1 180px; margin: 0; padding: 10px 12px; background-color: #F1F2F4; font-weight: bold;">Student and Teacher Prerequisites</dt>
+    <dd style="flex: 3 1 260px; margin: 0; padding: 10px 12px;">None</dd>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; border-bottom: 1px solid #D3D6DA;">
+    <dt style="flex: 1 1 180px; margin: 0; padding: 10px 12px; background-color: #F1F2F4; font-weight: bold;">Project</dt>
+    <dd style="flex: 3 1 260px; margin: 0; padding: 10px 12px;">Students build, test, and audit their own classifier and complete a Model Card (Lessons 12 to 15)</dd>
+  </div>
+</dl>
+
+## Frequently Asked Questions
+
+<details style="background-color: #F1F2F4; padding: 10px 15px; margin-bottom: 10px; border-radius: 10px; font-size: 16px;">
+<summary style="font-weight: bold; cursor: pointer;">Do I need a math or computer science background to teach this unit?</summary>
+<div style="margin: 15px 20px 5px 20px;">
+<p>No. The math in this unit is reading a table, counting records, and working out a percentage, like 6 out of 8 correct. Decision trees are a series of yes/no questions, much like a flowchart. Each new idea starts with an unplugged activity, and this module walks you through every AI Studio skill your students use.</p>
+</div>
+</details>
+
+<details style="background-color: #F1F2F4; padding: 10px 15px; margin-bottom: 10px; border-radius: 10px; font-size: 16px;">
+<summary style="font-weight: bold; cursor: pointer;">What is AI Studio, and how is it different from AI Lab?</summary>
+<div style="margin: 15px 20px 5px 20px;">
+<p>AI Studio is where students explore datasets, train decision trees, test them, and trace their predictions. If you've taught the AI and Machine Learning unit in CS Discoveries, you may know AI Lab. AI Studio builds on it: students can see the decision tree itself, follow a prediction through it step by step, and open the training rows behind each answer.</p>
+</div>
+</details>
+
+<details style="background-color: #F1F2F4; padding: 10px 15px; margin-bottom: 10px; border-radius: 10px; font-size: 16px;">
+<summary style="font-weight: bold; cursor: pointer;">Do students use generative AI in this unit?</summary>
+<div style="margin: 15px 20px 5px 20px;">
+<p>No. Students work with decision trees, a kind of non-generative AI that sorts examples into categories based on patterns in data. The unit's core ideas still carry over to generative AI: what a model produces depends on the data it learned from and the choices people made about that data.</p>
+</div>
+</details>
+MARKDOWN

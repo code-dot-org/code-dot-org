@@ -1,0 +1,19 @@
+name 'pl-aif-y2-u3-s2-which-question'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Choose Your Questions</h1>
+
+<p>In Candidate, your students get only two rounds of yes-or-no questions, and five policies to learn about. That limit is on purpose. It pushes them to think about which questions are worth asking, and that's the skill you'll practice here.</p>
+
+<p>Sort eight sample questions into the bucket that fits each one. As you place them, watch which policies each question helps you learn about.</p>
+
+---
+
+<div style="width: 100%;">
+  <iframe src="https://amandadennard-dotcom.github.io/AIFY2/unit-3/question-sort.html" title="Which question is worth a round? Sort activity" style="width: 100%; height: 1800px; border: 0;"></iframe>
+</div>
+
+---
+MARKDOWN

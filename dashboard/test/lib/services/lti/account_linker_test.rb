@@ -23,6 +23,23 @@ class Services::Lti::AccountLinkerTest < ActiveSupport::TestCase
     assert Policies::Lti.lti?(@user)
   end
 
+  test 'raises when the partial registration auth option fails validation' do
+    id_token_without_sub = {
+      iss: @lti_integration.issuer,
+      aud: @lti_integration.client_id,
+      Policies::Lti::LTI_ROLES_KEY => Policies::Lti::STAFF_ROLES,
+    }
+    partial_lti_teacher = Services::Lti.initialize_lti_user(id_token_without_sub)
+    ::PartialRegistration.persist_attributes @session, partial_lti_teacher
+
+    error = assert_raises ActiveRecord::RecordInvalid do
+      Services::Lti::AccountLinker.call(user: @user, session: @session)
+    end
+    assert_match "format must be 'issuer|audience|subject'", error.message
+    assert_equal 1, @user.reload.authentication_options.count
+    refute Policies::Lti.lti?(@user)
+  end
+
   test 'reassigns an lti user identity from a roster-synced user to an existing user' do
     roster_synced_teacher = create(:teacher)
     ao = create(:lti_authentication_option)

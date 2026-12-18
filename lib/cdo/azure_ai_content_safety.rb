@@ -23,7 +23,7 @@ class AzureAiContentSafety
   # Sends a JSON request with image data to Azure AI Content Safety
   # and returns the raw parsed JSON response.
   #
-  # @param [IO] image_data - binary image data to be rated
+  # @param [String] image_data - binary image data to be rated
   # @returns [Hash] the categoriesAnalysis response from Azure, e.g.:
   #   {"categoriesAnalysis"=>[{"category"=>"Sexual","severity"=>0}, {"category"=>"Hate","severity"=>0},
   #   {"category"=>"SelfHarm","severity"=>0}, {"category"=>"Violence","severity"=>0}]}, or
@@ -34,7 +34,7 @@ class AzureAiContentSafety
   #
   def moderate_image(image_data)
     uri = URI(@endpoint + API_PATH)
-    encoded_image = Base64.strict_encode64(image_data.read)
+    encoded_image = Base64.strict_encode64(image_data)
 
     request = Net::HTTP::Post.new(uri.request_uri)
     request['Content-Type'] = 'application/json'

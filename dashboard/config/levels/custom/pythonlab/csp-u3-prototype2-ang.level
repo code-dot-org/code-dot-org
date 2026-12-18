@@ -1,0 +1,49 @@
+<Pythonlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 72,
+  "created_at": "2026-12-08T19:32:30.000Z",
+  "level_num": "custom",
+  "user_id": 18602,
+  "properties": {
+    "encrypted": "false",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_share_and_remix": "false",
+    "enable_micro_bit": "false",
+    "widget_view": "false",
+    "widget_view_allow_show_code": "false",
+    "predict_settings": {
+      "isPredictLevel": false
+    },
+    "ai_tutor_prompt_settings": {
+      "answerTypes": [
+
+      ],
+      "answerTypeCustomizations": {
+      }
+    },
+    "mini_app": "theater",
+    "mini_app_variant": "functional",
+    "start_sources": {
+      "files": {
+        "0": {
+          "id": "0",
+          "name": "main.py",
+          "contents": "from theater import scene\n\nclubs = [\n    [\"Chess Club\", \"Monday\", 0, \"chess\"],\n    [\"Robotics Club\", \"Wednesday\", 15, \"robot\"],\n    [\"Art Club\", \"Friday\", 5, \"art\"],\n    [\"Debate Team\", \"Monday\", 10, \"debate\"],\n    [\"Yearbook\", \"Wednesday\", 0, \"yearbook\"],\n]\n\n\ndef ask_preferences():\n    \"\"\"Asks the user two quick questions and returns their answers.\"\"\"\n    day_wanted = input(\"What day do you want your club to meet? \")\n    max_fee = int(input(\"What's the most you can pay in fees? \"))\n    return day_wanted, max_fee\n\n\ndef find_matches(options, day_wanted, max_fee):\n    \"\"\"Traverses the club list and returns every club that fits both the\n    day and the fee the user asked for.\"\"\"\n    matches = []\n    for club in options:\n        name, day, fee = club[0], club[1], club[2]\n        if day.lower() == day_wanted.lower() and fee <= max_fee:\n            matches.append(club)\n    return matches\n\n\ndef build_reason(club, day_wanted, max_fee):\n    \"\"\"Returns a plain-language reason this club matched.\"\"\"\n    name, day, fee = club[0], club[1], club[2]\n    if fee == 0:\n        return name + \" meets \" + day + \" with no fee\"\n    else:\n        return name + \" meets \" + day + \" for $\" + str(fee)\n\ndef explain_matches(matches, day_wanted, max_fee):\n    \"\"\"Takes the matches find_matches() found and explains, in plain\n    language, why each one was chosen.\"\"\"\n    if len(matches) == 0:\n        print(\"No clubs fit that day and fee. Try a different day or a higher fee limit.\")\n        return\n\n    for club in matches:\n        name = club[0]\n        day = club[1]\n        fee = club[2]\n        reason = name + \" was chosen because it meets on \" + day_wanted\n        if fee == 0:\n            reason = reason + \" and has no fee at all\"\n        else:\n            reason = reason + \" and costs $\" + str(fee) + \", which is within your $\" + str(max_fee) + \" limit\"\n        print(reason)\n      \ndef draw_icon(icon_type, x, y):\n    \"\"\"Draws a small graphic that matches which club this result is.\"\"\"\n    if icon_type == \"chess\":\n        scene.set_fill_color('black')\n        scene.draw_rectangle(x, y, 20, 20)\n        scene.set_fill_color('white')\n        scene.draw_rectangle(x + 20, y, 20, 20)\n        scene.draw_rectangle(x, y + 20, 20, 20)\n        scene.set_fill_color('black')\n        scene.draw_rectangle(x + 20, y + 20, 20, 20)\n    elif icon_type == \"robot\":\n        scene.set_fill_color('silver')\n        scene.draw_rectangle(x, y, 50, 40)\n        scene.set_fill_color('aqua')\n        scene.draw_ellipse(x + 8, y + 10, 10, 10)\n        scene.draw_ellipse(x + 32, y + 10, 10, 10)\n        scene.set_fill_color('red')\n        scene.draw_ellipse(x + 20, y - 15, 10, 10)\n    elif icon_type == \"art\":\n        scene.set_fill_color('tan')\n        scene.draw_ellipse(x, y, 60, 40)\n        scene.set_fill_color('red')\n        scene.draw_ellipse(x + 10, y + 10, 8, 8)\n        scene.set_fill_color('blue')\n        scene.draw_ellipse(x + 25, y + 8, 8, 8)\n        scene.set_fill_color('yellow')\n        scene.draw_ellipse(x + 40, y + 12, 8, 8)\n    elif icon_type == \"debate\":\n        scene.set_fill_color('brown')\n        scene.draw_rectangle(x, y + 15, 15, 25)\n        scene.draw_rectangle(x + 35, y + 15, 15, 25)\n        scene.set_fill_color('gold')\n        scene.draw_regular_polygon(x + 27, y + 10, 3, 15)\n    elif icon_type == \"yearbook\":\n        scene.set_fill_color('navy')\n        scene.draw_rectangle(x, y, 50, 40)\n        scene.set_fill_color('silver')\n        scene.draw_ellipse(x + 15, y - 15, 20, 15)\n\n\ndef draw_card(club, day_wanted, max_fee):\n    \"\"\"Draws one result as a colorful card with a matching icon.\"\"\"\n    name, day, fee, icon_type = club[0], club[1], club[2], club[3]\n\n    scene.clear('beige')\n    scene.set_fill_color('ivory')\n    scene.set_stroke_color('black')\n    scene.set_stroke_width(3)\n    scene.draw_rectangle(40, 100, 320, 200)\n\n    draw_icon(icon_type, 150, 130)\n\n    scene.set_text_color('black')\n    scene.set_text_height(22)\n    scene.draw_text(name, 60, 230)\n\n    scene.set_text_height(14)\n    reason = build_reason(club, day_wanted, max_fee)\n    scene.draw_text(reason, 60, 260)\n\n\nday_wanted, max_fee = ask_preferences()\nmatches = find_matches(clubs, day_wanted, max_fee)\nexplain_matches(matches, day_wanted, max_fee)\n\nif len(matches) == 0:\n    scene.clear('beige')\n    scene.set_text_color('black')\n    scene.set_text_height(20)\n    scene.draw_text(\"No clubs matched. Try again!\", 50, 200)\nelse:\n    for club in matches:\n        draw_card(club, day_wanted, max_fee)\n        scene.pause(5)\n\n\nscene.play()",
+          "folderId": "0",
+          "active": true
+        }
+      },
+      "folders": {
+      },
+      "openFiles": [
+        "0"
+      ]
+    },
+    "long_instructions": "same basic program as L1 but in theater"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-08 19:32:32 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 19:33:40 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 19:45:04 +0000\",\"changed\":[],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 19:45:09 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-08 19:56:15 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":18602,\"changed_by_email\":\"angelina+levelbuilder@code.org\"}]"
+}]]></config>
+</Pythonlab>

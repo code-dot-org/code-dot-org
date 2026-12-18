@@ -1,0 +1,38 @@
+name 'self-paced-DataMakesAI-L1-Materials'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Materials Prep
+
+Most of Data Makes AI runs on slides, activity guides, and AI Studio. A handful of lessons also use printed card sets that need to be cut out ahead of time. A little prep before the unit starts saves a lot of scrambling later.
+
+## Gather Before the Unit
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0px 24px 0px; font-size: 16px;">
+  <div style="flex: 1 1 220px; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px;">
+    <p style="margin: 0;"><strong>Copies</strong></p>
+    <p style="margin: 6px 0 0 0;">Card sets and a few handouts. Activity guides can be printed out or completed digitally by students.</p>
+  </div>
+  <div style="flex: 1 1 220px; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px;">
+    <p style="margin: 0;"><strong>Scissors or a Paper Cutter</strong></p>
+    <p style="margin: 6px 0 0 0;">For the card sets in Lessons 1, 2, 6, 9, 11, and 14.</p>
+  </div>
+  <div style="flex: 1 1 220px; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px;">
+    <p style="margin: 0;"><strong>Sticky Notes</strong></p>
+    <p style="margin: 6px 0 0 0;">For Lessons 11 and 15.</p>
+  </div>
+  <div style="flex: 1 1 220px; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px;">
+    <p style="margin: 0;"><strong>Open Floor Space</strong></p>
+    <p style="margin: 6px 0 0 0;">For the Human Decision Tree in Lesson 2, where students act out a model.</p>
+  </div>
+</div>
+
+## Materials Checklist
+
+The checklist lists what to print, cut, or set up for each lesson, with links to every handout and card set and a box to check off as you go. Print it or keep it open while you plan.
+
+<div style="text-align: center; margin: 24px 0px;">
+  <a href="https://docs.google.com/document/d/1yx3QpyslOCttsTSias0PdIn1UYGJQzFE1YWJD6O2ovI/preview" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #4C42CF; color: #FFFFFF; font-size: 16px; font-weight: 600; padding: 10px 20px; border-radius: 8px; text-decoration: none;">Open the Materials Checklist &rarr;</a>
+</div>
+MARKDOWN

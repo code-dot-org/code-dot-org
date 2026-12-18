@@ -1,0 +1,9 @@
+@use '@cdo/apps/lab2/views/components/layout/variables.scss' as variables;
+
+.inWorkspaceContainer {
+  border-bottom: variables.$default-border;
+  border-radius: 0;
+  padding-block: 0;
+  min-height: 39px;
+  flex-shrink: 0;
+}

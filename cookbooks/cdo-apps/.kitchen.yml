@@ -28,6 +28,8 @@ platforms:
         branch: <%= `git rev-parse --abbrev-ref HEAD` %>
       cdo-secrets:
         cdn_enabled: false
+      cdo-mysql:
+        local_server: true
     run_list:
       - recipe[cdo-apps]
 

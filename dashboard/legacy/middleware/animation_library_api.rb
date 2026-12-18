@@ -28,6 +28,13 @@ class AnimationLibraryApi < Sinatra::Base
         forbidden("You must be a level builder to modify animation library resources\n")
       end
     end
+
+    # The library download scripts build local paths from these names.
+    def reject_unsafe_animation_path!(*names)
+      names.each do |name|
+        bad_request if name.match?(/[$`;|&<>\\[:cntrl:]]/) || name.split('/').include?('..')
+      end
+    end
   end
 
   #
@@ -77,6 +84,7 @@ class AnimationLibraryApi < Sinatra::Base
   post %r{/api/v1/animation-library/level_animations/(.+)} do |animation_name|
     dont_cache
     authenticate_animation_library_request!
+    reject_unsafe_animation_path!(animation_name)
 
     if request.content_type == 'image/png' || request.content_type == 'application/json'
       body = request.body
@@ -95,6 +103,7 @@ class AnimationLibraryApi < Sinatra::Base
   post %r{/api/v1/animation-library/spritelab/([^/]+)/(.+)} do |category, animation_name|
     dont_cache
     authenticate_animation_library_request!
+    reject_unsafe_animation_path!(category, animation_name)
 
     if request.content_type == 'image/png' || request.content_type == 'application/json'
       body = request.body

@@ -7,17 +7,17 @@
   "properties": {
     "encrypted": "false",
     "instructions_important": "false",
-    "long_instructions": "#### Henry Moodie's \"Pick Up The Phone\" \r\n\r\nRecreate this portion of the song using what you know about sequencing sounds and playing them together. \r\n\r\n**Prepare:**\r\n1) Listen to the song in the music player. \r\n2) Use the timeline image below as reference. \r\n\r\n**Try:**\r\n- Build the song with code. \r\n\r\n![](https://images.code.org/d9231c5a5d1014855405315f7a555bdc-image-1741977992340.46.26 AM.png)",
+    "long_instructions": "#### Aloe Blacc's \"Wake Me Up\"\r\n\r\nRecreate this portion of the song using what you know about sequencing sounds and playing them together.\r\n\r\n**Prepare:**\r\n1) Listen to the song in the music player.\r\n2) Use the timeline image below as reference.\r\n\r\n**Try:**\r\n- Build the song with code.\r\n\r\n\r\n![](https://images.code.org/d9231c5a5d1014855405315f7a555bdc-image-1741977992340.46.26 AM.png)",
     "offer_browser_tts": "true",
     "use_secondary_finish_button": "false",
     "hide_share_and_remix": "true",
     "level_data": {
       "library": "launch2024",
       "sounds": {
-        "henry_moodie_pick_up_the_phone": [
-          "drums_main_beat",
+        "aloe_blacc_wake_me_up": [
+          "main_beat",
           "guitar_chorus",
-          "vocals_chorus_1"
+          "vocals_mmm_1"
         ]
       },
       "toolbox": {
@@ -33,7 +33,7 @@
         },
         "type": "flyout"
       },
-      "packId": "henry_moodie_pick_up_the_phone",
+      "packId": "aloe_blacc_wake_me_up",
       "startSources": {
         "blocks": {
           "languageVersion": 0,
@@ -59,7 +59,7 @@
               "disableNextConnection": false
             },
             "fields": {
-              "sound": "henry_moodie_pick_up_the_phone/vocals_chorus_1"
+              "sound": "aloe_blacc_wake_me_up/vocals_mmm_1"
             },
             "enabled": true
           },
@@ -91,9 +91,9 @@
         "kind": "flyoutToolbox"
       }
     },
-    "display_name": "Create \"Pick Up the Phone\"",
-    "thumbnail_url": "https://images.code.org/b670f6aac5a760a2d384a67b6c9ea435-henry-moodie.png",
-    "encrypted_exemplar_sources": "UGYNk6iye9eaFwUY05FzzO/7y8j7ObxryFbKvBPuF528qP4MtsSFqDeG//aJ\nl0T6UI7wWB0H/J+Euq0wtMrnfZIv4KqNWq5gtmuW8ushzt6HJzSVh89nAJ/g\nqoY+ihv6+zHmlLE8msmvDlVnBRmpwSSug3q+SpkXFur9+w3vOPL1o8LhfdJB\n0ep9sKAPNFreeEGpfNaTHyeEek22ZDpwo5g1/91laRFZXLJ3ObFQkI2Mi/SF\neThQ1zPNuOEggHor/cwejr3U15rWOIkH8dDTLeaAYtCh7rvJ4qD5+CIxST/M\nKcKET2BXjPSzgsj4vEPimRw60pGInB6rV5fMMX6hhwMIDB/wWGDi0Uim+eQY\ndohrM9z9HTHVugFaWEp0771ePHyEt95yP7+EOTOPZV1diVnMbs9/2135knGd\n9s1YpuRWKDoN/mgAnRW28sSXbRoSi5/qfR4hECOM+iaC22fJdytqzOpH7Rb1\nfVezfUgyRbhAwbadoBgZslLzLfolYgW26MtzkJKOvzobGO8VkIuRvqxmxIYH\nwffbU66u+4yYcvJXHIHenhaEwNyWAhZnr6e2RLVPv8INVaISxBp7SyTKmCN8\nmobTtfNw23IDzEWtFxRSEn729ia9HmP7KZ7QuEAY5AUmR2EH67SFIAqiIM8I\n4E8BvtmCDwaxMLiv9AiI3gB+IoBsyQ4HeT37UMXXj/gGKTbP51lVb9Bzzdq2\nzUzmN8u2YDIOHvJBHd09mN6B/QytaZVwTJLg3x8C30bfKV5rFzupdpIWf+pC\nTcRZ/Y/6oLaOc7E72e65+cs9atZQ8KaJ7LlhP42fcBIybpuCrt9TE3Hl2C2c\naGCZ1WT3XGLaYgCwjKTWZs7cZfAuHJXGncxNeR2eM6ogzgsj6AB8mLeJiHmA\nQGpbKEpv9AZuZp7PaR7Yztp2rwO8bDa+30jFSHT+52WKmxf6EfYzYIJigj2r\no5IBRyDvr7UE6ygL1LpBeoLkzBYZDHXIooNexlEAz+Z37zX4ywi3Jo/O6wkU\nDAp9LyN0hm/fWhzfJWiz8e2ROGbhYK7LEyLKKPB+ky+JpgotD6D3wtLsd/Uv\nnkwuTV0WMQkv3yEn67I5PGQCpF5WY7Im1Z5KFlK3e2x3xAIjeGn+rVmIgRM6\n3667CDYMY9PE+A17bdghZKNgdO7nxHxU3mSY+qkTiALJYRqYC45egN1Apc09\nKvg8DcX+XKnH5wUHPpPdNsKs8A/Uxor7vohxffsnLxBHhHXStHRxz5lEC+qa\n7NWflzoxos5ET6CcTrFZtGl/LcBvPbc/v28kDhPA4uRtGdQU5j27ZF65gH/W\nYJKZ69W09iVaLAAt8sSzJ6GJwBIq/aNFgPmawlgHuSkDxyUIS/xny3SnWiej\nmSOYFJ5gvQXCO5mBYc4UNX4nMFXIZrbQOEpnUHHY4+1bB6WNuoJB5ElKi1uF\nc9avPq6wa5e78C+IUt0SbW2klbCQnXEIZpzZGWDG5CsZsfzRmDvH4P5LzQnx\nZ/6Vq1T3bb/qp1154nYr2IWE4914yPG1MoFMhg0XT4C8VAtKqFGkiW2kN8Rk\njFePPJh5CNp8uGDB7zXrZkpxUTmM74oQKpfNgWZtZ5KhaBJtVEwui4QFWTvK\nRSv6U/HT52Z1MjCDZRc8IsziB87pNybVYLrS6hzhe0MhnpiuJ6TkDhP6w9AV\ngilKB7YQkKtahWwKLWKiffbVXhDGhVJ2bBKnTGhkUkUg9zzWDcxL9iroXvKV\nJMPF8GHxp4ShffZc7lCBsli9OXnzjk5RjUjT4Psod0ftt3aT1hNC28mCN3Uk\nLxZXv8avVwfl3h7/PHvsYRmA5iDfnEpWrF4aVsDRrfpdySZthflxGm2j+U+p\nKHxM2t1hrNooFuh7CvfiGnxDuAFD61mDhzmKaU0=\n",
+    "display_name": "Create \"Wake Me Up\"",
+    "thumbnail_url": "https://curriculum.code.org/media/musiclab/library-launch2024/packs/aloe_blacc_wake_me_up/aloe_blacc_wake_me_up.jpg",
+    "encrypted_exemplar_sources": "UGYNk6iye9eaFwUY05FzzO/7y8j7ObxryFbKvBPuF528qP4MtsSFqDeG//aJ\nl0T6UI7wWB0H/J+Euq0wtMrnfZIv4KqNWq5gtmuW8ushzt6HJzSVh89nAJ/g\nqoY+ihv6+zHmlLE8msmvDlVnBRmpwSSug3q+SpkXFur9+w3vOPL1o8LhfdJB\n0ep9sKAPNFreeEGpfNaTHyeEek22ZDpwo5g1/91laRFZXLJ3ObFQkI2Mi/SF\neThQ1zPNuOEggHor/cwejr3U15rWOIkH8dDTLeaAYtCh7rvJ4qD5+CIxST/M\nKcKET2BXjPSzgsj4vEPimRw60pGInB6rV5fMMX6hhwMIDB/wWGDi0Uim+eQY\ndohrM9z9HTHVugFaWEp0771ePHyEt95yP7+EOTOPZV1diVnMbs9/2135knGd\n9s1YpuRWKDoN/mgAnRW28sSXbRoSi5/qfR4hECOM+iaC22fJdytqzOpH7Rb1\nfVezfUgyRbhAwbadoBgZslLzLfolYgW26MtzkJKOvzobGO8VkIuRvqxmxIYH\nwffbU66u+4yYcvJXHIHenhaEwNyWAhZnr6e2RLVPv8INVaISxBp7SyTKmJlC\nAS2LN4DB+veDvi2fWYkAA7ax1DD8wgm2VEkT+Waw8PA+BaEOdOCP27E9qX2Z\nSe0nKyGyS1uA2lyp3RzSeewtTlWunoKnVHwFLTtjdstHzHYnzBhPNuvQTNwx\nZxr9iX6v2wvWCcrbGk/y2v/2efL12Ifpnwxt+LBRAi2z41629FIYOwOAuDs/\nEwwhCpX4fWLLdyzUOROZXL/YGZCvMEbWOOeoGE7WV8TvkRBXPBuJ9Itm9dxR\nhxKUq6vBsji3l25Qjb3ttgdJT+e52TIHfJ/AJyclsQaIRMca4ERcsbosSS4u\nyo2or1vSYEYu27YFOshOy7uDZ7+mg56dmcDFuZ+7c2ML8jA4fizNgWjHW1td\nRxFM6zcYvF3Dnf4EsltfDAWgcSP2NhWf0rI/AAk87a4YsWRiBgaQbUHDZZmi\nde/Hm47tqVRyyQHbtA/wSc1YAYCsH4YwsO+YusS9pi4r0kYh71Na0OO+Vn/5\nsobFIfSUdMhKZY94prC8etow3SrCWnnmzHoEgc6twhiBCtGIgIsup7N4RjFQ\noj+2c3kR7VAn/2sICxQakwyaBwiOel1iNTjgcfKFReZCwpBcnB6WGogY8KTh\njm3nWKR2yprvHMzM7CCfwhfUVZyKB7UYHWNNVv/LpmHxdR7J04Abowr9iKpG\ncJ0ErIiRJvMcw7HPqYuwWfBLTCCcP9HrIuBxH9oYRbYyBrtQP014SstpqwSB\nv1FtTnSdwn1hMsYYKf3mNurO+/Jh7OI2YHBe3O/ptvIMTUW9AayXPDDcEGqc\nKv5bv437DimDoaVWjIGIF86Yy8ZdWw93m7lCUENFKS6lT22Xuzujoq1wlXQN\n3toK0fT7BsMPnCA+G0RMEz0hFXUEuvtF1ofGe+C5iGEMPKrQapgNMFjPZuc6\nRT5S7cDLpgvVrTIBbvoYIA/OHWHzzmizs7McrpUa+66jtmdxE6kwBXim9Cdm\nr7wzr4sBwLXnfnyfqKND+y9BkttFE1hLCugFmBE+RjobNbKM3ZsG5DrKzCH5\nPIMDqTrddHmAgAh97ZnqlpEZuv7NVSZklWu98dq1ts18AKuHwE98Kg97Lf7K\nFTXcjU9/0cKBv7Np4i7E/XF60BxT4qoWtzUHL8U16GKqZe/29Ad5T7vOgOWw\nHEelJTjm0cTpWG8m6vA73H1u+6MARU+VmpSqXw6HF7sRdvl7XbqQYyJt436d\nObFZtuidT8h4oYboWzrknj+lD4ZUnvMMW9Efl9sLMVfiG/n4HfAtcpFw\n",
     "validations": [
       {
         "key": "test-music-lab-sequences-practice-artist-choice-b_0c18145e-7596-408e-996d-37ba162afc80",
@@ -115,12 +115,15 @@
       "isPredictLevel": false
     },
     "name_suffix": "_v2",
-    "bubble_choice_description": "Use what you know about sequencing to create this portion of Henry Moodie's \"Pick Up the Phone\".",
+    "bubble_choice_description": "Use what you know about sequencing to create this portion of Aloe Blacc's \"Wake Me Up\".",
     "ai_tutor_available": "true",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "hide_version_history": "false",
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2025-05-31T02:56:47.690+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-sequences-practice-artist-choice-b\\\"\"],\"cloned_from\":\"test-music-lab-sequences-practice-artist-choice-b\"},{\"changed_at\":\"2025-06-12 15:24:34 +0000\",\"changed\":[],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-12 15:28:47 +0000\",\"changed\":[\"bubble_choice_description\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-12 15:29:09 +0000\",\"changed\":[\"bubble_choice_description\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-12 15:29:17 +0000\",\"changed\":[\"display_name\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2025-05-31T02:56:47.690+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-sequences-practice-artist-choice-b\\\"\"],\"cloned_from\":\"test-music-lab-sequences-practice-artist-choice-b\"},{\"changed_at\":\"2025-06-12 15:24:34 +0000\",\"changed\":[],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-12 15:28:47 +0000\",\"changed\":[\"bubble_choice_description\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-12 15:29:09 +0000\",\"changed\":[\"bubble_choice_description\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2025-06-12 15:29:17 +0000\",\"changed\":[\"display_name\"],\"changed_by_id\":18605,\"changed_by_email\":\"katie.frank+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-07 21:51:33 +0000\",\"changed\":[\"long_instructions\",\"level_data\",\"display_name\",\"thumbnail_url\",\"predict_settings\",\"bubble_choice_description\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-07 21:52:12 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

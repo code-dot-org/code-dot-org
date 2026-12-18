@@ -1,0 +1,25 @@
+<FreeResponse>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 52,
+  "created_at": "2026-12-11T19:44:39.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skip_dialog": true,
+    "skip_sound": true,
+    "encrypted": "false",
+    "title": "Who is affected?",
+    "long_instructions": "**Jaylen built a gym bot!** \r\n\r\nA student asked the gym bot: \"Is the gym open?\"\r\n<img src=\"https://images.code.org/583c37a04b354134fbee7c5f212c864a-image-1797018662716.png\" style=\"width:250px; float:right; margin:0 0 8px 16px\">\r\n\r\nThe bot said: \"Yes, come on in!\" \r\n\r\nThe student walked to the gym, but the door was locked.\r\n\r\n**What could Jaylen have done differently, and why?**\r\n---\r\n\r\nA. Add the real gym schedule as context, because the AI can't know it on its own.\r\n\r\nB. Tell students to check the bot's answers more carefully, because they should know better.\r\n\r\nC. Turn on memory, because the bot forgot the question.\r\n\r\nD. Nothing, because bots are just wrong sometimes.\r\n\r\n",
+    "stay_on_level_after_submit": "false",
+    "submittable": "false",
+    "allow_multiple_attempts": "false",
+    "allow_user_uploads": "false",
+    "peer_reviewable": "false",
+    "optional": "false"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-11T19:44:39.976+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson3-explain-free-response\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson3-explain-free-response\"},{\"changed_at\":\"2026-12-11 19:46:17 +0000\",\"changed\":[\"title\",\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 19:51:14 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 19:54:32 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 19:55:18 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 19:57:01 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-11 20:22:43 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+</FreeResponse>

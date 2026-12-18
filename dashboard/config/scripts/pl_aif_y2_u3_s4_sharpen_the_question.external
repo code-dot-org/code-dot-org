@@ -1,0 +1,17 @@
+name 'pl-aif-y2-u3-s4-sharpen-the-question'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+<h1>Turn a Vague Question into One You Can Code</h1>
+
+<p>The first hurdle in Lesson 6 is the question itself. Students start with questions like "Is the airline doing well?" and need to turn them into ones their dataset can answer. Sharpen four vague airline questions, the way your students will when they pick their own.</p>
+
+---
+
+<div style="width: 100%;">
+  <iframe src="https://amandadennard-dotcom.github.io/AIFY2/unit-3/sharpen-question.html" title="Sharpen the question: pick the rewrite an airline dataset could answer" style="width: 100%; height: 1200px; border: 0;"></iframe>
+</div>
+
+---
+MARKDOWN

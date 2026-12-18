@@ -1,4 +1,4 @@
-import {APP_HEIGHT} from '../../constants';
+import {APP_HEIGHT, BubbleType} from '../../constants';
 import {layoutSpriteGroup} from '../../layoutUtils';
 import {createSpriteCollider} from '../../utils';
 
@@ -323,19 +323,31 @@ export const commands = {
   },
 
   spriteSay(spriteArg, text) {
-    addSpriteSpeechBubble(this, spriteArg, text, 4 /* seconds */, 'say');
+    addSpriteSpeechBubble(
+      this,
+      spriteArg,
+      text,
+      4 /* seconds */,
+      BubbleType.SAY
+    );
   },
 
   spriteSayTime(spriteArg, text, seconds) {
-    addSpriteSpeechBubble(this, spriteArg, text, seconds, 'say');
+    addSpriteSpeechBubble(this, spriteArg, text, seconds, BubbleType.SAY);
   },
 
   spriteThink(spriteArg, text) {
-    addSpriteSpeechBubble(this, spriteArg, text, 4 /* seconds */, 'think');
+    addSpriteSpeechBubble(
+      this,
+      spriteArg,
+      text,
+      4 /* seconds */,
+      BubbleType.THINK
+    );
   },
 
   spriteThinkTime(spriteArg, text, seconds) {
-    addSpriteSpeechBubble(this, spriteArg, text, seconds, 'think');
+    addSpriteSpeechBubble(this, spriteArg, text, seconds, BubbleType.THINK);
   },
 
   removeTint(spriteArg) {

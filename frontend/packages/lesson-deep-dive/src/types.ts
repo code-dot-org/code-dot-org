@@ -17,6 +17,17 @@ export const EvaluationStatus = {
   SUCCESS: 'success',
 };
 
+export interface Sticker {
+  // Unicode name; also the accessible name
+  name: string;
+  src: string;
+}
+
+export interface StickerSection {
+  title: string;
+  stickers: Sticker[];
+}
+
 export type JsonVideoData = {
   key: string;
   url: string;
@@ -27,14 +38,17 @@ export type ChallengeResponseAsset = {
   id: number;
   asset_type: 'whiteboard_image' | 'video' | 'audio';
   // Presigned S3 URL. Absent right after create, when the bytes have not
-  // been uploaded yet.
+  // been uploaded yet, and once the asset has expired.
   download_url: string | null;
+  // S3 has deleted, or is about to delete, the asset bytes.
+  expired: boolean;
 };
 
 type ServerChallengeResponseAsset = {
   id: number;
   asset_type: string;
   download_url?: string;
+  expired?: boolean;
 };
 
 // An emoji reaction tally on a response: the emoji name (mapped to a glyph
@@ -127,6 +141,7 @@ export const challengeResponseValidator: ResponseValidator<
       id: a.id,
       asset_type: a.asset_type as ChallengeResponseAsset['asset_type'],
       download_url: a.download_url ?? null,
+      expired: a.expired === true,
     })),
     reactions: parseReactions(r.reactions),
   };

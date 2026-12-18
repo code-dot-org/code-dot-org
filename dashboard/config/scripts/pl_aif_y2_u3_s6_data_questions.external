@@ -1,0 +1,55 @@
+name 'pl-aif-y2-u3-s6-data-questions'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Questions That Respect Privacy
+
+Once your students know who they'll ask, they decide what to ask. The survey has three questions: hours slept, hours on the phone, and GPA. All three would give useful data. They don't all feel equally safe to answer.
+
+## Useful and Private Pull Against Each Other
+
+GPA is a single number, and it can feel like a judgment about you. Expect students to name it as the most uncomfortable question. The part that's easy to miss is that discomfort changes the data, not just who joins. People skip questions, round in their own favor, or decline to take part. A privacy problem is also a data quality problem.
+
+## Revising a Question
+
+Your students use an AI chat to revise the questions. These are the moves to listen for as they iterate.
+
+<div role="table" aria-label="Survey question revisions" style="border: 1px solid #ACA8EA; border-radius: 10px; overflow: hidden; margin: 16px 0;">
+  <div role="rowgroup">
+    <div role="row" style="display: flex; background-color: #E4E2F8;">
+      <div role="columnheader" style="flex: 1; padding: 10px 14px; font-size: 16px; font-weight: bold; color: #1F1976;">Original</div>
+      <div role="columnheader" style="flex: 1; padding: 10px 14px; font-size: 16px; font-weight: bold; color: #1F1976;">Revision</div>
+      <div role="columnheader" style="flex: 1; padding: 10px 14px; font-size: 16px; font-weight: bold; color: #1F1976;">What it protects</div>
+    </div>
+  </div>
+  <div role="rowgroup">
+    <div role="row" style="display: flex; border-top: 1px solid #ACA8EA;">
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">What is your GPA?</div>
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">Which range is your GPA in? Below 2.0, 2.0 to 2.9, 3.0 to 3.4, or 3.5 and up</div>
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">The exact number stays private, and you still learn about grades</div>
+    </div>
+    <div role="row" style="display: flex; border-top: 1px solid #ACA8EA;">
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">A form with a name line at the top</div>
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">No name line, so responses are anonymous</div>
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">Nobody's answers can be traced back to them</div>
+    </div>
+    <div role="row" style="display: flex; border-top: 1px solid #ACA8EA;">
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">How many hours did you sleep last night?</div>
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">Keep it as is</div>
+      <div role="cell" style="flex: 1; padding: 10px 14px; font-size: 16px;">Nothing to fix. Not every question needs revising</div>
+    </div>
+  </div>
+</div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0;">
+  <div style="font-size: 16px; color: #222222; line-height: 1.5;"><p><strong>&#128161; Teacher tip:</strong> Students often "fix" privacy by deleting the question. That protects privacy, but it throws away the data the research question needs. Push for a revision that keeps the information and lowers the risk.</p></div>
+</div>
+
+<div style="background-color: #F7F7FB; border-left: 4px solid #4C42CF; border-radius: 8px; padding: 12px 16px; margin: 16px 0;">
+  <div style="display: flex; align-items: flex-start; gap: 12px;">
+    <img src="https://images.code.org/5ec7d742efa4da97d9ae60b79611ef3d-image-1790625929941.png" alt="Microsoft Foundry logo" style="width: 32px; height: 32px; min-width: 32px; border-radius: 6px;">
+    <div style="font-size: 16px; line-height: 1.5;"><p><strong>AI-901 connection:</strong> Privacy and security (1.1.3) and inclusiveness (1.1.4) are two of the responsible AI principles the AI-901 exam covers. Lesson 10 is where your students meet both: what to collect without overreaching, and who the data leaves out.</p></div>
+  </div>
+</div>
+MARKDOWN
