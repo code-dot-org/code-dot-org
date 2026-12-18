@@ -392,18 +392,22 @@ export function askAiChoice(
   history: ChatMessage[] = []
 ): Promise<string> {
   const options = [...new Set(choices)];
-  if (options.length === 1) {
-    return Promise.resolve(options[0]);
-  }
   const question = choiceQuestion(prompt, options);
   // Skip sending the format when there are choices, as the format likely
   // contradicts the choices.
   const withoutFormat = {...studentPrompt, format: ''};
+  // One distinct choice leaves the model nothing to pick, but the question
+  // still goes through the judge: memory stores it and a later question
+  // can send it as history, which is not judged again.
+  const generate =
+    options.length === 1
+      ? () => Promise.resolve(options[0])
+      : () => requestChoice(question, options, withoutFormat, history);
   return ask({
     metric: ASK_AI_CHOICE_METRIC,
     question,
     studentPrompt: withoutFormat,
-    generate: () => requestChoice(question, options, withoutFormat, history),
+    generate,
     judgeAnswer: false,
   });
 }

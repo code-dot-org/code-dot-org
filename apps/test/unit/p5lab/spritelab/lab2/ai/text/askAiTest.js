@@ -427,7 +427,22 @@ describe('askAiChoice', () => {
   it('answers with a lone choice without asking the model', async () => {
     await expect(askAiChoice('pick one', ['yes', 'yes'])).resolves.toBe('yes');
     expect(generateText).not.toHaveBeenCalled();
-    expect(isTextSafe).not.toHaveBeenCalled();
+  });
+
+  // Memory stores this exchange and sends it as unjudged history later.
+  it('judges the question behind a lone choice', async () => {
+    await askAiChoice('pick one', ['yes', 'yes']);
+    expect(isTextSafe.mock.calls[0].slice(0, 2)).toEqual([
+      choiceQuestion('pick one', ['yes']),
+      'input_filter',
+    ]);
+  });
+
+  it('refuses a lone choice whose question is flagged', async () => {
+    isTextSafe.mockResolvedValue(false);
+    await expect(askAiChoice('pick one', ['yes', 'yes'])).rejects.toThrow(
+      AskAiError
+    );
   });
 });
 
