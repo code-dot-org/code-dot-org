@@ -181,14 +181,22 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
     }
   };
 
+  // A framework's selected standards lead its list, even past the first results.
+  const pinned =
+    framework !== ALL_FRAMEWORKS && !query
+      ? standards.filter(s => s.frameworkShortcode === framework)
+      : [];
+  const pinnedKeys = new Set(pinned.map(standardKey));
   // Outside a search, the selected standards, so they can be unchecked.
-  const shown = isSearching ? results : standards;
+  const shown = isSearching
+    ? [...pinned, ...results.filter(s => !pinnedKeys.has(standardKey(s)))]
+    : standards;
   let message: string | null = null;
   if (error) {
     message = error;
   } else if (isSearching && isLoading) {
     message = 'Searching…';
-  } else if (isSearching && results.length === 0) {
+  } else if (isSearching && shown.length === 0) {
     message = 'No results';
   } else if (!isSearching && standards.length === 0) {
     message =

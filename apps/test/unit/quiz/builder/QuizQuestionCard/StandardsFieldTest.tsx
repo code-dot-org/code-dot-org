@@ -200,6 +200,21 @@ describe('StandardsField', () => {
     ).toBeInTheDocument();
   });
 
+  it("lists a chosen framework's selected standards first, even past the first results", async () => {
+    mockFrameworksAndSearch([CS_01]);
+    renderField([CS_02, AP_01]);
+    await openMenu();
+
+    await chooseFramework('csta');
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes.map(c => c.getAttribute('value'))).toEqual([
+      'csta/3A-CS-02',
+      'csta/3A-CS-01',
+    ]);
+    expect(checkboxes[0]).toBeChecked();
+  });
+
   it('narrows a search to the chosen framework', async () => {
     const getSpy = mockFrameworksAndSearch([CS_01]);
     renderField();
