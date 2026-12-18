@@ -44,11 +44,9 @@ import styles from './quiz-attempt-workspace.module.scss';
 // How long typing must pause before a free response answer autosaves.
 export const ANSWER_AUTOSAVE_DELAY_MS = 1000;
 
-export interface QuizAttemptDisplayProps {
+export interface QuizAttemptSettingsProps {
   // Levelbuilders may leave displayName blank - falls back to this.
   levelName: string;
-  // Set when a teacher picks a student in the teacher panel to view their work.
-  viewAsUserId?: number;
   quizQuestions: QuizQuestionSummary[];
   allowMultipleAttempts?: boolean;
   displayName?: string;
@@ -63,8 +61,10 @@ export interface QuizAttemptDisplayProps {
 }
 
 export interface QuizAttemptLayoutProps
-  extends QuizAttemptDisplayProps,
+  extends QuizAttemptSettingsProps,
     UseQuizAttemptState {
+  // A teacher is viewing a student's work from the teacher panel.
+  isViewingStudent?: boolean;
   hasNextLevel: boolean;
   onNextLevel: () => void;
   // Not called when the attempt begins automatically.
@@ -78,7 +78,7 @@ export const QuizAttemptLayout: React.FunctionComponent<
   QuizAttemptLayoutProps
 > = ({
   levelName,
-  viewAsUserId,
+  isViewingStudent = false,
   quizQuestions,
   allowMultipleAttempts,
   displayName,
@@ -100,7 +100,6 @@ export const QuizAttemptLayout: React.FunctionComponent<
   onAttemptBegun,
   onAttemptFinished,
 }) => {
-  const isViewingStudent = viewAsUserId !== undefined;
   // A teacher viewing a student, or a student whose teacher has released
   // answers: full results, nothing to answer or retake.
   const isReadOnly = isViewingStudent || toBool(readOnly);
@@ -721,23 +720,25 @@ function getTeacherViewAlertText(
   );
 }
 
-export interface QuizAttemptWorkspaceProps extends QuizAttemptDisplayProps {
+export interface QuizAttemptWorkspaceProps extends QuizAttemptSettingsProps {
   levelId: number;
   appName: AppName;
   // Attempt tracking only applies inside a unit.
   unitId: number | undefined;
+  // Set when a teacher picks a student in the teacher panel to view their work.
+  viewAsUserId?: number;
 }
 
 // Runs QuizAttemptLayout against the server: the student's stored attempt,
 // progress reporting and level navigation.
 const QuizAttemptWorkspace: React.FunctionComponent<
   QuizAttemptWorkspaceProps
-> = ({appName, levelId, unitId, ...displayProps}) => {
+> = ({appName, levelId, unitId, viewAsUserId, ...settings}) => {
   const dispatch = useAppDispatch();
   const attemptState = useQuizAttempt({
     levelId,
     unitId,
-    userId: displayProps.viewAsUserId,
+    userId: viewAsUserId,
   });
   const hasNextLevel = useAppSelector(
     state => nextLevelId(state) !== undefined
@@ -787,8 +788,9 @@ const QuizAttemptWorkspace: React.FunctionComponent<
 
   return (
     <QuizAttemptLayout
-      {...displayProps}
+      {...settings}
       {...attemptState}
+      isViewingStudent={viewAsUserId !== undefined}
       hasNextLevel={hasNextLevel}
       onNextLevel={handleNextLevel}
       onAttemptBegun={handleAttemptBegun}
