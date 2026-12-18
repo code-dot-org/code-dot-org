@@ -1,0 +1,38 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: var(--spacing-p-s);
+  text-align: center;
+  max-width: 420px;
+}
+
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--shape-round);
+  background-color: var(--background-neutral-septenary);
+  font-size: 1.5rem;
+  color: var(--text-neutral-primary-inverse);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  .heading {
+    margin: 0;
+    color: var(--text-neutral-primary);
+  }
+
+  .description {
+    margin: 0;
+    color: var(--text-neutral-secondary);
+  }
+}
