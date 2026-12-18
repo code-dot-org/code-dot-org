@@ -48,10 +48,10 @@ export default class Poetry extends SpriteLab {
     return new PoetryLibrary(args.p5);
   }
 
-  preloadInstructorImage() {
+  preloadInstructorImage(p5) {
     if (!this.preloadInstructorImage_) {
       this.preloadInstructorImage_ = new Promise(resolve => {
-        this.p5Wrapper.p5.loadImage(
+        p5.loadImage(
           '/blockly/media/poetry/octiFinish.png',
           image => resolve(image),
           err => {
@@ -63,11 +63,11 @@ export default class Poetry extends SpriteLab {
     }
 
     return this.preloadInstructorImage_.then(
-      image => (this.p5Wrapper.p5._preloadedInstructorImage = image)
+      image => (p5._preloadedInstructorImage = image)
     );
   }
 
-  preloadFrames() {
+  preloadFrames(p5) {
     const frames = {
       bamboo: 'bamboo',
       beaded: 'beaded',
@@ -94,7 +94,7 @@ export default class Poetry extends SpriteLab {
         Object.keys(frames).map(
           frame =>
             new Promise(resolve => {
-              this.p5Wrapper.p5.loadImage(
+              p5.loadImage(
                 `/blockly/media/common_images/${frames[frame]}.png`,
                 image => resolve({name: frame, image}),
                 err => {
@@ -108,18 +108,18 @@ export default class Poetry extends SpriteLab {
     }
 
     return this.preloadFrames_.then(values => {
-      this.p5Wrapper.p5._preloadedFrames = {};
+      p5._preloadedFrames = {};
       values.forEach(value => {
-        this.p5Wrapper.p5._preloadedFrames[value.name] = value.image;
+        p5._preloadedFrames[value.name] = value.image;
       });
     });
   }
 
-  preloadLabAssets() {
+  preloadLabAssets(p5) {
     return Promise.all([
-      super.preloadLabAssets(),
-      this.preloadInstructorImage(),
-      this.preloadFrames(),
+      super.preloadLabAssets(p5),
+      this.preloadInstructorImage(p5),
+      this.preloadFrames(p5),
     ]);
   }
 

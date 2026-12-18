@@ -35,17 +35,18 @@ export default class SpriteLab extends P5Lab {
     return new CoreLibrary(args.p5, this.JSInterpreter);
   }
 
-  async preloadSpriteImages_() {
+  async preloadSpriteImages_(p5) {
     await this.whenAnimationsAreReady();
     return this.p5Wrapper.preloadSpriteImages(
+      p5,
       getStore().getState().animationList
     );
   }
 
-  preloadLabAssets() {
+  preloadLabAssets(p5) {
     return Promise.all([
-      this.preloadSpriteImages_(),
-      this.p5Wrapper.preloadBackgrounds(),
+      this.preloadSpriteImages_(p5),
+      this.p5Wrapper.preloadBackgrounds(p5),
     ]);
   }
 

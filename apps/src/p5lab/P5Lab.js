@@ -1160,14 +1160,26 @@ export default class P5Lab {
    * - (optional) execute global code
    * - call the user's preload function
    *
+   * @param {p5} p5 the p5 that is preloading
    * @return {Boolean} FALSE so that P5 will internally increment a preload count;
    *         calling notifyPreloadPhaseComplete is then necessary to continue
    *         loading the game.
    */
-  onP5Preload() {
-    this.preloadLabAssets()
-      .then(() => this.runPreloadEventHandler_())
-      .then(() => this.p5Wrapper.notifyPreloadPhaseComplete());
+  onP5Preload(p5) {
+    // A p5 made before the page loads runs its preload at page load, even if
+    // reset() removed it or a later run replaced it.
+    if (this.p5Wrapper.p5 !== p5) {
+      return false;
+    }
+    this.preloadLabAssets(p5).then(() => {
+      // reset() removes p5, and a later run makes another one.
+      if (this.p5Wrapper.p5 !== p5) {
+        return;
+      }
+      return this.runPreloadEventHandler_().then(() =>
+        this.p5Wrapper.notifyPreloadPhaseComplete()
+      );
+    });
     return false;
   }
 
