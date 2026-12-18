@@ -35,6 +35,8 @@ interface SavedBlock {
   fields?: Record<string, unknown>;
   inputs?: Record<string, {block?: SavedBlock; shadow?: SavedBlock}>;
   next?: {block?: SavedBlock};
+  /** Why Blockly disabled it, as saved: `ORPHANED`, `MISPLACED`. */
+  disabledReasons?: string[];
 }
 
 const parsed = (contents: string): Record<string, unknown> | undefined => {
@@ -114,7 +116,11 @@ function blocksOf(
     // What follows a hat is under it; what follows any other block is beside it.
     visit(block.next?.block, under.length === 0 ? inside : under, mine);
   };
-  tops.forEach(top => visit(top, [], undefined));
+  // A disabled top block counts for nothing, as it generates nothing: an
+  // orphan, or a hat the file cannot hold (`misplacedBlocks`).
+  tops
+    .filter(top => !top.disabledReasons?.length)
+    .forEach(top => visit(top, [], undefined));
   return found;
 }
 

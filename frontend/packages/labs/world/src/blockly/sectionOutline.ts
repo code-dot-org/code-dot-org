@@ -9,6 +9,8 @@
 
 import {Blockly} from '@code-dot-org/blockly';
 
+import {isSection} from './tidyLayout';
+
 /** One entry in the list. */
 export interface SectionEntry {
   id: string;
@@ -63,7 +65,7 @@ export function sectionsOf(
 ): SectionEntry[] {
   return workspace
     .getTopBlocks(false)
-    .filter(block => !block.isInsertionMarker() && !block.isShadow())
+    .filter(isSection)
     .sort((a, b) => placeOf(a) - placeOf(b))
     .map(block => ({id: block.id, label: labelOf(block)}));
 }

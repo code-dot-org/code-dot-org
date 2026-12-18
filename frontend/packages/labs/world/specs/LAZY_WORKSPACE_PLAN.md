@@ -10,14 +10,20 @@ each can be collapsed to its first row. A collapsed top block's BODY is not
 built at all: it is kept as the JSON it was saved as, and becomes blocks
 only when the learner expands it.
 
-- **No free-floating blocks.** A block alone on the canvas means nothing:
-  the generator ignores it and an orphan plugin disables it. A block dropped
-  on empty canvas is deleted, as one dropped on the toolbox is, and undo
-  brings it back. A block bumped out of a socket stays, on a line of its
-  own, to be dragged back. A SHADOW at the top, which nothing can select or
-  delete, is taken away after an edit and as a file is laid out
-  (`sweepLooseShadows`); one was seen there, from an edit not yet pinned
-  down.
+- **Orphans beside the column.** A row or a value left on its own is an
+  orphan: the orphan plugin disables it, the renderer draws a disabled
+  block at half opacity, and nothing generates it. It stays where it was
+  dropped, pasted or bumped, and is saved there with its disabled reason.
+  It is not a section: no place in the column, no chevron, grip or "+",
+  not in Jump to…, and its stack is never held as a collapsed body. When a
+  section shares its height it moves just past that section's right end
+  (`tidyLayout.marginPlaces`), so a section that grows or opens cannot
+  slide under it. (Built first as "no free-floating blocks": a block
+  dropped on its own was deleted, while a paste or a bump kept one and the
+  column gave it a section's slot. Reversed in Dec 2026.) A SHADOW at the
+  top, which nothing can select or delete, is taken away after an edit
+  and as a file is laid out (`sweepLooseShadows`); one was seen there,
+  from an edit not yet pinned down.
 - **One column instead of tidying.** The editor places every top block,
   in file order, definitions first, in a single column, so a file reads top
   to bottom as one list. (Built as columns first — the definition alone and
@@ -177,7 +183,8 @@ nowhere to jump.
    taking a body out of a loaded workspace, holding it as JSON, and getting
    the same answers.
 2. **The layout.** Columns placed by the editor; free-floating blocks
-   deleted on drop; `tidyLayout` and the editor's tidy pass retired.
+   deleted on drop (since reversed: orphans are kept beside the column);
+   `tidyLayout` and the editor's tidy pass retired.
 3. **Lazy bodies.** The collapse/expand control on each top block; bodies
    held as JSON until expanded; saving writes them back unchanged; a
    variable rename rewrites them; expanding and collapsing are not edits and
@@ -200,11 +207,24 @@ nowhere to jump.
   layout reads ORDER off positions, column by column, so the positions a
   file holds still read in the order the layout made. A dropped handler is
   saved where it was dropped, between the ones it went between.
-- **A free-floating block goes in the drag's own event group.** Deleting it
-  as a separate step would make undo bring back a block alone on the
-  canvas; in the drag's group, one undo puts it back where it was taken
-  from. Seen in the browser: a row dragged out of `define world` onto empty
-  canvas is gone, and Ctrl+Z puts it back in the stack.
+- **An orphan's place is decided by the sections beside it, not the
+  widest.** First built as a strip past the widest section in the file;
+  in the browser a row dragged below the column went past rows that run
+  wider than the pane, out of sight. Only a section at the same height
+  moves it.
+- **The orphan plugin's own fade does not survive a drop.** It sets
+  `opacity: 0.5` on the block's group, and the group's style was empty
+  again after the drag ended. The look comes from the renderer's
+  `.blocklyDisabled` rule instead, which follows the class.
+- **The generator skips orphans by shape, not only by reason.** A file
+  edited by hand can hold one without a saved `disabledReasons`. The one
+  loose stack meant to generate is the compiler's own effects stack
+  (`withPlacementEffectRows`), named by its id.
+- **What reads saved files counts only enabled roots.** The quest reader
+  (`quests/game`) walked every top block, so an orphaned row could have met
+  a quest; it skips any top block saved with a disabled reason. Renames
+  still reach orphans, which is wanted, and `rulesInScope` may keep a
+  rule's drawer offered for one, which is harmless.
 - **No layout while a block is dragged, whoever drags it.** A hat's chip
   hands out a block by driving Blockly's `Dragger` itself
   (`fields/dragGetterOut`), with no gesture, so the workspace does not

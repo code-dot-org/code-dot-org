@@ -87,6 +87,25 @@ describe('reading a game for its quests', () => {
     expect(game.blocks).toEqual([]);
   });
 
+  it('does not count an orphan, or a hat the file cannot hold', () => {
+    const game = readGame({
+      ...files,
+      'screens/main.screen': withBlocks(files['screens/main.screen'], [
+        {
+          type: 'world_remove_actor',
+          disabledReasons: ['ORPHANED'],
+          inputs: {ACTOR: {block: {type: 'world_object_actor'}}},
+        },
+        {
+          type: 'world_on_Collection_CollectsEvent',
+          disabledReasons: ['MISPLACED'],
+          fields: {SUBJECT: hero, FILTER0: gem},
+        },
+      ]),
+    });
+    expect(game.blocks).toEqual([]);
+  });
+
   it('reads the subject a hat in the game’s code picks', () => {
     const game = readGame({
       ...files,

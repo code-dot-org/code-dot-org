@@ -54,6 +54,7 @@ import {
 import {DRAWING_HEAD, MEMBER_HEAD, STEP_HEAD} from './pageHeads';
 import {
   CAMERA_SETTINGS_ID,
+  PLACEMENT_EFFECTS_ID,
   withCameraSettings,
   withPlacementEffectRows,
   type PlacementCamera,
@@ -78,6 +79,7 @@ import {
   type ScreenData,
 } from './screenData';
 import {standInBlocks} from './standInBlocks';
+import {isFreeFloating} from './tidyLayout';
 import {traitSubjectOfValue} from './traitOptions';
 import {markCode} from './workspaceRoots';
 
@@ -129,6 +131,16 @@ type GeneratedWorkspaces = {
  * placement, its stored camera, which is generated as code beside its
  * workspace and is nothing the running scene reads as data.
  */
+/**
+ * Whether a top block generates anything. Not when it is disabled, and not
+ * when it is an orphan, which a file edited by hand can hold without the
+ * reason the orphan plugin would have saved on it. The effects stack the
+ * compiler adds is loose rows on purpose (`withPlacementEffectRows`).
+ */
+const generates = (block: Blockly.Block): boolean =>
+  block.isEnabled() &&
+  (block.id === PLACEMENT_EFFECTS_ID || !isFreeFloating(block));
+
 const withoutBlocks = <T extends {blocks?: object}>(
   held: T,
 ): Omit<T, 'blocks'> => {
@@ -196,7 +208,7 @@ function generateWorkspaces(
       : [];
     const generated = workspace
       .getTopBlocks(true)
-      .filter(block => block.isEnabled() && block.id !== CAMERA_SETTINGS_ID)
+      .filter(block => generates(block) && block.id !== CAMERA_SETTINGS_ID)
       .map(block => ({
         type: block.type,
         id: block.id,
@@ -630,9 +642,7 @@ function generateMainScreen(
   // above, is each placement's.
   markCode(workspace, 'game');
   Blockly.serialization.workspaces.load(blocks ?? {}, workspace);
-  const topBlocks = workspace
-    .getTopBlocks(true)
-    .filter(block => block.isEnabled());
+  const topBlocks = workspace.getTopBlocks(true).filter(generates);
   // Refuses a defining root: a screen's
   // workspace holds events (`fileKind`).
   moduleShape(
@@ -955,7 +965,7 @@ export const BlocklyGenerator = forwardRef<
         // `define actor` in a world must not stop the world compiling either.
         const topBlocks = workspace
           .getTopBlocks(true)
-          .filter(block => block.isEnabled() && !HEADS.has(block.type));
+          .filter(block => generates(block) && !HEADS.has(block.type));
         // What this file compiles to, decided by its NAME — a file's kind is a
         // property of the file, and no block may change it. Throws if one that
         // would is present (`fileKind`).

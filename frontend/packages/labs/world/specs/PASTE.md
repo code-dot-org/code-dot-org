@@ -111,7 +111,9 @@ A paste that lands in the wrong kind of file has to say so, on the block,
 rather than compile to nothing or to a module that throws. The lab already
 does this for one shape of mistake: `DisableOrphansPlugin` disables any
 top-level block that has a previous connection, with a reason, and a disabled
-block generates nothing. This is the same plugin for a second shape — a block
+block generates nothing. A pasted row is that first shape: it lands as an orphan beside the
+column (specs/LAZY_WORKSPACE_PLAN.md), grayed, to be dragged where it
+belongs. This is the same plugin for a second shape — a block
 that is a root in the right sense but cannot mean anything here — and the
 reading is the same: it is an orphan, even though it is a top block, because
 nothing in this file can hold it.

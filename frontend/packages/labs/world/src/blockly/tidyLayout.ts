@@ -37,13 +37,14 @@ const ORIGIN: Place = {x: 20, y: 20};
 const GAP = 32;
 
 /**
- * Whether a block left at the top of a workspace means nothing there.
+ * Whether a block left at the top of a workspace is an orphan.
  *
  * A block that plugs into something — a row with a notch on top, a value with
- * a plug on its left — only does anything attached: the generator skips it on
- * its own, and the orphan plugin greys it out. A definition or an event hat
- * has neither, and is what a workspace is made of. A shadow or an insertion
- * marker is Blockly's own and is never the learner's to drop.
+ * a plug on its left — only does anything attached: on its own the generator
+ * skips it and the orphan plugin grays it out. It is kept, beside the column,
+ * to be dragged back, clear of the sections (`marginPlaces`). A definition or an event hat has
+ * neither connection, and is what a workspace is made of. A shadow or an
+ * insertion marker is Blockly's own and is never the learner's to drop.
  */
 export const isFreeFloating = (block: {
   previousConnection: unknown;
@@ -54,6 +55,19 @@ export const isFreeFloating = (block: {
   !block.isShadow() &&
   !block.isInsertionMarker() &&
   Boolean(block.previousConnection || block.outputConnection);
+
+/**
+ * Whether a top block is a section: a place in the column, with a header, a
+ * chevron, a grip and a "+" below it. An orphan is not one, and neither is
+ * anything of Blockly's own.
+ */
+export const isSection = (block: {
+  previousConnection: unknown;
+  outputConnection: unknown;
+  isShadow(): boolean;
+  isInsertionMarker(): boolean;
+}): boolean =>
+  !block.isShadow() && !block.isInsertionMarker() && !isFreeFloating(block);
 
 /**
  * Place every box in ONE column, in the order the workspace already reads in.
@@ -98,6 +112,35 @@ export function arrangeTopBlocks(
     y += box.height + GAP;
   }
   return places;
+}
+
+/**
+ * Where each orphan goes: where it is, unless a section shares its height, and
+ * then just past the right end of the sections beside it.
+ *
+ * A section that grows or opens would otherwise slide under an orphan, and a
+ * paste lands where the block was copied from, which is inside a section.
+ * Only the sections beside it, and not the widest in the file: rows run wider
+ * than the pane, and an orphan put past all of them was put out of sight.
+ *
+ * Returns one place per orphan, in the order the orphans were given.
+ */
+export function marginPlaces(
+  sections: readonly Box[],
+  orphans: readonly Box[],
+): Place[] {
+  return orphans.map(box => {
+    const beside = sections.filter(
+      section =>
+        section.y < box.y + box.height && box.y < section.y + section.height,
+    );
+    if (beside.length === 0) {
+      return {x: box.x, y: box.y};
+    }
+    const edge =
+      Math.max(...beside.map(section => section.x + section.width)) + GAP;
+    return {x: Math.max(box.x, edge), y: box.y};
+  });
 }
 
 /**

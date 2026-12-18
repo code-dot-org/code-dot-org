@@ -98,6 +98,20 @@ describe('taking bodies out and putting them back', () => {
     });
   });
 
+  it('never holds an orphan’s stack, which is not a section’s body', () => {
+    const orphan = {
+      ...row('loose', row('under')),
+      disabledReasons: ['ORPHANED'],
+    } as SerializedBlock;
+    const {document, bodies} = stripBodies(
+      {blocks: {blocks: [orphan]}},
+      () => true,
+      mouths,
+    );
+    expect(bodies.size).toBe(0);
+    expect(document.blocks!.blocks![0]).toEqual(orphan);
+  });
+
   it('counts a document’s blocks, to decide what opens collapsed', () => {
     expect(countBlocks(row('a', row('b')))).toBe(2);
     expect(documentSize(DOCUMENT)).toBe(8);

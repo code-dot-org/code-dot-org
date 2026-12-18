@@ -120,6 +120,15 @@ export function putBody(
  * which top block was collapsed. `top-0` names the same block every time the
  * same file is read, until a save writes it in.
  */
+/**
+ * Whether a saved top block is an orphan: one the orphan plugin disabled, and
+ * saved so. Its stack is not a section's body, and is never held unbuilt.
+ */
+export const isSavedOrphan = (top: SerializedBlock): boolean =>
+  (
+    (top as {disabledReasons?: unknown}).disabledReasons as string[] | undefined
+  )?.includes?.('ORPHANED') ?? false;
+
 export function stripBodies(
   document: Document,
   collapse: (top: SerializedBlock) => boolean,
@@ -129,7 +138,7 @@ export function stripBodies(
   const bodies = new Map<string, UnbuiltBody>();
   const tops = (document.blocks?.blocks ?? []).map((given, index) => {
     const top = given.id ? given : {...given, id: mint(index)};
-    if (!collapse(top)) {
+    if (isSavedOrphan(top) || !collapse(top)) {
       return top;
     }
     const {header, body} = takeBody(top, statementInputs);

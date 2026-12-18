@@ -11,9 +11,11 @@ import {describe, expect, it} from 'vitest';
 import {
   arrangeTopBlocks,
   isFreeFloating,
+  isSection,
   gapCenters,
   gapIndexFor,
   headerPlaces,
+  marginPlaces,
   orderKeys,
   placesOfDocument,
   type Box,
@@ -53,8 +55,9 @@ const piled = (heights: readonly number[], step = 40): Box[] =>
   }));
 
 describe('a block left on its own', () => {
-  // The workspace is its top blocks; anything else alone at the top means
-  // nothing and is deleted when dropped there (specs/LAZY_WORKSPACE_PLAN.md).
+  // The column is its definitions and hats; anything else alone at the top is
+  // an orphan, kept beside it and generating nothing
+  // (specs/LAZY_WORKSPACE_PLAN.md).
   const block = (
     shape: {previous?: boolean; output?: boolean},
     own: {shadow?: boolean; marker?: boolean} = {},
@@ -77,6 +80,60 @@ describe('a block left on its own', () => {
   it('is never a shadow or an insertion marker, which are Blockly’s', () => {
     expect(isFreeFloating(block({output: true}, {shadow: true}))).toBe(false);
     expect(isFreeFloating(block({previous: true}, {marker: true}))).toBe(false);
+  });
+
+  it('is a section only when it is a definition or a hat', () => {
+    expect(isSection(block({}))).toBe(true);
+    expect(isSection(block({previous: true}))).toBe(false);
+    expect(isSection(block({output: true}))).toBe(false);
+    expect(isSection(block({}, {shadow: true}))).toBe(false);
+    expect(isSection(block({}, {marker: true}))).toBe(false);
+  });
+});
+
+describe('where an orphan goes', () => {
+  const sections: Box[] = [
+    {x: 20, y: 20, width: 300, height: 100},
+    {x: 20, y: 152, width: 420, height: 60},
+  ];
+
+  it('moves past the sections beside it, not the widest in the file', () => {
+    expect(
+      marginPlaces(sections, [{x: 60, y: 90, width: 120, height: 30}]),
+    ).toEqual([{x: 20 + 300 + 32, y: 90}]);
+  });
+
+  it('stays where it is when no section shares its height', () => {
+    expect(
+      marginPlaces(sections, [{x: 60, y: 400, width: 120, height: 30}]),
+    ).toEqual([{x: 60, y: 400}]);
+  });
+
+  it('stays where it is when it is already past the sections beside it', () => {
+    expect(
+      marginPlaces(sections, [{x: 600, y: 160, width: 120, height: 30}]),
+    ).toEqual([{x: 600, y: 160}]);
+  });
+
+  it('never overlaps a section once placed', () => {
+    const orphans: Box[] = [
+      {x: 0, y: 0, width: 200, height: 40},
+      {x: 300, y: 160, width: 80, height: 30},
+    ];
+    const placed = marginPlaces(sections, orphans).map((place, index) => ({
+      ...place,
+      width: orphans[index].width,
+      height: orphans[index].height,
+    }));
+    for (const orphan of placed) {
+      expect(anyOverlap([...sections, orphan])).toBe(false);
+    }
+  });
+
+  it('stays where it is in a file with no sections', () => {
+    expect(marginPlaces([], [{x: 0, y: 30, width: 50, height: 20}])).toEqual([
+      {x: 0, y: 30},
+    ]);
   });
 });
 

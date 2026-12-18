@@ -79,6 +79,8 @@ import {
   gapIndexFor,
   headerPlaces,
   isFreeFloating,
+  isSection,
+  marginPlaces,
   orderKeys,
   placesOfDocument,
 } from './tidyLayout';
@@ -190,17 +192,20 @@ const tidyTopBlocks = (
   workspace: Blockly.WorkspaceSvg,
   memory: LayoutMemory,
 ): void => {
-  const tops = workspace.getTopBlocks(false);
-  if (tops.length === 0) {
+  const all = workspace.getTopBlocks(false);
+  const tops = all.filter(isSection);
+  const orphans = all.filter(isFreeFloating);
+  if (all.length === 0) {
     return;
   }
-  const boxes = tops.map(block => {
+  // The block AND the stack under it: a handler is one top block and a dozen
+  // rows, and it is the dozen rows that decide where the next one goes.
+  const boxOf = (block: Blockly.BlockSvg) => {
     const corner = block.getRelativeToSurfaceXY();
-    // The block AND the stack under it: a handler is one top block and a dozen
-    // rows, and it is the dozen rows that decide where the next one goes.
     const size = block.getHeightWidth();
     return {x: corner.x, y: corner.y, width: size.width, height: size.height};
-  });
+  };
+  const boxes = tops.map(boxOf);
   // Each block keeps its place; only one the learner moved is placed by where
   // it now is (`tidyLayout.orderKeys`).
   const places = arrangeTopBlocks(
@@ -219,22 +224,32 @@ const tidyTopBlocks = (
     tops.map((block, index) => [block.id, places[index].y]),
   );
   memory.moved.clear();
-  if (
-    places.every(
-      (place, index) =>
-        place.x === boxes[index].x && place.y === boxes[index].y,
-    )
-  ) {
+  // …and the orphans out of the way of the column as it now stands.
+  const orphanBoxes = orphans.map(boxOf);
+  const orphanPlaces = marginPlaces(
+    boxes.map((box, index) => ({...box, ...places[index]})),
+    orphanBoxes,
+  );
+  const moves = [
+    ...tops.map((block, index) => ({
+      block,
+      from: boxes[index],
+      to: places[index],
+    })),
+    ...orphans.map((block, index) => ({
+      block,
+      from: orphanBoxes[index],
+      to: orphanPlaces[index],
+    })),
+  ].filter(({from, to}) => from.x !== to.x || from.y !== to.y);
+  if (moves.length === 0) {
     return;
   }
   Blockly.Events.disable();
   try {
-    tops.forEach((block, index) => {
-      block.moveBy(
-        places[index].x - boxes[index].x,
-        places[index].y - boxes[index].y,
-      );
-    });
+    for (const {block, from, to} of moves) {
+      block.moveBy(to.x - from.x, to.y - from.y);
+    }
   } finally {
     Blockly.Events.enable();
   }
@@ -472,7 +487,7 @@ export function useSectionWorkspace({
       if (!showingRef.current()) {
         return;
       }
-      const tops = workspace.getTopBlocks(false);
+      const tops = workspace.getTopBlocks(false).filter(isSection);
       // The file's own definition stays first and in place (`pinnedRoots`).
       pinRoots(tops);
       syncBodyToggles(
@@ -531,7 +546,7 @@ export function useSectionWorkspace({
       } else {
         const sections = workspace
           .getTopBlocks(false)
-          .filter(top => !top.isInsertionMarker())
+          .filter(isSection)
           .map(top => ({
             y: top.getRelativeToSurfaceXY().y,
             height: top.getHeightWidth().height,
@@ -800,9 +815,7 @@ export function useSectionWorkspace({
 
   const reorderStart = useCallback(
     (workspace: Blockly.WorkspaceSvg, dragged: Blockly.BlockSvg) => {
-      const tops = workspace
-        .getTopBlocks(false)
-        .filter(top => !top.isInsertionMarker());
+      const tops = workspace.getTopBlocks(false).filter(isSection);
       const placed = layoutMemory.current.placed;
       const placeOf = (block: Blockly.BlockSvg) =>
         placed.get(block.id) ?? block.getRelativeToSurfaceXY().y;
@@ -1040,26 +1053,13 @@ export function useSectionWorkspace({
           reorderStart(workspace, picked);
         }
       }
-      // NO FREE-FLOATING BLOCKS (specs/LAZY_WORKSPACE_PLAN.md). A block that
-      // ends a drag on its own, attached to nothing, means nothing — the
-      // generator skips it and the orphan plugin disables it — so it goes, as
-      // one dropped on the toolbox does. In the drag's own event group, so a
-      // single undo puts it back where it was taken from.
+      // A block let go on its own stays where it is, an orphan: grayed and
+      // generating nothing, and moved beside the column by the layout
+      // (specs/LAZY_WORKSPACE_PLAN.md).
       if (
         event.type === Blockly.Events.BLOCK_DRAG &&
         !(event as Blockly.Events.BlockDrag).isStart
       ) {
-        const dropped = workspace.getBlockById(
-          (event as Blockly.Events.BlockDrag).blockId ?? '',
-        );
-        if (dropped && !dropped.getParent() && isFreeFloating(dropped)) {
-          Blockly.Events.setGroup(event.group || true);
-          try {
-            dropped.dispose(true);
-          } finally {
-            Blockly.Events.setGroup(false);
-          }
-        }
         if (reorderRef.current) {
           reorderEnd(workspace);
         } else {

@@ -74,14 +74,26 @@ describe('what a section is called', () => {
 
   it('lists them in the order the column shows', () => {
     const workspace = load([
-      {type: 'outline_row', id: 'low', fields: {TEXT: 'second'}, y: 200},
-      {type: 'outline_row', id: 'high', fields: {TEXT: 'first'}, y: 20},
+      {type: 'outline_hat', id: 'low', y: 200},
+      {type: 'outline_hat', id: 'high', y: 20},
     ]);
     const place = (block: Blockly.Block) =>
       ({low: 200, high: 20})[block.id as 'low' | 'high'];
-    expect(sectionsOf(workspace, place as never)).toEqual([
-      {id: 'high', label: 'say first'},
-      {id: 'low', label: 'say second'},
+    expect(sectionsOf(workspace, place as never).map(one => one.id)).toEqual([
+      'high',
+      'low',
     ]);
+  });
+
+  it('leaves out an orphan, which is not a section', () => {
+    const workspace = load([
+      {type: 'outline_hat', id: 'hat', y: 20},
+      {type: 'outline_row', id: 'loose', fields: {TEXT: 'stray'}, y: 100},
+    ]);
+    expect(
+      sectionsOf(workspace, block => block.getRelativeToSurfaceXY().y).map(
+        one => one.id,
+      ),
+    ).toEqual(['hat']);
   });
 });
