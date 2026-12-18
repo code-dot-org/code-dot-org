@@ -31,6 +31,10 @@ class ChallengeResponseAsset < ApplicationRecord
   # How long presigned S3 URLs remain valid.
   URL_EXPIRY = 15.minutes
 
+  # How long S3 keeps asset bytes. Must match the challenge_response_assets/
+  # lifecycle rule on UserContentBucket in aws/cloudformation/components/s3.yml.erb.
+  EXPIRY = 90.days
+
   # The S3 object key in the user-content bucket. Derived from the record ids
   # (no key is stored), so the asset must be persisted for this to be stable.
   # Whiteboard images are always PNG, so their keys carry a .png extension.
@@ -93,12 +97,20 @@ class ChallengeResponseAsset < ApplicationRecord
     AWS::S3.delete_from_bucket(AWS::S3.user_content_bucket, s3_key)
   end
 
+  # True once S3 has deleted, or is about to delete, the asset bytes. The row
+  # is created just before the upload, so this turns true no later than S3
+  # expires the object.
+  def expired?
+    created_at <= EXPIRY.ago
+  end
+
   # @param upload [Boolean] when true, the asset was just created and its
   #   bytes are not in S3 yet, so no download URL is included. The client
   #   uploads the bytes via PUT /challenge_response_assets/:id/upload.
+  #   Expired assets carry no download URL either.
   def summarize(upload: false)
-    summary = {id: id, asset_type: asset_type}
-    summary[:download_url] = presigned_download_url unless upload
+    summary = {id: id, asset_type: asset_type, expired: expired?}
+    summary[:download_url] = presigned_download_url unless upload || expired?
     summary
   end
 end

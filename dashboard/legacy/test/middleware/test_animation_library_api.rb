@@ -56,6 +56,28 @@ class AnimationLibraryTest < Minitest::Test
     assert last_response.ok?
   end
 
+  def test_post_spritelab_rejects_shell_metacharacters_in_category_and_name
+    AnimationLibraryApi.any_instance.stubs(:has_permission?).with('levelbuilder').returns(true)
+    Aws::S3::Bucket.any_instance.expects(:put_object).never
+    [
+      'category_%24(id)/poc.json',
+      'category_%60id%60/poc.json',
+      'category_x%3Bid/poc.json',
+      'category_x/a%7Cb.png',
+      'category_x/a%0Ab.png',
+    ].each do |path|
+      post "/api/v1/animation-library/spritelab/#{path}", '{}', 'CONTENT_TYPE' => 'application/json'
+      assert_equal 400, last_response.status, path
+    end
+  end
+
+  def test_post_level_animations_rejects_shell_metacharacters
+    AnimationLibraryApi.any_instance.stubs(:has_permission?).with('levelbuilder').returns(true)
+    Aws::S3::Bucket.any_instance.expects(:put_object).never
+    post '/api/v1/animation-library/level_animations/version/%24(id).png', 'DATA', 'CONTENT_TYPE' => 'image/png'
+    assert_equal 400, last_response.status
+  end
+
   def test_post_default_spritelab_metadata_forbidden_without_authorization
     post '/api/v1/animation-library/default-spritelab-metadata/production',
          '{"foo":"bar"}', 'CONTENT_TYPE' => 'application/json'

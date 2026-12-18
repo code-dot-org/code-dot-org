@@ -31,3 +31,20 @@ describe('challengeResponseValidator — approved field', () => {
     );
   });
 });
+
+describe('challengeResponseValidator — asset expired field', () => {
+  const asset = {id: 4, asset_type: 'video'};
+
+  it('defaults to false when the field is absent', () => {
+    expect(
+      challengeResponseValidator({...base, assets: [asset]}).assets[0].expired,
+    ).toBe(false);
+  });
+
+  it('is true when the server sends true', () => {
+    expect(
+      challengeResponseValidator({...base, assets: [{...asset, expired: true}]})
+        .assets[0].expired,
+    ).toBe(true);
+  });
+});
