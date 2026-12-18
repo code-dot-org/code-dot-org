@@ -12,6 +12,7 @@ import {
   askAiRefusal,
   buildSystemPrompt,
   CHOICE_SYSTEM_PROMPT,
+  choiceQuestion,
   cleanAnswer,
   isAskAiEnabled,
   MAX_CACHED_VERDICTS,
@@ -299,6 +300,20 @@ describe('askAiErrorMessage', () => {
   });
 });
 
+describe('choiceQuestion', () => {
+  it('numbers the choices under the question', () => {
+    expect(choiceQuestion('which is larger?', ['elephant', 'mouse'])).toBe(
+      'Question: which is larger?\nAnswer choices:\n1. elephant\n2. mouse'
+    );
+  });
+
+  it('numbers a repeated choice once, as the request does', () => {
+    expect(choiceQuestion('pick one', ['yes', 'no', 'yes'])).toBe(
+      'Question: pick one\nAnswer choices:\n1. yes\n2. no'
+    );
+  });
+});
+
 describe('askAiChoice', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -313,9 +328,7 @@ describe('askAiChoice', () => {
     ).resolves.toBe('no');
     const [{system, prompt}] = generateText.mock.calls[0];
     expect(system).toBe(CHOICE_SYSTEM_PROMPT);
-    expect(prompt).toBe(
-      'Question: is a whale a fish?\nAnswer choices:\n1. yes\n2. no'
-    );
+    expect(prompt).toBe(choiceQuestion('is a whale a fish?', ['yes', 'no']));
   });
 
   it('sends the question and its choices after the remembered messages', async () => {
@@ -330,7 +343,7 @@ describe('askAiChoice', () => {
       ...history,
       {
         role: 'user',
-        content: 'Question: is a whale a fish?\nAnswer choices:\n1. yes\n2. no',
+        content: choiceQuestion('is a whale a fish?', ['yes', 'no']),
       },
     ]);
   });

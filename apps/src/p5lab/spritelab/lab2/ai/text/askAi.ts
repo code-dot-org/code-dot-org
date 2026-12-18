@@ -375,6 +375,16 @@ export function askAiText(
   });
 }
 
+/**
+ * The user message a choice question sends, including the answer choices.
+ */
+export function choiceQuestion(prompt: string, choices: string[]): string {
+  const numbered = [...new Set(choices)].map(
+    (option, i) => `${i + 1}. ${option}`
+  );
+  return `Question: ${prompt}\nAnswer choices:\n${numbered.join('\n')}`;
+}
+
 export function askAiChoice(
   prompt: string,
   choices: [string, ...string[]],
@@ -385,10 +395,7 @@ export function askAiChoice(
   if (options.length === 1) {
     return Promise.resolve(options[0]);
   }
-  const numbered = options.map((option, i) => `${i + 1}. ${option}`);
-  const question = `Question: ${prompt}\nAnswer choices:\n${numbered.join(
-    '\n'
-  )}`;
+  const question = choiceQuestion(prompt, options);
   // Skip sending the format when there are choices, as the format likely
   // contradicts the choices.
   const withoutFormat = {...studentPrompt, format: ''};

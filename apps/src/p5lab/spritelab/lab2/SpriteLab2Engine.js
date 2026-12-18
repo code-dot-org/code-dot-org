@@ -19,6 +19,7 @@ import {
   askAiRefusal,
   askAiText,
   AskAiError,
+  choiceQuestion,
 } from './ai/text/askAi';
 import {ChatMemory} from './ai/text/chatMemory';
 import {PromptLayers} from './ai/text/promptLayers';
@@ -1015,14 +1016,14 @@ export default class SpriteLab2Engine extends SpriteLab {
         });
     };
     const askAndStoreMessages = (
-      question,
+      storedQuestion,
       variableName,
       setterCallback,
       request
     ) =>
       askAi(variableName, setterCallback, () =>
         request(chatMemory.history).then(answer => {
-          chatMemory.storeMessages(question, answer);
+          chatMemory.storeMessages(storedQuestion, answer);
           return answer;
         })
       );
@@ -1042,10 +1043,17 @@ export default class SpriteLab2Engine extends SpriteLab {
     ) => {
       const question = String(promptText ?? '');
       const choices = toChoices(choice1, choice2, choice3);
-      askAndStoreMessages(question, variableName, setterCallback, history =>
-        choices.length
-          ? askAiChoice(question, choices, promptLayers.prompt, history)
-          : askAiText(question, promptLayers.prompt, history)
+      const storedQuestion = choices.length
+        ? choiceQuestion(question, choices)
+        : question;
+      askAndStoreMessages(
+        storedQuestion,
+        variableName,
+        setterCallback,
+        history =>
+          choices.length
+            ? askAiChoice(question, choices, promptLayers.prompt, history)
+            : askAiText(question, promptLayers.prompt, history)
       );
     };
     return library;
