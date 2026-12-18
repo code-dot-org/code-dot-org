@@ -30,6 +30,10 @@ android {
         jvmTarget = '21'
     }
     buildTypes {
+        // A separate app, so it installs beside the Appstore build.
+        debug {
+            applicationIdSuffix ".debug"
+        }
         release {
             // R8 drops the library code the app never calls, about three
             // quarters of the APK. Capacitor ships the keep rules for the
