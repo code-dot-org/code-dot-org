@@ -21,15 +21,14 @@ module Cdo
         bytes = sql.bytesize
         next unless bytes > LIMIT_BYTES
 
-        Cdo::PinnedSqlConnections.pin(payload[:connection], PIN_REASON)
+        detail =
+          "bytes=#{bytes} " \
+          "name=#{payload[:name].inspect} " \
+          "table=#{target_table(sql).inspect} " \
+          "source=#{source_frame.inspect}"
+        next if Cdo::PinnedSqlConnections.pin(payload[:connection], PIN_REASON, detail)
 
-        CDO.log.warn(
-          'event=oversized_sql_statement ' \
-            "bytes=#{bytes} " \
-            "name=#{payload[:name].inspect} " \
-            "table=#{target_table(sql).inspect} " \
-            "source=#{source_frame.inspect}"
-        )
+        CDO.log.info("event=oversized_sql_statement #{detail}")
       end
     end
 
