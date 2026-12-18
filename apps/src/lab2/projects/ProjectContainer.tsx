@@ -126,8 +126,8 @@ const ProjectContainer: React.FunctionComponent<ProjectContainerProps> = ({
     // Ensure the header is cleared when we have a change,
     // then possibly load a new header if the level has one.
     dispatch(clearHeader());
-    // Levels can share a project, so the channel id may not change when the
-    // next level loads.
+    // Show the header only once the level has loaded. Levels can share a
+    // project, so the channel id does not change on every level.
     if (isLoadingProjectOrLevel || pageHasError) {
       return;
     }
