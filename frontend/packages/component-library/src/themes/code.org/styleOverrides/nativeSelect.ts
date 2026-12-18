@@ -188,7 +188,7 @@ export const NATIVE_SELECT_OVERRIDES: Components<Theme>['MuiNativeSelect'] = {
         top: '0.625rem',
         width: '1.25rem',
         height: '1.25rem',
-        fontFamily: "'Font Awesome 6 Pro', sans-serif",
+        fontFamily: "'Font Awesome 7 Pro', sans-serif",
         fontSize: '1rem',
         lineHeight: 1.25,
         textAlign: 'center',
