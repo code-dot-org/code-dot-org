@@ -95,21 +95,15 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
     if (!isOpen || frameworks) {
       return;
     }
-    let isStale = false;
     (async () => {
       try {
         const response = await HttpClient.get('/standards/frameworks');
         const body: Framework[] = await response.json();
-        if (!isStale) {
-          setFrameworks(body);
-        }
+        setFrameworks(body);
       } catch {
         // Search still works across all frameworks without the list.
       }
     })();
-    return () => {
-      isStale = true;
-    };
   }, [isOpen, frameworks]);
 
   useEffect(() => {
