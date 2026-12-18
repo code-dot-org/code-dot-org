@@ -60,7 +60,6 @@ export function useCodebridgeSettings(): Setting[] {
     useState(currentEditorFontSizeKey);
   const [selectedConsoleFontSizeValue, setSelectedConsoleFontSizeValue] =
     useState(currentConsoleFontSizeKey);
-  const [selectedLayout, setSelectedLayout] = useState(config.activeLayout);
 
   const getSelectedKey = (value: string) => value as keyof typeof FontSize;
 
@@ -112,11 +111,13 @@ export function useCodebridgeSettings(): Setting[] {
 
   const handleLayoutChange = (value: string) => {
     const newLayout = value as LayoutKey;
-    setSelectedLayout(newLayout);
     setConfig({
       ...config,
       activeLayout: newLayout,
     });
+    if (signInState === SignInState.SignedIn) {
+      new UserPreferences().setCodebridgeLayout(newLayout, appName);
+    }
   };
 
   const layoutDropdownOptions = [
@@ -170,7 +171,7 @@ export function useCodebridgeSettings(): Setting[] {
             id: 'layout',
             label: codebridgeI18n.layout(),
             options: layoutDropdownOptions,
-            selectedValue: selectedLayout,
+            selectedValue: config.activeLayout,
             onChange: handleLayoutChange,
           },
         ]
