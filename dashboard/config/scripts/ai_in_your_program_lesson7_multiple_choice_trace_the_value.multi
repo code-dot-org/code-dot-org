@@ -1,0 +1,9 @@
+name 'ai-in-your-program-lesson7-multiple-choice-trace-the-value'
+title 'Trace the Value: What Does It Say?'
+description "This is the code from Hero Intro:\n\n![Hero Intro code. When run, it asks the user to pick a power and saves the pick in the variable power. When power is answered, the narrator says the word power in quotes and the hero says the value of power.](https://images.code.org/011dadae6299c86310a7d56ab93e3597-L7-S1-level1-code.png)"
+question "You pick \"flying\" when the program asks. What does the hero say?"
+wrong 'The hero says the word power.'
+right 'The hero says flying.'
+wrong 'The hero says Pick a power.'
+wrong 'The hero says flying, invisible and super speed.'
+allow_multiple_attempts false
