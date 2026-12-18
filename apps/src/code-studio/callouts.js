@@ -1,6 +1,6 @@
 import $ from 'jquery';
-
 import 'qtip2';
+
 var clientState = require('./clientState');
 
 let hiddenCallouts = {};
@@ -8,8 +8,6 @@ let allCallouts = [];
 
 /**
  * @fileoverview handles creation and updating of dashboard tooltips, aka callouts.
- *
- * Assumes existence of jQuery qtip2 plugin.
  */
 
 /**
