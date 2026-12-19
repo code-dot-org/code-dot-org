@@ -1,7 +1,7 @@
 class StandardsAutocomplete < AutocompleteHelper
   def self.get_search_matches(query, limit, framework_id = nil)
     limit = format_limit(limit)
-    rows = Standard.limit(limit)
+    rows = Standard.order(:shortcode, :framework_id).limit(limit)
     rows = rows.where(framework_id: framework_id) if framework_id
 
     shortcode_rows = rows.where('shortcode like ?', "#{query}%").all

@@ -1,0 +1,9 @@
+name 'problem-solving-with-ai-lesson3-cfu_beta'
+submittable 'false'
+anonymous 'false'
+activity_guide_level 'true'
+
+page
+text 'problem-solving-with-ai-lesson3-cfu-text_beta'
+level 'problem-solving-with-ai-lesson3-cfu-q1_beta'
+level 'problem-solving-with-ai-lesson3-cfu-q2_beta'
