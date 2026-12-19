@@ -131,6 +131,19 @@ class HocLegacy::CertificatesControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    # hoc_activity.name is varchar(255); strict SQL mode rejects longer values.
+    context 'when name param is longer than the name column' do
+      let(:request_params) {{name: 'a' * 300}}
+
+      it 'saves the name truncated to 255 characters instead of raising' do
+        patch_certificate_request
+
+        must_respond_with :success
+        _(session_row_query.first[:name]).must_equal 'a' * 255
+        _(parsed_response['name']).must_equal 'a' * 255
+      end
+    end
+
     context 'when name param is only 4-byte characters' do
       let(:request_params) {{name: "\u{1F308}"}}
 
