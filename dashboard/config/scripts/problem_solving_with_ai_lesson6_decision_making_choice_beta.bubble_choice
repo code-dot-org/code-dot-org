@@ -1,0 +1,11 @@
+name 'problem-solving-with-ai-lesson6-decision-making-choice_beta'
+display_name 'Decision-Making Roles'
+description 'Choose one of the professions below and review the scenario that is presented'
+
+sublevels
+level 'problem-solving-with-ai-lesson6-decision-making-choice-a_beta'
+level 'problem-solving-with-ai-lesson6-decision-making-choice-b_beta'
+level 'problem-solving-with-ai-lesson6-decision-making-choice-c_beta'
+
+uses_lab2
+navigation_type 'next_sublevel'

@@ -1,5 +1,6 @@
 <GamelabJr>
   <config><![CDATA[{
+  "published": true,
   "game_id": 64,
   "created_at": "2026-12-16T20:41:21.000Z",
   "level_num": "custom",
@@ -24,7 +25,7 @@
     "standalone_app_name": "spritelab",
     "embed": "false",
     "instructions_important": "false",
-    "long_instructions": "##PRIMM 1\r\n\r\nPredict",
+    "long_instructions": "##Add Context Block\r\n\r\nModify the code, run the application, and record the output in your activity guide--\r\n1. Run the program without context that describes the weather (default state)\r\n2. Add the following **weather** information to the empty **add context** block: _cold and rainy_\r\n3. Change the **weather** information in the **add context** block to _hot and sunny_",
     "submittable": "false",
     "uses_lab2": "true",
     "never_autoplay_video": "false",
@@ -41,8 +42,7 @@
     "hide_pause_button": "false",
     "enable_big_playspace": "false",
     "level_mode": {
-      "kind": "freeplay",
-      "enableImageUpload": true
+      "kind": "code"
     },
     "toolbox_definition": {
       "contents": [
@@ -782,10 +782,12 @@
         }
       ]
     },
-    "preload_asset_list": null
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:21.310+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-1\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-1\"},{\"changed_at\":\"2026-12-16 20:41:26 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:00:47 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:03:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:37:02 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:28 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:31 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:34 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:21.310+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-1\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-1\"},{\"changed_at\":\"2026-12-16 20:41:26 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:00:47 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:03:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:37:02 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:28 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:31 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:34 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:32:29 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:32:40 +0000\",\"changed\":[\"toolbox_blocks\",\"level_mode\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:33:07 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:36:25 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

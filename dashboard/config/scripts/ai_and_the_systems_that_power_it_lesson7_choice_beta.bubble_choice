@@ -1,0 +1,13 @@
+name 'ai-and-the-systems-that-power-it-lesson7-choice_beta'
+display_name 'Sensors in Careers'
+description 'Select the career you are interested in below to see how we collect data with sensors'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson7-amara_beta'
+level 'ai-and-the-systems-that-power-it-lesson7-joaquin_beta'
+level 'ai-and-the-systems-that-power-it-lesson7-denise_beta'
+level 'ai-and-the-systems-that-power-it-lesson7-marcus_beta'
+level 'ai-and-the-systems-that-power-it-lesson7-layla_beta'
+
+uses_lab2
+navigation_type 'next_level'

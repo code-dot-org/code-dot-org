@@ -23,7 +23,7 @@
       ]
     },
     "encrypted": "false",
-    "long_instructions": "## Modify\r\n\r\nSame app. Change it one step at a time, predicting before each run.\r\n\r\n1. Change the shipping threshold from 35 to a new number. Test it.\r\n2. Change >= to >. Test a cart total of exactly 35.00.\r\n3. Which single character changed the app's behavior?",
+    "long_instructions": "## Modify\r\n\r\nThis is the same Free Shipping Checker from Level 2. Change it one step at a time, predicting before each run.\r\n\r\n1. Change `>=` to `>`. Test a cart total of exactly 35.00. Which single character changed the app's behavior?\r\n2. Change the shipping threshold from 35 to a new number. Test it.",
     "offer_browser_tts": "false",
     "submittable": "false",
     "disable_edit_run_for_submission": "false",
@@ -44,6 +44,6 @@
     "mini_app": "theater",
     "mini_app_variant": "functional"
   },
-  "audit_log": "[{\"changed_at\":\"2026-11-09 15:57:49 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-09 15:58:12 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-09 15:58:46 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-11-09 15:57:49 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-09 15:58:12 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-09 15:58:46 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-18 13:14:59 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"}]"
 }]]></config>
 </Pythonlab>

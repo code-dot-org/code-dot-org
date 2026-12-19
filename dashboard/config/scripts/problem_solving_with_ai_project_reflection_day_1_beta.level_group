@@ -1,0 +1,9 @@
+name 'problem-solving-with-ai-project-reflection-day-1_beta'
+title 'Day One Reflection'
+submittable 'true'
+anonymous 'false'
+activity_guide_level 'false'
+
+page
+level 'problem-solving-with-ai-project-reflection-question-1_beta'
+level 'problem-solving-with-ai-project-reflection-question-2_beta'

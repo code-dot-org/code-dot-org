@@ -1,0 +1,13 @@
+name 'ai-and-the-systems-that-power-it-lesson3-online-choice_beta'
+display_name 'Online Resources for Troubleshooting'
+description 'Examine a message board, a product chat, and part of a user manual to assist with troubleshooting your issue.'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson3-online-resources-amara_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-online-resources-joaquin_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-online-resources-denise_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-online-resources-marcus_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-online-resources-layla_beta'
+
+uses_lab2
+navigation_type 'next_sublevel'
