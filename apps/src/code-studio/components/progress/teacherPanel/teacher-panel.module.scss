@@ -10,7 +10,8 @@
   }
 }
 
-.sortDropdown {
+// Outranks the MuiFormControl root's display.
+label.sortDropdown {
   display: block;
   text-align: center;
 }

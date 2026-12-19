@@ -54,14 +54,60 @@ const handleEditKeys =
     }
   };
 
+// Indexes into HTMLTableElement.rows and HTMLTableRowElement.cells, so the
+// header row and the row-number column count.
+interface GridPosition {
+  row: number;
+  column: number;
+}
+
+const cellOf = (element: Element) =>
+  element.closest('td, th') as HTMLTableCellElement;
+
+const positionOf = (cell: HTMLTableCellElement): GridPosition => ({
+  row: (cell.parentElement as HTMLTableRowElement).rowIndex,
+  column: cell.cellIndex,
+});
+
+const widgetsIn = (cell: HTMLTableCellElement) =>
+  Array.from(cell.querySelectorAll<HTMLElement>('textarea, input, button'));
+
+function positionAfterKey(
+  event: React.KeyboardEvent,
+  {row, column}: GridPosition,
+  last: GridPosition
+): GridPosition | undefined {
+  if (event.altKey || event.metaKey) {
+    return undefined;
+  }
+  switch (event.key) {
+    case 'ArrowUp':
+      return {row: row - 1, column};
+    case 'ArrowDown':
+      return {row: row + 1, column};
+    case 'ArrowLeft':
+      return {row, column: column - 1};
+    case 'ArrowRight':
+      return {row, column: column + 1};
+    case 'Home':
+      return {row: event.ctrlKey ? 0 : row, column: 0};
+    case 'End':
+      return {row: event.ctrlKey ? last.row : row, column: last.column};
+    default:
+      return undefined;
+  }
+}
+
 interface CsvEditorRowProps {
   row: string[];
   rowIndex: number;
   columns: string[];
+  activeColumn?: number;
   cellEdit?: CellEdit;
   emptyCellNoteId: string;
   onEditCell: (edit: CellEdit) => void;
   onCommitCell: (edit?: CellEdit) => void;
+  onSubmitCell: (edit?: CellEdit) => void;
   onCancelCell: () => void;
   onDeleteRow: (rowIndex: number) => void;
 }
@@ -71,18 +117,21 @@ const CsvEditorRow = React.memo(function CsvEditorRow({
   row,
   rowIndex,
   columns,
+  activeColumn,
   cellEdit,
   emptyCellNoteId,
   onEditCell,
   onCommitCell,
+  onSubmitCell,
   onCancelCell,
   onDeleteRow,
 }: CsvEditorRowProps) {
   const rowNumber = rowIndex + 1;
   const commit = () => onCommitCell(cellEdit);
+  const tabIndexAt = (column: number) => (column === activeColumn ? 0 : -1);
   return (
     <tr>
-      <th scope="row">
+      <th scope="row" tabIndex={tabIndexAt(0)}>
         <div className={styles.cellWithAction}>
           {rowNumber}
           <IconButton
@@ -90,6 +139,7 @@ const CsvEditorRow = React.memo(function CsvEditorRow({
             variant="text"
             color="secondary"
             size="extraSmall"
+            tabIndex={-1}
             onClick={() => onDeleteRow(rowIndex)}
           >
             <FontAwesomeV6Icon iconName="trash" aria-hidden="true" />
@@ -101,10 +151,11 @@ const CsvEditorRow = React.memo(function CsvEditorRow({
           cellEdit?.columnIndex === columnIndex ? cellEdit.value : cell;
         const isEmpty = value === '';
         return (
-          <td key={columnIndex}>
+          <td key={columnIndex} tabIndex={tabIndexAt(columnIndex + 1)}>
             <textarea
               className={styles.cell}
               rows={1}
+              tabIndex={-1}
               name={`cell_${rowIndex}_${columnIndex}`}
               aria-label={`${columns[columnIndex]}, row ${rowNumber}`}
               aria-invalid={isEmpty}
@@ -114,7 +165,10 @@ const CsvEditorRow = React.memo(function CsvEditorRow({
                 onEditCell({rowIndex, columnIndex, value: event.target.value})
               }
               onBlur={commit}
-              onKeyDown={handleEditKeys(commit, onCancelCell)}
+              onKeyDown={handleEditKeys(
+                () => onSubmitCell(cellEdit),
+                onCancelCell
+              )}
             />
           </td>
         );
@@ -129,16 +183,29 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
   onChange,
 }) => {
   const emptyCellNoteId = useId();
+  const keyboardHintId = useId();
   const [page, setPage] = useState(0);
   const [cellEdit, setCellEdit] = useState<CellEdit>();
   const [nameEdit, setNameEdit] = useState<NameEdit>();
   const [fieldToFocus, setFieldToFocus] = useState<string>();
+  const [activeCell, setActiveCell] = useState<GridPosition>({
+    row: 1,
+    column: 1,
+  });
+  const [isReturningToCell, setIsReturningToCell] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
 
   const pageCount = Math.max(1, Math.ceil(table.rows.length / PAGE_SIZE));
   const shownPage = Math.min(page, pageCount - 1);
   const firstRowIndex = shownPage * PAGE_SIZE;
   const shownRows = table.rows.slice(firstRowIndex, firstRowIndex + PAGE_SIZE);
+
+  const lastPosition = {row: shownRows.length, column: table.columns.length};
+  const activeRow = Math.min(activeCell.row, lastPosition.row);
+  const activeColumn = Math.min(activeCell.column, lastPosition.column);
+  const headerTabIndexAt = (column: number) =>
+    activeRow === 0 && activeColumn === column ? 0 : -1;
 
   useEffect(() => {
     if (!fieldToFocus) {
@@ -149,6 +216,70 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
       ?.focus();
     setFieldToFocus(undefined);
   }, [fieldToFocus]);
+
+  // Waits for a render, so that blurring the field does not commit an edit
+  // that Enter or Escape has just ended.
+  useEffect(() => {
+    if (!isReturningToCell) {
+      return;
+    }
+    tableRef.current!.rows[activeRow].cells[activeColumn].focus();
+    setIsReturningToCell(false);
+  }, [isReturningToCell, activeRow, activeColumn]);
+
+  const returnToCell = useCallback(() => setIsReturningToCell(true), []);
+
+  const handleGridFocus = (event: React.FocusEvent) =>
+    setActiveCell(positionOf(cellOf(event.target)));
+
+  const handleCellKeyDown = (
+    event: React.KeyboardEvent,
+    cell: HTMLTableCellElement
+  ) => {
+    if (event.key === 'Enter' || event.key === 'F2') {
+      const [widget] = widgetsIn(cell);
+      if (widget) {
+        event.preventDefault();
+        widget.focus();
+      }
+      return;
+    }
+    const next = positionAfterKey(event, positionOf(cell), lastPosition);
+    if (next) {
+      event.preventDefault();
+      tableRef.current!.rows[next.row]?.cells[next.column]?.focus();
+    }
+  };
+
+  const handleWidgetKeyDown = (
+    event: React.KeyboardEvent,
+    widget: HTMLElement,
+    cell: HTMLTableCellElement
+  ) => {
+    if (event.key === 'Escape') {
+      returnToCell();
+    } else if (event.key === 'Tab') {
+      const widgets = widgetsIn(cell);
+      const next = widgets[widgets.indexOf(widget) + (event.shiftKey ? -1 : 1)];
+      if (next) {
+        event.preventDefault();
+        next.focus();
+      }
+    }
+  };
+
+  const handleGridKeyDown = (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
+    const target = event.target as HTMLElement;
+    const cell = cellOf(target);
+    if (target === cell) {
+      handleCellKeyDown(event, cell);
+    } else {
+      handleWidgetKeyDown(event, target, cell);
+    }
+  };
 
   const commitCell = useCallback(
     (edit?: CellEdit) => {
@@ -164,11 +295,27 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     [table, onChange]
   );
 
+  const submitCell = useCallback(
+    (edit?: CellEdit) => {
+      commitCell(edit);
+      returnToCell();
+    },
+    [commitCell, returnToCell]
+  );
+
   const cancelCell = useCallback(() => setCellEdit(undefined), []);
 
   const deleteRowAt = useCallback(
-    (rowIndex: number) => onChange(deleteRow(table, rowIndex)),
-    [table, onChange]
+    (rowIndex: number) => {
+      const emptiesItsPage =
+        rowIndex % PAGE_SIZE === 0 && rowIndex === table.rows.length - 1;
+      onChange(deleteRow(table, rowIndex));
+      if (emptiesItsPage) {
+        setActiveCell(cell => ({...cell, row: PAGE_SIZE}));
+      }
+      returnToCell();
+    },
+    [table, onChange, returnToCell]
   );
 
   const applyName = ({columnIndex, value}: NameEdit) => {
@@ -184,15 +331,15 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
     columnNameError(table, edit.columnIndex, edit.value);
 
   const submitName = () => {
-    if (!nameEdit) {
-      return;
-    }
-    const error = nameEditError(nameEdit);
-    if (error) {
-      setNameEdit({...nameEdit, error});
-    } else {
+    if (nameEdit) {
+      const error = nameEditError(nameEdit);
+      if (error) {
+        setNameEdit({...nameEdit, error});
+        return;
+      }
       applyName(nameEdit);
     }
+    returnToCell();
   };
 
   const commitOrRevertName = () => {
@@ -220,6 +367,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
   const handleDeleteColumn = (columnIndex: number) => {
     setNameEdit(undefined);
     onChange(deleteColumn(table, columnIndex));
+    returnToCell();
   };
 
   return (
@@ -272,15 +420,33 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
         Highlighted cells are empty. AI Lab leaves out every row with an empty
         cell.
       </Typography>
+      <Typography id={keyboardHintId} variant="body3">
+        Use the arrow keys to move between cells. Press Enter to edit a cell and
+        Escape to stop editing.
+      </Typography>
       <div className={styles.scroller}>
-        <table className={styles.table} aria-label="CSV editor">
+        <table
+          ref={tableRef}
+          className={styles.table}
+          role="grid"
+          aria-label="CSV editor"
+          aria-describedby={keyboardHintId}
+          onFocus={handleGridFocus}
+          onKeyDown={handleGridKeyDown}
+        >
           <thead>
             <tr>
-              <th scope="col">Row</th>
+              <th scope="col" tabIndex={headerTabIndexAt(0)}>
+                Row
+              </th>
               {table.columns.map((column, columnIndex) => {
                 const isEditing = nameEdit?.columnIndex === columnIndex;
                 return (
-                  <th key={columnIndex} scope="col">
+                  <th
+                    key={columnIndex}
+                    scope="col"
+                    tabIndex={headerTabIndexAt(columnIndex + 1)}
+                  >
                     <div className={styles.cellWithAction}>
                       <MuiTextField
                         name={`column_name_${columnIndex}`}
@@ -295,12 +461,14 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
                           setNameEdit(undefined)
                         )}
                         size="s"
+                        tabIndex={-1}
                       />
                       <IconButton
                         aria-label={`Delete column ${column}`}
                         variant="text"
                         color="secondary"
                         size="extraSmall"
+                        tabIndex={-1}
                         onClick={() => handleDeleteColumn(columnIndex)}
                       >
                         <FontAwesomeV6Icon
@@ -317,18 +485,21 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
           <tbody>
             {shownRows.map((row, shownIndex) => {
               const rowIndex = firstRowIndex + shownIndex;
+              const isActiveRow = shownIndex + 1 === activeRow;
               return (
                 <CsvEditorRow
                   key={rowIndex}
                   row={row}
                   rowIndex={rowIndex}
                   columns={table.columns}
+                  activeColumn={isActiveRow ? activeColumn : undefined}
                   cellEdit={
                     cellEdit?.rowIndex === rowIndex ? cellEdit : undefined
                   }
                   emptyCellNoteId={emptyCellNoteId}
                   onEditCell={setCellEdit}
                   onCommitCell={commitCell}
+                  onSubmitCell={submitCell}
                   onCancelCell={cancelCell}
                   onDeleteRow={deleteRowAt}
                 />
