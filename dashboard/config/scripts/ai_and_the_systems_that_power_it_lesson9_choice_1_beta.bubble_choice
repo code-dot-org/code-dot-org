@@ -1,0 +1,13 @@
+name 'ai-and-the-systems-that-power-it-lesson9-choice-1_beta'
+display_name 'Exploring AI Models in Careers'
+description 'Select the career you are interested in to explore different AI models'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson9-explore-amara_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-explore-joaquin_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-explore-denise_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-explore-marcus_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-explore-layla_beta'
+
+uses_lab2
+navigation_type 'next_level'

@@ -1,0 +1,13 @@
+name 'ai-and-the-systems-that-power-it-lesson9-choice-2_beta'
+display_name 'Hardware in AI Models'
+description 'Select the career you are interested in to design a computing system'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson9-build-amara_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-build-joaquin_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-build-denise_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-build-marcus_beta'
+level 'ai-and-the-systems-that-power-it-lesson9-build-layla_beta'
+
+uses_lab2
+navigation_type 'next_level'

@@ -1,0 +1,617 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-18T21:33:29.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "#### Make a Sorter\r\n\r\n1. Use your plan from Level 4. Write a prompt that limits the AI to one label from your list.\r\n2. Build the program with a path for each label, a Not sure path and an else path.\r\n3. Trade with a partner. Try to break each other’s sorter.\r\n\r\n*Example: “Pick one label: Clothing, Supplies, Tech, or Not sure. Reply with only the label.”*\r\n\r\n**Check your prompt:** Does it list every label and say to reply with only one?",
+    "teacher_markdown": "**What to look for:** Students build the program from their Level 4 plan. Check that the prompt lists every label, tells the AI to reply with only one, and that the program has a path for each label plus an else path.\r\n\r\n**Common issues:**\r\n- The prompt does not say to reply with only the label, so the AI writes a sentence. Ask: What did you tell the AI about how to answer?\r\n- The else path is missing. Ask the partner to find a reply that no path catches.\r\n\r\n**Tip:** Partner testing is the point. Have partners try a trick item, and note whether the fallback ran.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+
+        ],
+        "propsByKey": {
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "variables": [
+              {
+                "name": "reply",
+                "id": "var-reply"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "p5_6",
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "p5_1",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">null</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "p5_2",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                            "POSITION": "center"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "spritelab2_askAI",
+                              "id": "p5_3",
+                              "inputs": {
+                                "PROMPT": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "p5_4",
+                                    "fields": {
+                                      "TEXT": "Pick one label: ____. Reply with only the label."
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "p5_5",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "var-reply",
+                                        "name": "reply",
+                                        "type": ""
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 20
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "p5_7",
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "p5_8",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-reply",
+                            "name": "reply",
+                            "type": ""
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 260
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "toolbox_definition": {
+      "kind": "flyoutToolbox",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "id": "q5_1",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "id": "q5_2",
+          "fields": {
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "center"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_askAI",
+          "id": "q5_3",
+          "inputs": {
+            "PROMPT": {
+              "block": {
+                "type": "text",
+                "id": "q5_4",
+                "fields": {
+                  "TEXT": "Pick one label: ____. Reply with only the label."
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "q5_5",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_whenPromptAnswered",
+          "id": "q5_6",
+          "inputs": {
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "q5_7",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "controls_if",
+          "id": "q5_8",
+          "extraState": {
+            "elseIfCount": 3,
+            "hasElse": true
+          },
+          "inputs": {
+            "IF0": {
+              "block": {
+                "type": "AIDSC2Blocks_textContains",
+                "id": "q5_9",
+                "inputs": {
+                  "TEXT": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "q5_10",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "PART": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_11",
+                      "fields": {
+                        "TEXT": "____"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO0": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "q5_12",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "q5_13",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_14",
+                      "fields": {
+                        "TEXT": "____"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "q5_15",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "IF1": {
+              "block": {
+                "type": "AIDSC2Blocks_textContains",
+                "id": "q5_16",
+                "inputs": {
+                  "TEXT": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "q5_17",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "PART": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_18",
+                      "fields": {
+                        "TEXT": "____"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO1": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "q5_19",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "q5_20",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_21",
+                      "fields": {
+                        "TEXT": "____"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "q5_22",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "IF2": {
+              "block": {
+                "type": "AIDSC2Blocks_textContains",
+                "id": "q5_23",
+                "inputs": {
+                  "TEXT": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "q5_24",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "PART": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_25",
+                      "fields": {
+                        "TEXT": "____"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO2": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "q5_26",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "q5_27",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_28",
+                      "fields": {
+                        "TEXT": "____"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "q5_29",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "IF3": {
+              "block": {
+                "type": "AIDSC2Blocks_textContains",
+                "id": "q5_30",
+                "inputs": {
+                  "TEXT": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "q5_31",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "PART": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_32",
+                      "fields": {
+                        "TEXT": "Not sure"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO3": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "q5_33",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "q5_34",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_35",
+                      "fields": {
+                        "TEXT": "Not sure"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "q5_36",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "ELSE": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "q5_37",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "q5_38",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "q5_39",
+                      "fields": {
+                        "TEXT": "Help line"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "q5_40",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSayTime",
+          "id": "q5_41",
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "id": "q5_42",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            },
+            "TEXT1": {
+              "block": {
+                "type": "text",
+                "id": "q5_43",
+                "fields": {
+                  "TEXT": "Help line"
+                }
+              }
+            },
+            "NUM": {
+              "block": {
+                "type": "math_number",
+                "id": "q5_44",
+                "fields": {
+                  "NUM": 20
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objectives": {
+      "title": "**Make a Sorter**",
+      "items": [
+        {
+          "text": "Under when reply answered, add an if/else that follows your plan.",
+          "check": {
+            "kind": "block",
+            "type": "controls_if",
+            "under": "gamelab_whenPromptAnswered"
+          }
+        },
+        {
+          "text": "Run your program. Test a movie that fits a label and one that fits none.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-18 21:40:54 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:40:54 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:40:54 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:40:54 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:41:47 +0000\",\"changed\":[\"uses_lab2\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:47:26 +0000\",\"changed\":[\"long_instructions\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:47:26 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>
