@@ -110,7 +110,7 @@ module AWS
 
     # Returns a CloudFront DistributionConfig in CloudFormation syntax.
     # `app` is a symbol containing the app name (:pegasus, :dashboard or :hourofcode)
-    def self.distribution_config(app, origin, aliases, ssl_cert = nil)
+    def self.distribution_config(app, origin, aliases, ssl_cert = nil, private_origin_domain: nil)
       # Add root-domain aliases to production environment stack.
       aliases += CONFIG[app][:aliases] if rack_env?(:production)
 
@@ -152,7 +152,7 @@ module AWS
         Origins: [
           *HTTP_CACHE.keys.map do |app_name|
             proxy = (app == :hourofcode) ? :pegasus : app
-            {
+            public_origin = {
               Id: app_name == proxy ? 'cdo' : app_name,
               CustomOriginConfig: {
                 OriginProtocolPolicy: 'match-viewer',
@@ -172,6 +172,7 @@ module AWS
                 }
               ]
             }
+            select_application_origin(public_origin, private_origin_domain)
           end,
           (if app == :pegasus
              {
@@ -219,6 +220,17 @@ module AWS
         HttpVersion: 'http2',
         WebACLId: {'Fn::Sub': 'arn:aws:wafv2:${AWS::Region}:${AWS::AccountId}:global/webacl/code-dot-org/a79a67de-dabf-4555-a8dc-98c3a20b562f'}
       }.to_json
+    end
+
+    # Only application origins share the private load balancer.
+    def self.select_application_origin(public_origin, private_domain)
+      return public_origin unless private_domain
+      config = {VpcOriginId: {'Fn::GetAtt': ['PrivateVpcOrigin', 'Id']}}
+      read_timeout = public_origin[:CustomOriginConfig][:OriginReadTimeout]
+      config[:OriginReadTimeout] = read_timeout if read_timeout
+      private_origin = public_origin.reject {|key, _| [:CustomOriginConfig, :OriginShield].include?(key)}.
+        merge(DomainName: private_domain, VpcOriginConfig: config)
+      {'Fn::If': ['UsePrivateOrigin', private_origin, public_origin]}
     end
 
     def self.get_app_config(app)
