@@ -1,0 +1,26 @@
+{
+  "name": "ai-foundations-26-27-beta",
+  "script_names": [
+    "aif-26-27-beta-unit1",
+    "aif-26-27-beta-unit2"
+  ],
+  "original_script_names": [
+    "aif-26-27-beta-unit1",
+    "aif-26-27-beta-unit2"
+  ],
+  "published_state": "in_development",
+  "instruction_type": "teacher_led",
+  "participant_audience": "student",
+  "instructor_audience": "teacher",
+  "properties": {
+    "family_name": "ai-foundations-26-27-beta",
+    "numbered_units": "auto",
+    "version_year": "unversioned"
+  },
+  "resources": [
+
+  ],
+  "student_resources": [
+
+  ]
+}

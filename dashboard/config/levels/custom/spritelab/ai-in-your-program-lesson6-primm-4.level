@@ -1,5 +1,6 @@
 <GamelabJr>
   <config><![CDATA[{
+  "published": true,
   "game_id": 64,
   "created_at": "2026-12-16T20:41:49.000Z",
   "level_num": "custom",
@@ -24,7 +25,7 @@
     "standalone_app_name": "spritelab",
     "embed": "false",
     "instructions_important": "false",
-    "long_instructions": "##PRIMM 1\r\n\r\nPredict",
+    "long_instructions": "##Output Format & Constraint blocks\r\n\r\nRun the application and examine the output. Then modify the code in the following ways, run it, and record the output in your activity guide--\r\n1. Remove the **output format** and **constraint** blocks.\r\n2. Change the **output format** block to a different output style.\r\n3. Change the **constraint** block to put a different limit on the output.\r\n\r\n ",
     "submittable": "false",
     "uses_lab2": "true",
     "never_autoplay_video": "false",
@@ -41,8 +42,7 @@
     "hide_pause_button": "false",
     "enable_big_playspace": "false",
     "level_mode": {
-      "kind": "freeplay",
-      "enableImageUpload": true
+      "kind": "code"
     },
     "toolbox_definition": {
       "contents": [
@@ -348,14 +348,6 @@
             }
           ],
           "id": "AI Tools"
-        },
-        {
-          "kind": "category",
-          "name": "Events",
-          "contents": [
-
-          ],
-          "id": "Events"
         }
       ],
       "kind": "categoryToolbox"
@@ -694,18 +686,15 @@
                                           "shadow": {
                                             "type": "text",
                                             "id": "H^4o`-w9)o{KSE!#maNH",
-                                            "disabledReasons": [
-                                              "ORPHANED"
-                                            ],
                                             "fields": {
-                                              "TEXT": "Answer in one short sentence."
+                                              "TEXT": "   "
                                             }
                                           },
                                           "block": {
                                             "type": "text",
                                             "id": "_qUQ6.-}lW,*]K)M3!P^",
                                             "fields": {
-                                              "TEXT": "  "
+                                              "TEXT": "Every response should rhyme."
                                             }
                                           }
                                         }
@@ -720,14 +709,14 @@
                                                 "type": "text",
                                                 "id": "aZ?`JLL+S!eh#D_Zz1Q6",
                                                 "fields": {
-                                                  "TEXT": "Don't say the word \"weather\"."
+                                                  "TEXT": "   "
                                                 }
                                               },
                                               "block": {
                                                 "type": "text",
                                                 "id": "n`_wv5+FE39~.6B35Hjg",
                                                 "fields": {
-                                                  "TEXT": "  "
+                                                  "TEXT": "Start every sentence with `Aye!`"
                                                 }
                                               }
                                             }
@@ -841,10 +830,12 @@
         }
       ]
     },
-    "preload_asset_list": null
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:49.314+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-3\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-3\"},{\"changed_at\":\"2026-12-16 20:41:50 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:54:46 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:59:04 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:59:08 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:01:30 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:10:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:49.314+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-3\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-3\"},{\"changed_at\":\"2026-12-16 20:41:50 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:54:46 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:59:04 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:59:08 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:01:30 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:10:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:45:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:48:13 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:52:41 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>
