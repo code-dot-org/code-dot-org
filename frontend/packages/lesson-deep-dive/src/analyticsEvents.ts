@@ -1,4 +1,8 @@
 export const EVENTS = {
+  TUTOR_PLUS_RECAP_CARD_VIEWED: 'tutor_plus_recap_card_viewed',
+  TUTOR_PLUS_OBJECTIVE_RATED: 'tutor_plus_objective_rated',
+  TUTOR_PLUS_REFLECTION_SUBMITTED: 'tutor_plus_reflection_submitted',
+  TUTOR_PLUS_PRACTICE_NEXT_CHOSEN: 'tutor_plus_practice_next_chosen',
   TUTOR_PLUS_NEXT_STEP_CHOSEN: 'tutor_plus_next_step_chosen',
   TUTOR_PLUS_PRACTICE_MODALITY_SELECTED:
     'tutor_plus_practice_modality_selected',
