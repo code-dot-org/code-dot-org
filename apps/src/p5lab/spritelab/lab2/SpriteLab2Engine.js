@@ -20,6 +20,7 @@ import {
   askAiText,
   AskAiError,
 } from './ai/text/askAi';
+import {PromptLayers} from './ai/text/promptLayers';
 import {SPRITELAB2_HELPER_CODE} from './blockly/blockDefinitions';
 import {burstBoxes} from './bursts';
 import {
@@ -943,6 +944,11 @@ export default class SpriteLab2Engine extends SpriteLab {
     // Once per run, not on every pass of a block in a loop.
     let refusalShown = false;
     const canAskAi = () => {
+      // The preview re-runs on every edit, so asking there would spend a
+      // student's AI usage keystroke by keystroke. AI blocks wait for Play.
+      if (this.holdFirstFrame_) {
+        return false;
+      }
       const refusal = askAiRefusal(getStore().getState().currentUser);
       if (refusal && !refusalShown) {
         refusalShown = true;
@@ -950,12 +956,20 @@ export default class SpriteLab2Engine extends SpriteLab {
       }
       return !refusal;
     };
-    let systemPrompt = '';
-    library.commands.setSystemPrompt = promptText => {
-      if (canAskAi()) {
-        systemPrompt = String(promptText ?? '');
-      }
-    };
+    const promptLayers = new PromptLayers();
+    // We only support the prompt blocks when AI is available.
+    const promptCommand =
+      method =>
+      (...args) => {
+        if (canAskAi()) {
+          promptLayers[method](...args);
+        }
+      };
+    library.commands.setSystemPrompt = promptCommand('setSystemPrompt');
+    library.commands.setPersona = promptCommand('setPersona');
+    library.commands.addContext = promptCommand('addContext');
+    library.commands.setOutputFormat = promptCommand('setOutputFormat');
+    library.commands.addConstraint = promptCommand('addConstraint');
     const askAi = (variableName, setterCallback, request) => {
       if (pending.has(variableName) || !canAskAi()) {
         return;
@@ -992,7 +1006,7 @@ export default class SpriteLab2Engine extends SpriteLab {
     };
     library.commands.askAI = (promptText, variableName, setterCallback) =>
       askAi(variableName, setterCallback, () =>
-        askAiText(String(promptText ?? ''), systemPrompt)
+        askAiText(String(promptText ?? ''), promptLayers.prompt)
       );
     library.commands.askAIWithChoices = (
       promptText,
@@ -1006,8 +1020,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       const choices = toChoices(choice1, choice2, choice3);
       askAi(variableName, setterCallback, () =>
         choices.length
-          ? askAiChoice(question, choices, systemPrompt)
-          : askAiText(question, systemPrompt)
+          ? askAiChoice(question, choices, promptLayers.prompt)
+          : askAiText(question, promptLayers.prompt)
       );
     };
     return library;
@@ -1654,13 +1668,16 @@ export default class SpriteLab2Engine extends SpriteLab {
   // not resolved yet and can be deep inside a block it will be pushed out
   // of.
   measuredBox_(sprite) {
+    const resolved = this.resolvesMovement_(sprite);
     return {
-      position:
-        (this.resolvesMovement_(sprite) && sprite.__slab2Prev) ||
-        sprite.position,
+      position: (resolved && sprite.__slab2Prev) || sprite.position,
       width: sprite.width,
       height: sprite.height,
       scale: sprite.scale,
+      __slab2Stopped:
+        resolved && this.usesPlatformPhysics_
+          ? sprite.__slab2Stopped ?? 0
+          : undefined,
     };
   }
 
@@ -1737,8 +1754,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       }
     });
     // A sprite whose mark stopped arriving (its behavior was removed) is an
-    // ordinary sprite again: upright, and not carrying the resolver's last
-    // fall speed.
+    // ordinary sprite again: upright, and carrying none of the resolver's
+    // fall speed, stop side or nudge.
     this.prevBodies_.forEach(sprite => {
       if (
         !sprite.removed &&
@@ -1747,6 +1764,8 @@ export default class SpriteLab2Engine extends SpriteLab {
       ) {
         sprite.mirrorY(1);
         sprite.velocity.y = 0;
+        sprite.__slab2Stopped = undefined;
+        sprite.__slab2Nudge = undefined;
       }
     });
     this.prevBodies_ = bodies.map(b => b.sprite);
@@ -1855,6 +1874,7 @@ export default class SpriteLab2Engine extends SpriteLab {
       height: Math.max(0, Math.min(1, (view.height - feet) / view.height)),
       x: player.position.x,
       speed: player.speed,
+      nudge: player.__slab2Nudge || 0,
     });
   }
 
@@ -1999,7 +2019,9 @@ export default class SpriteLab2Engine extends SpriteLab {
           moving: false,
           teetering: false,
         });
-      const dx = sprite.position.x - state.x;
+      // A sideways move the resolver made to clear a wall overhead neither
+      // turns the character nor counts as walking.
+      const dx = sprite.position.x - state.x - (sprite.__slab2Nudge || 0);
       state.x = sprite.position.x;
       state.facing = nextFacing(state.facing, dx);
       const moving = isMoving(dx);

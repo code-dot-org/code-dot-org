@@ -21,6 +21,10 @@ describe('BLOCK_HELP', () => {
     'spritelab2_askAI',
     'spritelab2_askAIWithChoices',
     'spritelab2_setSystemPrompt',
+    'spritelab2_setPersona',
+    'spritelab2_addContext',
+    'spritelab2_setOutputFormat',
+    'spritelab2_addConstraint',
     'gamelab_showVariable',
     'gamelab_hideVariable',
   ]);

@@ -11,7 +11,8 @@
   display: flex;
   margin-bottom: 10px;
 
-  span {
+  // The heading; the dropdown's chevron is a nested <span>.
+  > span {
     margin-inline-end: 1rem;
   }
 }
