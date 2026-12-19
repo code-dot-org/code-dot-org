@@ -40,6 +40,22 @@ class AdaptivePathwaysControllerTest < ActionDispatch::IntegrationTest
     assert_equal "{\"id\": \"sample\",\n \"title\": \"Edited\"}\n", @dir.join('sample.json').read
   end
 
+  test "update rebuilds the levels of every pathway on the file, and only those" do
+    sandbox = create(:weblab2, name: 'adaptive-test-sandbox')
+    sharing = create_list(:adaptive, 2, adaptive_id: 'sample')
+    @dir.join('other.json').write('{"id": "other"}')
+    other = create(:adaptive, adaptive_id: 'other')
+    sign_in create(:levelbuilder)
+
+    put '/adaptive_pathways/sample',
+      params: {id: 'sample', checkpoints: [{id: 'only', steps: [{id: 'try', kind: 'level', level: sandbox.name}]}]}.to_json,
+      headers: json_headers
+
+    assert_response :no_content
+    sharing.each {|level| assert_equal [sandbox.id], level.pathway_level_ids}
+    assert_empty other.pathway_level_ids
+  end
+
   test "update rejects content that is not a pathway for this id" do
     sign_in create(:levelbuilder)
     ['{"id": "sample",', '[{"id": "sample"}]', '{"id": "other"}'].each do |text|

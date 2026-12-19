@@ -20,6 +20,7 @@ class AdaptivePathwaysController < ApplicationController
     problems = problems_in(text)
     return render status: :unprocessable_entity, json: {errors: problems} if problems.any?
     AdaptiveContent.write(params[:id], text)
+    Adaptive.setup_pathway_levels_for(Adaptive.with_content(params[:id]))
     head :no_content
   end
 
