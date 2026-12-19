@@ -15,7 +15,8 @@ class CertificateImagesController < ApplicationController
 
     begin
       data = JSON.parse(Base64.urlsafe_decode64(filename))
-    rescue ArgumentError, OpenSSL::Cipher::CipherError
+      raise ArgumentError unless data.is_a?(Hash)
+    rescue ArgumentError, OpenSSL::Cipher::CipherError, JSON::ParserError
       return render status: :bad_request, json: {message: 'invalid base64'}
     end
 
