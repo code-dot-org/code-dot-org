@@ -103,8 +103,14 @@
     input,
     textarea,
     select,
-    > button {
+    > button,
+    > :where(:global(.MuiInputBase-root)) > button {
       width: 100%;
+      border-color: var(--borders-neutral-strong);
+    }
+
+    // Outranks the theme's (0,3,0) focus border, which legacy left alone.
+    > :where(:global(.MuiInputBase-root)) > button:focus-visible {
       border-color: var(--borders-neutral-strong);
     }
 
@@ -129,6 +135,8 @@
     }
 
     &.customDropdown {
+      // Outranks MuiCustomDropdown's (0,2,0) inline-block root.
+      display: flex;
       gap: 0.125rem;
       width: 100%;
 
@@ -143,13 +151,14 @@
         margin: 0;
       }
 
-      div:nth-of-type(2) {
+      // The menu; the trigger sits in InputBase's root, which draws no box.
+      > :where(:global(.MuiInputBase-root)) + div {
         top: 70%;
         padding: 0;
         box-sizing: border-box;
       }
 
-      > button {
+      > :where(:global(.MuiInputBase-root)) > button {
         span {
           display: block;
           text-overflow: ellipsis;
