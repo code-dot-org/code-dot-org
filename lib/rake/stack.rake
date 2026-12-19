@@ -15,6 +15,7 @@ namespace :stack do
         frontends: ENV.fetch('FRONTENDS', nil),
         domain: ENV.fetch('DOMAIN', nil),
         cdn_enabled: ENV.fetch('CDN_ENABLED', nil),
+        edge_auth: ENV.fetch('EDGE_AUTH', nil),
         commit: ENV.fetch('COMMIT', nil)
       )),
       log: CDO.log,

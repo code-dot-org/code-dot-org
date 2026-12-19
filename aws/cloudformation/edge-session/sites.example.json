@@ -1,0 +1,11 @@
+{
+  "userPoolId": "us-east-1_REPLACE",
+  "domain": "https://REPLACE.auth.us-east-1.amazoncognito.com",
+  "sites": {
+    "adhoc-edge-auth-studio.cdn-code.org": {
+      "browserClientId": "REPLACE_WITH_BROWSER_CLIENT_ID",
+      "groups": ["REPLACE_WITH_POOL_ID_Workspace", "studio-edge-partners"],
+      "jobs": []
+    }
+  }
+}
