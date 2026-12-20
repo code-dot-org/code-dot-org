@@ -60,4 +60,18 @@ class StandardsAutocompleteTest < ActiveSupport::TestCase
     assert_equal 1, matches.length
     assert_equal '1A-AP-08', matches[0][:shortcode]
   end
+
+  describe '.get_search_matches' do
+    it 'orders shortcode matches by shortcode' do
+      matches = StandardsAutocomplete.get_search_matches('6.', 5, @iste.id)
+
+      _(matches.pluck(:shortcode)).must_equal ['6.a', '6.b', '6.c', '6.d']
+    end
+
+    it 'orders description matches by shortcode' do
+      matches = StandardsAutocomplete.get_search_matches('evaluate', 5, @iste.id)
+
+      _(matches.pluck(:shortcode)).must_equal ['3.b', '3.c']
+    end
+  end
 end

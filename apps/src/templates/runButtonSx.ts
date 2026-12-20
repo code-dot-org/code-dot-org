@@ -30,9 +30,13 @@ export function getRunButtonSx(setupBlockColor?: string | null): SxProps {
     '&:active, a&:active': {
       color: RUN_BUTTON_FOREGROUND,
     },
-    '&.Mui-disabled': {
+    // Older jQuery code sets `disabled` attributes on buttons directly
+    // occasionally, and we want those styles to behave the same way as
+    // `Mui-disabled` buttons.
+    '&.Mui-disabled, &:disabled': {
       backgroundColor: 'var(--background-neutral-octonary)',
       color: 'var(--text-neutral-white-fixed)',
+      pointerEvents: 'none',
     },
     // MUI marks a pending button disabled too, so these must follow the
     // disabled rules to win the specificity tie.
