@@ -105,6 +105,12 @@ frontend_device_name ||= '/dev/sda1'
             --region $REGION \
             || true
 
+<% if rack_env?(:adhoc) -%>
+          # The CloudWatch agent buffers logs for 15 seconds. Allow two flushes on failure.
+          if [ "$STATUS" = FAILURE ]; then
+            sleep 30
+          fi
+<% end -%>
           shutdown -h now
   AMI<%=commit_hash%>: <%= lambda_fn 'AMIManager',
     DependsOn: "AMICreate#{commit_hash}",

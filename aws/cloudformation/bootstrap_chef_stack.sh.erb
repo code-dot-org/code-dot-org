@@ -197,7 +197,12 @@ if sudo -u ubuntu bash -c "sudo $CHEF_CDO_APP"; then
   STATUS=SUCCESS
 <% unless daemon -%>
   # Frontends boot from this image without running the Dashboard recipe again.
-  systemctl enable dashboard.service || STATUS=FAILURE
+  systemctl enable dashboard.service || {
+    echo "Image build failed enabling dashboard.service (exit $?)" >&2
+    STATUS=FAILURE
+  }
+else
+  echo "Image build failed running chef-cdo-app (exit $?)" >&2
 <% end -%>
 fi
 <% else -%>

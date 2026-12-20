@@ -48,6 +48,35 @@ module Cdo
         end
       end
 
+      def test_failed_builder_reports_the_stage_and_allows_log_delivery
+        script = render_adhoc.dig('Resources', 'WebServerAMI', 'Properties', 'UserData', 'Fn::Base64')
+        signal = script[/^STATUS=FAILURE\n.*?^fi$/m]
+        flush = script[/^if \[ "\$STATUS" = FAILURE \]; then\n.*?^fi$/m]
+        refute_nil signal
+        refute_nil flush
+        assert_operator script.index(flush), :<, script.index('shutdown -h now')
+
+        [[0, 0, nil], [11, 0, 'chef-cdo-app (exit 11)'], [0, 3, 'dashboard.service (exit 3)']].each do |chef, enable, failure|
+          command = <<~BASH
+            sudo() { return #{chef}; }
+            systemctl() { return #{enable}; }
+            sleep() { echo "sleep $1"; }
+            #{signal}
+            echo "$STATUS"
+            #{flush}
+          BASH
+          out, err, status = Open3.capture3('bash', '-c', command)
+          assert status.success?
+          if failure
+            assert_includes err, failure
+            assert_equal "FAILURE\nsleep 30\n", out
+          else
+            assert_empty err
+            assert_equal "SUCCESS\n", out
+          end
+        end
+      end
+
       def chef_status(signal, exit_code)
         script = <<~BASH
           sudo() { return #{exit_code}; }
