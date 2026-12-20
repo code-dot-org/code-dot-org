@@ -8,15 +8,25 @@ jest.mock('@cdo/apps/music/ProjectPlayer', () => ({
   __esModule: true,
   default: class {},
 }));
+jest.mock('@cdo/apps/p5lab/spritelab/lab2/songSources', () => ({
+  loadSongSources: jest.fn(),
+}));
+import {PlaybackEvent} from '@cdo/apps/music/player/interfaces/PlaybackEvent';
 import SceneMusic from '@cdo/apps/p5lab/spritelab/lab2/sceneMusic';
 
-// Fakes standing in for MusicPlayer and ProjectPlayer: the wrapper only
-// needs load, metadata, play, stop and the loop settings.
-function fakes(lastMeasure = 8) {
+const sound = (id: string, when: number, length: number) =>
+  ({type: 'sound', id, when, length} as unknown as PlaybackEvent);
+const EVENTS = [
+  sound('pop/a', 1, 2),
+  sound('pop/b', 3, 2),
+  sound('pop/c', 5, 4),
+];
+
+// Fakes with only the members SceneMusic uses.
+function fakes(lastMeasure = 9, blockMode = 'Simple2', events = EVENTS) {
   const calls: string[] = [];
-  let loaded: string | null = null;
   let failNext: Error | null = null;
-  let metadataChannel: string | null = null;
+  let refused: string | null = null;
   const musicPlayer = {
     setLoopStart: (m: number) => calls.push(`loopStart ${m}`),
     setLoopEnd: (m: number) => calls.push(`loopEnd ${m}`),
@@ -25,41 +35,45 @@ function fakes(lastMeasure = 8) {
     stopSong: () => calls.push('stop'),
   };
   const projectPlayer = {
-    loadProject: async (channel: string) => {
-      calls.push(`load ${channel}`);
-      if (failNext) {
-        const error = failNext;
-        failNext = null;
-        throw error;
-      }
-      loaded = channel;
+    loadSources: async (channel: string) => {
+      calls.push(`compile ${channel}`);
     },
-    getMetadata: () => ({
-      channelId: metadataChannel ?? loaded,
-      playbackEvents: [{}, {}, {}],
-      lastMeasure,
-    }),
+    getMetadata: () => ({playbackEvents: events, lastMeasure}),
+  };
+  const loadSources = async (channel: string) => {
+    calls.push(`load ${channel}`);
+    if (failNext) {
+      const error = failNext;
+      failNext = null;
+      throw error;
+    }
+    return channel === refused
+      ? null
+      : {source: '{}', labConfig: {music: {blockMode, packId: 'default'}}};
   };
   const music = new SceneMusic(
     () =>
       ({musicPlayer, projectPlayer} as unknown as ReturnType<
         NonNullable<ConstructorParameters<typeof SceneMusic>[0]>
-      >)
+      >),
+    loadSources as ConstructorParameters<typeof SceneMusic>[1],
+    soundId => soundId.startsWith('artist/')
   );
   return {
     music,
     calls,
     failNextLoad: (error: Error) => (failNext = error),
-    serveMetadataFor: (channel: string) => (metadataChannel = channel),
+    refuse: (channel: string) => (refused = channel),
   };
 }
 
 describe('SpriteLab2 SceneMusic', () => {
-  it('loads a song and plays it repeating from its first to its last measure', async () => {
-    const {music, calls} = fakes(8);
+  it('loads a song and plays it repeating from its start to where its last sound ends', async () => {
+    const {music, calls} = fakes(9);
     expect(await music.play('song-a')).toBe(true);
     expect(calls).toEqual([
       'load song-a',
+      'compile song-a',
       'loopStart 1',
       'loopEnd 9',
       'loop true',
@@ -89,6 +103,7 @@ describe('SpriteLab2 SceneMusic', () => {
       'load song-a',
       'load song-c',
     ]);
+    expect(calls).not.toContain('compile song-b');
     expect(calls[calls.length - 1]).toBe('play 3');
   });
 
@@ -106,14 +121,36 @@ describe('SpriteLab2 SceneMusic', () => {
     expect(calls.filter(c => c === 'load song-a')).toHaveLength(2);
   });
 
-  it('plays nothing for a project that would not load', async () => {
-    // Music Lab's loader falls back to its built-in metadata; the mismatched
-    // channel id is how that shows.
-    const {music, calls, serveMetadataFor} = fakes();
-    serveMetadataFor('default-music');
+  it('plays nothing for a song that may not play here, and does not ask again', async () => {
+    const {music, calls, refuse} = fakes();
+    refuse('song-a');
+    expect(await music.play('song-a')).toBe(false);
+    expect(music.playing).toBeNull();
+    expect(await music.play('song-a')).toBe(false);
+    expect(calls).toEqual(['load song-a']);
+  });
+
+  it('plays nothing for a song with no sounds', async () => {
+    const {music, calls} = fakes(1);
     expect(await music.play('song-a')).toBe(false);
     expect(music.playing).toBeNull();
     expect(calls.some(c => c.startsWith('play'))).toBe(false);
+  });
+
+  it('plays nothing for a song with a sound from a restricted pack', async () => {
+    const {music, calls} = fakes(9, 'Simple2', [
+      sound('pop/a', 1, 2),
+      sound('artist/hook', 3, 2),
+    ]);
+    expect(await music.play('song-a')).toBe(false);
+    expect(music.playing).toBeNull();
+    expect(calls.some(c => c.startsWith('play'))).toBe(false);
+  });
+
+  it('repeats a song in another block mode from where its last sound ends', async () => {
+    const {music, calls} = fakes(100, 'Advanced');
+    expect(await music.play('song-a')).toBe(true);
+    expect(calls).toContain('loopEnd 9');
   });
 
   it('stops and forgets the song', async () => {

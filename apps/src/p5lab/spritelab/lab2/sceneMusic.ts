@@ -1,8 +1,33 @@
+import {ProjectSources} from '@cdo/apps/lab2/types';
+import {BlockMode} from '@cdo/apps/music/constants';
+import {PlaybackEvent} from '@cdo/apps/music/player/interfaces/PlaybackEvent';
+import {isSoundEvent} from '@cdo/apps/music/player/interfaces/SoundEvent';
+import MusicLibrary from '@cdo/apps/music/player/MusicLibrary';
 import MusicPlayer from '@cdo/apps/music/player/MusicPlayer';
 import ProjectPlayer from '@cdo/apps/music/ProjectPlayer';
+import {MusicLabConfig} from '@cdo/apps/music/types';
 
-// The first measure of a song; playback positions are 1-based measures.
+import {loadSongSources} from './songSources';
+
+// Positions count measures from 1.
 const FIRST_MEASURE = 1;
+
+// A song on the default pack must not play a restricted pack's sounds.
+const isRestrictedSound = (soundId: string) =>
+  !!MusicLibrary.getInstance()?.getFolderForSoundId(soundId)?.restricted;
+
+// The position where a song's last sound ends. Only a Simple2 song reports
+// it; for the other block modes it is worked out from the sounds.
+function songEnd(
+  sources: ProjectSources,
+  events: PlaybackEvent[],
+  lastMeasure: number
+): number {
+  const blockMode = (sources.labConfig as MusicLabConfig)?.music?.blockMode;
+  return blockMode === BlockMode.SIMPLE2
+    ? lastMeasure
+    : Math.max(FIRST_MEASURE, ...events.map(e => e.when + e.length));
+}
 
 function createMusicPlayers(): {
   musicPlayer: MusicPlayer;
@@ -13,16 +38,18 @@ function createMusicPlayers(): {
 }
 
 /**
- * Background music for a game: one Music Lab project at a time, repeating
- * from its first measure to its last; asking for the song already playing
- * changes nothing. The players are created on the first song, since most
- * games have none.
+ * Background music for a game: one song at a time, repeating from its start
+ * to the end of its last sound; asking for the song already playing changes
+ * nothing.
+ * A song is named by a ready-made song's value or a Music Lab project's
+ * channel. The players are created on the first song, since most games have
+ * none.
  */
 export default class SceneMusic {
   private musicPlayer: MusicPlayer | null = null;
   private projectPlayer: ProjectPlayer | null = null;
   private current: string | null = null;
-  // The last channel whose load failed, so a repeating event can't fetch
+  // The last song whose load failed, so a repeating event can't fetch
   // a broken song once per firing. stop() or a different song clears it;
   // the next run retries.
   private failed: string | null = null;
@@ -35,19 +62,22 @@ export default class SceneMusic {
     private readonly createPlayers: () => {
       musicPlayer: MusicPlayer;
       projectPlayer: ProjectPlayer;
-    } = createMusicPlayers
+    } = createMusicPlayers,
+    private readonly loadSources = loadSongSources,
+    private readonly isRestricted = isRestrictedSound
   ) {}
 
-  /** The channel of the song playing or loading, if any. */
+  /** The song playing or loading, if any. */
   get playing(): string | null {
     return this.current;
   }
 
   /**
-   * Play a project's song, repeating, until stop() or another song. Resolves
-   * true when the song is playing; false when it could not be (superseded by
-   * a later request, or the project would not load). A failed song is
-   * refused without another fetch until the next run.
+   * Play a song, repeating, until stop() or another song. Resolves true when
+   * the song is playing; false when a later request replaced it or the song
+   * may not play: loadSongSources returned null, it has no sounds, or one of
+   * its sounds is restricted. A failed song is refused without another fetch
+   * until the next run.
    */
   play(channelId: string): Promise<boolean> {
     if (channelId === this.current) {
@@ -77,8 +107,17 @@ export default class SceneMusic {
       ({musicPlayer: this.musicPlayer, projectPlayer: this.projectPlayer} =
         this.createPlayers());
     }
+    let sources: ProjectSources | null;
     try {
-      await this.projectPlayer.loadProject(channelId);
+      sources = await this.loadSources(channelId);
+      if (request !== this.request) {
+        return false;
+      }
+      if (!sources) {
+        this.forget(channelId, request);
+        return false;
+      }
+      await this.projectPlayer.loadSources(channelId, sources);
     } catch (e) {
       this.forget(channelId, request);
       throw e;
@@ -86,16 +125,18 @@ export default class SceneMusic {
     if (request !== this.request) {
       return false;
     }
-    const metadata = this.projectPlayer.getMetadata();
-    // A project that would not load comes back as Music Lab's built-in
-    // metadata: silence, not the built-in song.
-    if (metadata.channelId !== channelId) {
+    const {playbackEvents, lastMeasure} = this.projectPlayer.getMetadata();
+    const end = songEnd(sources, playbackEvents, lastMeasure);
+    const restricted = playbackEvents.some(
+      event => isSoundEvent(event) && this.isRestricted(event.id)
+    );
+    // A song that ends where it starts has no sounds.
+    if (restricted || end <= FIRST_MEASURE) {
       this.forget(channelId, request);
       return false;
     }
-    const {playbackEvents, lastMeasure} = metadata;
     this.musicPlayer.setLoopStart(FIRST_MEASURE);
-    this.musicPlayer.setLoopEnd(lastMeasure + 1);
+    this.musicPlayer.setLoopEnd(end);
     this.musicPlayer.setLoopEnabled(true);
     this.musicPlayer.playSong(playbackEvents);
     return true;
