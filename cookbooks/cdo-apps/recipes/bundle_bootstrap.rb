@@ -36,10 +36,16 @@ file "#{root}/.bundle/config" do
   content env.to_yaml
 end
 
+install_env = node['cdo-apps']['bundle_env']
+if node.chef_environment == 'adhoc'
+  # Git 2.25 can reject a locked commit when Bundler retries with a full clone.
+  install_env = install_env.merge('GIT_CONFIG_PARAMETERS' => "'protocol.version=2'")
+end
+
 # Run initial bundle install
 execute 'bundle install' do
   cwd root
-  environment node['cdo-apps']['bundle_env']
+  environment install_env
   group user
   user user
   not_if 'bundle check', cwd: root
