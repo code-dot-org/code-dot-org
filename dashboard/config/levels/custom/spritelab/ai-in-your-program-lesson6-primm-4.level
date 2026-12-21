@@ -25,7 +25,7 @@
     "standalone_app_name": "spritelab",
     "embed": "false",
     "instructions_important": "false",
-    "long_instructions": "##PRIMM 1\r\n\r\nPredict",
+    "long_instructions": "##Output Format & Constraint blocks\r\n\r\nRun the application and examine the output. Then modify the code in the following ways, run it, and record the output in your activity guide--\r\n1. Remove the **output format** and **constraint** blocks.\r\n2. Change the **output format** block to a different output style.\r\n3. Change the **constraint** block to put a different limit on the output.\r\n\r\n ",
     "submittable": "false",
     "uses_lab2": "true",
     "never_autoplay_video": "false",
@@ -42,14 +42,13 @@
     "hide_pause_button": "false",
     "enable_big_playspace": "false",
     "level_mode": {
-      "kind": "freeplay",
-      "enableImageUpload": true
+      "kind": "code"
     },
     "toolbox_definition": {
       "contents": [
         {
           "kind": "category",
-          "name": "Default",
+          "name": "Events",
           "contents": [
             {
               "kind": "block",
@@ -58,13 +57,54 @@
               "deletable": false,
               "movable": false,
               "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteClicked",
+              "id": "g%F+wU]dq05DaZ*v~H`*",
+              "fields": {
+                "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+              },
+              "inputs": {
+                "SPRITE": {
+                  "block": {
+                    "type": "gamelab_allSpritesWithAnimation",
+                    "fields": {
+                      "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_whenPromptAnswered",
+              "id": "@7K73cbKBU(Y6Qh3]0][",
+              "inputs": {
+                "VAR": {
+                  "block": {
+                    "type": "variables_get",
+                    "extraState": {
+                    },
+                    "fields": {
+                      "VAR": {
+                        "id": "^p;[*CQB-?{/;pbs$6Vx",
+                        "name": "AI-response",
+                        "type": ""
+                      }
+                    }
+                  }
+                }
+              },
+              "enabled": true
             }
           ],
-          "id": "Default"
+          "id": "Events"
         },
         {
           "kind": "category",
-          "name": "Sprite / Background",
+          "name": "Sprites & Backgrounds",
           "contents": [
             {
               "kind": "block",
@@ -147,11 +187,11 @@
               "enabled": true
             }
           ],
-          "id": "Sprite / Background"
+          "id": "Sprites & Backgrounds"
         },
         {
           "kind": "category",
-          "name": "AI",
+          "name": "AI Tools",
           "contents": [
             {
               "kind": "block",
@@ -307,55 +347,7 @@
               "enabled": true
             }
           ],
-          "id": "AI"
-        },
-        {
-          "kind": "category",
-          "name": "Events",
-          "contents": [
-            {
-              "kind": "block",
-              "type": "gamelab_spriteClicked",
-              "id": "g%F+wU]dq05DaZ*v~H`*",
-              "fields": {
-                "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
-              },
-              "inputs": {
-                "SPRITE": {
-                  "block": {
-                    "type": "gamelab_allSpritesWithAnimation",
-                    "fields": {
-                      "ANIMATION": "<field name=\"ANIMATION\">null</field>"
-                    }
-                  }
-                }
-              },
-              "enabled": true
-            },
-            {
-              "kind": "block",
-              "type": "gamelab_whenPromptAnswered",
-              "id": "@7K73cbKBU(Y6Qh3]0][",
-              "inputs": {
-                "VAR": {
-                  "block": {
-                    "type": "variables_get",
-                    "extraState": {
-                    },
-                    "fields": {
-                      "VAR": {
-                        "id": "^p;[*CQB-?{/;pbs$6Vx",
-                        "name": "AI-response",
-                        "type": ""
-                      }
-                    }
-                  }
-                }
-              },
-              "enabled": true
-            }
-          ],
-          "id": "Events"
+          "id": "AI Tools"
         }
       ],
       "kind": "categoryToolbox"
@@ -498,7 +490,7 @@
                       "type": "gamelab_makeNewSpriteAnon",
                       "id": "FUtBQj5qj_/:vS[`=vY#",
                       "fields": {
-                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>"
+                        "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 2\"</field>"
                       },
                       "inputs": {
                         "LOCATION": {
@@ -531,7 +523,7 @@
                                     "type": "gamelab_allSpritesWithAnimation",
                                     "id": "d;Q955v+qY:ABp}=ZGMG",
                                     "fields": {
-                                      "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                                      "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 2\"</field>"
                                     }
                                   }
                                 },
@@ -555,8 +547,8 @@
                 {
                   "type": "gamelab_spriteClicked",
                   "id": "WxDXb-C2J,)fe$C+Z!Pc",
-                  "x": 410,
-                  "y": 24,
+                  "x": 16,
+                  "y": 257,
                   "fields": {
                     "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
                   },
@@ -566,7 +558,7 @@
                         "type": "gamelab_allSpritesWithAnimation",
                         "id": "MAMc+axV5mV.P|$Urwxj",
                         "fields": {
-                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                          "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 2\"</field>"
                         }
                       }
                     }
@@ -615,22 +607,25 @@
                       },
                       "next": {
                         "block": {
-                          "type": "AIDSC2Blocks_setPersona",
-                          "id": "D0dU,IuWW9}=c~a]rf?~",
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "M~f$Xp(1PF~G7s1xj3h*",
+                          "fields": {
+                            "LABEL": "activity"
+                          },
                           "inputs": {
-                            "PERSONA": {
+                            "VALUE": {
                               "shadow": {
                                 "type": "text",
-                                "id": "[UUyi65,Om$:xHlnqcrp",
+                                "id": "(+XDqMS9TJeN4gd}=0.A",
                                 "fields": {
-                                  "TEXT": "You are a cheerful but manic weather reporter on TV."
+                                  "TEXT": "soccer at recess"
                                 }
                               },
                               "block": {
                                 "type": "text",
-                                "id": "@#E(ZK(h+hzFtHGz7H{W",
+                                "id": "~*2_|#6f%{+-2S|qyGIR",
                                 "fields": {
-                                  "TEXT": "You are a wild & cheerful weather reporter on TV."
+                                  "TEXT": "soccer at recess"
                                 }
                               }
                             }
@@ -638,49 +633,46 @@
                           "next": {
                             "block": {
                               "type": "AIDSC2Blocks_addContext",
-                              "id": "M~f$Xp(1PF~G7s1xj3h*",
+                              "id": "PzQ}kYLaY~ca~;=Zu?o:",
                               "fields": {
-                                "LABEL": "activity"
+                                "LABEL": "weather"
                               },
                               "inputs": {
                                 "VALUE": {
                                   "shadow": {
                                     "type": "text",
-                                    "id": "(+XDqMS9TJeN4gd}=0.A",
+                                    "id": "K~x9,UqC-/=Lj#)]MQ5a",
                                     "fields": {
-                                      "TEXT": "soccer at recess"
+                                      "TEXT": "cold and rainy"
                                     }
                                   },
                                   "block": {
                                     "type": "text",
-                                    "id": "~*2_|#6f%{+-2S|qyGIR",
+                                    "id": "zRv0e-|DRZht)eR2/}$n",
                                     "fields": {
-                                      "TEXT": "soccer at recess"
+                                      "TEXT": "cold and rainy"
                                     }
                                   }
                                 }
                               },
                               "next": {
                                 "block": {
-                                  "type": "AIDSC2Blocks_addContext",
-                                  "id": "PzQ}kYLaY~ca~;=Zu?o:",
-                                  "fields": {
-                                    "LABEL": "weather"
-                                  },
+                                  "type": "AIDSC2Blocks_setPersona",
+                                  "id": "D0dU,IuWW9}=c~a]rf?~",
                                   "inputs": {
-                                    "VALUE": {
+                                    "PERSONA": {
                                       "shadow": {
                                         "type": "text",
-                                        "id": "K~x9,UqC-/=Lj#)]MQ5a",
+                                        "id": "[UUyi65,Om$:xHlnqcrp",
                                         "fields": {
-                                          "TEXT": "cold and rainy"
+                                          "TEXT": "You are a cheerful but manic weather reporter on TV."
                                         }
                                       },
                                       "block": {
                                         "type": "text",
-                                        "id": "zRv0e-|DRZht)eR2/}$n",
+                                        "id": "@#E(ZK(h+hzFtHGz7H{W",
                                         "fields": {
-                                          "TEXT": "cold and rainy"
+                                          "TEXT": "You are a wild and wacky pirate captain"
                                         }
                                       }
                                     }
@@ -695,14 +687,14 @@
                                             "type": "text",
                                             "id": "H^4o`-w9)o{KSE!#maNH",
                                             "fields": {
-                                              "TEXT": "Answer in one short sentence."
+                                              "TEXT": "   "
                                             }
                                           },
                                           "block": {
                                             "type": "text",
                                             "id": "_qUQ6.-}lW,*]K)M3!P^",
                                             "fields": {
-                                              "TEXT": "Answer in one short sentence."
+                                              "TEXT": "Every response should rhyme."
                                             }
                                           }
                                         }
@@ -717,14 +709,14 @@
                                                 "type": "text",
                                                 "id": "aZ?`JLL+S!eh#D_Zz1Q6",
                                                 "fields": {
-                                                  "TEXT": "Don't say the word \"weather\"."
+                                                  "TEXT": "   "
                                                 }
                                               },
                                               "block": {
                                                 "type": "text",
                                                 "id": "n`_wv5+FE39~.6B35Hjg",
                                                 "fields": {
-                                                  "TEXT": "Only respond \"Brrrrrrrr\""
+                                                  "TEXT": "Start every sentence with `Aye!`"
                                                 }
                                               }
                                             }
@@ -775,8 +767,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "7(o9ws(%1M$[R:]m[2z=",
-                  "x": 411,
-                  "y": 388,
+                  "x": 20,
+                  "y": 620,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -802,7 +794,7 @@
                             "type": "gamelab_allSpritesWithAnimation",
                             "id": "S:wY)o,,[E+b%zW2{#=T",
                             "fields": {
-                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 1\"</field>"
+                              "ANIMATION": "<field name=\"ANIMATION\">\"Sprite 2\"</field>"
                             }
                           }
                         },
@@ -843,7 +835,7 @@
 
     ]
   },
-  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:49.314+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-3\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-3\"},{\"changed_at\":\"2026-12-16 20:41:50 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:49.314+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-3\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-3\"},{\"changed_at\":\"2026-12-16 20:41:50 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:54:46 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:59:04 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:59:08 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:01:30 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:10:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:45:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:48:13 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:52:41 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

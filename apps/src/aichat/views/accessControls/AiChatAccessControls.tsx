@@ -197,7 +197,7 @@ const AiChatAccessControls: React.FC = () => {
         />
       )}
       <div className={style.interactionsElement}>
-        <Typography variant="h4">Class Section Settings</Typography>
+        <Typography variant="h5">Class Section Settings</Typography>
         <Typography className={style.subHeader} variant="body3" gutterBottom>
           Control access to AI features and tools for the entire class section.
         </Typography>
@@ -220,9 +220,18 @@ const AiChatAccessControls: React.FC = () => {
             <div
               className={classNames(style.rowContainer, style.withBorderTop)}
             >
-              <Typography className={style.semiBold} variant="body2">
-                AI Chat Tools
-              </Typography>
+              <div className={style.controlText}>
+                <Typography className={style.semiBold} variant="label1">
+                  AI Chat Tools
+                </Typography>
+                <Typography
+                  className={style.controlDescription}
+                  variant="body4"
+                >
+                  Grants access to our student-facing AI features, including but
+                  not limited to Chat Lab and AI Tutor.
+                </Typography>
+              </div>
               {!accessToggle && (
                 <div className={style.toolTipContainer}>
                   <Checkbox
@@ -250,11 +259,22 @@ const AiChatAccessControls: React.FC = () => {
             </div>
             {showChallengeToggle && (
               <div className={style.rowContainer}>
-                <div className={style.labelWithTag}>
-                  <Typography className={style.semiBold} variant="body2">
-                    AI Tutor+ Challenges
+                <div className={style.controlText}>
+                  <div className={style.labelWithTag}>
+                    <Typography className={style.semiBold} variant="label1">
+                      AI Tutor+ Challenges
+                    </Typography>
+                    <Tags tagsList={[{label: 'New', color: 'pink'}]} size="s" />
+                  </div>
+                  <Typography
+                    className={style.controlDescription}
+                    variant="body4"
+                  >
+                    Enables extension activities available for students at the
+                    end of a lesson in select units. Includes video and audio
+                    recording and AI evaluation of those transcripts. Only
+                    available if AI Chat Tools is also enabled.
                   </Typography>
-                  <Tags tagsList={[{label: 'New', color: 'pink'}]} size="s" />
                 </div>
                 <Toggle
                   id="uitest-ai-challenge-section-toggle"

@@ -1,5 +1,6 @@
 <GamelabJr>
   <config><![CDATA[{
+  "published": true,
   "game_id": 64,
   "created_at": "2026-12-16T17:22:44.000Z",
   "level_num": "custom",
@@ -24,7 +25,7 @@
     "standalone_app_name": "spritelab",
     "embed": "false",
     "instructions_important": "false",
-    "long_instructions": "##PRIMM 1\r\n\r\nPredict",
+    "long_instructions": "##Predict & Run\r\n\r\nBefore you run the program, write what you think the sprite will say when clicked in your activity guide.\r\n",
     "submittable": "false",
     "uses_lab2": "true",
     "never_autoplay_video": "false",
@@ -41,8 +42,7 @@
     "hide_pause_button": "false",
     "enable_big_playspace": "false",
     "level_mode": {
-      "kind": "freeplay",
-      "enableImageUpload": true
+      "kind": "code"
     },
     "toolbox_definition": {
       "contents": [
@@ -547,8 +547,8 @@
                 {
                   "type": "gamelab_spriteClicked",
                   "id": "WxDXb-C2J,)fe$C+Z!Pc",
-                  "x": 410,
-                  "y": 24,
+                  "x": 23,
+                  "y": 262,
                   "fields": {
                     "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
                   },
@@ -597,7 +597,7 @@
                                   "type": "text",
                                   "id": ")2o[4nbfqnUx--#,GoU`",
                                   "fields": {
-                                    "TEXT": "You help kids decide what to wear to recess."
+                                    "TEXT": "You help users decide what to wear."
                                   }
                                 }
                               }
@@ -607,151 +607,52 @@
                       },
                       "next": {
                         "block": {
-                          "type": "AIDSC2Blocks_setPersona",
-                          "id": "D0dU,IuWW9}=c~a]rf?~",
+                          "type": "AIDSC2Blocks_addContext",
+                          "id": "M~f$Xp(1PF~G7s1xj3h*",
+                          "fields": {
+                            "LABEL": "activity"
+                          },
                           "inputs": {
-                            "PERSONA": {
+                            "VALUE": {
                               "shadow": {
                                 "type": "text",
-                                "id": "[UUyi65,Om$:xHlnqcrp",
+                                "id": "(+XDqMS9TJeN4gd}=0.A",
                                 "fields": {
-                                  "TEXT": "You are a cheerful but manic weather reporter on TV."
+                                  "TEXT": "soccer at recess"
                                 }
                               },
                               "block": {
                                 "type": "text",
-                                "id": "@#E(ZK(h+hzFtHGz7H{W",
+                                "id": "~*2_|#6f%{+-2S|qyGIR",
                                 "fields": {
-                                  "TEXT": "You are a wild & cheerful weather reporter on TV."
+                                  "TEXT": "soccer at recess"
                                 }
                               }
                             }
                           },
                           "next": {
                             "block": {
-                              "type": "AIDSC2Blocks_addContext",
-                              "id": "M~f$Xp(1PF~G7s1xj3h*",
-                              "fields": {
-                                "LABEL": "activity"
-                              },
+                              "type": "spritelab2_askAI",
+                              "id": "E*rP-J7)}O#Nb3+aK.Z6",
                               "inputs": {
-                                "VALUE": {
-                                  "shadow": {
-                                    "type": "text",
-                                    "id": "(+XDqMS9TJeN4gd}=0.A",
-                                    "fields": {
-                                      "TEXT": "soccer at recess"
-                                    }
-                                  },
+                                "PROMPT": {
                                   "block": {
                                     "type": "text",
-                                    "id": "~*2_|#6f%{+-2S|qyGIR",
+                                    "id": "A6|tF6g}myG;qB,3q|}h",
                                     "fields": {
-                                      "TEXT": "soccer at recess"
+                                      "TEXT": "What should I wear to recess?"
                                     }
                                   }
-                                }
-                              },
-                              "next": {
-                                "block": {
-                                  "type": "AIDSC2Blocks_addContext",
-                                  "id": "PzQ}kYLaY~ca~;=Zu?o:",
-                                  "fields": {
-                                    "LABEL": "weather"
-                                  },
-                                  "inputs": {
-                                    "VALUE": {
-                                      "shadow": {
-                                        "type": "text",
-                                        "id": "K~x9,UqC-/=Lj#)]MQ5a",
-                                        "fields": {
-                                          "TEXT": "cold and rainy"
-                                        }
-                                      },
-                                      "block": {
-                                        "type": "text",
-                                        "id": "zRv0e-|DRZht)eR2/}$n",
-                                        "fields": {
-                                          "TEXT": "cold and rainy"
-                                        }
-                                      }
-                                    }
-                                  },
-                                  "next": {
-                                    "block": {
-                                      "type": "AIDSC2Blocks_setOutputFormat",
-                                      "id": "Vngglw]DHl;c|v+F|PZ8",
-                                      "inputs": {
-                                        "FORMAT": {
-                                          "shadow": {
-                                            "type": "text",
-                                            "id": "H^4o`-w9)o{KSE!#maNH",
-                                            "fields": {
-                                              "TEXT": "Answer in one short sentence."
-                                            }
-                                          },
-                                          "block": {
-                                            "type": "text",
-                                            "id": "_qUQ6.-}lW,*]K)M3!P^",
-                                            "fields": {
-                                              "TEXT": "Answer in one short sentence."
-                                            }
-                                          }
-                                        }
-                                      },
-                                      "next": {
-                                        "block": {
-                                          "type": "AIDSC2Blocks_addConstraint",
-                                          "id": "M=uu@j!f02sUUvMBZiMu",
-                                          "inputs": {
-                                            "RULE": {
-                                              "shadow": {
-                                                "type": "text",
-                                                "id": "aZ?`JLL+S!eh#D_Zz1Q6",
-                                                "fields": {
-                                                  "TEXT": "Don't say the word \"weather\"."
-                                                }
-                                              },
-                                              "block": {
-                                                "type": "text",
-                                                "id": "n`_wv5+FE39~.6B35Hjg",
-                                                "fields": {
-                                                  "TEXT": "Only respond \"Brrrrrrrr\""
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "next": {
-                                            "block": {
-                                              "type": "spritelab2_askAI",
-                                              "id": "E*rP-J7)}O#Nb3+aK.Z6",
-                                              "inputs": {
-                                                "PROMPT": {
-                                                  "block": {
-                                                    "type": "text",
-                                                    "id": "A6|tF6g}myG;qB,3q|}h",
-                                                    "fields": {
-                                                      "TEXT": "What should I wear for my activity?"
-                                                    }
-                                                  }
-                                                },
-                                                "VAR": {
-                                                  "block": {
-                                                    "type": "variables_get",
-                                                    "id": "3^{R+U11NoG,EeQ$7L{y",
-                                                    "extraState": {
-                                                    },
-                                                    "fields": {
-                                                      "VAR": {
-                                                        "id": "dy-^BwgPy^bWCL{SS)ru"
-                                                      }
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "3^{R+U11NoG,EeQ$7L{y",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "dy-^BwgPy^bWCL{SS)ru"
                                       }
                                     }
                                   }
@@ -767,8 +668,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "7(o9ws(%1M$[R:]m[2z=",
-                  "x": 411,
-                  "y": 388,
+                  "x": 27,
+                  "y": 512,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -830,10 +731,12 @@
         }
       ]
     },
-    "preload_asset_list": null
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-12-16 17:28:32 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:32:21 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:37:09 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\",\"encrypted_examples\",\"uses_lab2\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:37:46 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:48:12 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 18:01:27 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 18:02:16 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 18:25:58 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:37:44 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:38:13 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:39:57 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:40:49 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:45:54 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:46:56 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:58:40 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:59:10 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:59:49 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 20:03:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 21:36:45 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 21:36:49 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 21:37:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-12-16 17:28:32 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:32:21 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:37:09 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\",\"encrypted_examples\",\"uses_lab2\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:37:46 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 17:48:12 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 18:01:27 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 18:02:16 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 18:25:58 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:37:44 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:38:13 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:39:57 +0000\",\"changed\":[],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:40:49 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:45:54 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:46:56 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:58:40 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:59:10 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 19:59:49 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 20:03:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 21:36:45 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 21:36:49 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 21:37:17 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 20:47:36 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 20:49:29 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:04:38 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:07:45 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:25:41 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"level_mode\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

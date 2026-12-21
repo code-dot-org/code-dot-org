@@ -25,7 +25,7 @@
     "standalone_app_name": "spritelab",
     "embed": "false",
     "instructions_important": "false",
-    "long_instructions": "##PRIMM 1\r\n\r\nPredict",
+    "long_instructions": "##Add Context Block\r\n\r\nModify the code, run the application, and record the output in your activity guide--\r\n1. Run the program without context that describes the weather (default state)\r\n2. Add the following **weather** information to the empty **add context** block: _cold and rainy_\r\n3. Change the **weather** information in the **add context** block to _hot and sunny_",
     "submittable": "false",
     "uses_lab2": "true",
     "never_autoplay_video": "false",
@@ -42,14 +42,13 @@
     "hide_pause_button": "false",
     "enable_big_playspace": "false",
     "level_mode": {
-      "kind": "freeplay",
-      "enableImageUpload": true
+      "kind": "code"
     },
     "toolbox_definition": {
       "contents": [
         {
           "kind": "category",
-          "name": "Default",
+          "name": "Events",
           "contents": [
             {
               "kind": "block",
@@ -58,13 +57,54 @@
               "deletable": false,
               "movable": false,
               "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_spriteClicked",
+              "id": "g%F+wU]dq05DaZ*v~H`*",
+              "fields": {
+                "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+              },
+              "inputs": {
+                "SPRITE": {
+                  "block": {
+                    "type": "gamelab_allSpritesWithAnimation",
+                    "fields": {
+                      "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "gamelab_whenPromptAnswered",
+              "id": "@7K73cbKBU(Y6Qh3]0][",
+              "inputs": {
+                "VAR": {
+                  "block": {
+                    "type": "variables_get",
+                    "extraState": {
+                    },
+                    "fields": {
+                      "VAR": {
+                        "id": "^p;[*CQB-?{/;pbs$6Vx",
+                        "name": "AI-response",
+                        "type": ""
+                      }
+                    }
+                  }
+                }
+              },
+              "enabled": true
             }
           ],
-          "id": "Default"
+          "id": "Events"
         },
         {
           "kind": "category",
-          "name": "Sprite / Background",
+          "name": "Sprites & Backgrounds",
           "contents": [
             {
               "kind": "block",
@@ -147,11 +187,11 @@
               "enabled": true
             }
           ],
-          "id": "Sprite / Background"
+          "id": "Sprites & Backgrounds"
         },
         {
           "kind": "category",
-          "name": "AI",
+          "name": "AI Tools",
           "contents": [
             {
               "kind": "block",
@@ -307,55 +347,7 @@
               "enabled": true
             }
           ],
-          "id": "AI"
-        },
-        {
-          "kind": "category",
-          "name": "Events",
-          "contents": [
-            {
-              "kind": "block",
-              "type": "gamelab_spriteClicked",
-              "id": "g%F+wU]dq05DaZ*v~H`*",
-              "fields": {
-                "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
-              },
-              "inputs": {
-                "SPRITE": {
-                  "block": {
-                    "type": "gamelab_allSpritesWithAnimation",
-                    "fields": {
-                      "ANIMATION": "<field name=\"ANIMATION\">null</field>"
-                    }
-                  }
-                }
-              },
-              "enabled": true
-            },
-            {
-              "kind": "block",
-              "type": "gamelab_whenPromptAnswered",
-              "id": "@7K73cbKBU(Y6Qh3]0][",
-              "inputs": {
-                "VAR": {
-                  "block": {
-                    "type": "variables_get",
-                    "extraState": {
-                    },
-                    "fields": {
-                      "VAR": {
-                        "id": "^p;[*CQB-?{/;pbs$6Vx",
-                        "name": "AI-response",
-                        "type": ""
-                      }
-                    }
-                  }
-                }
-              },
-              "enabled": true
-            }
-          ],
-          "id": "Events"
+          "id": "AI Tools"
         }
       ],
       "kind": "categoryToolbox"
@@ -516,7 +508,7 @@
                           "type": "gamelab_setBackgroundImageAs",
                           "id": ".SJ(7/hrclf*teGcvNiQ",
                           "fields": {
-                            "IMG": "<field name=\"IMG\">\"Background 2\"</field>"
+                            "IMG": "<field name=\"IMG\">\"Background 3\"</field>"
                           },
                           "next": {
                             "block": {
@@ -555,8 +547,8 @@
                 {
                   "type": "gamelab_spriteClicked",
                   "id": "WxDXb-C2J,)fe$C+Z!Pc",
-                  "x": 410,
-                  "y": 24,
+                  "x": 23,
+                  "y": 253,
                   "fields": {
                     "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
                   },
@@ -605,7 +597,7 @@
                                   "type": "text",
                                   "id": ")2o[4nbfqnUx--#,GoU`",
                                   "fields": {
-                                    "TEXT": "You help kids decide what to wear to recess."
+                                    "TEXT": "You help users decide what to wear."
                                   }
                                 }
                               }
@@ -665,7 +657,7 @@
                                   "type": "AIDSC2Blocks_addContext",
                                   "id": "PzQ}kYLaY~ca~;=Zu?o:",
                                   "fields": {
-                                    "LABEL": "weather"
+                                    "LABEL": "  "
                                   },
                                   "inputs": {
                                     "VALUE": {
@@ -680,82 +672,34 @@
                                         "type": "text",
                                         "id": "zRv0e-|DRZht)eR2/}$n",
                                         "fields": {
-                                          "TEXT": "cold and rainy"
+                                          "TEXT": "  "
                                         }
                                       }
                                     }
                                   },
                                   "next": {
                                     "block": {
-                                      "type": "AIDSC2Blocks_setOutputFormat",
-                                      "id": "Vngglw]DHl;c|v+F|PZ8",
+                                      "type": "spritelab2_askAI",
+                                      "id": "E*rP-J7)}O#Nb3+aK.Z6",
                                       "inputs": {
-                                        "FORMAT": {
-                                          "shadow": {
-                                            "type": "text",
-                                            "id": "H^4o`-w9)o{KSE!#maNH",
-                                            "fields": {
-                                              "TEXT": "Answer in one short sentence."
-                                            }
-                                          },
+                                        "PROMPT": {
                                           "block": {
                                             "type": "text",
-                                            "id": "_qUQ6.-}lW,*]K)M3!P^",
+                                            "id": "A6|tF6g}myG;qB,3q|}h",
                                             "fields": {
-                                              "TEXT": "Answer in one short sentence."
+                                              "TEXT": "What should I wear for recess?"
                                             }
                                           }
-                                        }
-                                      },
-                                      "next": {
-                                        "block": {
-                                          "type": "AIDSC2Blocks_addConstraint",
-                                          "id": "M=uu@j!f02sUUvMBZiMu",
-                                          "inputs": {
-                                            "RULE": {
-                                              "shadow": {
-                                                "type": "text",
-                                                "id": "aZ?`JLL+S!eh#D_Zz1Q6",
-                                                "fields": {
-                                                  "TEXT": "Don't say the word \"weather\"."
-                                                }
-                                              },
-                                              "block": {
-                                                "type": "text",
-                                                "id": "n`_wv5+FE39~.6B35Hjg",
-                                                "fields": {
-                                                  "TEXT": "Only respond \"Brrrrrrrr\""
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "next": {
-                                            "block": {
-                                              "type": "spritelab2_askAI",
-                                              "id": "E*rP-J7)}O#Nb3+aK.Z6",
-                                              "inputs": {
-                                                "PROMPT": {
-                                                  "block": {
-                                                    "type": "text",
-                                                    "id": "A6|tF6g}myG;qB,3q|}h",
-                                                    "fields": {
-                                                      "TEXT": "What should I wear for my activity?"
-                                                    }
-                                                  }
-                                                },
-                                                "VAR": {
-                                                  "block": {
-                                                    "type": "variables_get",
-                                                    "id": "3^{R+U11NoG,EeQ$7L{y",
-                                                    "extraState": {
-                                                    },
-                                                    "fields": {
-                                                      "VAR": {
-                                                        "id": "dy-^BwgPy^bWCL{SS)ru"
-                                                      }
-                                                    }
-                                                  }
-                                                }
+                                        },
+                                        "VAR": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "id": "3^{R+U11NoG,EeQ$7L{y",
+                                            "extraState": {
+                                            },
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "dy-^BwgPy^bWCL{SS)ru"
                                               }
                                             }
                                           }
@@ -775,8 +719,8 @@
                 {
                   "type": "gamelab_whenPromptAnswered",
                   "id": "7(o9ws(%1M$[R:]m[2z=",
-                  "x": 411,
-                  "y": 388,
+                  "x": 23,
+                  "y": 555,
                   "inputs": {
                     "VAR": {
                       "block": {
@@ -843,7 +787,7 @@
 
     ]
   },
-  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:21.310+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-1\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-1\"},{\"changed_at\":\"2026-12-16 20:41:26 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-12-16T20:41:21.310+00:00\",\"changed\":[\"cloned from \\\"ai-in-your-program-lesson6-primm-1\\\"\"],\"cloned_from\":\"ai-in-your-program-lesson6-primm-1\"},{\"changed_at\":\"2026-12-16 20:41:26 +0000\",\"changed\":[\"toolbox_blocks\",\"preload_asset_list\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:00:47 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:03:58 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 21:37:02 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:28 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:31 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-17 22:09:34 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:32:29 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:32:40 +0000\",\"changed\":[\"toolbox_blocks\",\"level_mode\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:33:07 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 15:36:25 +0000\",\"changed\":[\"toolbox_blocks\",\"long_instructions\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18603,\"changed_by_email\":\"erik+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

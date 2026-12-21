@@ -5,7 +5,10 @@ import {
   isComplete,
   latestValidation,
   Progress,
+  questionIndexToResume,
   stepIdToResume,
+  StepAnswers,
+  StepProgress,
   stepsCompleteShare,
   totalTimeSpent,
   useProgress,
@@ -20,7 +23,13 @@ import {ProgressStore} from '@cdo/apps/adaptive/progress/progressStore';
 import {usePathwayStatus} from '@cdo/apps/adaptive/progress/usePathwayStatus';
 import {computeEvidence} from '@cdo/apps/adaptive/routing/evidence';
 import {routeStatusMap} from '@cdo/apps/adaptive/routing/route';
-import {Checkpoint, Pathway, Step} from '@cdo/apps/adaptive/types';
+import {
+  Checkpoint,
+  MultipleChoiceDiagnosticQuestion,
+  Pathway,
+  QuestionsStep,
+  Step,
+} from '@cdo/apps/adaptive/types';
 import {TestResults} from '@cdo/apps/constants';
 
 const mockLogError = jest.fn();
@@ -174,6 +183,105 @@ describe('stepIdToResume', () => {
         two: {status: 'started', timeSpent: 0},
       })
     ).toBe('two');
+  });
+});
+
+describe('questionIndexToResume', () => {
+  const choice = (
+    id: number,
+    correctChoiceId?: string
+  ): MultipleChoiceDiagnosticQuestion => ({
+    id,
+    type: 'MultipleChoiceQuestion',
+    questionName: `q${id}`,
+    questionTitle: `Question ${id}`,
+    choices: [
+      {id: 'a', text: 'A'},
+      {id: 'b', text: 'B'},
+    ],
+    correctChoiceId,
+  });
+  const questionsStep = (
+    questions: QuestionsStep['questions']
+  ): QuestionsStep => ({
+    id: 'quiz',
+    title: 'Quiz',
+    kind: 'questions',
+    questions,
+  });
+  const fourQuestions = questionsStep([
+    choice(1),
+    choice(2, 'a'),
+    {id: 3, type: 'freeResponse', text: 'Why?'},
+    choice(4),
+  ]);
+  const resume = (
+    answers: StepAnswers,
+    status: StepProgress['status'] = 'started',
+    step = fourQuestions
+  ) => questionIndexToResume(step, {status, timeSpent: 0, answers});
+
+  it('starts at the first question with no progress', () => {
+    expect(questionIndexToResume(fourQuestions, undefined)).toBe(0);
+    expect(resume({})).toBe(0);
+  });
+
+  it('resumes at the first question with no answer', () => {
+    expect(
+      resume({
+        1: [{answerId: 'b'}],
+        2: [{answerId: 'a', isCorrect: true}],
+      })
+    ).toBe(2);
+  });
+
+  it('stays on a graded question whose latest answer is wrong', () => {
+    expect(
+      resume({
+        1: [{answerId: 'a'}],
+        2: [
+          {answerId: 'a', isCorrect: true},
+          {answerId: 'b', isCorrect: false},
+        ],
+      })
+    ).toBe(1);
+  });
+
+  it('passes a graded question once its latest answer is right', () => {
+    expect(
+      resume({
+        1: [{answerId: 'a'}],
+        2: [
+          {answerId: 'b', isCorrect: false},
+          {answerId: 'a', isCorrect: true},
+        ],
+      })
+    ).toBe(2);
+  });
+
+  it('stays on the last question when all are answered but the step is not complete', () => {
+    expect(
+      resume({
+        1: [{answerId: 'a'}],
+        2: [{answerId: 'a', isCorrect: true}],
+        3: [{answerId: '', text: 'Because'}],
+        4: [{answerId: 'b'}],
+      })
+    ).toBe(3);
+  });
+
+  it('starts a complete step over at the first question', () => {
+    expect(resume({1: [{answerId: 'a'}]}, 'complete')).toBe(0);
+  });
+
+  it('follows the current questions when they have changed', () => {
+    const changed = questionsStep([choice(5), choice(1), choice(4)]);
+    expect(
+      resume({1: [{answerId: 'a'}], 9: [{answerId: 'a'}]}, 'started', changed)
+    ).toBe(0);
+    expect(
+      resume({5: [{answerId: 'a'}], 1: [{answerId: 'a'}]}, 'started', changed)
+    ).toBe(2);
   });
 });
 
