@@ -17,13 +17,13 @@ module Cdo
       # Starts the Sauce Connect Proxy, which allows tunneling connections from our local server to Sauce Labs
       # This method blocks until sc prints the "you may start your tests" message to log/sc.log.
       # sc will continue running in the bg even when ruby exits.
-      def start_sauce_connect(dump_logs: false, verbose: false)
+      def start_sauce_connect(dump_logs: false, verbose: false, pilot_host: nil, tunnel_name: CDO.saucelabs_tunnel_name)
         log_file = open_log_file
 
         # Verify that required parameters are set in locals.yml
         raise "saucelabs_username must be set in locals.yml" unless CDO.saucelabs_username
         raise "saucelabs_authkey must be set in locals.yml, use 'Access Key' from https://app.saucelabs.com/user-settings" unless CDO.saucelabs_authkey
-        raise "saucelabs_tunnel_name must be set in locals.yml, 'cdo-tunnel' is a good default choice" unless CDO.saucelabs_tunnel_name
+        raise "saucelabs_tunnel_name must be set in locals.yml, 'cdo-tunnel' is a good default choice" if tunnel_name.to_s.empty?
 
         # Regexes defining the localhost domains we want to tunnel:
         tunnel_domains = [
@@ -33,11 +33,19 @@ module Cdo
           %q(.*\.codeprojects.org),
         ].join(',')
 
+        if pilot_host
+          unless /\Aadhoc-[a-z0-9-]+-studio\.cdn-code\.org\z/.match?(pilot_host)
+            raise ArgumentError, 'Expected a disposable Studio adhoc hostname'
+          end
+          raise ArgumentError, 'Research environment is excluded' if pilot_host == 'adhoc-bugcrowd-studio.cdn-code.org'
+          tunnel_domains = "^#{Regexp.escape(pilot_host)}$"
+        end
+
         cmd = [
           "sc", "run",
           "--region", "us-west-1",
           "--tunnel-domains", tunnel_domains,
-          "--tunnel-name", CDO.saucelabs_tunnel_name,
+          "--tunnel-name", tunnel_name,
         ]
 
         cmd += ["--log-level", "info"] if verbose
