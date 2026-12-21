@@ -1,5 +1,5 @@
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import React, {useEffect, useRef, useState} from 'react';
 
 import {DEFAULT_TEST_ROWS_PERCENT} from '@cdo/apps/ailab/engine';

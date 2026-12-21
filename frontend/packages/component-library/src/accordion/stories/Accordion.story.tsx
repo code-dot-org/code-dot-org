@@ -1,4 +1,8 @@
-import {accordionClasses, accordionSummaryClasses} from '@mui/material';
+import {
+  accordionClasses,
+  accordionSummaryClasses,
+  collapseClasses,
+} from '@mui/material';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {within, expect, userEvent, waitFor} from 'storybook/test';
 
@@ -119,6 +123,8 @@ const iconWrapperOf = (summary: HTMLElement) =>
   summary.querySelector<HTMLElement>(
     `.${accordionSummaryClasses.expandIconWrapper}`,
   )!;
+const collapseOf = (summary: HTMLElement) =>
+  itemOf(summary).querySelector<HTMLElement>(`.${collapseClasses.root}`)!;
 
 const STRING_CONTENT =
   'Code.org offers free online courses, Hour of Code activities, and professional learning programs.';
@@ -139,6 +145,16 @@ export const ExpandedLightAndDark: Story = {
         ),
       },
     ],
+  },
+  parameters: {
+    a11y: {
+      config: {
+        rules: [
+          // The Light and Dark panels repeat one accordion, so their open regions share names.
+          {id: 'landmark-unique', enabled: false},
+        ],
+      },
+    },
   },
   render: args => (
     <div className={styles.themes}>
@@ -162,6 +178,13 @@ export const ExpandedLightAndDark: Story = {
       for (const summary of within(panel).getAllByRole('button')) {
         await waitFor(() =>
           expect(summary).toHaveAttribute('aria-expanded', 'true'),
+        );
+        // The capture follows the play, so it must not catch a panel mid-animation.
+        await waitFor(() =>
+          expect(collapseOf(summary)).toHaveClass(collapseClasses.entered),
+        );
+        expect(collapseOf(summary).style.transitionDuration).toMatch(
+          /^[1-9]\d*ms$/,
         );
         expect(getComputedStyle(summary).borderBottom).toMatch(/^1px solid /);
         // The theme flips the chevron with scaleY(-1), not MUI's rotate(180deg).
@@ -284,17 +307,26 @@ export const ReactNodeLabel: Story = {
   play: async ({canvasElement}) => {
     const summary = within(canvasElement).getByRole('button', {name: /Unit 3/});
     const root = itemOf(summary).parentElement!;
+    const heading = within(canvasElement).getByRole('heading', {
+      level: 3,
+      name: /Unit 3/,
+    });
 
+    expect(heading).toContainElement(summary);
+    // MUI's all: unset keeps the UA's h3 margin and bold 1.17em off the item.
+    expect(getComputedStyle(heading).margin).toBe('0px');
     // A <button> keeps the UA font unless the theme sets font: inherit.
-    for (const property of [
-      'fontFamily',
-      'fontSize',
-      'fontWeight',
-      'lineHeight',
-    ] as const) {
-      expect(getComputedStyle(summary)[property]).toBe(
-        getComputedStyle(root)[property],
-      );
+    for (const element of [heading, summary]) {
+      for (const property of [
+        'fontFamily',
+        'fontSize',
+        'fontWeight',
+        'lineHeight',
+      ] as const) {
+        expect(getComputedStyle(element)[property]).toBe(
+          getComputedStyle(root)[property],
+        );
+      }
     }
   },
 };

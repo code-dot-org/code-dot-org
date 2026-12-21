@@ -1,5 +1,5 @@
 import Modal from '@code-dot-org/component-library/modal';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Typography, Button as MuiButton} from '@mui/material';
 import PropTypes from 'prop-types';
 import React, {useEffect, useCallback, useMemo, useState} from 'react';

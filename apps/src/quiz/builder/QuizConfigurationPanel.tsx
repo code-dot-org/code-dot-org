@@ -1,6 +1,6 @@
 import Alert from '@code-dot-org/component-library/alert';
 import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
 import {Tooltip} from '@mui/material';
 import React, {useEffect, useId, useState} from 'react';

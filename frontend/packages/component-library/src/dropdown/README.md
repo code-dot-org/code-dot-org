@@ -20,15 +20,16 @@ to [Design System / Action Dropdown](http://localhost:9001/?path=/story/designsy
 
 ## Migration to MUI
 
-The entry point moves to MUI in two runs. `SimpleDropdown` has moved: its
+The entry point moved to MUI in two runs. `SimpleDropdown` has moved: its
 DSCO source is deleted, and [SimpleDropdown](simpleDropdown/README.md) is the
-MUI version under the same name and props. See
-[DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the
-[codemod](../../codemods/README.md#simpledropdown-to-muits).
-
-The menu family is migrating: use `MuiCustomDropdown`, `MuiActionDropdown`,
-`MuiCheckboxDropdown` and `MuiIconDropdown`, which take the legacy props
-unchanged. The legacy names still resolve until they are deleted.
+MUI version under the same name and props. Use `MuiCustomDropdown`,
+`MuiActionDropdown`, `MuiCheckboxDropdown` and `MuiIconDropdown` for the menu
+family; each takes the legacy props unchanged. See
+[DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the codemods,
+[simpleDropdown-to-mui.ts](../../codemods/README.md#simpledropdown-to-muits)
+and [menuDropdowns-to-mui.ts](../../codemods/README.md#menudropdowns-to-muits).
+The legacy menu names are deprecated and banned in apps by ESLint; they still
+resolve until they are deleted.
 
 ```javascript
 import {MuiCustomDropdown} from '@code-dot-org/component-library/dropdown';
