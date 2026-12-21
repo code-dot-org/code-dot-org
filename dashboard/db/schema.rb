@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_18_120000) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_15_120000) do
   create_table "activities", id: :integer, charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.integer "user_id"
     t.integer "level_id"
@@ -36,6 +36,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_18_120000) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["key"], name: "index_activity_sections_on_key", unique: true
     t.index ["lesson_activity_id"], name: "index_activity_sections_on_lesson_activity_id"
+  end
+
+  create_table "adaptive_pathway_levels", charset: "utf8mb4", collation: "utf8mb4_unicode_ci", force: :cascade do |t|
+    t.integer "adaptive_level_id", null: false
+    t.integer "level_id", null: false
+    t.string "step_id"
+    t.string "kind", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["adaptive_level_id", "kind", "level_id"], name: "index_adaptive_pathway_levels_on_adaptive_kind_level", unique: true
+    t.index ["level_id"], name: "index_adaptive_pathway_levels_on_level_id"
   end
 
   create_table "ai_interaction_feedbacks", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
