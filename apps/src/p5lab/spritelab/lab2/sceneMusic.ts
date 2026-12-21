@@ -55,6 +55,7 @@ export default class SceneMusic {
   // a broken song once per firing. stop() or a different song clears it;
   // the next run retries.
   private failed: string | null = null;
+  private failedEmpty = false;
   private request = 0;
   // Loads run one at a time: the players are shared and stateful, so a
   // second load must not start until the first has settled.
@@ -74,6 +75,11 @@ export default class SceneMusic {
     return this.current;
   }
 
+  /** The song last refused for having no sounds, until stop() or a new song. */
+  get emptySong(): string | null {
+    return this.failedEmpty ? this.failed : null;
+  }
+
   /**
    * Play a song, repeating, until stop() or another song. Resolves true when
    * the song is playing; false when a later request replaced it or the song
@@ -89,6 +95,7 @@ export default class SceneMusic {
       return Promise.resolve(false);
     }
     this.failed = null;
+    this.failedEmpty = false;
     const request = ++this.request;
     this.stopPlayback();
     this.current = channelId;
@@ -134,8 +141,9 @@ export default class SceneMusic {
       event => isSoundEvent(event) && this.isRestricted(event.id)
     );
     // A song that ends where it starts has no sounds.
-    if (restricted || end <= FIRST_MEASURE) {
-      this.forget(channelId, request);
+    const empty = end <= FIRST_MEASURE;
+    if (restricted || empty) {
+      this.forget(channelId, request, empty && !restricted);
       return false;
     }
     this.musicPlayer.setLoopStart(FIRST_MEASURE);
@@ -147,10 +155,11 @@ export default class SceneMusic {
 
   // Nothing is playing after a failed load; the channel is remembered as
   // failed so repeat requests stay quiet until the next run.
-  private forget(channelId: string, request: number): void {
+  private forget(channelId: string, request: number, empty = false): void {
     if (request === this.request && this.current === channelId) {
       this.current = null;
       this.failed = channelId;
+      this.failedEmpty = empty;
     }
   }
 
@@ -159,6 +168,7 @@ export default class SceneMusic {
     this.stopPlayback();
     this.current = null;
     this.failed = null;
+    this.failedEmpty = false;
   }
 
   private stopPlayback(): void {

@@ -128,6 +128,7 @@ describe('SpriteLab2 SceneMusic', () => {
     refuse('song-a');
     expect(await music.play('song-a')).toBe(false);
     expect(music.playing).toBeNull();
+    expect(music.emptySong).toBeNull();
     expect(await music.play('song-a')).toBe(false);
     expect(calls).toEqual(['volume 0.3', 'load song-a']);
   });
@@ -136,7 +137,10 @@ describe('SpriteLab2 SceneMusic', () => {
     const {music, calls} = fakes(1);
     expect(await music.play('song-a')).toBe(false);
     expect(music.playing).toBeNull();
+    expect(music.emptySong).toBe('song-a');
     expect(calls.some(c => c.startsWith('play'))).toBe(false);
+    music.stop();
+    expect(music.emptySong).toBeNull();
   });
 
   it('plays nothing for a song with a sound from a restricted pack', async () => {
@@ -146,6 +150,7 @@ describe('SpriteLab2 SceneMusic', () => {
     ]);
     expect(await music.play('song-a')).toBe(false);
     expect(music.playing).toBeNull();
+    expect(music.emptySong).toBeNull();
     expect(calls.some(c => c.startsWith('play'))).toBe(false);
   });
 

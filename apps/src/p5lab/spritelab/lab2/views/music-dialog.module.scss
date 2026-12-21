@@ -135,6 +135,16 @@ $thumb-size: 48px;
   height: $thumb-size;
   border-radius: 6px;
   object-fit: cover;
+  transition: transform 0.1s ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.song:hover .thumb,
+.songSelected .thumb {
+  transform: scale(1.2);
 }
 
 .thumbPlain {

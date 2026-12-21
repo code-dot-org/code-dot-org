@@ -73,7 +73,9 @@ function usePreview() {
   const musicRef = useRef<SceneMusic | null>(null);
   const requestRef = useRef(0);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
+  const [problems, setProblems] = useState<ReadonlyMap<string, string>>(
+    new Map()
+  );
 
   const stop = useCallback(() => {
     requestRef.current++;
@@ -89,8 +91,8 @@ function usePreview() {
     }
     // SceneMusic refuses a song that failed until it is stopped.
     music.stop();
-    setFailed(before => {
-      const after = new Set(before);
+    setProblems(before => {
+      const after = new Map(before);
       after.delete(value);
       return after;
     });
@@ -101,7 +103,11 @@ function usePreview() {
       }
       setPreview(started ? {value, loading: false} : null);
       if (!started) {
-        setFailed(before => new Set(before).add(value));
+        const problem =
+          music.emptySong === value
+            ? 'This song has no sounds yet'
+            : 'This song can’t play right now';
+        setProblems(before => new Map(before).set(value, problem));
       }
     };
     setPreview({value, loading: true});
@@ -114,7 +120,7 @@ function usePreview() {
       });
   }, []);
 
-  return {preview, failed, play, stop};
+  return {preview, problems, play, stop};
 }
 
 function duration(measures: number, bpm: number): string {
@@ -130,7 +136,7 @@ interface SongRowProps {
   selected: boolean;
   preview: Preview | null;
   value: string;
-  failed: boolean;
+  problem?: string;
   onSelect: (value: string) => void;
   onTogglePreview: (value: string) => void;
 }
@@ -143,7 +149,7 @@ const SongRow: React.FunctionComponent<SongRowProps> = ({
   selected,
   preview,
   value,
-  failed,
+  problem,
   onSelect,
   onTogglePreview,
 }) => {
@@ -174,9 +180,7 @@ const SongRow: React.FunctionComponent<SongRowProps> = ({
         )}
         <span className={moduleStyles.songText}>
           <span className={moduleStyles.songName}>{name}</span>
-          <span className={moduleStyles.songDetail}>
-            {failed ? 'This song can’t play right now' : detail}
-          </span>
+          <span className={moduleStyles.songDetail}>{problem ?? detail}</span>
         </span>
       </button>
       {editUrl && (
@@ -223,7 +227,7 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
   onClose,
 }) => {
   const library = usePremadeLibrary();
-  const {preview, failed, play, stop} = usePreview();
+  const {preview, problems, play, stop} = usePreview();
   const [selected, setSelected] = useState(value);
   // null until the song list has loaded, since the first tab depends on it.
   const [tab, setTab] = useState<Tab | null>(signedIn ? null : 'premade');
@@ -275,7 +279,7 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
     value: song,
     selected: selected === song,
     preview,
-    failed: failed.has(song),
+    problem: problems.get(song),
     onSelect: select,
     onTogglePreview: togglePreview,
   });

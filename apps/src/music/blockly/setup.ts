@@ -78,6 +78,8 @@ export function setUpBlocklyForMusicLab() {
     }
   };
 
+  // localization.on calls the listener at once, before any locale change.
+  let subscribed = false;
   // Ensure that Blockly localizes when the locale changes
   localization.on('change', info => {
     initializeBlocks();
@@ -89,8 +91,11 @@ export function setUpBlocklyForMusicLab() {
       blockDefinitions,
       customInputTypes: Blockly.SourceCustomInputTypes,
     });
-    refreshWorkspacesForUpdatedLocale(localization.rtl);
+    if (subscribed) {
+      refreshWorkspacesForUpdatedLocale(localization.rtl);
+    }
   });
+  subscribed = true;
   initializeBlocks();
 
   Blockly.JavaScript.addReservedWords(
