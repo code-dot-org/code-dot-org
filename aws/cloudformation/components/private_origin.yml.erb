@@ -1,0 +1,69 @@
+# Parallel origin used during the nonproduction cutover.
+PrivateOriginALB:
+  Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+  Condition: PreparePrivateOrigin
+  Properties:
+    Scheme: internal
+    Subnets: <%= subnets(subnet_suffixes).to_json %>
+    SecurityGroups: [!ImportValue VPC-ALBSecurityGroup]
+    LoadBalancerAttributes:
+      - {Key: access_logs.s3.enabled, Value: 'true'}
+      - {Key: access_logs.s3.bucket, Value: cdo-logs}
+      - {Key: access_logs.s3.prefix, Value: !Sub '${AWS::StackName}-private-alb-access-logs'}
+
+PrivateOriginDNS:
+  Type: AWS::Route53::RecordSet
+  Condition: PreparePrivateOrigin
+  Properties:
+    HostedZoneName: <%=domain%>.
+    Name: <%=private_origin_domain%>
+    Type: A
+    AliasTarget:
+      DNSName: !GetAtt PrivateOriginALB.DNSName
+      HostedZoneId: !GetAtt PrivateOriginALB.CanonicalHostedZoneID
+
+PrivateOriginTargets:
+  Type: AWS::ElasticLoadBalancingV2::TargetGroup
+  Condition: PreparePrivateOrigin
+  Properties:
+    VpcId: !ImportValue VPC
+    Port: 80
+    Protocol: HTTP
+    HealthCheckPath: /health_check
+    HealthCheckIntervalSeconds: 10
+    HealthyThresholdCount: 2
+    TargetGroupAttributes:
+      - {Key: load_balancing.algorithm.type, Value: weighted_random}
+      - {Key: load_balancing.algorithm.anomaly_mitigation, Value: 'on'}
+<% unless frontends -%>
+    Targets: [{Id: !Ref <%=daemon%>, Port: 80}]
+<% end -%>
+
+PrivateOriginHTTPS:
+  Type: AWS::ElasticLoadBalancingV2::Listener
+  Condition: PreparePrivateOrigin
+  Properties:
+    LoadBalancerArn: !Ref PrivateOriginALB
+    Port: 443
+    Protocol: HTTPS
+    Certificates: [{CertificateArn: <%=certificate_arn%>}]
+    SslPolicy: ELBSecurityPolicy-TLS13-1-2-2021-06
+    DefaultActions: [{Type: forward, TargetGroupArn: !Ref PrivateOriginTargets}]
+
+PrivateVpcOrigin:
+  Type: AWS::CloudFront::VpcOrigin
+  Condition: PreparePrivateOrigin
+  DependsOn: [PrivateOriginHTTPS, PrivateOriginDNS]
+  Properties:
+    VpcOriginEndpointConfig:
+      Name: !Sub '${AWS::StackName}-studio'
+      Arn: !Ref PrivateOriginALB
+      OriginProtocolPolicy: https-only
+      OriginSSLProtocols: [TLSv1.2]
+
+ClosedOriginSecurityGroup:
+  Type: AWS::EC2::SecurityGroup
+  Condition: LockPublicOrigin
+  Properties:
+    GroupDescription: Keep the former public origin available for rollback with all inbound traffic closed.
+    VpcId: !ImportValue VPC

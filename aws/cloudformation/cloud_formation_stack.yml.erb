@@ -7,6 +7,13 @@ Metadata:
       ignore_checks:
         - W2001 # Allow unused parameters
 Parameters:
+<% if private_origin_domain -%>
+  OriginMigrationPhase:
+    Type: String
+    Default: public
+    AllowedValues: [public, prepare, switch, locked]
+    Description: Prepare the private origin, switch the distributions, then close the old web ingress.
+<% end -%>
   # ---------------------------------------------
   # Domain Names - Each Stack operates 2 sites (examples are for production):
   # 1) Learning Platform ("Dashboard") - https://studio.code.org
@@ -66,6 +73,12 @@ Parameters:
 <% if options.console -%>
   ConsoleInstanceType:
     Type: String
+<% end -%>
+<% if private_origin_domain -%>
+Conditions:
+  PreparePrivateOrigin: !Not [!Equals [!Ref OriginMigrationPhase, public]]
+  LockPublicOrigin: !Equals [!Ref OriginMigrationPhase, locked]
+  UsePrivateOrigin: !Or [!Equals [!Ref OriginMigrationPhase, switch], !Condition LockPublicOrigin]
 <% end -%>
 Resources:
 
@@ -280,6 +293,10 @@ Resources:
 
 <% frontend_availability_zones = AVAILABILITY_ZONES - ['us-east-1e'] # As of Nov 2025, us-east-1e doesn't support m7i instance types.
    frontend_subnet_suffixes = availability_zone_suffixes(frontend_availability_zones)
+   target_groups = [{Ref: 'ALBTargetGroup'}]
+   if private_origin_domain
+     target_groups << {'Fn::If': ['PreparePrivateOrigin', {Ref: 'PrivateOriginTargets'}, {Ref: 'AWS::NoValue'}]}
+   end
 -%>
 
 <% if frontends -%>
@@ -289,7 +306,7 @@ Resources:
   frontend_subnets: subnets(frontend_subnet_suffixes),
   frontend_availability_zones: frontend_availability_zones,
   frontend_policies: [{Ref: 'CDOPolicy'}, {'Fn::ImportValue': 'IAM-SessionPermissions'}],
-  frontend_properties: {TargetGroupARNs: [Ref: 'ALBTargetGroup']},
+  frontend_properties: {TargetGroupARNs: target_groups},
   frontend_volume_size: 128,
   ami_timeout: 'PT120M',
   build_ami: erb_file(BOOTSTRAP_CHEF,
@@ -314,11 +331,18 @@ Resources:
   # ---------------------------------------------
 <% raise "LoadBalancer name [#{stack_name}] cannot be longer than 32 characters" if stack_name.length > 32 -%>
 
+<% if private_origin_domain -%>
+<%= resource_component 'private_origin', subnet_suffixes: frontend_subnet_suffixes %>
+<% end -%>
   ALB:
     Type: AWS::ElasticLoadBalancingV2::LoadBalancer
     Properties:
       Name: !Ref AWS::StackName
+<% if private_origin_domain -%>
+      SecurityGroups: !If [LockPublicOrigin, [!Ref ClosedOriginSecurityGroup], [!ImportValue VPC-ELBSecurityGroup]]
+<% else -%>
       SecurityGroups: [!ImportValue VPC-ELBSecurityGroup]
+<% end -%>
       Subnets: <%= public_subnets(frontend_subnet_suffixes).to_json %>
       LoadBalancerAttributes:
         - Key: deletion_protection.enabled
