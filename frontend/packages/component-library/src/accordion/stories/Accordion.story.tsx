@@ -1,4 +1,8 @@
-import {accordionClasses, accordionSummaryClasses} from '@mui/material';
+import {
+  accordionClasses,
+  accordionSummaryClasses,
+  collapseClasses,
+} from '@mui/material';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {within, expect, userEvent, waitFor} from 'storybook/test';
 
@@ -119,6 +123,8 @@ const iconWrapperOf = (summary: HTMLElement) =>
   summary.querySelector<HTMLElement>(
     `.${accordionSummaryClasses.expandIconWrapper}`,
   )!;
+const collapseOf = (summary: HTMLElement) =>
+  itemOf(summary).querySelector<HTMLElement>(`.${collapseClasses.root}`)!;
 
 const STRING_CONTENT =
   'Code.org offers free online courses, Hour of Code activities, and professional learning programs.';
@@ -172,6 +178,13 @@ export const ExpandedLightAndDark: Story = {
       for (const summary of within(panel).getAllByRole('button')) {
         await waitFor(() =>
           expect(summary).toHaveAttribute('aria-expanded', 'true'),
+        );
+        // The capture follows the play, so it must not catch a panel mid-animation.
+        await waitFor(() =>
+          expect(collapseOf(summary)).toHaveClass(collapseClasses.entered),
+        );
+        expect(collapseOf(summary).style.transitionDuration).toMatch(
+          /^[1-9]\d*ms$/,
         );
         expect(getComputedStyle(summary).borderBottom).toMatch(/^1px solid /);
         // The theme flips the chevron with scaleY(-1), not MUI's rotate(180deg).

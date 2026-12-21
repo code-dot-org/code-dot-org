@@ -33,6 +33,14 @@ page: two open items with one label are two landmarks of one name, which
 axe reports as `landmark-unique`. The generated ids are not a selector
 contract; find an item by its role and name.
 
+Each panel opens and closes with MUI's `Collapse` height animation, timed
+from the panel's height: about 240ms for a 100px panel. `aria-expanded`
+flips at once, but a closing panel stays visible and focusable until the
+animation ends. A test or screenshot taken right after a click must wait
+for the closed panel to be hidden, or for an open one's
+`.MuiCollapse-entered`. Under `prefers-reduced-motion: reduce` the
+wrapper opens and closes at once.
+
 `MuiAccordion` is not one of these wrappers: it names MUI's own part,
 imported as `import {Accordion as MuiAccordion} from '@mui/material'`.
 
@@ -68,13 +76,14 @@ import {
 </MuiAccordion>
 ```
 
-The bare one keeps MUI's height animation, which the wrapper turns off.
-Like the wrapper, it puts the summary in MUI's `<h3>` and the panel in a
-`role="region"`. MUI names the region only from the summary's `id` and
-`aria-controls`. The wrapper generates both; a bare one without them has
-an unnamed region. See
+Like the wrapper, the bare one puts the summary in MUI's `<h3>` and the
+panel in a `role="region"`, and animates open and closed; unlike the
+wrapper, it animates under `prefers-reduced-motion: reduce` too. MUI
+names the region only from the summary's `id` and `aria-controls`. The
+wrapper generates both; a bare one without them has an unnamed region.
+See
 [ACCORDION_MIGRATION_TO_MUI.md](ACCORDION_MIGRATION_TO_MUI.md) for the
-migration plan and its deferred changes.
+migration plan.
 
 For guidelines on how to use this component and the features it
 offers, [visit Storybook](https://code-dot-org.github.io/code-dot-org/component-library-storybook)
