@@ -21,11 +21,11 @@
   &-primary {
     color: var(--text-brand-primary);
 
+    // :where keeps these at the base class's weight, so consumer colors win.
     // Once any onClick link with the default href '#' is clicked, the page's
     // '#' URL is visited, and every such link would match :visited.
     &:hover,
-    &:active,
-    &:visited:where(:not([href='#'])) {
+    &:where(:active, :visited:not([href='#'])) {
       color: var(--text-brand-secondary);
     }
 
@@ -38,8 +38,7 @@
     color: var(--text-neutral-primary);
 
     &:hover,
-    &:active,
-    &:visited:where(:not([href='#'])) {
+    &:where(:active, :visited:not([href='#'])) {
       color: var(--text-neutral-tertiary);
 
       .icon {
