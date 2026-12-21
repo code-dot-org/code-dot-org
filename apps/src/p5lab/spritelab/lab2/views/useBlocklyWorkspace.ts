@@ -154,7 +154,9 @@ export default function useBlocklyWorkspace({
     if (!enabled) {
       return;
     }
-    const blocksByCategory = installSharedBlocks(sharedBlocks || []);
+    const {blocksByCategory, poolByType} = installSharedBlocks(
+      sharedBlocks || []
+    );
     // Before inject, so the first blocks drawn are already translated.
     if (localizesBlocks && !isEnglishLocale()) {
       localizeBlockDefinitions();
@@ -168,7 +170,11 @@ export default function useBlocklyWorkspace({
     // Levelbuilder edit modes get the complete toolbox.
     let toolbox: BlocklyCore.utils.toolbox.ToolboxDefinition | undefined;
     if (isToolboxMode || isStartMode) {
-      toolbox = getCompleteToolboxDefinition(blocksByCategory, isToolboxMode);
+      toolbox = getCompleteToolboxDefinition(
+        blocksByCategory,
+        poolByType,
+        isToolboxMode
+      );
     } else if (
       !readOnly &&
       toolboxDefinition &&

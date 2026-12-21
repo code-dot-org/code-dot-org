@@ -1,0 +1,9 @@
+name 'ai-and-the-systems-that-power-it-lesson2-choice-1_beta'
+display_name 'Hardware Metaphor'
+description 'Build your computer hardware metaphor in Sketch Lab first. If you have time, add images from Image Generation.'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson2-sketchlab-1_beta'
+level 'ai-and-the-systems-that-power-it-lesson2-aichat-1_beta'
+
+uses_lab2

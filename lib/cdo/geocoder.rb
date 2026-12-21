@@ -89,6 +89,16 @@ module Geocoder
     end
   end
 
+  # Returns the location's state code only if it fits in a two-character column (e.g. hoc_activity.state_code), else nil.
+  # IP lookups (FreeGeoIP) return the raw subdivision code, which is longer than two characters for some regions
+  # (e.g. 'ENG' for England). Truncating such a code would store a wrong value, so it is dropped instead.
+  # @param location [Geocoder::Result::Base, #state_code] a geocoder result
+  # @return [String, nil]
+  def self.two_letter_state_code(location)
+    state_code = location.try(:state_code)
+    state_code unless state_code && state_code.length > 2
+  end
+
   # Temporarily, for a given block, configure Geocoder to raise all errors.
   # Normally Geocoder swallows errors. There is no way to tell if an empty result
   # is a successful query for a nonexistent location, or a failed query.

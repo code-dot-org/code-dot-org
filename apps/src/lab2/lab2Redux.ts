@@ -162,23 +162,39 @@ export const setUpWithLevel = createAsyncThunk<
     const levelProperties = payload.levelProperties;
     Lab2Registry.getInstance().setAppName(levelProperties.appName);
 
-    // If projects are disabled on this level, or this lab manages loading its own project,
-    // skip loading projects data.
-    if (!levelProperties.usesProjects || payload.managesOwnProject) {
-      setProjectAndLevelData(
-        {levelProperties},
-        thunkAPI.signal.aborted,
-        thunkAPI.dispatch,
-        thunkAPI.getState
-      );
-      return;
-    }
-
     // If we are in a block edit mode or are editing or viewing exemplars,
     // we don't use a channel id.
-    // We can skip creating a project manager and just set the level data.
     const isEditMode = !!getAppOptionsEditBlocks();
-    if (isEditMode || isViewingExemplar || isEditingExemplar) {
+    const isLevelEditOrExemplar =
+      isEditMode || isViewingExemplar || isEditingExemplar;
+
+    // A saved predict response belongs to the level, not to a project, so it
+    // loads whether or not the level uses one.
+    if (!isLevelEditOrExemplar) {
+      // We only can load predict responses if we have a script id.
+      if (levelProperties.predictSettings?.isPredictLevel && payload.scriptId) {
+        const predictResponse =
+          (await getPredictResponse(
+            payload.levelId,
+            payload.scriptId,
+            payload.userId
+          )) || '';
+        thunkAPI.dispatch(setLoadedPredictResponse(predictResponse));
+      } else {
+        // If this isn't a predict level, reset the response to an empty string
+        // to avoid potentially confusing behavior.
+        thunkAPI.dispatch(setLoadedPredictResponse(''));
+      }
+    }
+
+    // If projects are disabled on this level, this lab manages loading its own
+    // project, or this is a level edit or exemplar mode, skip creating a
+    // project manager and just set the level data.
+    if (
+      !levelProperties.usesProjects ||
+      payload.managesOwnProject ||
+      isLevelEditOrExemplar
+    ) {
       setProjectAndLevelData(
         {levelProperties},
         thunkAPI.signal.aborted,
@@ -186,22 +202,6 @@ export const setUpWithLevel = createAsyncThunk<
         thunkAPI.getState
       );
       return;
-    }
-
-    // If we have a predict level, we should try to load the existing response.
-    // We only can load predict responses if we have a script id.
-    if (levelProperties.predictSettings?.isPredictLevel && payload.scriptId) {
-      const predictResponse =
-        (await getPredictResponse(
-          payload.levelId,
-          payload.scriptId,
-          payload.userId
-        )) || '';
-      thunkAPI.dispatch(setLoadedPredictResponse(predictResponse));
-    } else {
-      // If this isn't a predict level, reset the response to an empty string
-      // to avoid potentially confusing behavior.
-      thunkAPI.dispatch(setLoadedPredictResponse(''));
     }
 
     // Create a new project manager. If we have a channel id,

@@ -87,6 +87,14 @@ class AilabDatasetsTest < ActiveSupport::TestCase
     assert_match %r{\A/ailab_datasets/zoo/csv\?v=\d+\z}, AilabDatasets.all.last['path']
   end
 
+  test "a saved copy keeps the image of the bundled dataset" do
+    save_dataset('zoo')
+    save_dataset('pets_toy')
+
+    assert_equal '/blockly/media/skins/ailab/datasets/zoo.jpg', AilabDatasets.stored('zoo')['imagePath']
+    refute AilabDatasets.stored('pets_toy').key?('imagePath')
+  end
+
   test "save replaces the entry of a dataset that is stored and keeps the manifest in ID order" do
     save_dataset('birds')
     save_dataset('ants')
@@ -100,6 +108,19 @@ class AilabDatasetsTest < ActiveSupport::TestCase
       ],
       entries
     )
+  end
+
+  test "delete removes the files and the manifest entry of one dataset" do
+    save_dataset('ants')
+    save_dataset('zoo', name: 'New Zoo')
+
+    AilabDatasets.delete('zoo')
+
+    assert_equal %w[ants], AilabDatasets.stored_entries.pluck('id')
+    refute AilabDatasets.csv_file('zoo').exist?
+    refute AilabDatasets.metadata_file('zoo').exist?
+    assert AilabDatasets.csv_file('ants').exist?
+    assert_equal 'Zoo', AilabDatasets.all.first['name']
   end
 
   test "a file path raises for an ID that is not valid" do

@@ -1,0 +1,42 @@
+name 'self-paced-DataMakesAI-L2-L3Takeaways'
+title 'title'
+description 'description here'
+
+markdown <<MARKDOWN
+# Lesson 3: Takeaways
+
+You just saw the gaming chat the way your students do. Next, students sort its seven rules into human-written and computer-learned. Here's what that sort reveals, and what to listen for.
+
+<hr style="border: none; border-top: 1px solid #D3D6DA; margin: 24px 0;">
+<div style="float: right; width: 260px; max-width: 42%; margin: 4px 0 16px 24px; padding: 16px; background-color: #CCF1D0; border-left: 4px solid #34BD43; border-radius: 10px;">
+<img src="https://images.code.org/f1ea10814d8e257762d80d7d287d2196-image-1796766022207.png" alt="" style="display: block; width: 56px; height: 56px; object-fit: contain; margin: 0 0 8px 0;">
+<p style="margin: 0 0 2px 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #003F25;">Concept thread</p>
+<p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 700; color: #003F25;">Data Curation Reasoning</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: #121212;">In Lesson 1, students chose which features to sort by. Now they see that a computer can learn rules from examples, like emails people marked as spam. Next lesson, those examples get a name: training data.</p>
+</div>
+
+## 💡 The Big Idea
+
+A system can run on two kinds of rules. A **human-written rule** is one a person decides on and writes for the computer to follow, like "If the email has FREE, send it to junk." 
+
+A **computer-learned rule** is one the computer figures out by finding patterns in lots of examples. Most real systems use both.
+
+## 🔑 The Key Moment
+
+The surprise comes when students count their sort: five of the chat's seven rules are human-written. Most students assume the whole chat is AI.
+
+The two computer-learned rules, catching put-downs and catching scams, are the ones that have to judge what a message *means*. Think back to the chat. A banned-word rule blocks "take out the trash" because it only looks for the word. But "go away no one likes u" gets hidden by a rule the computer learned, because no exact rule can check whether a message puts someone down.
+
+That ties back to Spam Patrol, where students' exact rules kept breaking. Exact rules can't judge meaning, so that job goes to the computer.
+
+<div style="clear: both;"></div>
+
+<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+<p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 700; color: #1F1976;">In Your Classroom</p>
+<ul style="margin: 0; padding-left: 20px; font-size: 16px; color: #121212;">
+<li><strong>Ask for evidence.</strong> During the sort, ask pairs to point to something that happened in the chat that made them choose a side for a rule.</li>
+<li><strong>Use the Mute rule for discussion.</strong> The Mute rule mutes a player after three put-downs. A person chose "three," so it's human-written. But what counts as a put-down comes from a rule the computer learned. Pairs may disagree about where it goes, and both sides have a point. Let them leave it where it is during the sort, then bring the disagreement to the class discussion as an example of one system using both kinds of rules.</li>
+<li><strong>Close the loop on the warm-up.</strong> The lesson opens with a vote: is a computer more like a recipe cook or a chef? Don't reveal an answer then. At the end, bring the vote back. Students should be able to say "both" and name one rule the chat follows and one it learned.</li>
+</ul>
+</div>
+MARKDOWN

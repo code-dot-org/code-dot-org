@@ -4,11 +4,13 @@
     "wrapup_video_id": null,
     "login_required": false,
     "properties": {
+      "content_area": "curriculum_6_8",
+      "curriculum_umbrella": "AID",
       "is_migrated": true
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-01 15:15:34 UTC",
+    "serialized_at": "2026-12-18 20:49:34 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -6793,7 +6795,7 @@
     },
     {
       "name": "Human Decision Tree Overview Video",
-      "url": "https://drive.google.com/file/d/1h7iJwvLU_jZk21aTCpGT_LZrWyFQstvI/view",
+      "url": "https://drive.google.com/file/d/1t8jpHoFAyjThjE-OQ97p4Z1YP3EHiLT7",
       "key": "human_decision_tree_overview_video",
       "properties": {
         "audience": "Teacher",

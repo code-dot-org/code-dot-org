@@ -79,6 +79,12 @@ class Weblab2 < Level
     true
   end
 
+  # A widget runs the level's code, or a widget2's, and never the viewer's own.
+  def uses_projects?
+    return false if widget_view.to_s == 'true' || (widget2.is_a?(Hash) && widget2['id'].present?)
+    super
+  end
+
   def add_starter_asset!(_, _)
     true
   end
@@ -98,6 +104,9 @@ class Weblab2 < Level
       # startSources.
       properties_camelized[:usesProjects] = false
     end
+
+    # The widget2 editor borrows this level's page; its instructions describe the level, not the widget2.
+    properties_camelized.delete('longInstructions') if widget2_start_sources
 
     # And if this is a widget2 level, then show it as a widget.
     if properties.dig("widget2", "id")

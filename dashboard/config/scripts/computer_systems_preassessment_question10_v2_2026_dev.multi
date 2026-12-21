@@ -1,10 +1,10 @@
 name 'computer-systems-preassessment-question10_v2_2026-dev'
 title 'Computer Systems and Devices Pre-Assessment: Question 10'
 
-wrong 'It replaces all human thinking'
-wrong 'It stores but does not analyze information'
-wrong 'It operates without data input'
-right 'It identifies patterns and makes decisions'
+wrong 'It looks up answers that were saved ahead of time.'
+wrong 'It stores data and only repeats what it was given.'
+wrong 'It follows fixed rules and does not need data.'
+right 'It finds patterns in data and uses them to predict.'
 
 allow_multiple_attempts true
 

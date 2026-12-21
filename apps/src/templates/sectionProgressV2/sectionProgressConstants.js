@@ -20,4 +20,5 @@ export const unitDataPropType = PropTypes.shape({
   family_name: PropTypes.string,
   version_year: PropTypes.string,
   name: PropTypes.string,
+  tutorPlusAvailable: PropTypes.bool,
 });

@@ -198,6 +198,18 @@ module.exports = {
               'DSCO Typography is deprecated. Use MUI Typography from @mui/material instead. From the apps directory (cd apps), run: npx jscodeshift -t ./tools/codemod/typography-to-mui.js "src" --parser=tsx --extensions=tsx,ts,jsx,js',
           },
           {
+            name: '@code-dot-org/component-library/dropdown',
+            importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default'],
+            message:
+              'DSCO SimpleDropdown is deprecated. Import MuiSimpleDropdown (and MuiSimpleDropdownProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts; see codemods/README.md there',
+          },
+          {
+            name: '@code-dot-org/component-library/dropdown/simpleDropdown',
+            importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default'],
+            message:
+              'DSCO SimpleDropdown is deprecated. Import MuiSimpleDropdown (and MuiSimpleDropdownProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts; see codemods/README.md there',
+          },
+          {
             name: '@code-dot-org/component-library/textField',
             importNames: ['default', 'TextFieldProps'],
             message:

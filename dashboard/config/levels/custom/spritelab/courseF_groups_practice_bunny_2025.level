@@ -1,5 +1,6 @@
 <GamelabJr>
   <config><![CDATA[{
+  "published": true,
   "game_id": 64,
   "created_at": "2025-04-14T15:49:38.000Z",
   "level_num": "custom",
@@ -57,7 +58,7 @@
     "hide_pause_button": "false",
     "instructions_icon": "purplebunny",
     "short_instructions": "Remove the carrot sprites when the bunny touches them.",
-    "long_instructions": "Finish this game! Make the carrot sprites get removed when the bunny touches them.\r\n\r\n<div style=\"float:right\">\r\n\r\n![expandable](https://images.code.org/dd88bcd240491e58f95fcb2127ad181c-image-1641827026540.2022-01-10 10_02_39.gif)\r\n\r\n</div>\r\n\r\n## Do This\r\n* Use a `when touches` event and a `remove` block to finish the game.\r\n\r\n*Extra Challenge:* Change the size of the bunny sprite each time a carrot is touched.",
+    "long_instructions": "Finish this game! Make the carrot sprites get removed when the bunny touches them.\r\n\r\n<div style=\"float:right\">\r\n\r\n![expandable](https://images.code.org/dd88bcd240491e58f95fcb2127ad181c-image-1641827026540.2022-01-10%2010_02_39.gif)\r\n\r\n</div>\r\n\r\n## Do This\r\n* Use a `when touches` event and a `remove` block to finish the game.\r\n\r\n*Extra Challenge:* Change the size of the bunny sprite each time a carrot is touched.",
     "authored_hints": "[]",
     "hint_prompt_attempts_threshold": "1",
     "display_name": "Carrot Grabber",
@@ -65,11 +66,13 @@
     "thumbnail_url": "https://images.code.org/dd88bcd240491e58f95fcb2127ad181c-image-1641827026540.2022-01-10 10_02_39.gif",
     "validation_code": "if (World.frameCount == 1) {\r\n  setDelayTime(150);\r\n  addCriteria(function(){\r\n    return minimumCostumeCount(2);\r\n  }, 'noSecondCostumeForCollector');\r\n  addCriteria(function(){\r\n    return touchEventFound();\r\n  }, 'addWhenTouchesEvent');\r\n  addCriteria(function(){\r\n    return spriteRemoved()&&touchEventFound();\r\n  }, 'removeSpriteWhenTouch');\r\n  addCriteria(function() {\r\n    return onlyEventSpriteRemoved();\r\n  }, 'removeOnlyTouchedSprite');\r\n}\r\n\r\ncheck();\r\n",
     "encrypted_examples": "pz85L9JNIBnz7E12HLc9lhy9+/ZOkQO1W0QrTNBCEP2E7J2J8G71JvG+Rgzc\ngE1yLYIR8J3nR8AJmFRrXAxmaw==\n",
-    "preload_asset_list": null
+    "preload_asset_list": null,
+    "uses_lab2": "false",
+    "standalone_app_name": "spritelab",
+    "enable_big_playspace": "false"
   },
-  "published": true,
   "notes": "",
-  "audit_log": "[{\"changed_at\":\"2025-04-14T15:49:38.567+00:00\",\"changed\":[\"cloned from \\\"courseF_groups_practice_bunny_2024\\\"\"],\"cloned_from\":\"courseF_groups_practice_bunny_2024\"}]",
+  "audit_log": "[{\"changed_at\":\"2025-04-14T15:49:38.567+00:00\",\"changed\":[\"cloned from \\\"courseF_groups_practice_bunny_2024\\\"\"],\"cloned_from\":\"courseF_groups_practice_bunny_2024\"},{\"changed_at\":\"2026-12-14 22:18:55 +0000\",\"changed\":[\"start_blocks\",\"toolbox_blocks\",\"long_instructions\",\"encrypted_examples\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

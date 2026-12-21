@@ -4,7 +4,7 @@ maintainer_email 'will@code.org'
 license          'All rights reserved'
 description      'Installs/Configures cdo-apps'
 long_description File.read(File.join(File.dirname(__FILE__), 'README.md'))
-version          '0.2.725'
+version          '0.2.729'
 
 depends 'apt'
 
@@ -19,7 +19,6 @@ depends 'chef_client_updater'
 depends 'cdo-nginx'
 depends 'cdo-nodejs'
 depends 'cdo-redis'
-depends 'cdo-analytics'
 depends 'cdo-syslog'
 depends 'cdo-jemalloc'
 depends 'cdo-tippecanoe'
