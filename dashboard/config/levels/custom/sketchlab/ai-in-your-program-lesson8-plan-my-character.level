@@ -1,5 +1,6 @@
 <Sketchlab>
   <config><![CDATA[{
+  "published": true,
   "game_id": 75,
   "created_at": "2026-12-18T02:01:20.000Z",
   "level_num": "custom",
@@ -7,8 +8,8 @@
   "properties": {
     "require_edit_to_continue": "true",
     "encrypted": "false",
-    "long_instructions": "#### Plan My Character\r\n\r\n1. Pick a character and something it needs, like food, heat, or power.\r\n2. Use the flowchart symbols to plan your program. Add a decision (yes/no question) with a yes path and an else path.\r\n3. On each path, write the prompt the AI gets.\r\n4. Copy your plan onto your guide.\r\n\r\n*Example: “Is the food level below 3?” Yes: “Write a worried plea for food.” Else: “Write a calm thank-you.”*\r\n\r\n**Check your plan:** Does each path ask the AI for a different message?",
-    "teacher_markdown": "**What to look for:** Students draw a decision diamond with two paths and a prompt for each path. The question must be yes or no, and it must use a number they can test, such as a level. Ask: “What happens at the boundary value? Which path does it take?”\r\n\r\n**Common issues:**\r\n- The two paths ask for the same message. Ask: What should the character say when the answer is no?\r\n- The question is not yes or no, such as “What is the food level?” Have students reword it as a question with a yes or no answer.\r\n\r\n**Tip:** Students use this plan to build in the next level. Check it before they start.",
+    "long_instructions": "#### Plan My Character\r\n\r\n1. Pick a character and something it needs, like food, heat, or power.\r\n2. Use the flowchart symbols to plan your program. Add a decision (yes/no question) with a yes path and an else path.\r\n3. On each path, write the prompt the AI gets.\r\n4. Write what each path is for.\r\n5. Copy your plan onto your guide.\r\n\r\n*Example: “Is the food level below 3?” Yes: “Write a worried plea for food.” Else: “Write a calm thank-you.”*\r\n\r\n**Check your plan:** Does each path have its own prompt and its own purpose?",
+    "teacher_markdown": "**What to look for:** Students draw a decision diamond with two paths and a prompt for each path. The question must be yes or no, and it must use a number they can test, such as a level. Ask: “What happens at the boundary value? Which path does it take?” Students also write what each path is for on the guide, such as “yes: ask for food when the level is low” and “else: everything else, so the character stays calm.” This is the evidence that students can explain what each branch is for.\r\n\r\n**Common issues:**\r\n- The two paths ask for the same message. Ask: What should the character say when the answer is no?\r\n- The purpose only repeats the prompt. Ask: When does this path run, and why does the program need it?\r\n- The question is not yes or no, such as “What is the food level?” Have students reword it as a question with a yes or no answer.\r\n\r\n**Tip:** Students use this plan to build in the next level. Check it before they start.",
     "hide_share_and_remix": "false",
     "start_sources": {
       "source": {
@@ -1095,7 +1096,6 @@
       }
     }
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-12-18 02:26:28 +0000\",\"changed\":[\"require_edit_to_continue\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:26:28 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-12-18 02:26:28 +0000\",\"changed\":[\"require_edit_to_continue\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:26:28 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 15:33:14 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 15:33:17 +0000\",\"changed\":[\"long_instructions\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
 </Sketchlab>

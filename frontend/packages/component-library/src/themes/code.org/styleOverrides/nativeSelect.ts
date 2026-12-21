@@ -40,11 +40,11 @@ const ADORNED = '.MuiInputBase-adornedStart';
 const SIZES = {
   Large: {
     select: {height: '3rem', padding: '0.625rem 1rem', end: '3rem'},
-    icon: {fontSize: '1.1875rem', box: '1.5rem', end: '1rem', top: '0.825rem'},
+    icon: {fontSize: '1.1875rem', box: '1.5rem', end: '1rem', top: '0.75rem'},
   },
   Small: {
     select: {height: '2rem', padding: '0.3125rem 1rem', end: '2.625rem'},
-    icon: {fontSize: '0.875rem', box: '1.125rem', end: '1rem', top: '0.425rem'},
+    icon: {fontSize: '0.875rem', box: '1.125rem', end: '1rem', top: '0.5rem'},
   },
   ExtraSmall: {
     select: {height: '1.5rem', padding: '0.125rem 0.5rem', end: '1.75rem'},
@@ -52,7 +52,7 @@ const SIZES = {
       fontSize: '0.8125rem',
       box: '1rem',
       end: '0.5rem',
-      top: '0.25rem',
+      top: '0.3125rem',
     },
   },
 };

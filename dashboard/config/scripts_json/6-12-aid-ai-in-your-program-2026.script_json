@@ -8,7 +8,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-18 05:19:33 UTC",
+    "serialized_at": "2026-12-18 22:04:01 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -177,12 +177,15 @@
     },
     {
       "key": "lesson-9",
-      "name": "Lesson 9",
+      "name": "Expecting the Unexpected from AI",
       "absolute_position": 9,
       "lockable": false,
       "has_lesson_plan": true,
       "relative_position": 9,
       "properties": {
+        "overview": "What should a program do when an AI model gives an answer it didn’t expect?\nIn this lesson, students build a Movie Night Sorter, where an AI model picks one label (Funny, Scary or Exciting) and the program sends the movie to a theater door. Students sort movies by hand, then predict, run and trace a working sorter and test it with tricky movies. They find replies that land somewhere unexpected, add a Not sure path, and meet the fallback, the path a program takes when no other path fits. Then they plan their own sorter on a flowchart, write a prompt that limits the AI to one label, build the program, and have a partner try to break it. The lesson ends by tracing a surprising reply through a flowchart.",
+        "preparation": "* Print or share the Lesson 9 Student Activity Guide for each student.\n* Put the Question of the Day on the board.\n* Have three cards ready (Funny, Scary, Exciting), or use fingers 1, 2, 3.\n* Have two or three tricky movie ideas ready, such as the funhouse clown or a quiet movie about a lost puppy.\n* Run Levels 1–3 once before class. The AI may reply differently each time.",
+        "student_overview": "What should a program do when an AI model gives an answer it didn’t expect?\nToday you will build a sorter that sends movies to the right door. You will test it with tricky movies, find the replies nobody planned for, and make sure your program has a path for every reply. Then you will plan and build a sorter of your own."
       },
       "seeding_key": {
         "lesson.key": "lesson-9",
@@ -611,6 +614,48 @@
       "seeding_key": {
         "lesson_activity.key": "d513e7aa-6827-4949-bd2c-86f5773a71d9",
         "lesson.key": "lesson-8",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1",
+      "position": 1,
+      "properties": {
+        "duration": 5,
+        "name": "Warm Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1",
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "099e7248-786b-4798-8d8b-0ad7518a2760",
+      "position": 2,
+      "properties": {
+        "duration": 35,
+        "name": "Activity"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "099e7248-786b-4798-8d8b-0ad7518a2760",
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026"
+      }
+    },
+    {
+      "key": "cdbf555d-5fcb-4f42-ba40-c7b7a3825b1d",
+      "position": 3,
+      "properties": {
+        "duration": 5,
+        "name": "Wrap Up"
+      },
+      "seeding_key": {
+        "lesson_activity.key": "cdbf555d-5fcb-4f42-ba40-c7b7a3825b1d",
+        "lesson.key": "lesson-9",
         "lesson_group.key": "",
         "script.name": "6-12-aid-ai-in-your-program-2026"
       }
@@ -1290,7 +1335,7 @@
       "key": "0e74a996-bbec-4ce0-9b0f-1a57949a9ff2",
       "position": 3,
       "properties": {
-        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 1, Opener panels:** Students meet the Question of the Day and the idea that they steer AI with their words.\n- **Level 2, Predict a flavor:** Students read the code and predict what the AI will say, then run it. Define **prompt** (“the words you send the model”) and **training data** (“the examples it learned its patterns from”).\n- **Level 3, Game Character:** The same job comes out in a very different voice each time. AI does well at style and tone.\n- **Level 4, Check your prediction:** Students predict which prompt will work best and say why. See the Assessment Opportunity below.\n- **Level 5, Morning Announcer:** The rewrite changes the style and keeps the facts. Ask: “Did the day, time, and room stay the same?”\n- **Level 6, Lunch Bot:** The AI can’t know the school menu, so it makes one up or says so. Don’t fix it yet. If it made one up, define **hallucination**: “a guess that sounds sure.” If it said so, say: “That’s the better reply.” Students mark it in the tracker, and the Level 7 panels explain it."
+        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 1, Opener panels:** Students meet the Question of the Day and the idea that they steer AI with their words.\n- **Level 2, Predict a flavor:** Students read the code and predict what the AI will say, then run it. Define **prompt** (“the words you send the model”) and **training data** (“the examples it learned its patterns from”).\n- **Level 3, Give your character a voice:** The same job comes out in a very different voice each time. AI does well at style and tone.\n- **Level 4, Check your prediction:** Students predict which prompt will work best and say why. See the Assessment Opportunity below.\n- **Level 5, Rewrite the announcement:** The rewrite changes the style and keeps the facts. Ask: “Did the day, time, and room stay the same?”\n- **Level 6, Ask about lunch:** The AI can’t know the school menu, so it makes one up or says so. Don’t fix it yet. If it made one up, define **hallucination**: “a guess that sounds sure.” If it said so, say: “That’s the better reply.” Students mark it in the tracker, and the Level 7 panels explain it."
       },
       "seeding_key": {
         "activity_section.key": "0e74a996-bbec-4ce0-9b0f-1a57949a9ff2",
@@ -1301,7 +1346,13 @@
       "key": "d85e013f-9168-4a6c-8793-06084ca1d31e",
       "position": 4,
       "properties": {
-        "progression_name": "Morning Announcer"
+        "progression_name": "Morning Announcer",
+        "tips": [
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Use the check question to see whether students can predict which prompt will work and explain why. The correct answer is A: the AI’s training data is full of sports announcers, so it can predict how one sounds. A strong answer: “The AI knows sports announcers from its training data, but it can’t know Coach Rob.” Weak: “A sounds fun.” If a student picks D, ask: “Could the AI copy a voice it has never heard?”"
+          }
+        ]
       },
       "seeding_key": {
         "activity_section.key": "d85e013f-9168-4a6c-8793-06084ca1d31e",
@@ -1329,7 +1380,7 @@
       "key": "9cedfb71-93a4-4bc0-b476-b5e487b1cc8a",
       "position": 6,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students read short panels in Level 7 and learn that a model has its training data and the context a program sends it, that a model missing something may say so or guess, and that builders choose what the AI gets. Then they add what the AI needs (context, the date, memory), match wrong answers to their fixes, and think about who is affected when a builder leaves something out.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Students reach the Level 7 panels right after Level 6, then move through Levels 8–11 at their own pace.\n\n**If time is short:** Skip the optional check-in. **Early finishers:** Move on to Level 12 and start building.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 8, Greeter:** Adding today’s date fixes the greeting. Have students use the date on the board, not their birthday. Ask: “Why does adding the date fix the greeting?”\n- **Level 9, Quiz:** Each ask starts fresh, so the hints stop matching the question. The fix is to turn on memory at the top of when run. Say: “Memory passes the earlier conversation along.”\n- **Level 10, Pick the fix:** Students match each wrong answer to the move that fixes it. Turn and Talk: before they match, partners say which move fits each answer. Ask: “What was missing, and how do you know?”\n- **Level 11, Who is affected?:** A check question about Jaylen’s gym bot, which says the gym is open when it is locked. See the Assessment Opportunity below.",
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students read short panels in Level 7 and learn that a model has its training data and the context a program sends it, that a model missing something may say so or guess, and that builders choose what the AI gets. Then they add what the AI needs (context, the date, memory), match wrong answers to their fixes, and think about who is affected when a builder leaves something out.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Students reach the Level 7 panels right after Level 6, then move through Levels 8–11 at their own pace.\n\n**If time is short:** Skip the optional check-in. **Early finishers:** Move on to Level 12 and start building.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 8, Fix the greeting:** Adding today’s date fixes the greeting. Have students use the date on the board, not their birthday. Ask: “Why does adding the date fix the greeting?”\n- **Level 9, Fix the quiz hint:** Each ask starts fresh, so the hints stop matching the question. The fix is to turn on memory at the top of when run. Say: “Memory passes the earlier conversation along.”\n- **Level 10, Pick the fix:** Students match each wrong answer to the move that fixes it. Turn and Talk: before they match, partners say which move fits each answer. Ask: “What was missing, and how do you know?”\n- **Level 11, Who is affected?:** A check question about Jaylen’s gym bot, which says the gym is open when it is locked. See the Assessment Opportunity below.",
         "duration": "14",
         "name": "What Is AI Missing"
       },
@@ -2309,6 +2360,207 @@
       "seeding_key": {
         "activity_section.key": "2662bce9-544f-4b9f-8597-47485a9dcc53",
         "lesson_activity.key": "d513e7aa-6827-4949-bd2c-86f5773a71d9"
+      }
+    },
+    {
+      "key": "cad27c85-b49b-44a1-acd0-0af301a99fb0",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students sort movies onto labels, the same job an AI model does when it picks a label for an input. This introduces the word **label** and sets up the Question of the Day.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Post three cards, Funny, Scary and Exciting, or use fingers (1, 2, 3). Read each movie aloud. Students show the card they would pick, then mark in their guide whether the class matched.\n\n| Movie | Label |\n| --- | --- |\n| A puppy trips through a pie contest. | Funny |\n| The lights go out in an empty hotel. | Scary |\n| A race car dodges a train. | Exciting |\n\nMost students agree quickly. Move on.\n\n**Say:** “Each card is a label. You just chose a label for each movie. The movie was the input.”"
+      },
+      "seeding_key": {
+        "activity_section.key": "cad27c85-b49b-44a1-acd0-0af301a99fb0",
+        "lesson_activity.key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1"
+      }
+    },
+    {
+      "key": "e17eaa9e-14ed-4051-9cca-7716573e8201",
+      "position": 2,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Read the funhouse movie: “A clown chases kids through a haunted funhouse.” Students show the card they would pick. Expect a split between Funny and Scary, and some Exciting. Do not settle it yet."
+      },
+      "seeding_key": {
+        "activity_section.key": "e17eaa9e-14ed-4051-9cca-7716573e8201",
+        "lesson_activity.key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1"
+      }
+    },
+    {
+      "key": "4fcf813f-ae6c-45c1-91b5-aae2defc7a36",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Show the two questions on the slide. Which card did the funhouse movie go on? What should a sorter do when a movie fits two cards? Think, Pair, Share: give students 30 seconds to think, then partners share before two or three students share with the class.\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students notice that one movie can fit two labels and that a sorter needs a plan for that. A strong response sounds like: “It fits Funny and Scary, so the sorter needs a rule for choosing, or a way to say it isn’t sure.” If students only name a card, ask: “What should happen if no card fits?”",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Have a second tricky movie ready, such as a quiet movie about a lost puppy, in case the funhouse movie does not split the class."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "4fcf813f-ae6c-45c1-91b5-aae2defc7a36",
+        "lesson_activity.key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1"
+      }
+    },
+    {
+      "key": "2d14dafc-616b-4c75-8af7-d8d1e359a0df",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define **label**: “the category an AI model picks for an input.” Say: “Funny, Scary and Exciting were our labels. The movie was the input.”"
+      },
+      "seeding_key": {
+        "activity_section.key": "2d14dafc-616b-4c75-8af7-d8d1e359a0df",
+        "lesson_activity.key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1"
+      }
+    },
+    {
+      "key": "79aa2fb5-0a21-4f2b-b6c6-89b4f7cfead3",
+      "position": 5,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the lesson objectives."
+      },
+      "seeding_key": {
+        "activity_section.key": "79aa2fb5-0a21-4f2b-b6c6-89b4f7cfead3",
+        "lesson_activity.key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1"
+      }
+    },
+    {
+      "key": "12bc3085-455d-4fa5-a53d-14c274dfef5b",
+      "position": 6,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Introduce the Question of the Day. Do not take answers yet. Students answer it again in the wrap-up."
+      },
+      "seeding_key": {
+        "activity_section.key": "12bc3085-455d-4fa5-a53d-14c274dfef5b",
+        "lesson_activity.key": "8ef04bd8-5d3c-4b55-b37c-24cb11a417d1"
+      }
+    },
+    {
+      "key": "5316ae98-a298-443a-9f80-642fe0ccf4bf",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students predict, run and trace a working Movie Night Sorter, then test it with tricky movies. They find a reply that did not land where they expected, then fix the sorter so it has a Not sure path.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Hand out the Student Activity Guide. Students put their name on it and read the Question of the Day. Show the testing table students fill in on Level 2: the movie idea, the AI’s reply, and the path that ran.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 9, Level 1 to predict, run, and trace. Then let them move through Levels 2–3 at their own pace.\n\n**If time is short:** Partners test only one tricky movie in Level 2.",
+        "duration": "20",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Anything students type into a block is sent to the AI. Before Level 2, remind students to use made-up movie ideas and never real names or personal facts."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "5316ae98-a298-443a-9f80-642fe0ccf4bf",
+        "lesson_activity.key": "099e7248-786b-4798-8d8b-0ad7518a2760"
+      }
+    },
+    {
+      "key": "68e4631c-7714-469d-90b3-515cacbbfba9",
+      "position": 2,
+      "properties": {
+        "progression_name": "The Movie Night Sorter"
+      },
+      "seeding_key": {
+        "activity_section.key": "68e4631c-7714-469d-90b3-515cacbbfba9",
+        "lesson_activity.key": "099e7248-786b-4798-8d8b-0ad7518a2760"
+      }
+    },
+    {
+      "key": "e5b5888c-3371-4c0b-8ca6-db9e3a483870",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 1, Sort and trace:** An AI model’s reply can be checked like any other input. Students predict which door the movie goes to, run it, and trace which if block ran.\n- **Level 2, Break the sorter:** AI models do not always stay on the list. Students test ideas, including a tricky one, and record the idea, the reply, and the path that ran.\n- **Level 3, Add Not sure:** Not sure is a choice the builder gives the AI and plans for. Students add Not sure to the prompt and add the path, and else stays as the catch-all. Define **fallback**: “the path a program takes when no other path fits.”",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Students cannot make the AI return no reply on purpose, so else covers that case. In Level 3, ask: “What would happen if no reply came back?” Run Levels 1–3 yourself first. The AI may reply differently each time."
+          },
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Level 3 can be used as a formative assessment to check that students can add a Not sure path and keep an else path. Look for Not sure in the prompt and a Not sure path that gives the viewer something helpful. If a student adds the path but not the label, ask: “How does the AI know it is allowed to say Not sure?”"
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "e5b5888c-3371-4c0b-8ca6-db9e3a483870",
+        "lesson_activity.key": "099e7248-786b-4798-8d8b-0ad7518a2760"
+      }
+    },
+    {
+      "key": "1cfa1923-c4b8-4527-be69-bdd25a03b930",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students plan their own sorter on a flowchart, then build it from the plan and test it with a tricky input. A partner tries to break it.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 9, Level 4 to plan. Then students move to Level 5 to build.\n\n- **Level 4:** Students pick three labels (ideas: Lost and found, Book shelf, Weekend plan, School club) and plan a path for each label, Not sure, and else.\n- **Level 5:** Students write a prompt that limits the AI to one label, build the program from their flowchart, and test it with a tricky input.",
+        "duration": "15",
+        "name": "Make Your Own Sorter",
+        "progression_name": "Make Your Own Sorter"
+      },
+      "seeding_key": {
+        "activity_section.key": "1cfa1923-c4b8-4527-be69-bdd25a03b930",
+        "lesson_activity.key": "099e7248-786b-4798-8d8b-0ad7518a2760"
+      }
+    },
+    {
+      "key": "501e2a32-4002-4321-bede-3fd656f9d2e0",
+      "position": 5,
+      "properties": {
+        "description": "<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate: main takeaway by level**\n\n- **Level 4, Plan my sorter:** A flowchart gives every label, Not sure, and the leftovers a path before any code. Ask: “Where does a reply go if it isn’t on your list?”\n- **Level 5, Make a sorter:** The program should do what the flowchart says. A partner tries to break it and says whether it still helped the person using it. Ask: “Does your program match your flowchart?”",
+        "tips": [
+          {
+            "type": "teachingTip",
+            "markdown": "Every part builds toward one habit: before you build, ask what the program does when the AI’s answer isn’t one you planned for. If time is short, partners test only one tricky input."
+          },
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "Levels 4 and 5 can be used as a formative assessment to check that the flowchart has a path for each label, Not sure, and else, and that the program matches it. A strong plan: “Funny, Scary, Exciting, Not sure, and else for anything else.” If a flowchart has no else path, ask the partner to find a reply that has nowhere to go."
+          }
+        ]
+      },
+      "seeding_key": {
+        "activity_section.key": "501e2a32-4002-4321-bede-3fd656f9d2e0",
+        "lesson_activity.key": "099e7248-786b-4798-8d8b-0ad7518a2760"
+      }
+    },
+    {
+      "key": "a1783a96-a02f-4d3c-8f52-6712a80f679c",
+      "position": 1,
+      "properties": {
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\" aria-hidden=\"true\"></i> **Goal of this activity:** Students trace a surprising reply through a flowchart and see that every reply, even an unexpected one, lands on a path.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Show the flowchart. Say: “The AI replies ‘Spooky.’ That is not one of our labels.” Students trace it with a finger or with a partner. Ask where it goes. It reaches the else path and the help line. Then trace “Not sure,” which takes the Not sure path.\n\n**Say:** “Nobody planned for ‘Spooky,’ but the program still knew what to do.”"
+      },
+      "seeding_key": {
+        "activity_section.key": "a1783a96-a02f-4d3c-8f52-6712a80f679c",
+        "lesson_activity.key": "cdbf555d-5fcb-4f42-ba40-c7b7a3825b1d"
+      }
+    },
+    {
+      "key": "b288f6ce-ba3a-478e-b68b-c38d81c16c16",
+      "position": 2,
+      "properties": {
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Why does an unexpected reply still need a path? How is an AI model writing freely different from picking one label?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should say that a program has to do something with every reply, so the builder plans a path for the surprise, like Not sure or else. A strong response sounds like: “The AI can say something we didn’t plan for, so else catches it.” For the second question, listen for: writing freely gives many possible answers, and picking a label gives a short list the program can check. If students only say “it’s different,” ask: “Which one is easier for a program to check?”"
+      },
+      "seeding_key": {
+        "activity_section.key": "b288f6ce-ba3a-478e-b68b-c38d81c16c16",
+        "lesson_activity.key": "cdbf555d-5fcb-4f42-ba40-c7b7a3825b1d"
+      }
+    },
+    {
+      "key": "b85926da-a87a-416c-84d5-f8c763dee6ae",
+      "position": 3,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to think. Take one or two answers to: “What should a program do when an AI model gives an answer it didn’t expect?” A strong answer sounds like: “Have a path for it, like Not sure or else, so something helpful still happens.”"
+      },
+      "seeding_key": {
+        "activity_section.key": "b85926da-a87a-416c-84d5-f8c763dee6ae",
+        "lesson_activity.key": "cdbf555d-5fcb-4f42-ba40-c7b7a3825b1d"
+      }
+    },
+    {
+      "key": "8fe93a46-9b7f-4efb-a0ca-521247421cd4",
+      "position": 4,
+      "properties": {
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the key vocabulary. This is a quick pass of about 30 seconds. Skip it if you are short on time."
+      },
+      "seeding_key": {
+        "activity_section.key": "8fe93a46-9b7f-4efb-a0ca-521247421cd4",
+        "lesson_activity.key": "cdbf555d-5fcb-4f42-ba40-c7b7a3825b1d"
       }
     },
     {
@@ -3622,6 +3874,116 @@
     {
       "chapter": 57,
       "position": 1,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "The Movie Night Sorter"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-sort-and-trace"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "68e4631c-7714-469d-90b3-515cacbbfba9"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson9-sort-and-trace"
+      ]
+    },
+    {
+      "chapter": 58,
+      "position": 2,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "The Movie Night Sorter"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-break-the-sorter"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "68e4631c-7714-469d-90b3-515cacbbfba9"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson9-break-the-sorter"
+      ]
+    },
+    {
+      "chapter": 59,
+      "position": 3,
+      "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "The Movie Night Sorter"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-add-not-sure"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "68e4631c-7714-469d-90b3-515cacbbfba9"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson9-add-not-sure"
+      ]
+    },
+    {
+      "chapter": 60,
+      "position": 4,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Make Your Own Sorter"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-plan-my-sorter"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "1cfa1923-c4b8-4527-be69-bdd25a03b930"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson9-plan-my-sorter"
+      ]
+    },
+    {
+      "chapter": 61,
+      "position": 5,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Make Your Own Sorter"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-make-a-sorter"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "1cfa1923-c4b8-4527-be69-bdd25a03b930"
+      },
+      "level_keys": [
+        "ai-in-your-program-lesson9-make-a-sorter"
+      ]
+    },
+    {
+      "chapter": 62,
+      "position": 1,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -3642,7 +4004,7 @@
       ]
     },
     {
-      "chapter": 58,
+      "chapter": 63,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -3664,7 +4026,7 @@
       ]
     },
     {
-      "chapter": 59,
+      "chapter": 64,
       "position": 3,
       "activity_section_position": 3,
       "assessment": false,
@@ -3686,7 +4048,7 @@
       ]
     },
     {
-      "chapter": 60,
+      "chapter": 65,
       "position": 4,
       "activity_section_position": 4,
       "assessment": false,
@@ -3708,7 +4070,7 @@
       ]
     },
     {
-      "chapter": 61,
+      "chapter": 66,
       "position": 5,
       "activity_section_position": 5,
       "assessment": false,
@@ -4405,6 +4767,66 @@
     },
     {
       "seeding_key": {
+        "level.key": "ai-in-your-program-lesson9-sort-and-trace",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-sort-and-trace"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "68e4631c-7714-469d-90b3-515cacbbfba9"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson9-break-the-sorter",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-break-the-sorter"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "68e4631c-7714-469d-90b3-515cacbbfba9"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson9-add-not-sure",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-add-not-sure"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "68e4631c-7714-469d-90b3-515cacbbfba9"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson9-plan-my-sorter",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-plan-my-sorter"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "1cfa1923-c4b8-4527-be69-bdd25a03b930"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "ai-in-your-program-lesson9-make-a-sorter",
+        "script_level.level_keys": [
+          "ai-in-your-program-lesson9-make-a-sorter"
+        ],
+        "lesson.key": "lesson-9",
+        "lesson_group.key": "",
+        "script.name": "6-12-aid-ai-in-your-program-2026",
+        "activity_section.key": "1cfa1923-c4b8-4527-be69-bdd25a03b930"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "prototype-ai-in-your-program-project-prototype-1",
         "script_level.level_keys": [
           "prototype-ai-in-your-program-project-prototype-1"
@@ -4606,6 +5028,30 @@
       }
     },
     {
+      "name": "Expecting the Unexpected from AI",
+      "url": "https://docs.google.com/presentation/d/1yYEB1r4-1vFBkXIi7uivxmralnkkiYmGUzcg2c7E6ms/",
+      "key": "expecting_the_unexpected_from_ai",
+      "properties": {
+        "audience": "Teacher",
+        "type": "Slides"
+      },
+      "seeding_key": {
+        "resource.key": "expecting_the_unexpected_from_ai"
+      }
+    },
+    {
+      "name": "Expecting the Unexpected from AI",
+      "url": "https://docs.google.com/document/d/17pAHbyOECt4QnoFS7hhMYrR_cguE15vpiawRQSH_HVY/",
+      "key": "expecting_the_unexpected_from_ai_1",
+      "properties": {
+        "audience": "Student",
+        "type": "Activity Guide"
+      },
+      "seeding_key": {
+        "resource.key": "expecting_the_unexpected_from_ai_1"
+      }
+    },
+    {
       "name": "Lesson 7 - Tracking What Changes",
       "url": "https://docs.google.com/presentation/d/1SnRlZqII5CFWkqI6MBiS2TSD40B33MIrjGYMNyghwP0/",
       "key": "lesson_7_-_tracking_what_changes_1",
@@ -4645,6 +5091,20 @@
       },
       "seeding_key": {
         "resource.key": "logic_in_programs_1"
+      }
+    },
+    {
+      "name": "Prompts for Users - New Information",
+      "url": "https://docs.google.com/document/d/1sMj7Ih2QKIuHDKEhGhh43zBqdQqz4pl8AvHwnVGrLRA/",
+      "key": "prompts_for_users_-_new_information",
+      "properties": {
+        "audience": "Student",
+        "curriculum_category": "curriculum",
+        "embeddability_type": "embed_and_resource_dropdown",
+        "type": "Handout"
+      },
+      "seeding_key": {
+        "resource.key": "prompts_for_users_-_new_information"
       }
     },
     {
@@ -4772,6 +5232,12 @@
     },
     {
       "seeding_key": {
+        "lesson.key": "lesson-6",
+        "resource.key": "prompts_for_users_-_new_information"
+      }
+    },
+    {
+      "seeding_key": {
         "lesson.key": "lesson-7",
         "resource.key": "_key_ai_in_your_program_-_lesson_7_-_activity_guide"
       }
@@ -4804,6 +5270,18 @@
       "seeding_key": {
         "lesson.key": "lesson-8",
         "resource.key": "choosing_a_path_1"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-9",
+        "resource.key": "expecting_the_unexpected_from_ai"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-9",
+        "resource.key": "expecting_the_unexpected_from_ai_1"
       }
     }
   ],
@@ -4885,6 +5363,16 @@
       }
     },
     {
+      "key": "fallback",
+      "word": "fallback",
+      "definition": "the path a program takes when no other path fits.",
+      "properties": {
+      },
+      "seeding_key": {
+        "vocabulary.key": "fallback"
+      }
+    },
+    {
       "key": "flowchart",
       "word": "flowchart",
       "definition": "a logical plan that shows steps and choices in order, connected by arrows.",
@@ -4902,6 +5390,16 @@
       },
       "seeding_key": {
         "vocabulary.key": "hallucination"
+      }
+    },
+    {
+      "key": "label",
+      "word": "label",
+      "definition": "the category an AI model picks for an input.",
+      "properties": {
+      },
+      "seeding_key": {
+        "vocabulary.key": "label"
       }
     },
     {
@@ -5141,6 +5639,18 @@
         "lesson.key": "lesson-8",
         "vocabulary.key": "else"
       }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-9",
+        "vocabulary.key": "fallback"
+      }
+    },
+    {
+      "seeding_key": {
+        "lesson.key": "lesson-9",
+        "vocabulary.key": "label"
+      }
     }
   ],
   "lessons_programming_expressions": [
@@ -5158,19 +5668,9 @@
       }
     },
     {
-      "key": "0f11c588-7fe6-4f66-8796-0fd8a8928eba",
-      "properties": {
-        "description": "Modify an if/else so each path sends the AI model a prompt that fits that path."
-      },
-      "seeding_key": {
-        "lesson.key": "lesson-8",
-        "objective.key": "0f11c588-7fe6-4f66-8796-0fd8a8928eba"
-      }
-    },
-    {
       "key": "188f22cf-3f91-4c4b-8654-23457dc22d71",
       "properties": {
-        "description": "Trace a program to find which event starts each part, and explain why it runs when it does."
+        "description": "Check a program against a given user need by observing a new user."
       },
       "seeding_key": {
         "lesson.key": "lesson-5",
@@ -5190,7 +5690,7 @@
     {
       "key": "23739c38-15ac-4e87-bc69-646703afacde",
       "properties": {
-        "description": "Trace an input, including one at the boundary value, to the path that runs and the message the AI model is asked for."
+        "description": "Trace any input, including one at the boundary value, to the branch that runs, including when it is else, to show how a program decides."
       },
       "seeding_key": {
         "lesson.key": "lesson-8",
@@ -5210,7 +5710,7 @@
     {
       "key": "3dc74bc7-59ec-4af0-9e80-71de69503105",
       "properties": {
-        "description": "Choose a condition that matches a goal, including at the boundary value, and explain what the else path covers."
+        "description": "Explain what each branch is for, including what triggers else."
       },
       "seeding_key": {
         "lesson.key": "lesson-8",
@@ -5220,7 +5720,7 @@
     {
       "key": "44770649-2931-47b7-91bb-59b1f97e9925",
       "properties": {
-        "description": "Evaluate AI feedback on a plan by deciding what to accept, revise or reject."
+        "description": "Accept, revise or reject AI feedback on a plan, with a reason based on how the program will run."
       },
       "seeding_key": {
         "lesson.key": "lesson-5",
@@ -5280,7 +5780,7 @@
     {
       "key": "8d214c77-12f0-4916-a1ca-826d6416bb10",
       "properties": {
-        "description": "Translate a flowchart decision into an if/else, so the program follows the same logic as the plan."
+        "description": "Build an if/else that follows the same logic as a flowchart, so the program does what the plan says."
       },
       "seeding_key": {
         "lesson.key": "lesson-8",
@@ -5288,9 +5788,19 @@
       }
     },
     {
+      "key": "abb68dfb-a70a-4d94-9573-260eb7862bd4",
+      "properties": {
+        "description": "Build a program that follows your flowchart, with an else path for any reply that isn’t a label."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-9",
+        "objective.key": "abb68dfb-a70a-4d94-9573-260eb7862bd4"
+      }
+    },
+    {
       "key": "b8332451-15d3-43f6-a5e5-f7540c4583a8",
       "properties": {
-        "description": "Create a program that steers an AI model toward a goal of their choice."
+        "description": "Use what a model was given (training data, context, memory) to predict when its reply will be reliable and when it will need help."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -5298,9 +5808,19 @@
       }
     },
     {
+      "key": "bd6f6195-e7a2-4a37-b602-9b47358fedec",
+      "properties": {
+        "description": "Write a prompt that limits an AI model to picking one label from a list."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-9",
+        "objective.key": "bd6f6195-e7a2-4a37-b602-9b47358fedec"
+      }
+    },
+    {
       "key": "c273d058-fa6c-4029-b2e1-95eda2c5c5ad",
       "properties": {
-        "description": "Design a flowchart, then build a program that follows it."
+        "description": "Use events to make a program follow its flowchart, so the AI’s reply shows at the right time."
       },
       "seeding_key": {
         "lesson.key": "lesson-5",
@@ -5310,7 +5830,7 @@
     {
       "key": "c6f76fce-454f-4f62-8da4-322e26d93021",
       "properties": {
-        "description": "Revise a prompt so an AI model has what it needs to give a helpful reply."
+        "description": "Build a bot for a goal they choose by filling in prompt blocks, and say what each block is for."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -5320,7 +5840,7 @@
     {
       "key": "d691d1a7-b164-4bac-b888-8b369e201957",
       "properties": {
-        "description": "Predict when an AI model’s reply will be reliable and when it will need help, and explain why."
+        "description": "Revise a prompt by adding the context or memory the model is missing, and say what each addition gives it."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -5355,6 +5875,16 @@
       "seeding_key": {
         "lesson.key": "lesson-7",
         "objective.key": "e617ec38-5acf-4a6f-920f-e0c94a408f05"
+      }
+    },
+    {
+      "key": "e68d46fc-98ce-449f-90f6-b96b2c86b0d0",
+      "properties": {
+        "description": "Plan a flowchart with a path for each label an AI model can pick, plus Not sure and any reply that isn’t on the list."
+      },
+      "seeding_key": {
+        "lesson.key": "lesson-9",
+        "objective.key": "e68d46fc-98ce-449f-90f6-b96b2c86b0d0"
       }
     },
     {

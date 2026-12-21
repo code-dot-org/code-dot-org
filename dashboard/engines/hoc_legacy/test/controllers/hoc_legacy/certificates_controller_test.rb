@@ -117,6 +117,30 @@ class HocLegacy::CertificatesControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
+    # hoc_activity is a utf8 (3-byte) table, so MySQL rejects 4-byte characters.
+    context 'when name param contains 4-byte characters (emoji)' do
+      let(:request_params) {{name: "  #{param_name}\u{1F308}  "}}
+
+      it 'saves the name without the 4-byte characters instead of raising' do
+        patch_certificate_request
+
+        must_respond_with :success
+        _(session_row_query.first[:name]).must_equal param_name
+        _(parsed_response['name']).must_equal param_name
+        _(parsed_response['certificate_sent']).must_equal true
+      end
+    end
+
+    context 'when name param is only 4-byte characters' do
+      let(:request_params) {{name: "\u{1F308}"}}
+
+      it 'does not update session row and does not raise' do
+        _ {patch_certificate_request}.wont_change -> {session_row_query.first[:name]}
+        must_respond_with :success
+        _(parsed_response['certificate_sent']).must_equal false
+      end
+    end
+
     context 'when session row already has name' do
       let(:session_name) {'session_name'}
 
