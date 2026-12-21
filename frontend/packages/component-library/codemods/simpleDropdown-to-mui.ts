@@ -150,6 +150,15 @@ function renameBinding(
   namesBefore: Set<string>,
 ): boolean {
   if (namesBefore.has(to)) return false;
+  // `export {Mui}` publishes the name; renaming it would change the module's exports.
+  const exported = root
+    .find(j.ExportNamedDeclaration, {source: null})
+    .some(path =>
+      (path.value.specifiers ?? []).some(
+        spec => nameOf((spec as {local?: unknown}).local) === from,
+      ),
+    );
+  if (exported) return false;
   const references = identifiersNamed(j, root, from).filter(isReference);
   const program = root.find(j.Program).paths()[0]?.scope;
   const shadowed = references.some(path => {

@@ -593,8 +593,8 @@ Where Execute departs from this plan:
   GroupOfDropdownColors in Dark, where neither lists a change. Both fixes
   are narrowed, in the wrapper's module class, to keep all thirteen twins
   identical. The shared `formControl.ts` is unchanged, so TextField keeps
-  both values. The Risks bullet on Lab2 and the Story gaps row on Dark,
-  which say the error text and the `white` label follow the theme, no
+  both values. The Risks bullet on Lab2 and the former Story gaps row on
+  Dark (step 4 added that story), which say the error text and the `white` label follow the theme, no
   longer hold for this component.
   - Defect 2 keeps its mechanism, not its colour. The error text still
     comes through `--cdo-field-error-text`, which `MuiSimpleDropdown` sets

@@ -36,7 +36,7 @@ of the subpath's default, already resolves to it and is left alone; see
 `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
 
 - Rewrites `{MuiSimpleDropdown as SimpleDropdown}` to `{SimpleDropdown}` and `{MuiSimpleDropdown as L}` to `{SimpleDropdown as L}`, and the same for the props type
-- Rewrites an unaliased `{MuiSimpleDropdown}` to `{SimpleDropdown}` and renames its references, unless the plain name is already in the file or a nested scope rebinds the `Mui` one; then it keeps the local name and reports the file
+- Rewrites an unaliased `{MuiSimpleDropdown}` to `{SimpleDropdown}` and renames its references, unless the plain name is already in the file, a nested scope rebinds the `Mui` one, or the file exports it with `export {MuiSimpleDropdown}`; then it keeps the local name and reports the file
 - Leaves the menu family's specifiers (`MuiActionDropdown`, `CheckboxDropdown`, ...) alone
 - Renames the `MuiSimpleDropdown` key in `jest.mock`, `vi.mock` and `doMock` factories, or drops it when a `SimpleDropdown` key holds the same value
 - Reports Enzyme string selectors and import shapes it cannot rewrite
