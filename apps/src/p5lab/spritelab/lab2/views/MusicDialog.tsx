@@ -303,7 +303,26 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
               />
             )}
           </div>
-          <div className={moduleStyles.body}>
+          {tab === 'mine' && remix?.status === 'done' && remix.copy && (
+            <p className={moduleStyles.notice} role="status">
+              Your copy of {remix.copy.name} is ready.{' '}
+              <a
+                href={musicProjectEditUrl(remix.copy.channel)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Change it in Music Lab
+              </a>
+            </p>
+          )}
+          {tab === 'mine' && missing && songsStatus === 'ready' && (
+            <p className={moduleStyles.notice}>
+              The song on this block is not in your songs. It may be deleted, or
+              it may be someone else’s. Pick a song to change it.
+            </p>
+          )}
+          {/* A different key per tab starts each list scrolled to its top. */}
+          <div className={moduleStyles.body} key={tab ?? 'loading'}>
             {tab === null && (
               <p className={moduleStyles.status} role="status">
                 Getting your songs…
@@ -336,25 +355,6 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
             )}
             {tab === 'mine' && (
               <>
-                {remix?.status === 'done' && remix.copy && (
-                  <p className={moduleStyles.notice} role="status">
-                    Your copy of {remix.copy.name} is ready.{' '}
-                    <a
-                      href={musicProjectEditUrl(remix.copy.channel)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Change it in Music Lab
-                    </a>
-                  </p>
-                )}
-                {missing && songsStatus === 'ready' && (
-                  <p className={moduleStyles.notice}>
-                    The song on this block is not in your songs. It may be
-                    deleted, or it may be someone else’s. Pick a song to change
-                    it.
-                  </p>
-                )}
                 {songs.length > 0 ? (
                   <>
                     <div className={moduleStyles.listHeader}>

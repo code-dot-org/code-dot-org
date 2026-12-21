@@ -11,6 +11,8 @@ import {loadSongSources} from './songSources';
 
 // Positions count measures from 1.
 const FIRST_MEASURE = 1;
+// Quieter than Music Lab, so sound effects are heard over a song.
+const MUSIC_VOLUME = 0.3;
 
 // A song on the default pack must not play a restricted pack's sounds.
 const isRestrictedSound = (soundId: string) =>
@@ -106,6 +108,7 @@ export default class SceneMusic {
     if (!this.musicPlayer || !this.projectPlayer) {
       ({musicPlayer: this.musicPlayer, projectPlayer: this.projectPlayer} =
         this.createPlayers());
+      this.musicPlayer.setVolume(MUSIC_VOLUME);
     }
     let sources: ProjectSources | null;
     try {

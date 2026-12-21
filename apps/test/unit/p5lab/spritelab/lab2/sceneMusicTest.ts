@@ -28,6 +28,7 @@ function fakes(lastMeasure = 9, blockMode = 'Simple2', events = EVENTS) {
   let failNext: Error | null = null;
   let refused: string | null = null;
   const musicPlayer = {
+    setVolume: (volume: number) => calls.push(`volume ${volume}`),
     setLoopStart: (m: number) => calls.push(`loopStart ${m}`),
     setLoopEnd: (m: number) => calls.push(`loopEnd ${m}`),
     setLoopEnabled: (on: boolean) => calls.push(`loop ${on}`),
@@ -68,10 +69,11 @@ function fakes(lastMeasure = 9, blockMode = 'Simple2', events = EVENTS) {
 }
 
 describe('SpriteLab2 SceneMusic', () => {
-  it('loads a song and plays it repeating from its start to where its last sound ends', async () => {
+  it('plays a song at a lowered volume, repeating from its start to where its last sound ends', async () => {
     const {music, calls} = fakes(9);
     expect(await music.play('song-a')).toBe(true);
     expect(calls).toEqual([
+      'volume 0.3',
       'load song-a',
       'compile song-a',
       'loopStart 1',
@@ -127,7 +129,7 @@ describe('SpriteLab2 SceneMusic', () => {
     expect(await music.play('song-a')).toBe(false);
     expect(music.playing).toBeNull();
     expect(await music.play('song-a')).toBe(false);
-    expect(calls).toEqual(['load song-a']);
+    expect(calls).toEqual(['volume 0.3', 'load song-a']);
   });
 
   it('plays nothing for a song with no sounds', async () => {
