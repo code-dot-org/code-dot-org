@@ -1,4 +1,4 @@
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
