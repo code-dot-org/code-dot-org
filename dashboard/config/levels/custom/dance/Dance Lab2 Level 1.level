@@ -56,66 +56,7 @@
       },
       "selectedSong": "butter_bts"
     },
-    "exemplar_sources": {
-      "selectedSong": "good4u_oliviarodrigo",
-      "source": {
-        "blocks": {
-          "languageVersion": 0,
-          "blocks": [
-            {
-              "type": "when_run",
-              "id": "when-run-block",
-              "x": 16,
-              "y": 16,
-              "deletable": false,
-              "movable": false,
-              "next": {
-                "block": {
-                  "type": "Dancelab_makeAnonymousDanceSprite",
-                  "id": "1",
-                  "fields": {
-                    "COSTUME": "<field name=\"COSTUME\" config=\"&quot;CAT&quot;,&quot;SLOTH&quot;\">\"CAT\"</field>",
-                    "LOCATION": "<field name=\"LOCATION\">{x: 300, y: 200}</field>"
-                  },
-                  "next": {
-                    "block": {
-                      "type": "Dancelab_makeAnonymousDanceSprite",
-                      "id": "O3,0evv7cLQ0HPA(8WqE",
-                      "fields": {
-                        "COSTUME": "<field name=\"COSTUME\" config=\"&quot;CAT&quot;,&quot;SLOTH&quot;\">\"SLOTH\"</field>",
-                        "LOCATION": "<field name=\"LOCATION\">{x: 100, y: 200}</field>"
-                      },
-                      "next": {
-                        "block": {
-                          "type": "Dancelab_changeMoveEachLR",
-                          "id": "|y+CWEBlleENO5MU(?yL",
-                          "fields": {
-                            "GROUP": "<field name=\"GROUP\" config=\"&quot;CAT&quot;,&quot;SLOTH&quot;\">\"CAT\"</field>",
-                            "MOVE": "<field name=\"MOVE\">MOVES.ClapHigh</field>",
-                            "DIR": "<field name=\"DIR\">-1</field>"
-                          },
-                          "next": {
-                            "block": {
-                              "type": "Dancelab_changeMoveEachLR",
-                              "id": "Vw/DajSIL)Uf2r!oa7jd",
-                              "fields": {
-                                "GROUP": "<field name=\"GROUP\" config=\"&quot;CAT&quot;,&quot;SLOTH&quot;\">\"SLOTH\"</field>",
-                                "MOVE": "<field name=\"MOVE\">MOVES.Floss</field>",
-                                "DIR": "<field name=\"DIR\">1</field>"
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    },
+    "encrypted_exemplar_sources": "Yy4W1rZX495TQuvhyHCIXDOtfczTQ3LhI7QQ0/nUWeIPHzVzgWHz48FcNfHK\nQjnORr2+st4hWLMsd/ILSb7leAmE9KsboJ/maRqh3HIRs1QkIqfUYnoex2Wx\nB86TTsWsDzKzdHLVK7YxH8jV+3fOZD7EJvZOmFS1oARATuRasJrGgQ+o4Rdv\nA+R8ZTvh1MB8NFWgecbuy8PzPSdTeNXOLRK/nLGc/dOtLJdcUKQuQxmMRQFL\n+pTKqfHlomrlYncy2UspeMPnvK0x9nhzpmllY+JB5Xa3putMmO3xTO1L/QWN\n/o5e2QawUFsuuLNm7j7mN1RC4Bz7bi0vbvpeD31+vLE3QZkKYujnk0Adb8Pe\nTfHEMyrDJ7ZFccWeg2pvNTZRpgzJFCOG1VkLEUBFOgaRdfakLPfTi4YuHuNX\nv+gFEq8NY9gekVIdX+f5capz1UTI+xdGr5ZOXgaI4LG9ApbAjQ1XPvO6nreK\niMtqNJmiWP8wazPQK8qaSFu2b+1BDY6cFlPPpT2wVZzj8uW92ISNvdhBdUI+\nnugTo28/s1MTeR8JnwNrSsyKtYVEmI5j5efPoP+FuCVF6EsqR7ySy6ChW2IO\nNu/WdgQfJ9kea+2M9MIycdCXp8sxu9gW7bfwWj+wbycB3RB6+HOQFSZ911Iu\nEtEr3VDvV6XTmpjaXrPfJQOkn2Te0SPhKl87YKKh7Aeq/zm3XnE9zw9y3N7V\nhZYw8fIWxAL3+0O+5fAvT/9bQKXYnEBJ7EyWnXijrjYkqo98v0YFPmjR0C3R\nled/AKqaZbzZnGYf/W/Ii/PNdSlzbguwPCrbeNVSN3XvyN7UjKwUKdJGHYOR\nssX04rU4Dz064pwQx9Rz/o+ehPW8GEvLVD9p2ak5QB/9NtnUikLo+fxJi8NM\n31/dsSquwWFTG7fPw58UgzH9f5O85eg/viHN4XBtP1Okbk7wk/trqZU3mIGU\nvMA1KgwRa0QoBLsnNFGMW/u9HKOrkyvqlMS903DB7L+ppDIGmWcOn3U/uCYw\nI0Dt2S9CFupEMQvVAam8ZEiKMbapBLdYxuuUFa9SDlmLtehxXRcV6jkbtb6X\nMP6SSZrxe3li7BsVfSkEPyFZB2U8nMErSG+cFGgV3M2prlEjhZiETNzWSap+\n04hNZ86JYwajbeRoK5D3AQaubCyjzmyJa1JJYmgaBmzxGKlaTAuFxFRye2nH\nTGR1ai7w3asGSKoXHvW2JQT0lX49K+cFGEz7a8lBTDqd088J9wm0DnFqLhCD\nEvoQCQR+JTo0BN7TKmeMrNatQvHFagNPxuD4t4QM4pv7NUJ9HSuHxFF7B7Eh\n+OrSro+Q8uyE0dv2T5DSeWzRX/+HY0DBquovESfgoa9gvtWUH636je6BZr3D\nMFjadpGnTFI4S1J8pgp1AdC0cPlXcJyRaPKoZCDrxSrACoPqwioeT6TtEfgf\nwxqBkjieUD7pdi4ynnB+7sDoNcQbmTe/56siRGPrS6OshVLXH0YQHYD5fhK7\njqdkpiIz+pH1Jjwi2BcfRtowRmvKnAfNSTpm3jye+cwypPjXQ/MpUsFe+oOp\n1X4gazJHrOQC3QSqjpRhUzqS3DRpXVEsJpJwbSiWRYYijBpOEGY1c0ba7IKP\njNd9xFJRK7uAIHmINHr6MC4=\n",
     "toolbox_definition": {
       "contents": [
         {

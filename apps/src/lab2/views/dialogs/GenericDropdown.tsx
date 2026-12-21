@@ -1,6 +1,6 @@
 import {
-  SimpleDropdown,
-  SimpleDropdownProps,
+  MuiSimpleDropdown as SimpleDropdown,
+  MuiSimpleDropdownProps as SimpleDropdownProps,
 } from '@code-dot-org/component-library/dropdown';
 import {Typography} from '@mui/material';
 import React, {useCallback, useEffect} from 'react';

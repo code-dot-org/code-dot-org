@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import {FC} from 'react';
 
-import SimpleDropdown from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 
 import {type GallerySection, type GallerySort, type GalleryUnit} from './types';
 

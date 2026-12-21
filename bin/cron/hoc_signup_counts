@@ -5,7 +5,7 @@ abort 'Script already running' unless only_one_running?(__FILE__)
 # This script performs aggregation queries on the pegasus.forms table, specifically HOC signup
 # forms, saving the results to the pegasus.properties table.
 
-require File.expand_path('../../../lib/cdo/pegasus/src/env', __FILE__)
+require File.expand_path('../../lib/cdo/pegasus/src/env', __dir__)
 require 'cdo/sequel'
 require 'cdo/db'
 require 'cdo/pegasus/properties'
@@ -13,7 +13,7 @@ require 'dynamic_config/dcdo'
 
 DEFAULT_YEAR = 2017
 PEGASUS_REPORTING_DB_READONLY = Cdo::Sequel.database_connection_pool(
-  CDO.pegasus_reporting_db_reader
+  Cdo::Sequel.reporting_uri(CDO.pegasus_db_name)
 )
 
 def main

@@ -1,5 +1,5 @@
 /** @file Dropdown for selecting design mode screens */
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';

@@ -40,5 +40,8 @@ export const TIME_LIMIT_ERROR =
 export const INTRO_SCREEN_REQUIRED_ERROR =
   'Show intro screen is required when a time limit is set.';
 
+// Pause after the last keystroke before a search box sends its request.
+export const SEARCH_DELAY_MS = 300;
+
 // The header slot layouts/_header.html.haml renders in builder mode.
 export const QUIZ_BUILDER_HEADER_ID = 'quiz_builder_header';

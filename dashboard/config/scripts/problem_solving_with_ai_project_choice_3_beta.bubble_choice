@@ -1,0 +1,11 @@
+name 'problem-solving-with-ai-project-choice-3_beta'
+display_name 'Product Launch, Day Three'
+description 'Use the the levels below to accomplish project milestones'
+
+sublevels
+level 'problem-solving-with-ai-project-sketchlab-day-three_beta'
+level 'problem-solving-with-ai-project-aichat-2_beta'
+level 'problem-solving-with-ai-project-musiclab-day-three_beta'
+level 'problem-solving-with-ai-project-imagegen-day-three_beta'
+
+uses_lab2

@@ -119,7 +119,14 @@ const fakeChallengeResponse = (
   is_final: true,
   approved: false,
   created_at: '2024-01-01T12:00:00Z',
-  assets: [{id: 9, asset_type: 'whiteboard_image', download_url: null}],
+  assets: [
+    {
+      id: 9,
+      asset_type: 'whiteboard_image',
+      download_url: null,
+      expired: false,
+    },
+  ],
   reactions: [],
   ...overrides,
 });

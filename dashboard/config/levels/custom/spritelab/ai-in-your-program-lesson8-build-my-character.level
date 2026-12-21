@@ -1,0 +1,557 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 64,
+  "created_at": "2026-12-18T02:00:12.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "#### Build My Character\r\n\r\nUse your plan from Level 3. The rule picks the path. The AI writes the message for that path.\r\n\r\n*Example: “If the food level is below 3, ask for a worried plea. Else, ask for a calm thank-you.”*",
+    "teacher_markdown": "**What to look for:** Students build the program from their Level 3 plan. Check that the condition is a yes or no question that matches the plan, and that each path asks the AI for a different message.\r\n\r\n**Common issues:**\r\n- The else path repeats the yes prompt. Ask: What should the character say when the answer is no?\r\n- The condition does not match the plan. Have students read the flowchart diamond aloud, then the if block.\r\n\r\n**Tip:** Students test a low number and a high number to see both paths. Ask for one at the boundary value.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "level_mode": {
+      "kind": "code"
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+          "da54949f-d8eb-4112-88f5-e143df43e3d5",
+          "f17863e5-2289-417d-af08-a18baa6a47f5",
+          "b97d3dae-f11b-4dd1-a6e6-02329c4c6817",
+          "09581b41-8342-4c7a-95aa-27722ce1ac6f",
+          "33592723-9ecf-4eba-8834-c6990633ba4b",
+          "5c54f40f-195a-4e93-be42-10fce673f42c",
+          "c79c2ad1-927b-4654-851a-e846df04b94a",
+          "e1381b29-3f3c-4a36-ba2e-f305f607946b"
+        ],
+        "propsByKey": {
+          "da54949f-d8eb-4112-88f5-e143df43e3d5": {
+            "name": "Background 2",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/4a3f6f77-052d-4f6b-9171-ad0c6a60f9b3.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "f17863e5-2289-417d-af08-a18baa6a47f5": {
+            "name": "Background 1",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/b4ba7b77-4457-48d7-b340-2b8f2d5370e7.png",
+            "frameSize": {
+              "x": 1024,
+              "y": 1024
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+              "backgrounds"
+            ],
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "b97d3dae-f11b-4dd1-a6e6-02329c4c6817": {
+            "name": "Sprite 6",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/5a8394f7-2efd-48ea-83d3-b8dfc9cfa484.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "09581b41-8342-4c7a-95aa-27722ce1ac6f": {
+            "name": "Sprite 5",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/cf3bb696-79ab-436d-b86d-d883b07e5171.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "33592723-9ecf-4eba-8834-c6990633ba4b": {
+            "name": "Sprite 4",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/82771243-6df2-46b4-851d-6b8b3b52a67b.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "5c54f40f-195a-4e93-be42-10fce673f42c": {
+            "name": "Sprite 3",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/d242f333-c0a5-4159-b078-df2778d3a7a4.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "c79c2ad1-927b-4654-851a-e846df04b94a": {
+            "name": "Sprite 2",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/89717223-cc1a-4aac-a44e-89677f7aaff6.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          },
+          "e1381b29-3f3c-4a36-ba2e-f305f607946b": {
+            "name": "Sprite 1",
+            "sourceUrl": "/level_starter_assets/ai-in-your-program-lesson8-build-my-character/uuid/20eb608f-1822-4955-a441-daf7fb1c9683.png",
+            "frameSize": {
+              "x": 512,
+              "y": 512
+            },
+            "frameCount": 1,
+            "looping": true,
+            "frameDelay": 2,
+            "categories": [
+
+            ],
+            "subject": "character",
+            "trimmed": false,
+            "edited": false,
+            "fromGeneration": false
+          }
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "variables": [
+              {
+                "name": "level",
+                "id": "var-level"
+              },
+              {
+                "name": "reply",
+                "id": "var-reply"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "b1qygo",
+                  "x": 20,
+                  "y": 20,
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "b2a897",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">\"Background 1\"</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "b374y3",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">\"Sprite 1\"</field>",
+                            "POSITION": "<field name=\"POSITION\">center</field>"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "id": "b5ouf6",
+                              "extraState": {
+                              },
+                              "fields": {
+                                "VAR": {
+                                  "id": "var-level"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "id": "b49owc",
+                                    "fields": {
+                                      "NUM": 2
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "id": "b16lef8",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "id": "b17yyb3",
+          "fields": {
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "<field name=\"POSITION\">center</field>"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "variables_set",
+          "id": "b19ofm8",
+          "fields": {
+            "VAR": {
+              "id": "var-level",
+              "name": "level",
+              "type": ""
+            }
+          },
+          "inputs": {
+            "VALUE": {
+              "block": {
+                "type": "math_number",
+                "id": "b18zv8z",
+                "fields": {
+                  "NUM": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteClicked",
+          "id": "b21idnl",
+          "fields": {
+            "CONDITION": "<field name=\"CONDITION\">\"when\"</field>"
+          },
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "id": "b209wcr",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "controls_if",
+          "id": "b15ky8y",
+          "extraState": {
+            "hasElse": true
+          },
+          "inputs": {
+            "IF0": {
+              "block": {
+                "type": "logic_compare",
+                "id": "b8kfre",
+                "fields": {
+                  "OP": "LT"
+                },
+                "inputs": {
+                  "A": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "b6kagg",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-level",
+                          "name": "level",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "B": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "b72e64",
+                      "fields": {
+                        "NUM": 3
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO0": {
+              "block": {
+                "type": "spritelab2_askAI",
+                "id": "b9591g",
+                "inputs": {
+                  "PROMPT": {
+                    "block": {
+                      "type": "text",
+                      "id": "b100ooe",
+                      "fields": {
+                        "TEXT": "Write one short, worried plea for ____."
+                      }
+                    }
+                  },
+                  "VAR": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "b11aopo",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "ELSE": {
+              "block": {
+                "type": "spritelab2_askAI",
+                "id": "b1257ev",
+                "inputs": {
+                  "PROMPT": {
+                    "block": {
+                      "type": "text",
+                      "id": "b131ewe",
+                      "fields": {
+                        "TEXT": "Write one short, calm thank-you for ____."
+                      }
+                    }
+                  },
+                  "VAR": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "b141ncu",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_whenPromptAnswered",
+          "id": "b23vuwb",
+          "inputs": {
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "b22uwr4",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSayTime",
+          "id": "b27i2am",
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "id": "b24n2im",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            },
+            "TEXT1": {
+              "block": {
+                "type": "variables_get",
+                "id": "b25lirf",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            },
+            "NUM": {
+              "block": {
+                "type": "math_number",
+                "id": "b266l38",
+                "fields": {
+                  "NUM": 20
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kind": "flyoutToolbox"
+    },
+    "objectives": {
+      "title": "**Build My Character**",
+      "items": [
+        {
+          "text": "Under when clicked, add an if/else that follows your plan.",
+          "check": {
+            "kind": "block",
+            "type": "controls_if",
+            "under": "gamelab_spriteClicked"
+          }
+        },
+        {
+          "text": "Run your program and click your character at a low and a high level.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-18 02:25:49 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:50 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:50 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:50 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:36:35 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:44:18 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:49:59 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>
