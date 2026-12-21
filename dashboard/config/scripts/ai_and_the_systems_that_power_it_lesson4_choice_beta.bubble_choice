@@ -1,0 +1,10 @@
+name 'ai-and-the-systems-that-power-it-lesson4-choice_beta'
+display_name 'Software Scavenger Hunt'
+description 'Complete the software scavenger hunt activity using either your own computer or the computer simulation'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson4-scavenger-hunt_beta'
+level 'ai-and-the-systems-that-power-it-lesson4-computer-sim_beta'
+
+uses_lab2
+navigation_type 'parent'

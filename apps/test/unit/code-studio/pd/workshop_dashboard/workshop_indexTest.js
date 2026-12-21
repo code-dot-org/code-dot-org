@@ -2,7 +2,7 @@ import {expect} from 'chai'; // eslint-disable-line no-restricted-imports
 import {shallow} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import PropTypes from 'prop-types';
 import React from 'react';
-import {Button, ButtonToolbar, DropdownButton} from 'react-bootstrap'; // eslint-disable-line no-restricted-imports
+import {Button, ButtonToolbar} from 'react-bootstrap'; // eslint-disable-line no-restricted-imports
 import sinon from 'sinon'; // eslint-disable-line no-restricted-imports
 
 import Permission, {
@@ -57,15 +57,27 @@ describe('WorkshopIndex', () => {
           context,
         });
 
-        expect(
-          workshopIndex
-            .find(ButtonToolbar)
-            .findWhere(
-              node => node.type() === Button || node.type() === DropdownButton
-            ).length
-        ).to.equal(buttons.length);
+        expect(workshopIndex.find(ButtonToolbar).find(Button).length).to.equal(
+          buttons.length
+        );
       });
     });
+  });
+
+  it('New Workshop button opens the Build Your Own workshop form', () => {
+    const push = sinon.spy();
+    const permission = new Permission([WorkshopAdmin]);
+    const workshopIndex = shallow(<WorkshopIndex permission={permission} />, {
+      context: {router: {...fakeRouter, push}},
+    });
+
+    workshopIndex
+      .find('#new-workshop-button')
+      .simulate('click', {preventDefault() {}});
+
+    expect(push.args).to.deep.equal([
+      ['/workshops/new/build_your_own_workshop'],
+    ]);
   });
 
   it('defaults to ordering by date descending for In Progress and Past workshops', () => {

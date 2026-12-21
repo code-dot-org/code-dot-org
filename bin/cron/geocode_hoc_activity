@@ -36,7 +36,7 @@ def main
         country: location.country,
         country_code: location.country_code,
         state: location.state,
-        state_code: location.state_code,
+        state_code: Geocoder.two_letter_state_code(location),
         city: location.city,
         location: position,
       )
