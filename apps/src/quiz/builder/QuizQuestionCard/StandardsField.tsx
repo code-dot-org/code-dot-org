@@ -1,7 +1,7 @@
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {useDropdownContext} from '@code-dot-org/component-library/common/contexts';
 import {
-  CustomDropdown,
+  MuiCustomDropdown as CustomDropdown,
   MuiSimpleDropdown,
 } from '@code-dot-org/component-library/dropdown';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
@@ -177,7 +177,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
     document.getElementById(`${dropdownName}-dropdown-button`)?.focus();
   };
 
-  // CustomDropdown's own Escape handler hides the menu but leaves it marked open.
+  // CustomDropdown's own Escape handler lets the key reach the page.
   const closeOnEscape = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
