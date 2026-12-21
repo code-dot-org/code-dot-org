@@ -12173,7 +12173,7 @@ __metadata:
     moment: "npm:^2.29.4"
     moment-timezone: "npm:^0.5.47"
     object-fit-images: "npm:^3.2.3"
-    papaparse: "npm:^5.4.1"
+    papaparse: "npm:^5.7.1"
     path-browserify: "npm:^1.0.1"
     pdf-lib: "npm:^1.17.1"
     pixelmatch: "npm:^5.2.0"
@@ -24564,10 +24564,10 @@ canvg@gabelerner/canvg:
   languageName: node
   linkType: hard
 
-"papaparse@npm:^5.4.1":
-  version: 5.4.1
-  resolution: "papaparse@npm:5.4.1"
-  checksum: 10/5e6dc978187182ad2efa1d264ffe73d2042cd23b8fb1dcb0b0f5c8c7c772c11e3eb4e166fb0893880ed24529a96abe9065d704cc5b4cb96abf037413cfe43788
+"papaparse@npm:^5.7.1":
+  version: 5.7.1
+  resolution: "papaparse@npm:5.7.1"
+  checksum: 10/308f26a55fd965289fffe7ac278723df3a328aec1efeed6cc0f9b69da5f7b4edc82eeb1e3347c1b161d8c4c81f9bc614ba579118636e957d2f5ccdcadc2de8cb
   languageName: node
   linkType: hard
 

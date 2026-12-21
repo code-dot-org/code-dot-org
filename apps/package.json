@@ -343,7 +343,7 @@
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.47",
     "object-fit-images": "^3.2.3",
-    "papaparse": "^5.4.1",
+    "papaparse": "^5.7.1",
     "path-browserify": "^1.0.1",
     "pdf-lib": "^1.17.1",
     "pixelmatch": "^5.2.0",
