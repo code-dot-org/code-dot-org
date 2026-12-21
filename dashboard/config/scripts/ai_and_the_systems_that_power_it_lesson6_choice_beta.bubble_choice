@@ -1,0 +1,13 @@
+name 'ai-and-the-systems-that-power-it-lesson6-choice_beta'
+display_name 'Meet Your Clients'
+description 'Each of these people needs a computer built for the career that they have. Pick one client. You will design a system that fits their job, their budget, and the place where they work.'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson6-amara_beta'
+level 'ai-and-the-systems-that-power-it-lesson6-joaquin_beta'
+level 'ai-and-the-systems-that-power-it-lesson6-denise_beta'
+level 'ai-and-the-systems-that-power-it-lesson6-marcus_beta'
+level 'ai-and-the-systems-that-power-it-lesson6-layla_beta'
+level 'ai-and-the-systems-that-power-it-lesson6-you_beta'
+
+uses_lab2

@@ -1,0 +1,11 @@
+name 'problem-solving-with-ai-lesson3-add-context-choice_beta'
+display_name 'Make a Trustworthy Bot'
+description '####Each of these bots was set up by someone to help with a real job, but none of them were careful about the information they used. Pick one and see if you can make it trustworthy.'
+
+sublevels
+level 'problem-solving-with-ai-lesson3-add-context-a_beta'
+level 'problem-solving-with-ai-lesson3-add-context-b_beta'
+level 'problem-solving-with-ai-lesson3-add-context-c_beta'
+level 'problem-solving-with-ai-lesson3-add-context-d_beta'
+
+uses_lab2

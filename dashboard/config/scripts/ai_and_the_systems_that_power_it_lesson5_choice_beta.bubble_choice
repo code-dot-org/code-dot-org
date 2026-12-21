@@ -1,0 +1,12 @@
+name 'ai-and-the-systems-that-power-it-lesson5-choice_beta'
+display_name 'Optimizing Software'
+description 'Choose one of the clients below based on the career track of your interest. You will assist them in optimizing their devices.'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson5-amara2_beta'
+level 'ai-and-the-systems-that-power-it-lesson5-joaquin_beta'
+level 'ai-and-the-systems-that-power-it-lesson5-denise_beta'
+level 'ai-and-the-systems-that-power-it-lesson5-marcus_beta'
+level 'ai-and-the-systems-that-power-it-lesson5-layla_beta'
+
+uses_lab2

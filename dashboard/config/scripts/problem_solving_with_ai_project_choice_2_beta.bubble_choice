@@ -1,0 +1,9 @@
+name 'problem-solving-with-ai-project-choice-2_beta'
+display_name 'Product Launch, Day Two'
+description 'Use both the Sketch Lab and the AI Chat levels below to accomplish project milestones'
+
+sublevels
+level 'problem-solving-with-ai-project-aichat-1_beta'
+level 'problem-solving-with-ai-project-sketchlab-day-two_beta'
+
+uses_lab2
