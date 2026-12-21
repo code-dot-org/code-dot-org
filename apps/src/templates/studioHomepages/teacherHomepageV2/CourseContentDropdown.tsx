@@ -1,4 +1,4 @@
-import {CustomDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiCustomDropdown as CustomDropdown} from '@code-dot-org/component-library/dropdown';
 import {Typography} from '@mui/material';
 import React, {useEffect, useState} from 'react';
 
