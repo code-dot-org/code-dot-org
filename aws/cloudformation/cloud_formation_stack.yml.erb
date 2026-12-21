@@ -59,6 +59,9 @@ Parameters:
 <% if frontends -%>
   DaemonInstanceType:
     Type: String
+<% if rack_env?(:adhoc) -%>
+    Default: t3.2xlarge
+<% end -%>
   AutoscaleRollingBatchSize:
     Type: Number
     Default: 20
@@ -495,7 +498,12 @@ Resources:
               - Effect: Allow
                 Action:
                   - 'autoscaling:StartInstanceRefresh'
+<% if rack_env?(:adhoc) -%>
+                # The daemon initializes the database before Frontends can start.
+                Resource: !Sub "arn:aws:autoscaling:${AWS::Region}:${AWS::AccountId}:autoScalingGroup:*:autoScalingGroupName/Frontends-${AWS::StackName}"
+<% else -%>
                 Resource: !GetAtt Frontends.AutoScalingGroupARN
+<% end -%>
 <% end -%>
               # Lookup Route53 Hosted Zones to get Hosted Zone ID when rendering updated CloudFormation templates during ci_build process.
               - Effect: Allow

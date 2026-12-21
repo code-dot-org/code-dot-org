@@ -36,10 +36,39 @@ file "#{root}/.bundle/config" do
   content env.to_yaml
 end
 
+install_env = node['cdo-apps']['bundle_env']
+if node.chef_environment == 'adhoc'
+  # Git 2.25 can reject a locked commit when Bundler retries with a full clone.
+  install_env = install_env.merge('GIT_CONFIG_PARAMETERS' => "'protocol.version=2'")
+
+  # Bundler treats a directory left by a failed Git checkout as an installed revision.
+  if node.name.to_s.start_with?('ami-')
+    execute 'preserve incomplete Bundler Git checkouts' do
+      cwd root
+      group user
+      user user
+      command <<~'SH'
+        ruby -rtmpdir - <<'RUBY'
+        Dir.glob('vendor/bundle/ruby/*/bundler/gems/*-????????????').each do |path|
+          next unless path.match?(/-[0-9a-f]{12}\z/) && File.directory?(path) && !File.symlink?(path)
+          git = File.join(path, '.git')
+          next unless File.directory?(git) && !File.symlink?(git) && !File.exist?(File.join(git, 'index'))
+          next unless Dir.children(path) == ['.git']
+
+          backup = Dir.mktmpdir('.incomplete-', File.dirname(path))
+          File.rename(path, File.join(backup, File.basename(path)))
+          puts "Preserved incomplete Git checkout in #{backup}"
+        end
+        RUBY
+      SH
+    end
+  end
+end
+
 # Run initial bundle install
 execute 'bundle install' do
   cwd root
-  environment node['cdo-apps']['bundle_env']
+  environment install_env
   group user
   user user
   not_if 'bundle check', cwd: root
