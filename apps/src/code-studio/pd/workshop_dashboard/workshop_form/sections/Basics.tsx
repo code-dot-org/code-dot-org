@@ -1,6 +1,6 @@
 import {
   CheckboxDropdown,
-  MuiSimpleDropdown as SimpleDropdown,
+  SimpleDropdown,
 } from '@code-dot-org/component-library/dropdown';
 import FormFieldWrapper from '@code-dot-org/component-library/formFieldWrapper';
 import Tags from '@code-dot-org/component-library/tags';

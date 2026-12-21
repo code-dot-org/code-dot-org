@@ -1,23 +1,27 @@
 /**
- * Codemod: move `SimpleDropdown` consumers onto `MuiSimpleDropdown`.
+ * Codemod: move `SimpleDropdown` consumers off the `MuiSimpleDropdown` and
+ * `MuiSimpleDropdownProps` names onto `SimpleDropdown` and
+ * `SimpleDropdownProps`.
  *
- * The wrapper takes the legacy props unchanged, so only imports and
- * `jest.mock`, `vi.mock` and `doMock` factories are rewritten; local names,
- * JSX and references such as `find(SimpleDropdown)` stay as written.
- * Idempotent. Other specifiers of the entry point (`ActionDropdown`,
- * `CheckboxDropdown`, ...) are left alone. Enzyme string selectors and module
- * shapes it cannot rewrite are reported per file for hand work.
+ * The `Mui` names were the MUI wrapper's while the DSCO SimpleDropdown shipped
+ * beside it. The DSCO source is deleted and the wrapper ships under the plain
+ * names only, so a plain name or the subpath's default already resolves to it
+ * and is left alone. Only imports and `jest.mock`, `vi.mock` and `doMock`
+ * factories are rewritten. Idempotent. The menu family's specifiers
+ * (`MuiActionDropdown`, `CheckboxDropdown`, ...) are left alone. Enzyme string
+ * selectors and module shapes it cannot rewrite are reported per file for hand
+ * work.
  *
- * Import shapes, for '@code-dot-org/component-library/dropdown' (D) and
- * '@code-dot-org/component-library/dropdown/simpleDropdown' (S), and the
- * package's own '@/dropdown' and '@/dropdown/simpleDropdown':
- *   import {SimpleDropdown} from D        -> import {MuiSimpleDropdown as SimpleDropdown} from D
- *   import {SimpleDropdown as L} from D   -> import {MuiSimpleDropdown as L} from D
- *   import L from S, {default as L} from S -> import {MuiSimpleDropdown as L} from S
- *   {SimpleDropdownProps} from D or S     -> {MuiSimpleDropdownProps as SimpleDropdownProps}
- * A local name of MuiSimpleDropdown takes no `as`. A default-only import
- * merges into another named import of the same kind (value or type) from the
- * same source. `import type` and inline `type` modifiers are kept. See
+ * Import shapes, for '@code-dot-org/component-library/dropdown', its
+ * 'simpleDropdown' subpath, and the package's own '@/dropdown' and
+ * '@/dropdown/simpleDropdown':
+ *   {MuiSimpleDropdown as SimpleDropdown} -> {SimpleDropdown}
+ *   {MuiSimpleDropdown as L}              -> {SimpleDropdown as L}
+ *   {MuiSimpleDropdown}                   -> {SimpleDropdown}, with the file's references renamed
+ * and the same for `MuiSimpleDropdownProps`. An unaliased name keeps its local
+ * name (`{SimpleDropdown as MuiSimpleDropdown}`, reported) when the plain name
+ * is already in the file or a nested scope rebinds the `Mui` one. `import type`
+ * and inline `type` modifiers are kept. See
  * src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md.
  *
  *   cd frontend/packages/component-library
@@ -29,42 +33,31 @@ import type {
   API,
   ASTPath,
   CallExpression,
+  Collection,
   FileInfo,
   ImportDeclaration,
   JSCodeshift,
   ObjectExpression,
 } from 'jscodeshift';
 
-const ENTRY_RENAMES: Record<string, string> = {
-  SimpleDropdown: 'MuiSimpleDropdown',
-  SimpleDropdownProps: 'MuiSimpleDropdownProps',
+const SOURCES = new Set([
+  '@code-dot-org/component-library/dropdown',
+  '@/dropdown',
+  '@code-dot-org/component-library/dropdown/simpleDropdown',
+  '@/dropdown/simpleDropdown',
+]);
+
+const RENAMES: Record<string, string> = {
+  MuiSimpleDropdown: 'SimpleDropdown',
+  MuiSimpleDropdownProps: 'SimpleDropdownProps',
 };
 
-const SUBPATH_RENAMES: Record<string, string> = {
-  default: 'MuiSimpleDropdown',
-  SimpleDropdownProps: 'MuiSimpleDropdownProps',
-};
-
-const RENAMES_BY_SOURCE: Record<string, Record<string, string>> = {
-  '@code-dot-org/component-library/dropdown': ENTRY_RENAMES,
-  '@/dropdown': ENTRY_RENAMES,
-  '@code-dot-org/component-library/dropdown/simpleDropdown': SUBPATH_RENAMES,
-  '@/dropdown/simpleDropdown': SUBPATH_RENAMES,
-};
-
-const MOCK_KEYS_BY_SOURCE: Record<string, Record<string, string>> = {
-  '@code-dot-org/component-library/dropdown': {
-    SimpleDropdown: 'MuiSimpleDropdown',
-  },
-  '@/dropdown': {SimpleDropdown: 'MuiSimpleDropdown'},
-  '@code-dot-org/component-library/dropdown/simpleDropdown': {
-    default: 'MuiSimpleDropdown',
-  },
-  '@/dropdown/simpleDropdown': {default: 'MuiSimpleDropdown'},
+const MOCK_KEYS: Record<string, string> = {
+  MuiSimpleDropdown: 'SimpleDropdown',
 };
 
 const DISPLAY_NAMES: Record<string, string> = {
-  SimpleDropdown: 'MuiSimpleDropdown',
+  MuiSimpleDropdown: 'SimpleDropdown',
 };
 
 // Enzyme wrapper methods that take a selector as their first argument.
@@ -83,6 +76,7 @@ const ENZYME_SELECTOR_METHODS = new Set([
 
 type Located = {loc?: {start: {line: number}} | null};
 type Property = ObjectExpression['properties'][number];
+type Node = {type?: string; [key: string]: unknown};
 
 const stringOf = (node: unknown): string | undefined => {
   const n = node as {type?: string; value?: unknown};
@@ -103,10 +97,75 @@ const keyOf = (property: Property): string | undefined => {
 };
 
 const isSource = (source: string | undefined): source is string =>
-  !!source && source in RENAMES_BY_SOURCE;
+  !!source && SOURCES.has(source);
 
-const isValueImport = (decl: ImportDeclaration) =>
-  !decl.importKind || decl.importKind === 'value';
+// Where an identifier names a property, attribute or import, not a binding.
+function isReference(path: ASTPath): boolean {
+  const node = path.value;
+  const parent = path.parent?.value as Node | undefined;
+  if (!parent) return false;
+  switch (parent.type) {
+    case 'MemberExpression':
+    case 'OptionalMemberExpression':
+      return parent.object === node || !!parent.computed;
+    case 'Property':
+    case 'ObjectProperty':
+    case 'ClassProperty':
+    case 'ClassPrivateProperty':
+    case 'MethodDefinition':
+    case 'ClassMethod':
+    case 'ObjectMethod':
+    case 'TSPropertySignature':
+    case 'TSMethodSignature':
+      return parent.key !== node || !!parent.computed;
+    case 'JSXMemberExpression':
+      return parent.object === node;
+    case 'TSQualifiedName':
+      return parent.left === node;
+    case 'JSXAttribute':
+    case 'ImportSpecifier':
+    case 'ImportDefaultSpecifier':
+    case 'ImportNamespaceSpecifier':
+    case 'ExportSpecifier':
+      return false;
+    default:
+      return true;
+  }
+}
+
+function identifiersNamed(j: JSCodeshift, root: Collection, name?: string) {
+  const filter = name === undefined ? undefined : {name};
+  return [
+    ...root.find(j.Identifier, filter).paths(),
+    ...root.find(j.JSXIdentifier, filter).paths(),
+  ] as ASTPath[];
+}
+
+// Renames the module-level `from` binding's references to `to`, or returns false and renames nothing.
+function renameBinding(
+  j: JSCodeshift,
+  root: Collection,
+  from: string,
+  to: string,
+  namesBefore: Set<string>,
+): boolean {
+  if (namesBefore.has(to)) return false;
+  const references = identifiersNamed(j, root, from).filter(isReference);
+  const program = root.find(j.Program).paths()[0]?.scope;
+  const shadowed = references.some(path => {
+    const parent = path.parent?.value as Node;
+    // `{Mui}` shorthand would need its key kept; leave the file to a person.
+    if (parent?.shorthand) return true;
+    const scope = (path as {scope?: {lookup(name: string): unknown}}).scope;
+    const owner = scope?.lookup(from);
+    return !!owner && owner !== program;
+  });
+  if (shadowed) return false;
+  references.forEach(path => {
+    (path.value as {name: string}).name = to;
+  });
+  return true;
+}
 
 // A new node, not an edited one: recast patches a shorthand specifier's shared source span and drops the alias.
 function specifier(j: JSCodeshift, imported: string, local: string) {
@@ -115,37 +174,17 @@ function specifier(j: JSCodeshift, imported: string, local: string) {
     : j.importSpecifier(j.identifier(imported), j.identifier(local));
 }
 
-function renameSpecifiers(
-  j: JSCodeshift,
-  decl: ImportDeclaration,
-  renames: Record<string, string>,
-): boolean {
-  let renamed = false;
-  decl.specifiers = (decl.specifiers ?? []).map(spec => {
-    const imported =
-      spec.type === 'ImportSpecifier' ? nameOf(spec.imported) : undefined;
-    if (!imported || !(imported in renames)) return spec;
-    const next = specifier(j, renames[imported], spec.local?.name ?? imported);
-    Object.assign(next, {
-      importKind: (spec as {importKind?: string}).importKind,
-      comments: (spec as {comments?: unknown[]}).comments,
-    });
-    renamed = true;
-    return next;
-  });
-  return renamed;
-}
-
 function transformer(file: FileInfo, api: API) {
   // tsx rejects `<T>x` casts, which are valid in .ts files.
   const j = api.jscodeshift.withParser(/\.ts$/.test(file.path) ? 'ts' : 'tsx');
   const root = j(file.source);
   const report = (node: Located, message: string) =>
     api.report(`line ${node.loc?.start.line ?? '?'}: ${message}`);
+  const sourceOf = (node: unknown) =>
+    j(node as Parameters<typeof j>[0]).toSource();
   let changed = false;
 
-  // Enzyme matches a string selector against the display name, which becomes MuiSimpleDropdown.
-  // A test does not import the component it finds, so a match may be another SimpleDropdown.
+  // Enzyme matches a string selector against the display name, which is SimpleDropdown again.
   root.find(j.CallExpression).forEach(path => {
     const {callee, arguments: args} = path.value;
     if (callee.type !== 'MemberExpression') return;
@@ -159,70 +198,73 @@ function transformer(file: FileInfo, api: API) {
     ) {
       report(
         path.value,
-        `.${method}('${selector}'): if it targets the component-library SimpleDropdown, use '${DISPLAY_NAMES[selector]}'.`,
+        `.${method}('${selector}') matches a display name that no longer exists; pass the imported component.`,
       );
     }
   });
 
-  const sourceImports = root
+  // Every name in the file as written, so a rename to a plain name cannot capture one.
+  const namesBefore = new Set(
+    identifiersNamed(j, root).map(path => (path.value as {name: string}).name),
+  );
+
+  // Transform 1: named imports, values and types, from the entry point, the subpath and the package alias.
+  const unaliased: {decl: ImportDeclaration; local: string}[] = [];
+  root
     .find(j.ImportDeclaration)
-    .filter(path => isSource(stringOf(path.value.source)));
+    .filter(path => isSource(stringOf(path.value.source)))
+    .forEach(path => {
+      const decl = path.value;
+      if (
+        (decl.specifiers ?? []).some(s => s.type === 'ImportNamespaceSpecifier')
+      ) {
+        report(decl, 'namespace import; check it for Mui members by hand.');
+        return;
+      }
+      decl.specifiers = (decl.specifiers ?? []).map(spec => {
+        const imported =
+          spec.type === 'ImportSpecifier' ? nameOf(spec.imported) : undefined;
+        if (!imported || !(imported in RENAMES)) return spec;
+        const local = spec.local?.name ?? imported;
+        const next = specifier(j, RENAMES[imported], local);
+        Object.assign(next, {
+          importKind: (spec as {importKind?: string}).importKind,
+          comments: (spec as {comments?: unknown[]}).comments,
+        });
+        if (local === imported) unaliased.push({decl, local});
+        changed = true;
+        return next;
+      });
+    });
 
-  // Transforms 1-4: named, type and default imports, from the entry point, the subpath and the package alias.
-  sourceImports.forEach(path => {
-    const decl = path.value;
-    const source = stringOf(decl.source) as string;
-    if (
-      (decl.specifiers ?? []).some(s => s.type === 'ImportNamespaceSpecifier')
-    ) {
-      report(decl, 'namespace import; switch its members by hand.');
+  // A `Mui` local name follows its import to the plain name where nothing else binds it.
+  unaliased.forEach(({decl, local}) => {
+    const plain = RENAMES[local];
+    if (!renameBinding(j, root, local, plain, namesBefore)) {
+      report(
+        decl,
+        `kept the local name ${local}; rename its references to ${plain} by hand.`,
+      );
       return;
     }
-    if (renameSpecifiers(j, decl, RENAMES_BY_SOURCE[source])) changed = true;
-
-    const specifiers = decl.specifiers ?? [];
-    const defaultSpec = specifiers.find(
-      s => s.type === 'ImportDefaultSpecifier',
-    );
-    // The entry point has no default export; only the subpath's is rewritten.
-    if (!defaultSpec || !('default' in RENAMES_BY_SOURCE[source])) return;
-    const named = specifier(
-      j,
-      'MuiSimpleDropdown',
-      defaultSpec.local?.name ?? 'SimpleDropdown',
-    );
-    const rest = specifiers.filter(s => s !== defaultSpec);
-    changed = true;
-
-    // A default-only import merges into another named import of the same kind and source, if one exists.
-    const target =
-      rest.length === 0
-        ? sourceImports
-            .filter(
-              other =>
-                other !== path &&
-                stringOf(other.value.source) === source &&
-                isValueImport(other.value) === isValueImport(decl) &&
-                (other.value.specifiers ?? []).some(
-                  s => s.type === 'ImportSpecifier',
-                ),
-            )
-            .paths()[0]
-        : undefined;
-    if (!target) {
-      decl.specifiers = [named, ...rest];
-      return;
-    }
-    target.value.specifiers = [named, ...(target.value.specifiers ?? [])];
-    const comments = (decl as {comments?: unknown[]}).comments;
-    if (comments?.length) {
-      const targetNode = target.value as {comments?: unknown[]};
-      targetNode.comments = [...comments, ...(targetNode.comments ?? [])];
-    }
-    j(path).remove();
+    decl.specifiers = (decl.specifiers ?? []).map(spec => {
+      if (
+        spec.type !== 'ImportSpecifier' ||
+        nameOf(spec.imported) !== plain ||
+        spec.local?.name !== local
+      ) {
+        return spec;
+      }
+      const next = specifier(j, plain, plain);
+      Object.assign(next, {
+        importKind: (spec as {importKind?: string}).importKind,
+        comments: (spec as {comments?: unknown[]}).comments,
+      });
+      return next;
+    });
   });
 
-  // Transform 5: jest and vitest mock factories that return an object literal.
+  // Transform 2: jest.mock, jest.doMock, vi.mock and vi.doMock factories that return an object literal.
   root
     .find(j.CallExpression, {callee: {type: 'MemberExpression'}})
     .filter((path: ASTPath<CallExpression>) => {
@@ -239,9 +281,7 @@ function transformer(file: FileInfo, api: API) {
     })
     .forEach((path: ASTPath<CallExpression>) => {
       const [moduleName, factory] = path.value.arguments;
-      const source = stringOf(moduleName);
-      if (!isSource(source) || !factory) return;
-      const mockKeys = MOCK_KEYS_BY_SOURCE[source];
+      if (!isSource(stringOf(moduleName)) || !factory) return;
       let returned: unknown;
       if (
         factory.type === 'ArrowFunctionExpression' ||
@@ -261,44 +301,47 @@ function transformer(file: FileInfo, api: API) {
       if ((returned as {type?: string})?.type !== 'ObjectExpression') {
         report(
           path.value,
-          'Mock factory does not return an object literal; add the MuiSimpleDropdown key by hand.',
+          'Mock factory does not return an object literal; move its Mui keys by hand.',
         );
         return;
       }
       const object = returned as ObjectExpression;
-      const keys = new Set(object.properties.map(keyOf));
+      const byKey = new Map<string, Property>();
+      object.properties.forEach(property => {
+        const key = keyOf(property);
+        if (key) byKey.set(key, property);
+      });
       const properties: Property[] = [];
       for (const property of object.properties) {
-        properties.push(property);
         const key = keyOf(property);
-        if (!key || !(key in mockKeys) || keys.has(mockKeys[key])) continue;
-        if (
-          property.type !== 'ObjectProperty' &&
-          property.type !== 'Property'
+        if (!key || !(key in MOCK_KEYS)) {
+          properties.push(property);
+          continue;
+        }
+        const plain = MOCK_KEYS[key];
+        const existing = byKey.get(plain);
+        const isValue = (p: Property) =>
+          p.type === 'ObjectProperty' || p.type === 'Property';
+        if (!existing && isValue(property)) {
+          Object.assign(property, {key: j.identifier(plain), shorthand: false});
+          properties.push(property);
+          changed = true;
+        } else if (
+          existing &&
+          isValue(property) &&
+          isValue(existing) &&
+          sourceOf((property as {value: unknown}).value) ===
+            sourceOf((existing as {value: unknown}).value)
         ) {
+          // The plain key already holds the same value; the Mui key goes.
+          changed = true;
+        } else {
           report(
             property,
-            `Mock key '${key}' is a method; add '${mockKeys[key]}' by hand.`,
+            `Mock key '${key}' is a method or differs from its '${plain}' key; merge them by hand.`,
           );
-          continue;
+          properties.push(property);
         }
-        // Copying an expression would build a second mock; a reference shares one.
-        const valueType = (property.value as {type?: string}).type;
-        if (valueType !== 'Identifier' && valueType !== 'MemberExpression') {
-          report(
-            property,
-            `Mock key '${key}' is not a plain reference; add '${mockKeys[key]}' by hand, sharing its value.`,
-          );
-          continue;
-        }
-        properties.push(
-          j.objectProperty(
-            j.identifier(mockKeys[key]),
-            property.value as Parameters<typeof j.objectProperty>[1],
-          ),
-        );
-        keys.add(mockKeys[key]);
-        changed = true;
       }
       object.properties = properties;
     });
@@ -309,10 +352,7 @@ function transformer(file: FileInfo, api: API) {
       .find(type)
       .filter(path => isSource(stringOf(path.value.source)))
       .forEach(path =>
-        report(
-          path.value,
-          're-export; point SimpleDropdown at MuiSimpleDropdown by hand.',
-        ),
+        report(path.value, 're-export; check it for Mui names by hand.'),
       );
   }
   root
@@ -327,7 +367,7 @@ function transformer(file: FileInfo, api: API) {
     .forEach(path =>
       report(
         path.value,
-        'require() or import() of a dropdown entry point; switch its members by hand.',
+        'require() or import() of a dropdown entry point; check it for Mui names by hand.',
       ),
     );
 

@@ -1,6 +1,6 @@
 import {
   ActionDropdown,
-  MuiSimpleDropdown as SimpleDropdown,
+  SimpleDropdown,
 } from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import Link from '@code-dot-org/component-library/link';

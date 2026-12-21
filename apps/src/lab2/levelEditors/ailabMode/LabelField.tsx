@@ -1,4 +1,4 @@
-import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import React from 'react';
 
 import {setJsonObjectValue} from '../jsonUtils';

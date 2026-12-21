@@ -471,24 +471,6 @@ cover; one PR adopts a behavior for both.
 | 8. Option popup colours            | The operating system draws the popup in the page's colours                                                                                                                                                                                  | NativeSelect paints `option` and `optgroup` with `palette.background.paper`, which ignores the DSCO theme. Recorded because it is off; adopting it is not recommended                                                                  | None; eyes do not capture the popup                                                                                                                                                                                                                                                        | —                 | Yes       | RE-258 |
 | 9. Custom listbox                  | A native `<select>`: the system popup, typeahead, Selenium `Select` and Playwright `selectOption`                                                                                                                                           | MUI `Select` without `native`: a `div` button and a portaled `Menu` listbox through `Modal` (scroll lock, `aria-hidden` siblings), styleable options                                                                                   | `steps.rb:538-566`, `:1010-1023`; `account_steps.rb:251-252`; `sign-in.ts:130`; `manage-students-page.ts:27`, `:50`; `student-info-modal.ts:19`, `:24`; `policy-compliance.spec.ts:246`, `:283`; `lockout-phase.spec.ts:53-56`; `footer.ts:16-17`                                          | Label association | Yes       | RE-259 |
 
-## Story gaps
-
-| State                                                      | Why                                                                                                                                  |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Keyboard focus (`:focus-visible`) in black, gray and white | The ring is restated above `InputBaseInput`'s `:focus {outline: 0}`; no story captures it, and MUI's focused colours would show here |
-| Hover in black, gray and white                             | Hover moved from `:has()` to the select's `:hover`; the tertiary and `gray-90` backgrounds are not captured                          |
-| Error with disabled                                        | Disabled outranks error on the gray border, which the shared `inputBase.ts` orders the other way; `nativeSelect.ts` restores it      |
-| Error on gray and white                                    | White has no error border, and its error text changes under the white defect fix                                                     |
-| Disabled and read-only on gray and white                   | White uses primitives (`gray-90`, `gray-70`, `white-alpha-10`); only black is storied                                                |
-| Read-only with a helper message                            | The read-only mixin also paints the helper row's and chevron's background; ported as a quirk                                         |
-| Sizes xs, s and l with label, helper, error and `iconLeft` | `extraSmall` is new in the shared overrides; the label and helper differ in type at xs; the `iconLeft` offsets are per size          |
-| `styleAsFormField` with a long value at each size          | The ellipsis and the 18.75rem width; deferred row 6 is judged against it                                                             |
-| Thin at each size                                          | Only m is storied; thin m alone takes `color: inherit` through `--cdo-select-text`                                                   |
-| Grouped options with the label shown and a disabled option | `optgroup` rendering under the neutralised `background.paper` rule                                                                   |
-| Dark theme in each colour                                  | Lab2 forces `data-theme="Dark"`; the error text and the `white` label follow the theme now                                           |
-| RTL                                                        | The chevron, `iconLeft` and padding use logical insets; MUI's physical `right` and `padding-right` are neutralised                   |
-| Required                                                   | No asterisk and no `Mui-required` class may render                                                                                   |
-
 ## Docs
 
 Execute:
@@ -690,6 +672,39 @@ Found outside the moved files, not edited:
   it but the `::before` globe colour can go. The separate
   `#page-small-footer select { background-color: initial }` rule must stay:
   it keeps the dark footer's select transparent.
+
+Legacy source deleted (RE-250, lifecycle step 4): the DSCO
+`SimpleDropdown.tsx`, `simpleDropdown.module.scss`, their test and stories
+are gone, and the wrapper files took the plain names (`MuiSimpleDropdown.tsx`
+is now `SimpleDropdown.tsx`, `muiSimpleDropdown.module.scss` is now
+`simpleDropdown.module.scss`, and the same for the test, the stories and the
+story sheet). The sections above keep the interim names. `dropdown/index.ts`
+exports `SimpleDropdown` and `SimpleDropdownProps` beside the menu family,
+whose exports are unchanged; `dropdown/simpleDropdown/index.ts` exports
+`SimpleDropdown`, `SimpleDropdownProps` and `default` (`SimpleDropdown`), and
+nothing else. A test pins both. The `Mui` names went in the same change, as
+the export policy says. The codemod was turned to move `MuiSimpleDropdown`
+and `MuiSimpleDropdownProps` imports to the plain names: one run over the 83
+files that imported them rewrote all 83 and reported nothing. It renamed the
+one unaliased local, in `StandardsField.tsx`, with its JSX. Recast again
+reprinted JSX in `NeighborhoodMazeGenerator.tsx` and `UsersActions.tsx`;
+both were restored to an import-only diff. Comments naming
+`MuiSimpleDropdown` in `FooterLocalePicker.tsx`, `muiAugmentation.ts`,
+`nativeSelect.ts`, `WorkshopForm.module.scss` and `WorkshopLayout.module.scss`
+were edited by hand. The codemod stays until the last Deferred changes row,
+so branches cut earlier can still move their imports. `apps/.eslintrc.js` no
+longer restricts `SimpleDropdown`, `SimpleDropdownProps` or `default` at
+either path. The tests that compared the wrapper with the DSCO component now
+compare it with the DSCO contract, recorded before the deletion. Thirteen new
+stories cover the states the twins left uncaptured: focus-visible and hover
+in each colour, error with disabled, error, disabled and read-only on gray
+and white, a read-only helper, xs, s and l with every part, `styleAsFormField`
+and thin at each size, labelled groups with a disabled option, Dark, RTL and
+required. Under codeai-next Dark the error text, which keeps the DSCO red
+(see Deviations), measures 4.14:1 on the theme's background, under the 4.5:1
+floor, so the Dark story leaves the error row out of its axe check. Behavior
+is unchanged: the wrapper, its module rules and `nativeSelect.ts` render as
+before, and every Deferred changes row stays.
 
 ## Second run: the menu family (RE-260)
 

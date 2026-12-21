@@ -1,5 +1,5 @@
 import Checkbox from '@code-dot-org/component-library/checkbox';
-import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import {Typography} from '@mui/material';
 import {orderBy} from 'lodash';
 import PropTypes from 'prop-types';

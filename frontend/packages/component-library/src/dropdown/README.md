@@ -20,9 +20,10 @@ to [Design System / Action Dropdown](http://localhost:9001/?path=/story/designsy
 
 ## Migration to MUI
 
-The entry point moves to MUI in two runs. `SimpleDropdown` is migrating now:
-use [MuiSimpleDropdown](simpleDropdown/README.md), which takes the same props.
-See [DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the
+The entry point moves to MUI in two runs. `SimpleDropdown` has moved: its
+DSCO source is deleted, and [SimpleDropdown](simpleDropdown/README.md) is the
+MUI version under the same name and props. See
+[DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the
 [codemod](../../codemods/README.md#simpledropdown-to-muits).
 
 The menu family is migrating: use `MuiCustomDropdown`, `MuiActionDropdown`,
