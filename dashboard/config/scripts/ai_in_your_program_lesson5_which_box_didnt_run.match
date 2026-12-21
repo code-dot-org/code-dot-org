@@ -1,0 +1,29 @@
+name 'ai-in-your-program-lesson5-which-box-didnt-run'
+title 'Which box did not run?'
+description 'The AI never answers. Match each box to what happens.'
+height '200'
+width '200'
+question '**Drumroll…** starts when the Hype Ball is clicked.'
+answer 'The user sees it, then nothing else happens.'
+question '**Ask the AI** starts when the Hype Ball is clicked.'
+answer 'The question is sent, but no reply comes back.'
+question '**Show reply** starts when the reply is answered.'
+answer 'It never runs, because the reply never arrives.'
+
+markdown <<MARKDOWN
+Imagine the AI never answers. What happens to each box in the Hype Ball flowchart from Level 3? Then think about your own program: which of your boxes would never run?
+MARKDOWN
+
+teacher_markdown <<MARKDOWN
+**Answer key**
+
+- Drumroll…: The user sees it, then nothing else happens.
+- Ask the AI: The question is sent, but no reply comes back.
+- Show reply: It never runs, because the reply never arrives.
+
+**Debrief:** What does the user see when the AI never answers? What could you add so they know what is happening?
+
+**Tip:** If students match Show reply to a different answer, ask: Which event starts it, and did that event happen? Students only find the box that never runs. They do not fix it. Lesson 9 returns to this problem.
+MARKDOWN
+
+allow_multiple_attempts true

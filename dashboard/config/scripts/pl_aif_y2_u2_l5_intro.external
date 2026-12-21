@@ -7,7 +7,7 @@ markdown <<MARKDOWN
 
 <div style="display: inline-block; background-color: #E4E2F8; color: #1F1976; font-weight: bold; font-size: 13px; padding: 4px 12px; border-radius: 10px; margin-bottom: 12px;">Aligns to curriculum Lessons 8-9</div>
 
-<p>This section prepares you to teach two curriculum lessons, the classification half of the unit's build-and-test arc, mirroring Section 4's regression arc.</p>
+<p>Previously, students built and tested regression models. Now, this section prepares you to teach students how to build and test classification models.</p>
 
 <p> Students build a nearest-neighbors classifier by hand, then in code, before learning that "how good is this model?" has no single answer, it depends on which kind of mistake costs more.</p>
 

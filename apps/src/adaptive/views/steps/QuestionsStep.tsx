@@ -31,6 +31,7 @@ const CORRECT_ADVANCE_DELAY_MS = 700;
 interface QuestionsStepProps {
   step: QuestionsStepContent;
   answers: StepAnswers;
+  initialIndex?: number;
   onSaveAnswers: (questionId: number, answers: Answer[]) => void;
   onComplete: () => void;
 }
@@ -38,12 +39,13 @@ interface QuestionsStepProps {
 const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
   step,
   answers,
+  initialIndex = 0,
   onSaveAnswers,
   onComplete,
 }) => {
   const {isReadonly} = usePathwayContext();
   const {questions} = step;
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialIndex);
   const question = questions[index];
   const isLastQuestion = index >= questions.length - 1;
 
@@ -101,9 +103,12 @@ const QuestionsStep: React.FunctionComponent<QuestionsStepProps> = ({
 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const questionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const hasFocused = useRef(false);
   useEffect(() => {
-    // The step title first, then each later question's own heading.
-    (index === 0 ? titleRef : questionHeadingRef).current?.focus();
+    // The step title on mount, even when resuming mid-step, and on question 1.
+    const focusTitle = !hasFocused.current || index === 0;
+    hasFocused.current = true;
+    (focusTitle ? titleRef : questionHeadingRef).current?.focus();
   }, [index]);
 
   const completedRef = useRef(false);

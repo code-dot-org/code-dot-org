@@ -3,40 +3,20 @@ title 'title'
 description 'description here'
 
 markdown <<MARKDOWN
-# Wrap Up
+# Lesson 3: Who Writes the Rules?
 
-You've finished the first professional learning section. You now have the big picture of Data Makes AI:
+In Lessons 1 and 2, people wrote every rule. Lesson 3 asks a bigger question: does a computer only follow orders, or can it learn its own rules?
 
-* How the unit moves from working by hand, to AI Studio, to a model students build themselves
-* Why students take on the role of data scientists
-* The key terms students will use, and how vocabulary practice works
-* The four concepts behind the unit, and what students' open responses can show you
-* What to prepare before you teach
+After a quick warm-up, students participate in two main activities:
 
-## Reflect
+* In the **Spam Patrol** activity, pairs write exact rules to block junk email. Unfortunately, students can't control every case, and you'll lead them to understand why certain rules break. A spammer types "Fr3e" and slips past a rule against "FREE."
 
-Take a moment to think about your own classroom before you move on.
+* Next, in the simulated **Gaming Chat Algorithm**, students further this knowledge by deciding which messages get through a fake gaming chat.
 
-<div style="background-color: #E4E2F8; border-radius: 10px; padding: 16px 20px; margin: 16px 0px 24px 0px; font-size: 16px;">
-  <p style="margin: 0;">Which of the four concepts do you think your students will find most challenging? Why?</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Data Curation Reasoning</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Algorithm Tracing</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Fairness and Impact</span>
-    <span style="background-color: #FFFFFF; border: 1px solid #D3D6DA; border-radius: 6px; padding: 4px 10px; font-size: 14px; font-weight: 600; color: #1F1976;">Design Reasoning</span>
-  </div>
+On the next page, you'll play the same gaming chat your students will see. Your job is the same as theirs: figure out how the chat decides. As you play, ask yourself which rules a person probably wrote and which ones the computer might have learned.
+
+<div style="background-color: #D5EFFF; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+<p style="margin: 0 0 8px 0; font-size: 16px; font-weight: 700; color: #06338D;">Good to Know</p>
+<p style="margin: 0; font-size: 16px; color: #121212;">In class, students engage in the <b>Gaming Chat Algorithm</b> activity in pairs and stop to talk at each "Stop and Think" panel. On the level after it, they sort the chat's seven rules into two groups: human-written and computer-learned. You'll see how that sort turns out on the page after the chat.</p>
 </div>
-
-## Your Resources
-
-Keep these handy as you plan and teach.
-
-<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0px 24px 0px; font-size: 16px;">
-  <a href="https://docs.google.com/document/d/1pO8DS6jI-Khl3c7ObBoTpAZM6sFhB3vxxfRrVAGoXto/preview" target="_blank" rel="noopener noreferrer" style="flex: 1 1 220px; display: block; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px; color: #121212; text-decoration: none;">
-    <span style="display: block; font-weight: 700; color: #4C42CF;">Vocabulary One-Pager &rarr;</span>
-    <span style="display: block; margin-top: 6px;">Every term in the unit, key terms first.</span>
-  </a>
-  <a href="https://docs.google.com/document/d/1yx3QpyslOCttsTSias0PdIn1UYGJQzFE1YWJD6O2ovI/preview" target="_blank" rel="noopener noreferrer" style="flex: 1 1 220px; display: block; border: 1px solid #D3D6DA; border-top: 4px solid #4C42CF; border-radius: 10px; padding: 14px 16px; color: #121212; text-decoration: none;">
-    <span style="display: block; font-weight: 700; color: #4C42CF;">Materials Checklist &rarr;</span>
-    <span style="display: block; margin-top: 6px;">What to print, cut, and set up for
 MARKDOWN

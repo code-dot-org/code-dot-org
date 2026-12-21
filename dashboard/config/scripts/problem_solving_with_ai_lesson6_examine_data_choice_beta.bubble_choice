@@ -1,0 +1,10 @@
+name 'problem-solving-with-ai-lesson6-examine-data-choice_beta'
+display_name 'Examining Data'
+description 'Choose the same scenario that you selected in the previous level and explore the data that is presented in the scenario.'
+
+sublevels
+level 'problem-solving-with-ai-lesson6-examine-data-a_beta'
+level 'problem-solving-with-ai-lesson6-examine-data-b-1_beta'
+level 'problem-solving-with-ai-lesson6-examine-data-c-1_beta'
+
+uses_lab2

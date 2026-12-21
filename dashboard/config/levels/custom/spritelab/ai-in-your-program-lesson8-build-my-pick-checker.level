@@ -1,0 +1,466 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 64,
+  "created_at": "2026-12-18T02:00:34.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "#### Build My Pick Checker (Extra)\r\n\r\nThe program asks for a guess. If the guess matches your secret word, take the chime path. Else, buzz.\r\n\r\n*Example: “If guess = popcorn, say Chime! Else, say Buzz.”*",
+    "teacher_markdown": "**Extra level:** Skip this level if time is short. It can be removed without changing the lesson.\r\n\r\n**What to look for:** Students match typed text, not a number. “guess = popcorn” is true only for that exact word. “guess contains …” is true when the word appears anywhere in the guess. Ask: What happens if someone types Popcorn or popcorn!? Else covers everything that is not a match.\r\n\r\n**Tip:** Students can reuse a secret rule from the Pairs game.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "level_mode": {
+      "kind": "code"
+    },
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+
+        ],
+        "propsByKey": {
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "variables": [
+              {
+                "name": "guess",
+                "id": "var-guess"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "b18ptg",
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "b2ezbi",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">null</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "b393tk",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                            "POSITION": "<field name=\"POSITION\">center</field>"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "gamelab_setPrompt",
+                              "id": "b68wrk",
+                              "inputs": {
+                                "QUESTION": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "b4di0r",
+                                    "fields": {
+                                      "TEXT": "Guess the secret word."
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "b55sjt",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "var-guess",
+                                        "name": "guess",
+                                        "type": ""
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 20
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "toolbox_definition": {
+      "contents": [
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "id": "b13srss",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "id": "b14g887",
+          "fields": {
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "<field name=\"POSITION\">center</field>"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_setPrompt",
+          "id": "b17p5df",
+          "inputs": {
+            "QUESTION": {
+              "block": {
+                "type": "text",
+                "id": "b15c05c",
+                "fields": {
+                  "TEXT": "Guess the secret word."
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "b16z6d0",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-guess",
+                    "name": "guess",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_whenPromptAnswered",
+          "id": "b192lzl",
+          "inputs": {
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "b18ytle",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-guess",
+                    "name": "guess",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "controls_if",
+          "id": "b12xxw2",
+          "extraState": {
+            "hasElse": true
+          },
+          "inputs": {
+            "IF0": {
+              "block": {
+                "type": "logic_compare",
+                "id": "b3isik",
+                "fields": {
+                  "OP": "EQ"
+                },
+                "inputs": {
+                  "A": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "b1jcdp",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-guess",
+                          "name": "guess",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "B": {
+                    "block": {
+                      "type": "text",
+                      "id": "b218zj",
+                      "fields": {
+                        "TEXT": "popcorn"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO0": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "b7e89x",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "b4k8f3",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "b5pyet",
+                      "fields": {
+                        "TEXT": "Chime!"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "b6hegz",
+                      "fields": {
+                        "NUM": 5
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "ELSE": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "b11uzms",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "b88qgo",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "b9lxtu",
+                      "fields": {
+                        "TEXT": "Buzz."
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "b10simp",
+                      "fields": {
+                        "NUM": 5
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "AIDSC2Blocks_textContains",
+          "id": "b22twki",
+          "inputs": {
+            "TEXT": {
+              "block": {
+                "type": "variables_get",
+                "id": "b20jq6p",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-guess",
+                    "name": "guess",
+                    "type": ""
+                  }
+                }
+              }
+            },
+            "PART": {
+              "block": {
+                "type": "text",
+                "id": "b21w3am",
+                "fields": {
+                  "TEXT": "pop"
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSayTime",
+          "id": "b267ijl",
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "id": "b23usrh",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            },
+            "TEXT1": {
+              "block": {
+                "type": "text",
+                "id": "b24jkx0",
+                "fields": {
+                  "TEXT": "Chime!"
+                }
+              }
+            },
+            "NUM": {
+              "block": {
+                "type": "math_number",
+                "id": "b25llfp",
+                "fields": {
+                  "NUM": 5
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSayTime",
+          "id": "b30i0vd",
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "id": "b27zqi3",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            },
+            "TEXT1": {
+              "block": {
+                "type": "text",
+                "id": "b28dhzt",
+                "fields": {
+                  "TEXT": "Buzz."
+                }
+              }
+            },
+            "NUM": {
+              "block": {
+                "type": "math_number",
+                "id": "b29c2pa",
+                "fields": {
+                  "NUM": 5
+                }
+              }
+            }
+          }
+        }
+      ],
+      "kind": "flyoutToolbox"
+    },
+    "objectives": {
+      "title": "**Build My Pick Checker**",
+      "items": [
+        {
+          "text": "Under when guess answered, add an if/else that checks the guess.",
+          "check": {
+            "kind": "block",
+            "type": "controls_if",
+            "under": "gamelab_whenPromptAnswered"
+          }
+        },
+        {
+          "text": "Run your program. Test a match and a miss.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null,
+    "encrypted_examples": [
+
+    ]
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-18 02:25:59 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:59 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:25:59 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:26:00 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 02:26:55 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:36:41 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:50:04 +0000\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

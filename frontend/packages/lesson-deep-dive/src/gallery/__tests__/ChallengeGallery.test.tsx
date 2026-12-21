@@ -76,8 +76,18 @@ const videoResponse: ChallengeResponse = {
   id: 7,
   user_name: 'Ada Lovelace',
   assets: [
-    {id: 1, asset_type: 'video', download_url: 'https://s3.example/video'},
-    {id: 2, asset_type: 'audio', download_url: 'https://s3.example/audio'},
+    {
+      id: 1,
+      asset_type: 'video',
+      download_url: 'https://s3.example/video',
+      expired: false,
+    },
+    {
+      id: 2,
+      asset_type: 'audio',
+      download_url: 'https://s3.example/audio',
+      expired: false,
+    },
   ],
 };
 
@@ -91,6 +101,7 @@ const whiteboardResponse: ChallengeResponse = {
       id: 3,
       asset_type: 'whiteboard_image',
       download_url: 'https://s3.example/board.png',
+      expired: false,
     },
   ],
 };
@@ -224,6 +235,28 @@ describe('ChallengeGallery', () => {
         screen.getByText('No projects have been submitted for this unit yet.'),
       ).toBeInTheDocument(),
     );
+  });
+
+  it('shows an expired notice on cards whose media has expired', async () => {
+    const expire = (response: ChallengeResponse): ChallengeResponse => ({
+      ...response,
+      assets: response.assets.map(asset => ({
+        ...asset,
+        download_url: null,
+        expired: true,
+      })),
+    });
+    stubFetches([expire(videoResponse), expire(whiteboardResponse)]);
+
+    render(<ChallengeGallery tutorGalleryData={galleryData} />);
+
+    await waitFor(() =>
+      expect(screen.getAllByText('This project has expired')).toHaveLength(2),
+    );
+    expect(document.querySelector('video, img')).toBeNull();
+    // Modality tags still reflect what was submitted.
+    expect(screen.getByText('Video Story')).toBeInTheDocument();
+    expect(screen.getByText('Whiteboard')).toBeInTheDocument();
   });
 
   it('shows an error message when the fetch fails', async () => {

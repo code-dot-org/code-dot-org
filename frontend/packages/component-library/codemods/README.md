@@ -26,18 +26,38 @@ TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/textField-to-mui.ts \
   --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
 ```
 
-### `textField-to-mui.ts`
+### `simpleDropdown-to-mui.ts`
 
-Moves `TextField` imports from `@code-dot-org/component-library/textField` to
-`MuiTextField`. The props are unchanged, so only imports and mock
-factories (`jest.mock`, `vi.mock`, `doMock`) change; see `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
+Moves `SimpleDropdown` imports from `@code-dot-org/component-library/dropdown`
+and its `simpleDropdown` subpath to `MuiSimpleDropdown`. The props are
+unchanged, so only imports and mock factories change; see
+`src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
 
-- Rewrites the default import and `TextFieldProps`, keeping local names
-- Adds the `MuiTextField` key to `jest.mock`, `vi.mock` and `doMock` factories
+- Rewrites `SimpleDropdown`, the subpath's default import and `SimpleDropdownProps`, keeping local names
+- Leaves the menu family's specifiers (`ActionDropdown`, `CheckboxDropdown`, ...) alone
+- Adds the `MuiSimpleDropdown` key to `jest.mock`, `vi.mock` and `doMock` factories
 - Reports Enzyme string selectors and import shapes it cannot rewrite
 
 ```bash
-TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/textField-to-mui.ts \
+TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/simpleDropdown-to-mui.ts \
+  --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
+```
+
+### `menuDropdowns-to-mui.ts`
+
+Moves `CustomDropdown`, `ActionDropdown`, `CheckboxDropdown` and
+`IconDropdown` imports from `@code-dot-org/component-library/dropdown` and its
+`actionDropdown`, `checkboxDropdown` and `iconDropdown` subpaths to their Mui
+names. The props are unchanged, so only imports and mock factories change; see
+`src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
+
+- Rewrites the four components, the subpaths' default imports and the `Props` and `Option` types, keeping local names
+- Leaves `SimpleDropdown`, `MuiSimpleDropdown` and `dropdownColors` alone
+- Adds the Mui keys to `jest.mock`, `vi.mock` and `doMock` factories
+- Reports Enzyme string selectors and import shapes it cannot rewrite
+
+```bash
+TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/menuDropdowns-to-mui.ts \
   --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
 ```
 

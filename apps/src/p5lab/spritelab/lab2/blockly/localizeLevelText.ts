@@ -21,6 +21,7 @@ const TEXT_FIELDS: {[type: string]: string[]} = {
   gamelab_showTitleScreen: [],
   gamelab_setPrompt: [],
   spritelab2_showTitle: ['TEXT'],
+  spritelab2_spriteSayValue: [],
 };
 
 type Json = {[key: string]: unknown};
