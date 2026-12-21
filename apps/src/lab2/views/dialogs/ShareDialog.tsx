@@ -102,7 +102,7 @@ const SubmitButtonInfo: React.FunctionComponent<{
 }> = ({submissionStatus, onSubmitClick}) => {
   const lab2SubmitProjectEnabled = DCDO.get(
     'lab2-submit-project-enabled',
-    true,
+    true
   ) as boolean;
   if (!lab2SubmitProjectEnabled) {
     return null;
