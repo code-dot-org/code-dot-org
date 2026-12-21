@@ -1,7 +1,7 @@
 import Alert from '@code-dot-org/component-library/alert';
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {ThemeProvider} from '@code-dot-org/component-library/common/contexts';
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {Typography} from '@mui/material';
 import classNames from 'classnames';
 import React, {useEffect, useMemo, useState} from 'react';

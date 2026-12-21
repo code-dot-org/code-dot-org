@@ -1,0 +1,17 @@
+name 'computer-systems-preassessment-question11_v2_2026-dev_beta'
+title 'Computer Systems and Devices Pre-Assessment: Question 11'
+
+wrong 'How fast an AI system responds to a request'
+right 'The risk of bias in decisions an AI system makes'
+wrong 'Which programming language an AI tool uses'
+wrong 'How many people use an AI tool each day'
+
+allow_multiple_attempts true
+
+markdown <<MARKDOWN
+Which of these is an ethical concern in AI?
+MARKDOWN
+
+teacher_markdown <<MARKDOWN
+Lesson 12: Just Because We Can, Should We?
+MARKDOWN

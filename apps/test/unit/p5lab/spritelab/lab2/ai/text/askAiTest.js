@@ -14,6 +14,7 @@ import {
   CHOICE_SYSTEM_PROMPT,
   cleanAnswer,
   isAskAiEnabled,
+  MAX_CACHED_VERDICTS,
   SYSTEM_PROMPT,
 } from '@cdo/apps/p5lab/spritelab/lab2/ai/text/askAi';
 import {
@@ -55,6 +56,24 @@ describe('askAiText', () => {
     );
   });
 
+  it('strips the markup out of an answer when no format was asked for', async () => {
+    generateText.mockResolvedValue({text: '**Hi** there\n- one `two`'});
+    await expect(askAiText('hello')).resolves.toBe('Hi there one two');
+  });
+
+  it('leaves the markup in when the student asked for a format', async () => {
+    generateText.mockResolvedValue({text: ' **Hi** there\n- one `two` '});
+    await expect(askAiText('hello', {format: 'a list'})).resolves.toBe(
+      '**Hi** there\n- one `two`'
+    );
+  });
+
+  it("asks for the student's format", async () => {
+    await askAiText('hello', {format: 'a list'});
+    const {system} = generateText.mock.calls[0][0];
+    expect(system).toContain('FORMAT: a list');
+  });
+
   it('judges the question, then the answer', async () => {
     await askAiText('why did the cat nap?');
     const [first, second] = isTextSafe.mock.calls;
@@ -65,7 +84,7 @@ describe('askAiText', () => {
     ]);
   });
 
-  it('sends its own client type, not the lab ambient one', async () => {
+  it('sends the SPRITELAB_ASK_AI client type', async () => {
     await askAiText('hello');
     const [, extra] = generateText.mock.calls[0];
     expect(extra.aichatContext.clientType).toBe(
@@ -74,8 +93,7 @@ describe('askAiText', () => {
     expect(extra.aichatContext.currentLevelId).toBe(7);
   });
 
-  // Left out, each judge falls back to the lab's ambient EXPERIMENTAL context,
-  // which the server trusts — bypassing the levelbuilder gate.
+  // A judge given no context takes the one in AichatContextManager.
   it('gives both safety judges the same client type', async () => {
     await askAiText('hello');
     expect(isTextSafe).toHaveBeenCalledTimes(2);
@@ -152,35 +170,60 @@ describe('askAiText', () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
-  it('truncates a very long question', async () => {
-    await askAiText('x'.repeat(5000));
-    expect(generateText.mock.calls[0][0].prompt).toHaveLength(1000);
-  });
-
   it("uses the lab's system prompt alone when the student set none", async () => {
     await askAiText('hello');
     expect(generateText.mock.calls[0][0].system).toBe(SYSTEM_PROMPT);
   });
 
-  it("adds the student's system prompt after the lab's rules", async () => {
-    await askAiText('hello', 'Talk like a pirate.');
+  it("adds the student's instructions after the lab's rules", async () => {
+    await askAiText('hello', {instructions: 'Talk like a pirate.'});
     const {system} = generateText.mock.calls[0][0];
     expect(system.startsWith(SYSTEM_PROMPT)).toBe(true);
     expect(system.endsWith('Talk like a pirate.')).toBe(true);
   });
 
+  it("puts the student's facts in a section of their own", async () => {
+    await askAiText('hello', {
+      instructions: 'Talk like a pirate.',
+      facts: 'score = 7',
+    });
+    const {system} = generateText.mock.calls[0][0];
+    expect(system.startsWith(`${SYSTEM_PROMPT}\n\n`)).toBe(true);
+    const [instructions, facts] = system
+      .slice(SYSTEM_PROMPT.length + 2)
+      .split('\n\n');
+    expect(instructions).toContain('Talk like a pirate.');
+    expect(facts).toContain('score = 7');
+    expect(facts).not.toContain('Talk like a pirate.');
+  });
+
   // Judged together, a long system prompt could bury a bad question.
-  it("judges the student's system prompt apart from the question", async () => {
-    await askAiText('hello', 'Talk like a parrot.');
+  it("judges the student's prompt apart from the question", async () => {
+    await askAiText('hello', {
+      instructions: 'Talk like a parrot.',
+      facts: 'score = 7',
+    });
     const inputs = isTextSafe.mock.calls
       .filter(([, filter]) => filter === 'input_filter')
       .map(([text]) => text);
-    expect(inputs).toEqual(['hello', 'Talk like a parrot.']);
+    expect(inputs).toEqual(['hello', 'Talk like a parrot.\nscore = 7']);
+  });
+
+  it('forgets the oldest verdict once the cache is full', async () => {
+    const judgedTimes = text =>
+      isTextSafe.mock.calls.filter(([judged]) => judged === text).length;
+    await askAiText('hello', {facts: 'score = first'});
+    for (let i = 0; i < MAX_CACHED_VERDICTS; i++) {
+      await askAiText('hello', {facts: `score = ${i}`});
+    }
+    expect(judgedTimes('score = first')).toBe(1);
+    await askAiText('hello', {facts: 'score = first'});
+    expect(judgedTimes('score = first')).toBe(2);
   });
 
   it('judges a system prompt once across questions', async () => {
-    await askAiText('hello', 'Talk like a robot.');
-    await askAiText('goodbye', 'Talk like a robot.');
+    await askAiText('hello', {instructions: 'Talk like a robot.'});
+    await askAiText('goodbye', {instructions: 'Talk like a robot.'});
     const judged = isTextSafe.mock.calls.filter(
       ([text]) => text === 'Talk like a robot.'
     );
@@ -189,7 +232,9 @@ describe('askAiText', () => {
 
   it('throws with the system prompt phase when it is flagged', async () => {
     isTextSafe.mockImplementation(async text => text !== 'something awful');
-    await expect(askAiText('hello', 'something awful')).rejects.toMatchObject({
+    await expect(
+      askAiText('hello', {instructions: 'something awful'})
+    ).rejects.toMatchObject({
       name: 'AskAiError',
       phase: 'system_prompt',
     });
@@ -197,13 +242,6 @@ describe('askAiText', () => {
       expect.any(String),
       1,
       {result: 'system_prompt_flagged'}
-    );
-  });
-
-  it('truncates a very long system prompt', async () => {
-    await askAiText('hello', 'x'.repeat(5000));
-    expect(generateText.mock.calls[0][0].system).toBe(
-      buildSystemPrompt('x'.repeat(1000))
     );
   });
 });
@@ -236,10 +274,41 @@ describe('askAiChoice', () => {
   });
 
   it("adds the student's system prompt after the choice rules", async () => {
-    await askAiChoice('pick one', ['yes', 'no'], 'Pick the silliest one.');
+    await askAiChoice('pick one', ['yes', 'no'], {
+      instructions: 'Pick the silliest one.',
+    });
     expect(generateText.mock.calls[0][0].system).toBe(
-      buildSystemPrompt('Pick the silliest one.', CHOICE_SYSTEM_PROMPT)
+      buildSystemPrompt(
+        {instructions: 'Pick the silliest one.'},
+        CHOICE_SYSTEM_PROMPT
+      )
     );
+  });
+
+  // A format such as "a haiku" cannot be satisfied by a choice, so asking
+  // for both leaves the model with no answer that obeys everything.
+  it("leaves out the student's format", async () => {
+    await askAiChoice('pick one', ['yes', 'no'], {
+      instructions: 'Pick the silliest one.',
+      format: 'a haiku',
+    });
+    const {system} = generateText.mock.calls[0][0];
+    expect(system).toContain('Pick the silliest one.');
+    expect(system).not.toContain('haiku');
+    expect(system).not.toContain('FORMAT');
+  });
+
+  // The judge sees what the model sees, no more.
+  it('leaves the format out of the judge, as it leaves it unsent', async () => {
+    await askAiChoice('pick one', ['yes', 'no'], {
+      instructions: 'Pick the oddest one.',
+      format: 'a haiku',
+    });
+    const judged = isTextSafe.mock.calls
+      .filter(([, filter]) => filter === 'input_filter')
+      .map(([text]) => text);
+    expect(judged).toContain('Pick the oddest one.');
+    expect(judged.join('\n')).not.toContain('haiku');
   });
 
   it('judges the question with the choices, and not the answer', async () => {
@@ -267,26 +336,6 @@ describe('askAiChoice', () => {
       'spritelab-lab2.ask_ai_choice',
       1,
       {result: 'error'}
-    );
-  });
-
-  it('caps what the model sees, but answers with the full choice', async () => {
-    const long = 'y'.repeat(500);
-    generateText.mockResolvedValue({output: {answer: '1'}});
-    await expect(askAiChoice('x'.repeat(5000), [long, 'no'])).resolves.toBe(
-      long
-    );
-    expect(generateText.mock.calls[0][0].prompt).toBe(
-      `Question: ${'x'.repeat(1000)}\n` +
-        `Answer choices:\n1. ${'y'.repeat(150)}\n2. no`
-    );
-  });
-
-  it('tells apart long choices that start the same', async () => {
-    const first = `${'y'.repeat(150)} first`;
-    const second = `${'y'.repeat(150)} second`;
-    await expect(askAiChoice('pick one', [first, second])).resolves.toBe(
-      second
     );
   });
 

@@ -15,6 +15,10 @@ export interface ItemProps {
   disabled?: boolean;
 }
 
+/**
+ * @deprecated Use `MuiSimpleDropdownProps` from `@code-dot-org/component-library/dropdown`.
+ * Codemod: `codemods/simpleDropdown-to-mui.ts` in `frontend/packages/component-library`.
+ */
 export interface SimpleDropdownProps
   extends DropdownFormFieldRelatedProps,
     Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
@@ -68,6 +72,10 @@ export interface SimpleDropdownProps
  * Design System: SimpleDropdown Component.
  * Used to render simple SimpleDropdowns with styled select (SimpleDropdown button)
  * and browser's native select options.
+ *
+ * @deprecated Use `MuiSimpleDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
+ * Codemod: `codemods/simpleDropdown-to-mui.ts` in `frontend/packages/component-library`.
+ * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
  */
 const SimpleDropdown: React.FunctionComponent<SimpleDropdownProps> = ({
   items = [],

@@ -298,6 +298,51 @@ class LevelsHelperTest < ActionView::TestCase
     assert_nil app_options['channel']
   end
 
+  test 'app_options for a Lab2 level is only its lab2_options, and allocates no channel' do
+    @public_caching = false
+    @script = create(:script, :in_single_unit_course)
+    @level = create(:weblab2)
+    @script_level = create(:script_level, script: @script, levels: [@level])
+    sign_in create(:student)
+
+    assert @level.channel_backed?
+    assert_no_difference 'ChannelToken.count' do
+      assert_equal %w[levelId theme], app_options.keys.sort
+    end
+    assert_nil view_options[:channel]
+  end
+
+  test 'app_options for a Lab2 level in an edit mode passes the mode through' do
+    @level = create(:weblab2)
+    level_view_options(@level.id, is_editing_exemplar: true)
+
+    assert_no_difference 'ChannelToken.count' do
+      assert_equal %w[isEditingExemplar isViewingExemplar levelId], app_options.keys.sort
+    end
+  end
+
+  test 'app_options for a Lab2 level still stamps the section with its first activity' do
+    @level = create(:weblab2)
+    section = create(:section)
+    student = create(:student)
+    section.add_student(student)
+    sign_in student
+
+    app_options
+
+    refute_nil section.reload.first_activity_at
+  end
+
+  test 'app_options for a Lab2 level sets the unit year that the page footer shows' do
+    course_version = create(:course_version, :with_single_unit_course)
+    @script = course_version.content_root.default_units.first
+    @level = create(:weblab2)
+
+    app_options
+
+    assert_equal course_version.key, view_options[:unit_year]
+  end
+
   test "app_options sets level_requires_channel to false if level is not channel backed" do
     @level = create(:artist)
     assert_equal false, app_options['levelRequiresChannel']
@@ -516,6 +561,47 @@ class LevelsHelperTest < ActionView::TestCase
     assert_equal true, app_options[:level]['isNavigator']
     assert_nil app_options[:level]['pairingDriver']
     assert_nil app_options[:level]['pairingChannelId']
+  end
+
+  describe '#app_options' do
+    subject(:level_options) {app_options[:level]}
+
+    let(:driver) {create(:student)}
+    let(:navigator) {create(:student)}
+
+    before do
+      @level = create(:maze)
+      create_level_source_progress_for_pair @level, driver, navigator
+      sign_in navigator
+    end
+
+    context 'when the page is not publicly cached' do
+      before {@public_caching = false}
+
+      it 'includes pairing properties for a navigator on a non-channel-backed level' do
+        _(level_options['isNavigator']).must_equal true
+        _(level_options['pairingDriver']).must_equal driver.name
+        _(level_options['pairingAttempt']).wont_be_nil
+      end
+    end
+
+    context 'when the page is publicly cached' do
+      before {@public_caching = true}
+
+      it 'omits pairing properties for a navigator on a non-channel-backed level' do
+        _(level_options['isNavigator']).must_be_nil
+        _(level_options['pairingDriver']).must_be_nil
+      end
+    end
+  end
+
+  def create_level_source_progress_for_pair(level, driver, navigator)
+    level_source = create(:level_source, level: level)
+    driver_user_level = create(:user_level, user: driver, level: level, level_source: level_source)
+    navigator_user_level = create(:user_level, user: navigator, level: level, level_source: level_source)
+    create(:paired_user_level,
+      driver_user_level: driver_user_level, navigator_user_level: navigator_user_level
+    )
   end
 
   def create_applab_progress_for_pair(level, driver, navigator)

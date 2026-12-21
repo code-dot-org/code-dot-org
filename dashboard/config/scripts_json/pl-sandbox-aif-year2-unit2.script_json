@@ -8,7 +8,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-11-25 19:08:19 UTC",
+    "serialized_at": "2026-12-15 16:54:28 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -772,6 +772,28 @@
       "bonus": false,
       "seeding_key": {
         "script_level.level_keys": [
+          "pl-aif-y2-u2-l3-prediction-models-vid"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit2",
+        "activity_section.key": "8c44f18b-ec4b-4fb0-b930-2d92f702afc1"
+      },
+      "level_keys": [
+        "pl-aif-y2-u2-l3-prediction-models-vid"
+      ]
+    },
+    {
+      "chapter": 19,
+      "position": 7,
+      "activity_section_position": 3,
+      "assessment": false,
+      "properties": {
+        "progression": "Prediction Models"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
           "pl-aif-y2-u2-l3-predictions"
         ],
         "lesson.key": "lesson-3",
@@ -784,9 +806,9 @@
       ]
     },
     {
-      "chapter": 19,
-      "position": 7,
-      "activity_section_position": 3,
+      "chapter": 20,
+      "position": 8,
+      "activity_section_position": 4,
       "assessment": false,
       "properties": {
         "progression": "Prediction Models"
@@ -806,9 +828,9 @@
       ]
     },
     {
-      "chapter": 20,
-      "position": 8,
-      "activity_section_position": 4,
+      "chapter": 21,
+      "position": 9,
+      "activity_section_position": 5,
       "assessment": false,
       "properties": {
         "progression": "Prediction Models"
@@ -828,9 +850,9 @@
       ]
     },
     {
-      "chapter": 21,
-      "position": 9,
-      "activity_section_position": 5,
+      "chapter": 22,
+      "position": 10,
+      "activity_section_position": 6,
       "assessment": false,
       "properties": {
         "progression": "Prediction Models"
@@ -850,7 +872,7 @@
       ]
     },
     {
-      "chapter": 22,
+      "chapter": 23,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -872,7 +894,7 @@
       ]
     },
     {
-      "chapter": 23,
+      "chapter": 24,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -894,7 +916,7 @@
       ]
     },
     {
-      "chapter": 24,
+      "chapter": 25,
       "position": 3,
       "activity_section_position": 3,
       "assessment": false,
@@ -916,7 +938,7 @@
       ]
     },
     {
-      "chapter": 25,
+      "chapter": 26,
       "position": 4,
       "activity_section_position": 4,
       "assessment": false,
@@ -938,7 +960,7 @@
       ]
     },
     {
-      "chapter": 26,
+      "chapter": 27,
       "position": 5,
       "activity_section_position": 5,
       "assessment": false,
@@ -960,7 +982,7 @@
       ]
     },
     {
-      "chapter": 27,
+      "chapter": 28,
       "position": 6,
       "activity_section_position": 1,
       "assessment": false,
@@ -982,9 +1004,31 @@
       ]
     },
     {
-      "chapter": 28,
+      "chapter": 29,
       "position": 7,
       "activity_section_position": 2,
+      "assessment": false,
+      "properties": {
+        "progression": "Testing Regression Models"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u2-l4-abs-error-vid"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit2",
+        "activity_section.key": "f8232d24-febd-4323-8d84-1f44abd74009"
+      },
+      "level_keys": [
+        "pl-aif-y2-u2-l4-abs-error-vid"
+      ]
+    },
+    {
+      "chapter": 30,
+      "position": 8,
+      "activity_section_position": 3,
       "assessment": false,
       "properties": {
         "progression": "Testing Regression Models"
@@ -1004,9 +1048,9 @@
       ]
     },
     {
-      "chapter": 29,
-      "position": 8,
-      "activity_section_position": 3,
+      "chapter": 31,
+      "position": 9,
+      "activity_section_position": 4,
       "assessment": false,
       "properties": {
         "progression": "Testing Regression Models"
@@ -1026,9 +1070,9 @@
       ]
     },
     {
-      "chapter": 30,
-      "position": 9,
-      "activity_section_position": 4,
+      "chapter": 32,
+      "position": 10,
+      "activity_section_position": 5,
       "assessment": false,
       "properties": {
         "progression": "Testing Regression Models"
@@ -1048,8 +1092,8 @@
       ]
     },
     {
-      "chapter": 31,
-      "position": 10,
+      "chapter": 33,
+      "position": 11,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -1070,8 +1114,8 @@
       ]
     },
     {
-      "chapter": 32,
-      "position": 11,
+      "chapter": 34,
+      "position": 12,
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
@@ -1092,8 +1136,8 @@
       ]
     },
     {
-      "chapter": 33,
-      "position": 12,
+      "chapter": 35,
+      "position": 13,
       "activity_section_position": 3,
       "assessment": false,
       "properties": {
@@ -1114,8 +1158,8 @@
       ]
     },
     {
-      "chapter": 34,
-      "position": 13,
+      "chapter": 36,
+      "position": 14,
       "activity_section_position": 4,
       "assessment": false,
       "properties": {
@@ -1136,8 +1180,8 @@
       ]
     },
     {
-      "chapter": 35,
-      "position": 14,
+      "chapter": 37,
+      "position": 15,
       "activity_section_position": 5,
       "assessment": false,
       "properties": {
@@ -1158,7 +1202,7 @@
       ]
     },
     {
-      "chapter": 36,
+      "chapter": 38,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -1180,7 +1224,7 @@
       ]
     },
     {
-      "chapter": 37,
+      "chapter": 39,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -1202,7 +1246,7 @@
       ]
     },
     {
-      "chapter": 38,
+      "chapter": 40,
       "position": 3,
       "activity_section_position": 3,
       "assessment": false,
@@ -1224,7 +1268,7 @@
       ]
     },
     {
-      "chapter": 39,
+      "chapter": 41,
       "position": 4,
       "activity_section_position": 4,
       "assessment": false,
@@ -1246,7 +1290,7 @@
       ]
     },
     {
-      "chapter": 40,
+      "chapter": 42,
       "position": 5,
       "activity_section_position": 5,
       "assessment": false,
@@ -1268,7 +1312,7 @@
       ]
     },
     {
-      "chapter": 41,
+      "chapter": 43,
       "position": 6,
       "activity_section_position": 6,
       "assessment": false,
@@ -1290,7 +1334,7 @@
       ]
     },
     {
-      "chapter": 42,
+      "chapter": 44,
       "position": 7,
       "activity_section_position": 1,
       "assessment": false,
@@ -1312,7 +1356,7 @@
       ]
     },
     {
-      "chapter": 43,
+      "chapter": 45,
       "position": 8,
       "activity_section_position": 2,
       "assessment": false,
@@ -1334,7 +1378,7 @@
       ]
     },
     {
-      "chapter": 44,
+      "chapter": 46,
       "position": 9,
       "activity_section_position": 3,
       "assessment": false,
@@ -1356,7 +1400,7 @@
       ]
     },
     {
-      "chapter": 45,
+      "chapter": 47,
       "position": 10,
       "activity_section_position": 4,
       "assessment": false,
@@ -1378,7 +1422,7 @@
       ]
     },
     {
-      "chapter": 46,
+      "chapter": 48,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -1400,7 +1444,7 @@
       ]
     },
     {
-      "chapter": 47,
+      "chapter": 49,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -1422,7 +1466,7 @@
       ]
     },
     {
-      "chapter": 48,
+      "chapter": 50,
       "position": 3,
       "activity_section_position": 3,
       "assessment": false,
@@ -1444,7 +1488,7 @@
       ]
     },
     {
-      "chapter": 49,
+      "chapter": 51,
       "position": 4,
       "activity_section_position": 4,
       "assessment": false,
@@ -1466,7 +1510,7 @@
       ]
     },
     {
-      "chapter": 50,
+      "chapter": 52,
       "position": 5,
       "activity_section_position": 5,
       "assessment": false,
@@ -1488,9 +1532,31 @@
       ]
     },
     {
-      "chapter": 51,
+      "chapter": 53,
       "position": 6,
       "activity_section_position": 6,
+      "assessment": false,
+      "properties": {
+        "progression": "Sensing the World"
+      },
+      "bonus": false,
+      "seeding_key": {
+        "script_level.level_keys": [
+          "pl-aif-y2-u2-l6-feature-to-prediticon2"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit2",
+        "activity_section.key": "c0fc0d31-8eb4-45de-baba-9330488c2fcd"
+      },
+      "level_keys": [
+        "pl-aif-y2-u2-l6-feature-to-prediticon2"
+      ]
+    },
+    {
+      "chapter": 54,
+      "position": 7,
+      "activity_section_position": 7,
       "assessment": false,
       "properties": {
         "progression": "Sensing the World"
@@ -1510,9 +1576,9 @@
       ]
     },
     {
-      "chapter": 52,
-      "position": 7,
-      "activity_section_position": 7,
+      "chapter": 55,
+      "position": 8,
+      "activity_section_position": 8,
       "assessment": false,
       "properties": {
         "progression": "Sensing the World"
@@ -1532,8 +1598,8 @@
       ]
     },
     {
-      "chapter": 53,
-      "position": 8,
+      "chapter": 56,
+      "position": 9,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -1554,8 +1620,8 @@
       ]
     },
     {
-      "chapter": 54,
-      "position": 9,
+      "chapter": 57,
+      "position": 10,
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
@@ -1576,8 +1642,8 @@
       ]
     },
     {
-      "chapter": 55,
-      "position": 10,
+      "chapter": 58,
+      "position": 11,
       "activity_section_position": 3,
       "assessment": false,
       "properties": {
@@ -1598,8 +1664,8 @@
       ]
     },
     {
-      "chapter": 56,
-      "position": 11,
+      "chapter": 59,
+      "position": 12,
       "activity_section_position": 4,
       "assessment": false,
       "properties": {
@@ -1620,8 +1686,8 @@
       ]
     },
     {
-      "chapter": 57,
-      "position": 12,
+      "chapter": 60,
+      "position": 13,
       "activity_section_position": 5,
       "assessment": false,
       "properties": {
@@ -1642,8 +1708,8 @@
       ]
     },
     {
-      "chapter": 58,
-      "position": 13,
+      "chapter": 61,
+      "position": 14,
       "activity_section_position": 1,
       "assessment": false,
       "properties": {
@@ -1664,8 +1730,8 @@
       ]
     },
     {
-      "chapter": 59,
-      "position": 14,
+      "chapter": 62,
+      "position": 15,
       "activity_section_position": 2,
       "assessment": false,
       "properties": {
@@ -1686,8 +1752,8 @@
       ]
     },
     {
-      "chapter": 60,
-      "position": 15,
+      "chapter": 63,
+      "position": 16,
       "activity_section_position": 3,
       "assessment": false,
       "properties": {
@@ -1708,8 +1774,8 @@
       ]
     },
     {
-      "chapter": 61,
-      "position": 16,
+      "chapter": 64,
+      "position": 17,
       "activity_section_position": 4,
       "assessment": false,
       "properties": {
@@ -1730,7 +1796,7 @@
       ]
     },
     {
-      "chapter": 62,
+      "chapter": 65,
       "position": 1,
       "activity_section_position": 1,
       "assessment": false,
@@ -1752,7 +1818,7 @@
       ]
     },
     {
-      "chapter": 63,
+      "chapter": 66,
       "position": 2,
       "activity_section_position": 2,
       "assessment": false,
@@ -1774,7 +1840,7 @@
       ]
     },
     {
-      "chapter": 64,
+      "chapter": 67,
       "position": 3,
       "activity_section_position": 3,
       "assessment": false,
@@ -1796,7 +1862,7 @@
       ]
     },
     {
-      "chapter": 65,
+      "chapter": 68,
       "position": 4,
       "activity_section_position": 4,
       "assessment": false,
@@ -1818,7 +1884,7 @@
       ]
     },
     {
-      "chapter": 66,
+      "chapter": 69,
       "position": 5,
       "activity_section_position": 5,
       "assessment": false,
@@ -1840,7 +1906,7 @@
       ]
     },
     {
-      "chapter": 67,
+      "chapter": 70,
       "position": 6,
       "activity_section_position": 6,
       "assessment": false,
@@ -1862,7 +1928,7 @@
       ]
     },
     {
-      "chapter": 68,
+      "chapter": 71,
       "position": 7,
       "activity_section_position": 1,
       "assessment": false,
@@ -1884,7 +1950,7 @@
       ]
     },
     {
-      "chapter": 69,
+      "chapter": 72,
       "position": 8,
       "activity_section_position": 2,
       "assessment": false,
@@ -2113,6 +2179,18 @@
     },
     {
       "seeding_key": {
+        "level.key": "pl-aif-y2-u2-l3-prediction-models-vid",
+        "script_level.level_keys": [
+          "pl-aif-y2-u2-l3-prediction-models-vid"
+        ],
+        "lesson.key": "lesson-3",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit2",
+        "activity_section.key": "8c44f18b-ec4b-4fb0-b930-2d92f702afc1"
+      }
+    },
+    {
+      "seeding_key": {
         "level.key": "pl-aif-y2-u2-l3-predictions",
         "script_level.level_keys": [
           "pl-aif-y2-u2-l3-predictions"
@@ -2224,6 +2302,18 @@
         "level.key": "pl-aif-y2-u2-l4-testing-regression-models",
         "script_level.level_keys": [
           "pl-aif-y2-u2-l4-testing-regression-models"
+        ],
+        "lesson.key": "lesson-4",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit2",
+        "activity_section.key": "f8232d24-febd-4323-8d84-1f44abd74009"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u2-l4-abs-error-vid",
+        "script_level.level_keys": [
+          "pl-aif-y2-u2-l4-abs-error-vid"
         ],
         "lesson.key": "lesson-4",
         "lesson_group.key": "",
@@ -2500,6 +2590,18 @@
         "level.key": "pl-aif-y2-u2-l6-feature-to-prediticon",
         "script_level.level_keys": [
           "pl-aif-y2-u2-l6-feature-to-prediticon"
+        ],
+        "lesson.key": "lesson-6",
+        "lesson_group.key": "",
+        "script.name": "pl-sandbox-aif-year2-unit2",
+        "activity_section.key": "c0fc0d31-8eb4-45de-baba-9330488c2fcd"
+      }
+    },
+    {
+      "seeding_key": {
+        "level.key": "pl-aif-y2-u2-l6-feature-to-prediticon2",
+        "script_level.level_keys": [
+          "pl-aif-y2-u2-l6-feature-to-prediticon2"
         ],
         "lesson.key": "lesson-6",
         "lesson_group.key": "",

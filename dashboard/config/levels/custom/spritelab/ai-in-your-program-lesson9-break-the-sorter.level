@@ -1,0 +1,790 @@
+<GamelabJr>
+  <config><![CDATA[{
+  "game_id": 64,
+  "created_at": "2026-12-18T21:33:04.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "skin": "gamelab",
+    "show_debug_watch": "true",
+    "block_pools": [
+      "GamelabJr",
+      "AIDSC2Blocks"
+    ],
+    "helper_libraries": [
+      "NativeSpriteLab"
+    ],
+    "use_default_sprites": "true",
+    "hide_animation_mode": "true",
+    "show_type_hints": true,
+    "hide_custom_blocks": true,
+    "all_animations_single_frame": "true",
+    "use_modal_function_editor": "true",
+    "standalone_app_name": "spritelab",
+    "encrypted": "false",
+    "embed": "false",
+    "instructions_important": "false",
+    "long_instructions": "#### Break the Sorter\r\n\r\n1. Change the movie in the prompt. Pick a tricky one.\r\n2. Click Run. Which path runs?\r\n3. Find a movie that lands on a door that doesn’t fit, or on the help line. Write down the AI’s reply.\r\n\r\n*Example: “A clown in a haunted funhouse.”*",
+    "teacher_markdown": "**What to look for:** Students test movies that fit two labels or none and watch where they land. They should record each movie, the AI reply and the path that ran in their guide.\r\n\r\n**Tricky movie ideas:**\r\n- A clown in a haunted funhouse (Funny or Scary)\r\n- A space chase with a goofy robot sidekick\r\n- A heist with tripping thieves\r\n- A ghost story told as a musical\r\n- A quiet lost-puppy movie (fits none)\r\n\r\n**Tip:** The prompt only allows three labels, so a movie that fits none gets forced onto a door that does not fit, or the AI replies with a word that sends it to the help line. Name it together: the sorter has no way to say it is not sure.",
+    "submittable": "false",
+    "uses_lab2": "true",
+    "never_autoplay_video": "false",
+    "disable_param_editing": "true",
+    "hide_share_and_remix": "false",
+    "disable_if_else_editing": "false",
+    "include_shared_functions": "false",
+    "free_play": "false",
+    "expand_debugger": "false",
+    "debugger_disabled": "false",
+    "validation_enabled": "false",
+    "start_in_animation_tab": "false",
+    "mini_toolbox": "false",
+    "hide_pause_button": "false",
+    "enable_big_playspace": "false",
+    "start_sources": {
+      "animations": {
+        "orderedKeys": [
+
+        ],
+        "propsByKey": {
+        }
+      },
+      "source": {
+        "blocks": {
+          "blocks": [
+            {
+              "type": "spritelab2_whenRun",
+              "x": 20,
+              "y": 20,
+              "deletable": false,
+              "movable": false
+            }
+          ]
+        }
+      },
+      "scenes": [
+        {
+          "id": "scene-1",
+          "name": "Scene 1",
+          "source": {
+            "variables": [
+              {
+                "name": "reply",
+                "id": "var-reply"
+              }
+            ],
+            "blocks": {
+              "languageVersion": 0,
+              "blocks": [
+                {
+                  "type": "spritelab2_whenRun",
+                  "id": "r2_1",
+                  "deletable": false,
+                  "movable": false,
+                  "next": {
+                    "block": {
+                      "type": "gamelab_setBackgroundImageAs",
+                      "id": "r2_2",
+                      "fields": {
+                        "IMG": "<field name=\"IMG\">null</field>"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "spritelab2_makeSpriteAtPosition",
+                          "id": "r2_3",
+                          "fields": {
+                            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+                            "POSITION": "center"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "spritelab2_askAI",
+                              "id": "r2_4",
+                              "inputs": {
+                                "PROMPT": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "r2_5",
+                                    "fields": {
+                                      "TEXT": "Pick one label for this movie: Funny, Scary, or Exciting. Reply with only the label. Movie: A puppy pie contest."
+                                    }
+                                  }
+                                },
+                                "VAR": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "r2_6",
+                                    "extraState": {
+                                    },
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "var-reply",
+                                        "name": "reply",
+                                        "type": ""
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 20
+                },
+                {
+                  "type": "gamelab_whenPromptAnswered",
+                  "id": "r2_7",
+                  "inputs": {
+                    "VAR": {
+                      "block": {
+                        "type": "variables_get",
+                        "id": "r2_8",
+                        "extraState": {
+                        },
+                        "fields": {
+                          "VAR": {
+                            "id": "var-reply",
+                            "name": "reply",
+                            "type": ""
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "id": "r2_9",
+                      "extraState": {
+                        "elseIfCount": 2,
+                        "hasElse": true
+                      },
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "AIDSC2Blocks_textContains",
+                            "id": "r2_10",
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "r2_11",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "var-reply",
+                                      "name": "reply",
+                                      "type": ""
+                                    }
+                                  }
+                                }
+                              },
+                              "PART": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "r2_12",
+                                  "fields": {
+                                    "TEXT": "Funny"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "gamelab_spriteSayTime",
+                            "id": "r2_13",
+                            "inputs": {
+                              "SPRITE": {
+                                "block": {
+                                  "type": "gamelab_allSpritesWithAnimation",
+                                  "id": "r2_14",
+                                  "fields": {
+                                    "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                                  }
+                                }
+                              },
+                              "TEXT1": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "r2_15",
+                                  "fields": {
+                                    "TEXT": "Funny door"
+                                  }
+                                }
+                              },
+                              "NUM": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "r2_16",
+                                  "fields": {
+                                    "NUM": 20
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "IF1": {
+                          "block": {
+                            "type": "AIDSC2Blocks_textContains",
+                            "id": "r2_17",
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "r2_18",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "var-reply",
+                                      "name": "reply",
+                                      "type": ""
+                                    }
+                                  }
+                                }
+                              },
+                              "PART": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "r2_19",
+                                  "fields": {
+                                    "TEXT": "Scary"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO1": {
+                          "block": {
+                            "type": "gamelab_spriteSayTime",
+                            "id": "r2_20",
+                            "inputs": {
+                              "SPRITE": {
+                                "block": {
+                                  "type": "gamelab_allSpritesWithAnimation",
+                                  "id": "r2_21",
+                                  "fields": {
+                                    "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                                  }
+                                }
+                              },
+                              "TEXT1": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "r2_22",
+                                  "fields": {
+                                    "TEXT": "Scary door"
+                                  }
+                                }
+                              },
+                              "NUM": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "r2_23",
+                                  "fields": {
+                                    "NUM": 20
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "IF2": {
+                          "block": {
+                            "type": "AIDSC2Blocks_textContains",
+                            "id": "r2_24",
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "variables_get",
+                                  "id": "r2_25",
+                                  "extraState": {
+                                  },
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "var-reply",
+                                      "name": "reply",
+                                      "type": ""
+                                    }
+                                  }
+                                }
+                              },
+                              "PART": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "r2_26",
+                                  "fields": {
+                                    "TEXT": "Exciting"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO2": {
+                          "block": {
+                            "type": "gamelab_spriteSayTime",
+                            "id": "r2_27",
+                            "inputs": {
+                              "SPRITE": {
+                                "block": {
+                                  "type": "gamelab_allSpritesWithAnimation",
+                                  "id": "r2_28",
+                                  "fields": {
+                                    "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                                  }
+                                }
+                              },
+                              "TEXT1": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "r2_29",
+                                  "fields": {
+                                    "TEXT": "Exciting door"
+                                  }
+                                }
+                              },
+                              "NUM": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "r2_30",
+                                  "fields": {
+                                    "NUM": 20
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "ELSE": {
+                          "block": {
+                            "type": "gamelab_spriteSayTime",
+                            "id": "r2_31",
+                            "inputs": {
+                              "SPRITE": {
+                                "block": {
+                                  "type": "gamelab_allSpritesWithAnimation",
+                                  "id": "r2_32",
+                                  "fields": {
+                                    "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                                  }
+                                }
+                              },
+                              "TEXT1": {
+                                "block": {
+                                  "type": "text",
+                                  "id": "r2_33",
+                                  "fields": {
+                                    "TEXT": "Help line"
+                                  }
+                                }
+                              },
+                              "NUM": {
+                                "block": {
+                                  "type": "math_number",
+                                  "id": "r2_34",
+                                  "fields": {
+                                    "NUM": 20
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x": 20,
+                  "y": 260
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "toolbox_definition": {
+      "kind": "flyoutToolbox",
+      "contents": [
+        {
+          "kind": "block",
+          "type": "gamelab_setBackgroundImageAs",
+          "id": "r2_35",
+          "fields": {
+            "IMG": "<field name=\"IMG\">null</field>"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_makeSpriteAtPosition",
+          "id": "r2_36",
+          "fields": {
+            "ANIMATION_NAME": "<field name=\"ANIMATION_NAME\">null</field>",
+            "POSITION": "center"
+          }
+        },
+        {
+          "kind": "block",
+          "type": "spritelab2_askAI",
+          "id": "r2_37",
+          "inputs": {
+            "PROMPT": {
+              "block": {
+                "type": "text",
+                "id": "r2_38",
+                "fields": {
+                  "TEXT": "Pick one label for this movie: Funny, Scary, or Exciting. Reply with only the label. Movie: A puppy pie contest."
+                }
+              }
+            },
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "r2_39",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_whenPromptAnswered",
+          "id": "r2_40",
+          "inputs": {
+            "VAR": {
+              "block": {
+                "type": "variables_get",
+                "id": "r2_41",
+                "extraState": {
+                },
+                "fields": {
+                  "VAR": {
+                    "id": "var-reply",
+                    "name": "reply",
+                    "type": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "controls_if",
+          "id": "r2_42",
+          "extraState": {
+            "elseIfCount": 2,
+            "hasElse": true
+          },
+          "inputs": {
+            "IF0": {
+              "block": {
+                "type": "AIDSC2Blocks_textContains",
+                "id": "r2_43",
+                "inputs": {
+                  "TEXT": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "r2_44",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "PART": {
+                    "block": {
+                      "type": "text",
+                      "id": "r2_45",
+                      "fields": {
+                        "TEXT": "Funny"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO0": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "r2_46",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "r2_47",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "r2_48",
+                      "fields": {
+                        "TEXT": "Funny door"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "r2_49",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "IF1": {
+              "block": {
+                "type": "AIDSC2Blocks_textContains",
+                "id": "r2_50",
+                "inputs": {
+                  "TEXT": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "r2_51",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "PART": {
+                    "block": {
+                      "type": "text",
+                      "id": "r2_52",
+                      "fields": {
+                        "TEXT": "Scary"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO1": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "r2_53",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "r2_54",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "r2_55",
+                      "fields": {
+                        "TEXT": "Scary door"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "r2_56",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "IF2": {
+              "block": {
+                "type": "AIDSC2Blocks_textContains",
+                "id": "r2_57",
+                "inputs": {
+                  "TEXT": {
+                    "block": {
+                      "type": "variables_get",
+                      "id": "r2_58",
+                      "extraState": {
+                      },
+                      "fields": {
+                        "VAR": {
+                          "id": "var-reply",
+                          "name": "reply",
+                          "type": ""
+                        }
+                      }
+                    }
+                  },
+                  "PART": {
+                    "block": {
+                      "type": "text",
+                      "id": "r2_59",
+                      "fields": {
+                        "TEXT": "Exciting"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO2": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "r2_60",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "r2_61",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "r2_62",
+                      "fields": {
+                        "TEXT": "Exciting door"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "r2_63",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "ELSE": {
+              "block": {
+                "type": "gamelab_spriteSayTime",
+                "id": "r2_64",
+                "inputs": {
+                  "SPRITE": {
+                    "block": {
+                      "type": "gamelab_allSpritesWithAnimation",
+                      "id": "r2_65",
+                      "fields": {
+                        "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                      }
+                    }
+                  },
+                  "TEXT1": {
+                    "block": {
+                      "type": "text",
+                      "id": "r2_66",
+                      "fields": {
+                        "TEXT": "Help line"
+                      }
+                    }
+                  },
+                  "NUM": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "r2_67",
+                      "fields": {
+                        "NUM": 20
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "kind": "block",
+          "type": "gamelab_spriteSayTime",
+          "id": "r2_68",
+          "inputs": {
+            "SPRITE": {
+              "block": {
+                "type": "gamelab_allSpritesWithAnimation",
+                "id": "r2_69",
+                "fields": {
+                  "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                }
+              }
+            },
+            "TEXT1": {
+              "block": {
+                "type": "text",
+                "id": "r2_70",
+                "fields": {
+                  "TEXT": "Help line"
+                }
+              }
+            },
+            "NUM": {
+              "block": {
+                "type": "math_number",
+                "id": "r2_71",
+                "fields": {
+                  "NUM": 20
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objectives": {
+      "title": "**Break the Sorter**",
+      "items": [
+        {
+          "text": "Run your program with a tricky movie and watch which path runs.",
+          "check": {
+            "kind": "play"
+          }
+        }
+      ]
+    },
+    "preload_asset_list": null
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-18 21:40:52 +0000\",\"changed\":[\"show_debug_watch\",\"block_pools\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:40:52 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:40:52 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:40:52 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:41:46 +0000\",\"changed\":[\"uses_lab2\",\"preload_asset_list\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:48:32 +0000\",\"changed\":[\"long_instructions\",\"teacher_markdown\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:48:32 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 21:48:32 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]",
+  "level_concept_difficulty": {
+  }
+}]]></config>
+  <blocks/>
+</GamelabJr>

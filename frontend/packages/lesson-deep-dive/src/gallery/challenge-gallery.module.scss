@@ -217,6 +217,15 @@
   background-color: var(--background-neutral-tertiary);
 }
 
+.mediaExpired {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-neutral-secondary);
+}
+
 .details {
   display: flex;
   flex-direction: column;

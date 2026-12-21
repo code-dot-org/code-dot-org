@@ -1,6 +1,5 @@
 <Music>
   <config><![CDATA[{
-  "published": true,
   "game_id": 70,
   "created_at": "2026-03-24T13:06:50.000Z",
   "level_num": "custom",
@@ -149,7 +148,7 @@
       "validationSuccessMessage": "You did it! The song matches the example!",
       "validationFailureMessage": "Something's not quite right! Try listening to the example again!"
     },
-    "encrypted_exemplar_sources": "UGYNk6iye9eaFwUY05FzzO/7y8j7ObxryFbKvBPuF528qP4MtsSFqDeG//aJ\nl0T6UI7wWB0H/J+Euq0wtMrnfZIv4KqNWq5gtmuW8ushzt6HJzSVh89nAJ/g\nqoY+ihv6+zHmlLE8msmvDlVnBRmpwSSug3q+SpkXFur9+w3vOPL1o8LhfdJB\n0ep9sKAPNFreeEGpfNaTHyeEek22ZDpwo5g1/91laRFZXLJ3ObFQkI2Mi/SF\neThQ1zPNuOEggHorpGDOr2pRvuThrKHiF83RBy6R6Qp27Bc8tEeT1/BpaaV6\nJxqhmbceXAe5rwfSd7aBgL20+nly3OLrOtjhYGhDKrvD9Kso9HsxunZDz651\nl6HlOWWIccQjRIjInbY4lZbQgC2gDKLHxa2ISeg0HGVpQd+Zs1pRcaqmvagX\ntP00FOaNcShincm96fpaoFYIMeqlOCUV+m14wYYCGdqnTUKBj+1UrzwIDHwU\nSmX0h7sulKbR+96gNyKaicvQlTglmEN2o3vd+2IBzjSkPu/ozjJmCUr/sJHn\nNcIqagvTRYr+ozByReU3wgRu+hBHY/QPwmpY0wfF9ehtVjMnw2obfVByDTm8\nMW+mE8WQNbtufn7MuhnpND+8XbwGnwSh0+4Rpi59ZBPPU/keAJMGgWUMSUlz\nZgqwPuYwa6/+SWfqyVbBBdzR1KlEV9u8r/0yyTtUk77osQCRftgVBFeC5et9\npelkKC2ExLZMhOgRxKF3gvaLLWAmJmVNKpPyRKld0VSznuDOwCwlTVpDZXmR\nL1KeH4yONbIZDQGFZ0kYvvs+Djw7KOnh1T0wCSk8iT9tgnLPB6QJ7b7tvpoQ\nyuyOFkLv0xkf6ti7brCm5WoGe47EnF8ZtjwDnYlyYtJqsO4gvy6ifrhshU9y\nCkUgZQHvYgVvpp82HjLzgpmiaM9B2Afro++I8rBPKPFkgNjnf0yt5rX7afzx\nybhR1HetYZgL7tZeZNK8wXQUqkwjy4Gx5TOLz8nv5ylnvHY0LH9+Ot03Zes9\n88kkaZVbWgCElV9mJkHRJiNViJi/bONb5ojnnHkNocdN1I9QXcukRVrT8Q4p\ndOdmfKAlHS7poaBz2FNqIold9r9wcijzTdoIWJtQtsiApb4ycwQRQDFjZlyN\n6/dpQ+QZc1n6VNjynJKHec9lfxo6oWuzFk2bh+1PP8a//otF+z+QvmySHndW\nz2y5hp89EUjO3LkD/X/VkNh+qjKH75ReaMbHuuWCD8eVSiqnGpuUTU7qJnmv\np02Wtx27Z/w93Gl65Gop\n",
+    "encrypted_exemplar_sources": "UGYNk6iye9eaFwUY05FzzO/7y8j7ObxryFbKvBPuF528qP4MtsSFqDeG//aJ\nl0T6UI7wWB0H/J+Euq0wtMrnfZIv4KqNWq5gtmuW8ushzt6HJzSVh89nAJ/g\nqoY+ihv6+zHmlLE8msmvDlVnBRmpwSSug3q+SpkXFur9+w3vOPL1o8LhfdJB\n0ep9sKAPNFreeEGpfNaTHyeEek22ZDpwo5g1/91laRFZXLJ3ObFQkI2Mi/SF\neThQ1zPNuOEggHorpGDOr2pRvuThrKHiF83RBy6R6Qp27Bc8tEeT1/BpaaV6\nJxqhmbceXAe5rwfSd7aBgL20+nly3OLrOtjhYGhDKrvD9Kso9HsxunZDz651\nl6HlOWWIccQjRIjInbY4lZbQgC2gDKLHxa2ISeg0HGVpQd+Zs1pRcaqmvagX\ntP00FOaNcShincm96fpaoFYIMeqlOCUV+m14wYYCGdqnTUKBj+1UrzwIDHwU\nSmX0h7sulKbR+96gNyKaicvQlTglmEN2o3vd+2IBzjSkPu/ozjJmCUr/sJHn\nNcIqagvTRYr+ozByReU3wgRu+hBHY/QPwmpY0wfF9ehtVjMnw2obfVByDTm8\nMW+mE8WQNbtufn7MuhnpND+8XbwGnwSh0+4Rpi59ZBPPU/keAJMGgWUMSUlz\nZgqwPuYwa6/+SWfqyVbBBdzR1KlEV9u8r/0yyTtUk77osQCRftgVBFeC5et9\npelkKGVLF7oCbje6LptTXFkGtdyq2QLnb004p5py2gRQpCBYo8sO6dFNbXu8\nHVYK7amiCBsXP55BzGT9VEGraokEYHbMt+cr4N0JKv0C7ZlTnR7ZMtBieVnR\nJQuLxWymnYWFjFcVWo9MIaRxtoRNXUcJE6t51Br84bN3BBslSfB2CsjXx/tx\nA+KLfGJ/U2uBOWhC+orLeBPTBEH1ZuIf2/vgWN7mM3+RGTFNNYYpGKJYGFUF\nNAuGqiISCGk0zvwoVVjcaJDcO3ACSxs5st7CRRyoNYt4FApCHMucqxssKQSr\nLZ1yyg70RoY3WC9LnU46mEjUpzNUsxwZJ0Jz2oxvxh3FKDbmKIxVr+G43Nke\nJ0LXyW1lHcpDijVMPkjQBKt7YlYFAF02i0YcgTLYyxPWhsNXhAconvsmEe6o\nsxtfG8/HbHkFVgXpy3oNCsaqIP3inx5oY1/8qI5mVl9AY7eI+mhcKxQYTMNY\nPAWdqhmg1G3WK0h013xlmVwqSMU0VacPT9NNunAHsLqqjlLxXibOfgByvarU\nOMT1s7aUK8K3++qz8OD/dcQ0W5Mn2M5eLQ6rug013g==\n",
     "validations": [
       {
         "key": "test-music-lab-loops-practice-offbeat-2_36d6534e-1ccb-4d0f-8b38-9ebc776c5afc",
@@ -181,7 +180,8 @@
     "hide_version_history": "false",
     "preload_asset_list": null
   },
-  "audit_log": "[{\"changed_at\":\"2026-03-24T13:06:50.694+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-loops-practice-offbeat-2_v2\\\"\"],\"cloned_from\":\"test-music-lab-loops-practice-offbeat-2_v2\"},{\"changed_at\":\"2026-12-07 23:25:20 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-03-24T13:06:50.694+00:00\",\"changed\":[\"cloned from \\\"test-music-lab-loops-practice-offbeat-2_v2\\\"\"],\"cloned_from\":\"test-music-lab-loops-practice-offbeat-2_v2\"},{\"changed_at\":\"2026-12-07 23:25:20 +0000\",\"changed\":[\"level_data\",\"predict_settings\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-18 22:37:43 +0000\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
 }]]></config>
   <blocks/>
 </Music>

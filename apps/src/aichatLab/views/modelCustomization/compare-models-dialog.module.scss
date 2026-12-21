@@ -45,7 +45,8 @@
   min-height: 0;
 }
 
-.compareModelsDropdown {
+// The element outranks the MuiFormControl root's inline-flex in apps.
+label.compareModelsDropdown {
   width: 100%;
   display: inline-block;
 }

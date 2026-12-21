@@ -21,7 +21,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-11 21:20:02 UTC",
+    "serialized_at": "2026-12-18 15:22:09 UTC",
     "hide_within_course": false,
     "published_state": null,
     "instruction_type": null,
@@ -1064,7 +1064,7 @@
       "key": "c283fac6-347b-4ab3-8fcf-307880153c72",
       "position": 1,
       "properties": {
-        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:**To help students notice how patterns emerge from large sets of data and how those patterns make prediction possible — the foundation for how AI models learn from training data.\n"
+        "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:**To help students notice how patterns emerge from large sets of data and how those patterns make prediction possible. This is the foundation for how AI models learn from training data.\n"
       },
       "seeding_key": {
         "activity_section.key": "c283fac6-347b-4ab3-8fcf-307880153c72",
@@ -1087,7 +1087,7 @@
       "key": "57028683-01b0-45bc-bf42-2dc5e8883488",
       "position": 3,
       "properties": {
-        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n* *What would happen if you read every message ever sent in a giant group chat?*\n* *Could you start predicting what people might say next? How?*\n\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students recognize that they would start noticing patterns — commonly used emojis, inside jokes, tone, and conversational flow — and that those patterns would let them predict what comes next. Reinforce that:\n* AI models learn the same way — by processing millions of examples.\n* AI doesn't \"think.\" It predicts based on patterns in what it has already seen.\n\n\n\n\n"
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click the animated slide to display the discussion prompts.\n* *What would happen if you read every message ever sent in a giant group chat?*\n* *Could you start predicting what people might say next? How?*\n\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students recognize that they would start noticing patterns, such as commonly used emojis, inside jokes, tone, and conversational flow, and that those patterns would let them predict what comes next. Reinforce that:\n* AI models learn the same way, by processing millions of examples.\n* AI doesn't \"think.\" It predicts based on patterns in what it has already seen.\n\n\n\n\n"
       },
       "seeding_key": {
         "activity_section.key": "57028683-01b0-45bc-bf42-2dc5e8883488",
@@ -1110,7 +1110,7 @@
       "position": 1,
       "properties": {
         "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** To demonstrate how neural networks predict text based on limited context and show how increasing context improves the accuracy of predictions. This activity also sets up the question the next activity answers: where do the AI's patterns come from?\n\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:**  Place students in groups of three to five.\n\n<i class=\"fa fa-file-text-o\" aria-hidden=\"true\"></i> **Distribute:** Give each group one copy of the Unplugged Neural Networks activity guide, placed face down. Let students know to keep it face down until instructed to flip it over.\n\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:**  Introduce the activity. Make sure students understand that the purpose is to simulate how an AI model makes predictions with limited and full context.",
-        "duration": "15",
+        "duration": "10",
         "name": "Unplugged Neural Network"
       },
       "seeding_key": {
@@ -1122,7 +1122,7 @@
       "key": "f3b30810-cbbd-4cb3-acb5-35718afb7a0a",
       "position": 2,
       "properties": {
-        "description": "In this activity, your group simulates how an AI model predicts words. In Round 1, you only get to see the last three words of a sentence before predicting the next word. That's how older AI models worked — with very limited memory. In Round 2, you get to see the entire previous sentence before making your prediction — like modern AI models, which work with much more context. Let's see how that changes your predictions.",
+        "description": "In this activity, your group simulates how an AI model predicts words. In Round 1, you only get to see the last three words of a sentence before predicting the next word. That's how older AI models worked, with very limited memory. In Round 2, you get to see the entire previous sentence before making your prediction, like modern AI models, which work with much more context. Let's see how that changes your predictions.",
         "remarks": true
       },
       "seeding_key": {
@@ -1134,7 +1134,7 @@
       "key": "3e1798d5-37c2-4c93-9b1b-00f8defb2f30",
       "position": 3,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:**  Direct students to complete Round 1 in their activity guide. Use the steps on the slide to explain the activity procedure and answer any questions. When everyone has added a word, instruct students to unfold the paper and read the full sentence aloud as a group. Have groups to compare their sentences to see how similar or different they were. For example, students' sentences could end up like this:\n- Space travel is \n- exciting \n- and \n- dangerous\n- animals \n- live.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Circulate to ensure students aren't peeking back at earlier words or the full sentence.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Direct students to complete Round 2 in their activity guide. Use the steps on the slide to explain the activity procedure and answer any questions. When everyone has contributed, have each group read their full sentence aloud. Direct groups to compare their sentences to Round 1—how did having more context change the predictions? \n\nExample:\n- The exhausted student left school to go home to . . .*rest before starting homework*.\n- The exhausted student left school to go home to . . .*eat dinner with the family*.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students read full sentences, listen for students noticing how more words made it easier to choose a logical next word. If students aren’t making the connection, ask: \"What helped you decide which word to add this time?\" and \"Was it easier or harder than the first round?\"",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:**  Direct students to complete Round 1 in their activity guide. Use the steps on the slide to explain the activity procedure and answer any questions. When everyone has added a word, instruct students to unfold the paper and read the full sentence aloud as a group. Have groups compare their sentences to see how similar or different they were. For example, students' sentences could end up like this:\n- Space travel is \n- exciting \n- and \n- dangerous\n- animals \n- live.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Circulate to ensure students aren't peeking back at earlier words or the full sentence.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Direct students to complete Round 2 in their activity guide. Use the steps on the slide to explain the activity procedure and answer any questions. When everyone has contributed, have each group read their full sentence aloud. Direct groups to compare their sentences to Round 1. How did having more context change the predictions? \n\nExample:\n- The exhausted student left school to go home to . . .*rest before starting homework*.\n- The exhausted student left school to go home to . . .*eat dinner with the family*.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students read full sentences, listen for students noticing how more words made it easier to choose a logical next word. If students aren’t making the connection, ask: \"What helped you decide which word to add this time?\" and \"Was it easier or harder than the first round?\"",
         "tips": [
           {
             "type": "teachingTip",
@@ -1162,7 +1162,7 @@
       "key": "44eaf5c5-b68e-41d5-91b2-5e2e9a387699",
       "position": 5,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students look at this slide. Explain that generative AI uses probabilities to predict what word should come next in a sentence. In this example, AI is most likely to predict the word \"presents\" or \"eyes\" next. AI is extremely unlikely to choose the word \"clouds,\" which is why the percentage is so small. Since this model has limited context — it only sees the words \"opened their\" — sometimes its predictions don't make sense in the context of what came before it. Connect this to Round 1, where students could only see the last three words before adding their word.",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students look at this slide. Explain that generative AI uses probabilities to predict what word should come next in a sentence. In this example, AI is most likely to predict the word \"presents\" or \"eyes\" next. AI is extremely unlikely to choose the word \"clouds,\" which is why the percentage is so small. Since this model has limited context (it only sees the words \"opened their\"), sometimes its predictions don't make sense in the context of what came before it. Connect this to Round 1, where students could only see the last three words before adding their word.",
         "tips": [
           {
             "type": "teachingTip",
@@ -1179,7 +1179,7 @@
       "key": "93be5c10-736e-41a3-bb42-46b437ce0bf0",
       "position": 6,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students look at the Improved AI Predictions slide and note the differences between this slide and the previous slide.\n\n<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Why did AI’s predictions change? How does this relate to the neuron activity? \n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should be able to explain that increased context allows AI to make more appropriate predictions. Here, the inclusion of the words \"The students\" led the AI to make next-word predictions related to a school setting — just like Round 2, where seeing the full sentence made students' own predictions more logical.\n\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define *neural network*. Connect the term to the activity: each student acted as a neuron, and passing the paper mirrored how information flows through the network.\n",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students look at the Improved AI Predictions slide and note the differences between this slide and the previous slide.\n\n<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Why did AI’s predictions change? How does this relate to the neuron activity? \n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students should be able to explain that increased context allows AI to make more appropriate predictions. Here, the inclusion of the words \"The students\" led the AI to make next-word predictions related to a school setting. This is just like Round 2, where seeing the full sentence made students' own predictions more logical.\n\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define *neural network*. Connect the term to the activity: each student acted as a neuron, and passing the paper mirrored how information flows through the network.\n",
         "tips": [
           {
             "type": "teachingTip",
@@ -1197,7 +1197,7 @@
       "position": 7,
       "properties": {
         "description": "<i class=\"fa-solid fa-bullseye-arrow\"></i> **Goal of this activity:** To give students hands-on experience training an AI model with labeled data. Students label images to teach an AI to recognize fish, then run the AI and see how the quality of their training determines what it can and can't do.",
-        "duration": "15",
+        "duration": "10",
         "name": "Train an AI"
       },
       "seeding_key": {
@@ -1209,7 +1209,7 @@
       "key": "5f9cdf25-c130-4bb7-8e1b-a8cc6e41763a",
       "position": 8,
       "properties": {
-        "description": "You just acted as a trained neural network. But where did your \"training\" come from? You've read thousands of sentences. How did the AI learn its patterns? Let's find out — by training an AI ourselves.",
+        "description": "You just acted as a trained neural network. But where did your \"training\" come from? You've read thousands of sentences. How did the AI learn its patterns? Let's find out by training an AI ourselves.",
         "remarks": true
       },
       "seeding_key": {
@@ -1232,7 +1232,7 @@
       "key": "847bfea2-7a4e-401a-a7a3-48df0c056177",
       "position": 10,
       "properties": {
-        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 2, Level 1 to complete Levels 1 through 3 of the Train an AI activity.\n* **Level 1:** Students train the AI to identify fish by labeling images as \"fish\" or \"not fish,\" then run the AI to see how their training performs.\n* **Level 2:** Students see how their trained AI responds to sea creatures that belong in the water but aren't fish.\n* **Level 3:** Students train the AI to identify which objects belong in the water, then run it.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Listen for partners predicting before each Run and comparing results after — the prediction and comparison are where the thinking happens. If pairs are racing through labels, ask: \"What do you predict your AI does with this one? Why?\" When the two AIs disagree or one makes a mistake, ask: \"Why might your AIs have learned differently? Whose fault is a wrong answer — the AI's or the trainer's?\"\n",
+        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 2, Level 1 to complete Levels 1 through 3 of the Train an AI activity.\n* **Level 1:** Students train the AI to identify fish by labeling images as \"fish\" or \"not fish,\" then run the AI to see how their training performs.\n* **Level 2:** Students see how their trained AI responds to sea creatures that belong in the water but aren't fish.\n* **Level 3:** Students train the AI to identify which objects belong in the water, then run it.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Listen for partners predicting before each Run and comparing results after. The prediction and comparison are where the thinking happens. If pairs are racing through labels, ask: \"What do you predict your AI does with this one? Why?\" When the two AIs disagree or one makes a mistake, ask: \"Why might your AIs have learned differently? Whose fault is a wrong answer, the AI's or the trainer's?\"\n",
         "progression_name": "Train an AI",
         "tips": [
           {
@@ -1250,11 +1250,11 @@
       "key": "9fa95e81-eacf-40b6-b64b-4d7181ac9929",
       "position": 11,
       "properties": {
-        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click through the animated slide to display the prompts.\n* *What did your AI learn? What did it get wrong?*\n* *Whose fault was that?*\n\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students connect the AI's behavior directly to the training they provided. The AI only learns what it is taught — if it flags a whale, that's because whales were never in its training examples, not because the AI \"glitched.\" Listen for students shifting blame from the AI (\"it made a mistake\") to the training (\"we never showed it one of those\"). This discussion sets up the definition of training on the next slide.\n",
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** Click through the animated slide to display the prompts.\n* *What did your AI learn? What did it get wrong?*\n* *Whose fault was that?*\n\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students connect the AI's behavior directly to the training they provided. The AI only learns what it is taught. If it flags a whale, that's because whales were never in its training examples, not because the AI \"glitched.\" Listen for students shifting blame from the AI (\"it made a mistake\") to the training (\"we never showed it one of those\"). This discussion sets up the definition of training on the next slide.\n",
         "tips": [
           {
             "type": "teachingTip",
-            "markdown": "Different students' AIs make different mistakes depending on how they trained. Treat those differences as evidence, not errors — ask pairs whose AIs disagreed: \"Why might your two AIs have learned differently?\" This plants the idea the class digs into during the Train a New Word activity.\n"
+            "markdown": "Different students' AIs make different mistakes depending on how they trained. Treat those differences as evidence, not errors. Ask pairs whose AIs disagreed: \"Why might your two AIs have learned differently?\" This plants the idea the class digs into during the Train a New Word activity.\n"
           }
         ]
       },
@@ -1267,7 +1267,7 @@
       "key": "cb99f7bc-ba1e-4e38-806e-182ed40fce8e",
       "position": 12,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define *training*. Connect the term to what students just did: labeling images to teach the AI was training — the same process real AI models go through, except with millions of examples instead of a few dozen."
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define *training*. Connect the term to what students just did: labeling images to teach the AI was training. It's the same process real AI models go through, except with millions of examples instead of a few dozen."
       },
       "seeding_key": {
         "activity_section.key": "cb99f7bc-ba1e-4e38-806e-182ed40fce8e",
@@ -1278,7 +1278,7 @@
       "key": "55bc5420-7882-4131-b751-7ea46bff4657",
       "position": 13,
       "properties": {
-        "description": "<i class=\"fa fa-video-camera\" aria-hidden=\"true\"></i> **Video:** Show the \"Training Data and Bias\" video.\n\n\n**Questions to consider with the video:**\n- How can the training data an AI learns from cause it to make mistakes — or be unfair?\n\n**Discussion Goal:** Students recognize that an AI's predictions are only as good as its training data. Incomplete or unrepresentative training data leads to mistakes and unfair outcomes — the AI has no way to know about anything it was never shown. Encourage students to connect this to their own AIs from the last activity: the mistakes their AIs made trace back to the training data they provided. This sets up the next activity, where students train the AI on a word that has no single right answer.\n\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define *training data*. Connect the term to the activity: the images students labeled as \"fish\" or \"not fish\" were the training data for their AI. Point out that the definition mentions text, images, and code — students used images, but an AI can be trained on any of these.\n\n\n"
+        "description": "<i class=\"fa fa-video-camera\" aria-hidden=\"true\"></i> **Video:** Show the \"Training Data and Bias\" video.\n\n\n**Questions to consider with the video:**\n- How can the training data an AI learns from cause it to make mistakes or be unfair?\n\n**Discussion Goal:** Students recognize that an AI's predictions are only as good as its training data. Incomplete or unrepresentative training data leads to mistakes and unfair outcomes. The AI has no way to know about anything it was never shown. Encourage students to connect this to their own AIs from the last activity: the mistakes their AIs made trace back to the training data they provided. This sets up the next activity, where students train the AI on a word that has no single right answer.\n\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Define *training data*. Connect the term to the activity: the images students labeled as \"fish\" or \"not fish\" were the training data for their AI. Point out that the definition mentions text, images, and code. Students used images, but an AI can be trained on any of these.\n\n\n"
       },
       "seeding_key": {
         "activity_section.key": "55bc5420-7882-4131-b751-7ea46bff4657",
@@ -1299,12 +1299,12 @@
       "key": "4b81e6d1-8b4b-4725-a372-0abaa83da637",
       "position": 15,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have partners agree on the same new word before they begin so they can compare results.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 2, Level 4 to complete Levels 4 through 6.\n* **Level 4:** Students choose a new word describing a color or shape and train the AI to recognize it.\n* **Level 5:** Students choose a word that describes an opinion, like \"fierce,\" and train the AI to recognize it.\n* **Level 6:** Students respond to the Check Your Understanding question.\n\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students skip Level 4 and go straight to Level 5.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** On Level 4, listen for students noticing that the AI learns a color or shape reliably. On Level 5, listen for hesitation — students often pause over whether a fish is \"fierce.\" Name that hesitation as important: \"You had to decide. What did you base it on?\" If partners' results differ, ask: \"You picked the same word. Why did your AIs learn it differently?\"",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have partners agree on the same new word before they begin so they can compare results.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 2, Level 4 to complete Levels 4 through 6.\n* **Level 4:** Students choose a new word describing a color or shape and train the AI to recognize it.\n* **Level 5:** Students choose a word that describes an opinion, like \"fierce,\" and train the AI to recognize it.\n* **Level 6:** Students respond to the Check Your Understanding question.\n\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students skip Level 4 and go straight to Level 5, and skip the Level 4 discussion slide (\"You and your partner trained your AIs on the same word.\").\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** On Level 4, listen for students noticing that the AI learns a color or shape reliably. On Level 5, listen for hesitation. Students often pause over whether a fish is \"fierce.\" Name that hesitation as important: \"You had to decide. What did you base it on?\" If partners' results differ, ask: \"You picked the same word. Why did your AIs learn it differently?\"",
         "progression_name": "Train a New Word",
         "tips": [
           {
-            "type": "teachingTip",
-            "markdown": "On Level 5, students train the AI on a word like \"fierce\" that has no single right answer, so each student's labels show their own judgment. Expect partners' AIs to disagree. Use that disagreement as evidence of how training data shapes what an AI learns, and bring it into the next discussion.\n"
+            "type": "assessmentOpportunity",
+            "markdown": "Level 6 can be used as a formative assessment to check student understanding of the lesson objectives. Students explain why an AI trained to find trash flagged a whale, using the terms training and training data. Here are things to look for and actions you can take:\n* If students say the AI \"made a mistake\" or \"glitched\" without referencing its training, ask: \"Could the AI have recognized the whale? What would it have needed?\" Revisit the training data definition and the whale moment from the levels.\n* If students use the vocabulary but describe training as the AI \"looking things up\" or \"searching the internet,\" clarify that the AI only learns from the examples it was given during training. Connect back to how their own AI only knew the fish they labeled.\n* If students correctly explain that the whale was missing from the training data, move on. For an extension, ask: \"What would you add to the training data to fix this, and could that create new problems?\"\n"
           },
           {
             "type": "assessmentOpportunity",
@@ -1321,7 +1321,7 @@
       "key": "fdeeb103-0ec4-4966-a8d6-9b536d16009c",
       "position": 16,
       "properties": {
-        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** You and your partner trained your AIs on the same word. Did your AIs learn it the same way? Why or why not?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students recognize that their AIs learned differently because they made different decisions while labeling. When the word described a color or shape, partners' AIs likely agreed. When the word described an opinion, like \"fierce,\" partners had to decide for themselves which fish counted — and their AIs learned whatever each of them decided. Listen for students articulating that the training data carries the opinions of the person who made it. Push further with: \"If you and your partner disagree about one word in one classroom, what happens when an AI is trained by people whose opinions differ from the people using it?\"\n"
+        "description": "<i class=\"fa fa-comments\" aria-hidden=\"true\"></i> **Discuss:** You and your partner trained your AIs on the same word. Did your AIs learn it the same way? Why or why not?\n\n<i class=\"fa fa-lightbulb-o\" aria-hidden=\"true\"></i> **Discussion Goal:** Students recognize that their AIs learned differently because they made different decisions while labeling. When the word described a color or shape, partners' AIs likely agreed. When the word described an opinion, like \"fierce,\" partners had to decide for themselves which fish counted, and their AIs learned whatever each of them decided. Listen for students articulating that the training data carries the opinions of the person who made it. Push further with: \"If you and your partner disagree about one word in one classroom, what happens when an AI is trained by people whose opinions differ from the people using it?\"\n"
       },
       "seeding_key": {
         "activity_section.key": "fdeeb103-0ec4-4966-a8d6-9b536d16009c",
@@ -1332,7 +1332,7 @@
       "key": "b34249bf-f5da-422d-9fc7-b6ab6b0504aa",
       "position": 17,
       "properties": {
-        "description": "<i class=\"fa fa-video-camera\" aria-hidden=\"true\"></i> **Video:** Show the \"Chatbots and Large Language Models\" video.\n\n\n**Questions to consider with the video:**\n- How is a large language model different from the AI you just trained?\n- You trained your AI on a few dozen fish. What is a chatbot trained on — and who decides what it learns?\n\n\n**Discussion Goal:** Students recognize that the AI they trained was built for one specific task — telling fish from trash — while a large language model is trained on an enormous body of text gathered from across the internet and can generate all kinds of new writing. Both learn the same way, from training data. The difference is scale and range. Students should also recognize that people shape what a chatbot learns: the text it trains on is collected by people, and people tune the model afterward to keep it from producing biased or harmful content. Listen for students connecting this back to their own experience — they decided what counted as \"fierce,\" and that decision shaped what their AI learned. The same kinds of human decisions are being made about chatbots, at a much larger scale.\n\n",
+        "description": "<i class=\"fa fa-video-camera\" aria-hidden=\"true\"></i> **Video:** Show the \"Chatbots and Large Language Models\" video.\n\n\n**Questions to consider with the video:**\n- How is a large language model different from the AI you just trained?\n- You trained your AI on a few dozen fish. What is a chatbot trained on, and who decides what it learns?\n\n\n**Discussion Goal:** Students recognize that the AI they trained was built for one specific task, telling fish from trash, while a large language model is trained on an enormous body of text gathered from across the internet and can generate all kinds of new writing. Both learn the same way, from training data. The difference is scale and range. Students should also recognize that people shape what a chatbot learns: the text it trains on is collected by people, and people tune the model afterward to keep it from producing biased or harmful content. Listen for students connecting this back to their own experience: they decided what counted as \"fierce,\" and that decision shaped what their AI learned. The same kinds of human decisions are being made about chatbots, at a much larger scale.\n\n",
         "duration": "5",
         "name": "LLM Synthesis"
       },
@@ -1356,7 +1356,7 @@
       "key": "7d808a81-de39-4a51-998c-4546ee74158a",
       "position": 1,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to just think about what they learned today. Let students know that they will be answering the question a little differently today.\n\n**Distribute:** Give each student an index card or a half sheet of scrap paper.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:**  Direct students to create a three-panel comic strip that answers the Question of the Day. Let students know this is a creative way to synthesize the lesson — comics can be funny, serious, or weird, as long as they show something true about how AI learns.\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students write a one-sentence answer to the Question of the Day on the card instead of a comic.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for students incorporating ideas from today — training data, what an AI can and can't recognize, or where its mistakes come from. If students are stuck, suggest they draw one moment from the lesson: an AI mislabeling a whale, two partners' AIs disagreeing about which fish is \"fierce,\" or their group's folded-paper sentence.\n",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the lesson objectives.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Review the Question of the Day and give students a moment to just think about what they learned today. Let students know that they will be answering the question a little differently today.\n\n**Distribute:** Give each student an index card or a half sheet of scrap paper.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:**  Direct students to create a three-panel comic strip that answers the Question of the Day. Let students know this is a creative way to synthesize the lesson. Comics can be funny, serious, or weird, as long as they show something true about how AI learns.\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students write a one-sentence answer to the Question of the Day on the card instead of a comic.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Look for students incorporating ideas from today: training data, what an AI can and can't recognize, or where its mistakes come from. If students are stuck, suggest they draw one moment from the lesson: an AI mislabeling a whale, two partners' AIs disagreeing about which fish is \"fierce,\" or their group's folded-paper sentence.\n",
         "tips": [
           {
             "type": "teachingTip",
@@ -2296,7 +2296,7 @@
       "key": "47e5f6e9-9806-4443-89dd-879ee8098aaa",
       "position": 16,
       "properties": {
-        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:**Direct students to Lesson 5, Level 3 to complete Levels 3 and 4.\n- **Level 3:** Students choose one decision-making role and navigate an interactive panel level:\n   - **Hiring Manager:** Selects top candidates for job interviews.\n   - **College Admissions Officer:** Picks students for acceptance.\n   - **Hospital Triage Nurse:** Prioritizes patients for urgent care.\n- **Level 4:** Students review resources in Sketch Lab related to their scenario and rank their candidates. \n\nThey record and justify selections in both the activity guide\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:**  Listen for students discussing why certain candidates stood out over others. If students struggle, ask:\n- *\"What specific qualifications made you choose these candidates?\"*\n- *\"Did you consider factors beyond qualifications, like personal background?\"*",
+        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:**Direct students to Lesson 5, Level 3 to complete Levels 3 and 4.\n- **Level 3:** Students choose one decision-making role and navigate an interactive panel level:\n   - **Hiring Manager:** Selects top candidates for job interviews.\n   - **College Admissions Officer:** Picks students for acceptance.\n   - **Hospital Triage Nurse:** Prioritizes patients for urgent care.\n- **Level 4:** Students review resources in Sketch Lab for their role and pick two candidates. Hiring Managers rank all six first. \n\nThey record and justify selections in both the activity guide\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:**  Listen for students discussing why certain candidates stood out over others. If students struggle, ask:\n- *\"What specific qualifications made you choose these candidates?\"*\n- *\"Did you consider factors beyond qualifications, like personal background?\"*",
         "progression_name": "Decision-Making Roles"
       },
       "seeding_key": {
@@ -3276,7 +3276,13 @@
       "key": "91c513b1-e1f1-45ff-b958-95fd086ddc84",
       "position": 6,
       "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Students will now populate their vision boards using information from your articles, any outside sources / images, and the provided template in Sketch Lab.\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students fill in one hope and one fear first. Students add questions and their role if they finish early.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students brainstorm an idea, encourage them to focus on the core problem or concern they uncovered in their research. Ask questions like: \n* What’s something you think should be done differently with this technology?\n* Who is being left out or harmed in the way this AI is currently used?\n* What would make this system more fair or useful for your school or neighborhood? \n\nSupport students in thinking practically and specifically — their ideas don’t need to be perfect or large-scale, just thoughtful and connected to what they learned.\n"
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Students will now populate their vision boards using information from your articles, any outside sources / images, and the provided template in Sketch Lab.\n\n<i class=\"fa fa-scissors\" aria-hidden=\"true\"></i> **Cut:** If you are short on time, have students fill in one hope and one fear first. Students add questions and their role if they finish early.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students brainstorm an idea, encourage them to focus on the core problem or concern they uncovered in their research. Ask questions like: \n* What’s something you think should be done differently with this technology?\n* Who is being left out or harmed in the way this AI is currently used?\n* What would make this system more fair or useful for your school or neighborhood? \n\nSupport students in thinking practically and specifically — their ideas don’t need to be perfect or large-scale, just thoughtful and connected to what they learned.\n",
+        "tips": [
+          {
+            "type": "assessmentOpportunity",
+            "markdown": "The board is your evidence of student thinking. As you circulate, look for: grounded fears (traceable to an article or fact-check, not \"AI takes over\"), action-oriented roles (something they'll do or ask, not a feeling), and real questions (things the articles genuinely didn't answer)."
+          }
+        ]
       },
       "seeding_key": {
         "activity_section.key": "91c513b1-e1f1-45ff-b958-95fd086ddc84",
@@ -3284,37 +3290,10 @@
       }
     },
     {
-      "key": "25ff2300-fdbe-4e17-b651-675cbcb82c02",
+      "key": "9ebccc8c-eea8-4e2c-9597-1ef85322e81a",
       "position": 7,
       "properties": {
-        "tips": [
-          {
-            "type": "assessmentOpportunity",
-            "markdown": "The board is your evidence of student thinking. As you circulate, look for: grounded fears (traceable to an article or fact-check, not \"AI takes over\"), action-oriented roles (something they'll do or ask, not a feeling), and real questions (things the articles genuinely didn't answer). "
-          }
-        ]
-      },
-      "seeding_key": {
-        "activity_section.key": "25ff2300-fdbe-4e17-b651-675cbcb82c02",
-        "lesson_activity.key": "eaeba70a-6415-450f-bff8-5b4113630ecc"
-      }
-    },
-    {
-      "key": "c94346d2-72d3-4369-a7cc-107ba1d87829",
-      "position": 8,
-      "properties": {
-        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students save their Vision Board sketch to the Backpack.  They will click the backpack icon on the left of the screen and then click the \"Save Sketch to Backpack\" button. Their canvas will export as a PNG that can be imported into AI Chat in the next level."
-      },
-      "seeding_key": {
-        "activity_section.key": "c94346d2-72d3-4369-a7cc-107ba1d87829",
-        "lesson_activity.key": "eaeba70a-6415-450f-bff8-5b4113630ecc"
-      }
-    },
-    {
-      "key": "9ebccc8c-eea8-4e2c-9597-1ef85322e81a",
-      "position": 9,
-      "properties": {
-        "description": "<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 9, Level 4. Students share their board with AI Chat and ask it to generate power phrases: 1–2 sentence summaries of what their board expresses. Frame the collaboration explicitly: \"You spent all class building that board, now let's have AI summarize what it sees. Your job is to judge whether it got you right.\" Students pick the strongest phrase and revise it. This phrase is what they'll share in the Give One, Get One activity.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Listen for critical evaluation of the AI output:\n* \"Does that phrase sound like you, or like anybody?\"\n* \"What did AI get right about your board? What did it miss?\"\n* \"Which word would you swap to make it yours?\"\n",
+        "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Have students save their Vision Board sketch to the Backpack.  They will click the backpack icon on the left of the screen and then click the \"Save Sketch to Backpack\" button. Their canvas will export as a PNG that can be imported into AI Chat in the next level.\n\n<i class=\"fa fa-desktop\" aria-hidden=\"true\"></i> **Transition:** Direct students to Lesson 9, Level 4. Students share their board with AI Chat and ask it to generate power phrases: 1–2 sentence summaries of what their board expresses. Frame the collaboration explicitly: \"You spent all class building that board, now let's have AI summarize what it sees. Your job is to judge whether it got you right.\" Students pick the strongest phrase and revise it. This phrase is what they'll share in the Give One, Get One activity.\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** Listen for critical evaluation of the AI output:\n* \"Does that phrase sound like you, or like anybody?\"\n* \"What did AI get right about your board? What did it miss?\"\n* \"Which word would you swap to make it yours?\"\n",
         "progression_name": "Crafting a Power Phrase"
       },
       "seeding_key": {
@@ -3324,7 +3303,7 @@
     },
     {
       "key": "1d311423-4751-4f3c-b1e4-0a5d7c08ea1c",
-      "position": 10,
+      "position": 8,
       "properties": {
         "description": "<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Explain that students will participate in a \"Give One, Get One\" exchange. They find a partner and take turns sharing their power phrases. One person gives their phrase, the other listens and gives quick feedback or asks a question. Then they switch, find new partners, and repeat. Encourage students to share with multiple classmates to hear a range of hopes, fears, and roles across different AI topics.\n\n<i class=\"fa fa-check-square-o\" aria-hidden=\"true\"></i> **Do This:** Play the music clip to signal the start of the activity. Use the same music cue consistently so students recognize when it's time to begin “Give One, Get One.”\n\n<i class=\"fa fa-refresh\" aria-hidden=\"true\"></i> **Circulate:** As students exchange phrases, listen for whether each phrase communicates something specific from the speaker's board. Prompt partners with: \n* \"What did your partner's phrase make you curious about?\"\n* \"Can you guess what's on their board from the phrase alone?\"\n* \"Was anything unclear or missing?\"\n",
         "tips": [

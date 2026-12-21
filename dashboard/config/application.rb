@@ -1,4 +1,4 @@
-require File.expand_path('../../../deployment', __FILE__)
+require File.expand_path('../../deployment', __dir__)
 require 'cdo/poste'
 require 'rails/all'
 
@@ -190,6 +190,12 @@ module Dashboard
     # See https://github.com/rails/bootsnap/blob/v1.16.0/lib/bootsnap/load_path_cache/loaded_features_index.rb#L39
     config.autoload_paths.map!(&:to_s)
     config.eager_load_paths.map!(&:to_s)
+
+    # Rails 7.1 defaults to a backwards-compatible serializer, to make updates
+    # smoother. We've been stable on this version for long enough to start
+    # using the new 7.2-compatible serializer instead. Once we update to a
+    # version of Rails that defaults to this, we can remove this override.
+    config.active_support.message_serializer = :json
 
     # use https://(*-)studio.code.org urls in mails
     config.action_mailer.default_url_options = {host: CDO.canonical_hostname('studio.code.org'), protocol: 'https'}

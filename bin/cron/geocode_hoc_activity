@@ -5,7 +5,7 @@ abort 'Script already running' unless only_one_running?(__FILE__)
 # This script updates the location data in the hoc_activity table using
 # geolocation.
 
-require File.expand_path('../../../lib/cdo/pegasus/src/env', __FILE__)
+require File.expand_path('../../lib/cdo/pegasus/src/env', __dir__)
 require 'cdo/pegasus/src/database'
 require 'cdo/pegasus/properties'
 
@@ -36,7 +36,7 @@ def main
         country: location.country,
         country_code: location.country_code,
         state: location.state,
-        state_code: location.state_code,
+        state_code: Geocoder.two_letter_state_code(location),
         city: location.city,
         location: position,
       )

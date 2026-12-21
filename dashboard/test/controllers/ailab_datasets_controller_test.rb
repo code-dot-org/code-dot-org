@@ -7,6 +7,16 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @dir = Pathname.new(Dir.mktmpdir)
     AilabDatasets.stubs(:content_dir).returns(@dir.join('stored'))
+    bundled_manifest = @dir.join('bundled-manifest.json')
+    bundled_manifest.write(
+      {
+        datasets: [
+          {id: 'zoo', name: 'Zoo', path: 'datasets/zoo.csv', metadataPath: 'datasets/zoo.json', imagePath: 'datasets/zoo.jpg', rowCount: 101},
+          {id: 'pets_toy', name: 'Pets', path: 'datasets/pets_toy.csv', metadataPath: 'datasets/pets_toy.json', isToy: true, rowCount: 8},
+        ]
+      }.to_json
+    )
+    AilabDatasets.stubs(:bundled_manifest_file).returns(bundled_manifest)
     AilabDatasets.reset_cache!
     Rails.application.config.stubs(:levelbuilder_mode).returns(true)
     @upload = @dir.join('upload.csv')
@@ -146,7 +156,29 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
 
     script = css_select('script[data-saveddataset]').first
     assert_equal AilabDatasets.stored('birds'), JSON.parse(script['data-saveddataset'])
+    assert_equal false, JSON.parse(script['data-isbundled'])
+    assert_nil JSON.parse(script['data-legacylevelnames'])
     assert_includes JSON.parse(script['data-datasets']), {'id' => 'birds', 'name' => 'Birds'}
+  end
+
+  test "edit opens the wizard on a bundled dataset and names the legacy levels that keep it" do
+    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["zoo"]}')
+    legacy_level = create(:ailab, mode: '{"datasets": ["zoo"]}')
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets/zoo/edit'
+    assert_response :success
+
+    script = css_select('script[data-saveddataset]').first
+    assert_equal '/blockly/media/skins/ailab/datasets/zoo.csv', JSON.parse(script['data-saveddataset'])['path']
+    assert_equal true, JSON.parse(script['data-isbundled'])
+    assert_equal [legacy_level.name], JSON.parse(script['data-legacylevelnames'])
+
+    save_dataset('zoo')
+    get '/ailab_datasets/zoo/edit'
+    script = css_select('script[data-saveddataset]').first
+    assert_equal AilabDatasets.stored('zoo'), JSON.parse(script['data-saveddataset'])
+    assert_equal false, JSON.parse(script['data-isbundled'])
+    assert_equal [legacy_level.name], JSON.parse(script['data-legacylevelnames'])
   end
 
   test "new gives the wizard no stored dataset" do
@@ -155,13 +187,10 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     assert_nil JSON.parse(css_select('script[data-saveddataset]').first['data-saveddataset'])
   end
 
-  test "edit 404s for a dataset that is not stored" do
-    bundled_id = AilabDatasets.all.first['id']
+  test "edit 404s for an unknown dataset" do
     sign_in create(:levelbuilder)
-    [bundled_id, 'zoo'].each do |id|
-      get "/ailab_datasets/#{id}/edit"
-      assert_response :not_found, id
-    end
+    get '/ailab_datasets/whales/edit'
+    assert_response :not_found
   end
 
   test "edit requires a levelbuilder in levelbuilder mode" do
@@ -177,6 +206,112 @@ class AilabDatasetsControllerTest < ActionDispatch::IntegrationTest
     Rails.application.config.stubs(:levelbuilder_mode).returns(false)
     get '/ailab_datasets/birds/edit'
     assert_response :forbidden
+  end
+
+  test "index lists bundled and saved datasets in ID order with their sources, their levels and why they cannot be deleted" do
+    save_dataset('Birds', name: 'Backyard Birds', is_toy: true)
+    save_dataset('ants', name: 'Ant Farm')
+    save_dataset('zoo', name: 'New Zoo')
+    lab2_level = create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["ants"]}')
+    legacy_level = create(:ailab, mode: '{"datasets": ["ants"]}')
+    only_level = create(:ailab, mode: '{"datasets": ["zoo"]}')
+    sign_in create(:levelbuilder)
+    get '/ailab_datasets'
+    assert_response :success
+
+    datasets = listed_datasets
+    assert_equal(
+      [
+        ['ants', 'Ant Farm', 'saved', 2],
+        ['Birds', 'Backyard Birds', 'saved', 2],
+        ['pets_toy', 'Pets', 'bundled', 8],
+        ['zoo', 'New Zoo', 'saved_copy', 2],
+      ],
+      datasets.map {|dataset| dataset.values_at('id', 'name', 'source', 'rowCount')}
+    )
+    ants, birds, pets, zoo = datasets
+    refute ants['isToy']
+    assert birds['isToy']
+    assert_equal AilabDatasets.stored('ants').slice('path', 'metadataPath'), ants.slice('path', 'metadataPath')
+    assert_equal '/blockly/media/skins/ailab/datasets/pets_toy.csv', pets['path']
+    levels = {lab2_level => false, legacy_level => true}.map do |level, is_legacy|
+      {'name' => level.name, 'editPath' => edit_level_path(level), 'isLegacy' => is_legacy}
+    end
+    assert_equal levels.to_set, ants['levels'].to_set
+    assert_equal [{'name' => only_level.name, 'editPath' => edit_level_path(only_level), 'isLegacy' => true}], zoo['levels']
+    assert_equal 'A level names this dataset. Remove it from that level first.', ants['deletionBlocker']
+    assert_empty birds['levels']
+    assert_nil birds['deletionBlocker']
+  end
+
+  test "destroy deletes a dataset that no level uses" do
+    save_dataset('birds')
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/ailab_datasets'
+    assert_equal 'Birds was deleted.', flash[:notice]
+    assert_nil AilabDatasets.stored('birds')
+
+    follow_redirect!
+    assert_select '.alert-success', 'Birds was deleted.'
+  end
+
+  test "destroy refuses a dataset that a level uses" do
+    save_dataset('birds')
+    create(:ailab, uses_lab2: 'true', mode: '{"datasets": ["birds"]}')
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/ailab_datasets'
+    assert_equal 'Birds was not deleted. A level names this dataset. Remove it from that level first.', flash[:alert]
+    refute_nil AilabDatasets.stored('birds')
+  end
+
+  test "destroy refuses a saved copy that a legacy level names" do
+    save_dataset('zoo', name: 'New Zoo')
+    create(:ailab, mode: '{"datasets": ["zoo"]}')
+    sign_in create(:levelbuilder)
+    delete '/ailab_datasets/zoo'
+    assert_redirected_to '/ailab_datasets'
+    assert_equal 'New Zoo was not deleted. A level names this dataset. Remove it from that level first.', flash[:alert]
+    refute_nil AilabDatasets.stored('zoo')
+  end
+
+  test "destroy 404s for a bundled or unknown dataset" do
+    sign_in create(:levelbuilder)
+    %w[zoo whales].each do |id|
+      delete "/ailab_datasets/#{id}"
+      assert_response :not_found, id
+    end
+  end
+
+  test "index and destroy require a levelbuilder in levelbuilder mode" do
+    save_dataset('birds')
+    get '/ailab_datasets'
+    assert_redirected_to '/users/sign_in'
+    delete '/ailab_datasets/birds'
+    assert_redirected_to '/users/sign_in'
+
+    sign_in create(:teacher)
+    get '/ailab_datasets'
+    assert_response :forbidden
+    delete '/ailab_datasets/birds'
+    assert_response :forbidden
+
+    sign_in create(:levelbuilder)
+    Rails.application.config.stubs(:levelbuilder_mode).returns(false)
+    get '/ailab_datasets'
+    assert_response :forbidden
+    delete '/ailab_datasets/birds'
+    assert_response :forbidden
+    refute_nil AilabDatasets.stored('birds')
+  end
+
+  private def save_dataset(id, name: 'Birds', is_toy: false)
+    AilabDatasets.save(id: id, name: name, is_toy: is_toy, row_count: 2, csv: CSV, metadata: METADATA.merge(name: id))
+  end
+
+  private def listed_datasets
+    JSON.parse(css_select('script[data-datasets]').first['data-datasets'])
   end
 
   private def upload(text)

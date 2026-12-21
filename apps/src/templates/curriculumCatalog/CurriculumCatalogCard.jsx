@@ -199,11 +199,15 @@ const CustomizableCurriculumCatalogCard = ({
   recommendedSimilarCurriculum,
   recommendedStretchCurriculum,
   wide,
+  isRecommendedCard,
+  onRecommendedAssignClick,
+  isRecommendedCardAssigned,
   aiChatToolsDependency,
   ...props
 }) => {
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const isTeacherOrSignedOut = isSignedOut || isTeacher;
+  const showAssigned = isRecommendedCard && isRecommendedCardAssigned;
 
   const disallowWideViewThreshold = 640;
   const [disallowWideView, setDisallowWideView] = useState(
@@ -350,7 +354,8 @@ const CustomizableCurriculumCatalogCard = ({
                 style.buttonsContainer,
                 isEnglish
                   ? style.buttonsContainer_english
-                  : style.buttonsContainer_notEnglish
+                  : style.buttonsContainer_notEnglish,
+                isRecommendedCard && style.buttonsContainer_recommended
               )}
             >
               {onQuickViewClick && (
@@ -371,31 +376,49 @@ const CustomizableCurriculumCatalogCard = ({
               )}
               {isTeacherOrSignedOut && (
                 <>
-                  <MuiButton
-                    variant="outlined"
-                    color="secondary"
-                    size="medium"
-                    className={classNames(
-                      style.teacherAndSignedOutLearnMoreButton,
-                      isEnglish && style.buttonFlex
-                    )}
-                    aria-label={i18n.learnMoreDescription({
-                      course_name: courseDisplayName,
-                    })}
-                    href={pathToCourse}
-                  >
-                    {i18n.learnMore()}
-                  </MuiButton>
+                  {!isRecommendedCard && (
+                    <MuiButton
+                      variant="outlined"
+                      color="secondary"
+                      size="medium"
+                      className={classNames(
+                        style.teacherAndSignedOutLearnMoreButton,
+                        isEnglish && style.buttonFlex
+                      )}
+                      aria-label={i18n.learnMoreDescription({
+                        course_name: courseDisplayName,
+                      })}
+                      href={pathToCourse}
+                    >
+                      {i18n.learnMore()}
+                    </MuiButton>
+                  )}
                   <MuiButton
                     variant="contained"
                     color="primary"
                     size="medium"
-                    className={classNames(isEnglish && style.buttonFlex)}
-                    onClick={() => handleClickAssign('top-card')}
-                    aria-label={assignButtonDescription}
+                    className={classNames(
+                      isEnglish && style.buttonFlex,
+                      showAssigned && style.assignedButton
+                    )}
+                    startIcon={
+                      showAssigned && (
+                        <FontAwesomeV6Icon iconName="check" iconStyle="solid" />
+                      )
+                    }
+                    onClick={
+                      isRecommendedCard
+                        ? () => onRecommendedAssignClick?.()
+                        : () => handleClickAssign('top-card')
+                    }
+                    aria-label={
+                      showAssigned
+                        ? `${i18n.assigned()}: ${courseDisplayName}`
+                        : assignButtonDescription
+                    }
                     type="button"
                   >
-                    {assignButtonText}
+                    {showAssigned ? i18n.assigned() : assignButtonText}
                   </MuiButton>
                 </>
               )}
@@ -498,6 +521,12 @@ CustomizableCurriculumCatalogCard.propTypes = {
   recommendedSimilarCurriculum: PropTypes.object,
   recommendedStretchCurriculum: PropTypes.object,
   wide: PropTypes.bool,
+  // Section creation's variant: Assign is the only action, and its click goes
+  // to onRecommendedAssignClick instead of the catalog's choose-sections dialog.
+  isRecommendedCard: PropTypes.bool,
+  onRecommendedAssignClick: PropTypes.func,
+  // Shows Assign as "Assigned"; only read on a card in the RecommendedCoursesBanner
+  isRecommendedCardAssigned: PropTypes.bool,
 };
 
 export default connect(
