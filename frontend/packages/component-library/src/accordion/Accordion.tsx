@@ -33,8 +33,6 @@ export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const LEGACY_SLOT_PROPS: MuiAccordionProps['slotProps'] = {
-  // No <h3>: see "Deferred changes" in ACCORDION_MIGRATION_TO_MUI.md.
-  heading: {component: 'div'},
   // No role="region": see "Deferred changes" in ACCORDION_MIGRATION_TO_MUI.md.
   region: {role: undefined},
   // No height animation: see "Deferred changes" in ACCORDION_MIGRATION_TO_MUI.md.
@@ -45,7 +43,8 @@ const LEGACY_SLOT_PROPS: MuiAccordionProps['slotProps'] = {
  * ###  Status: ```Ready for dev```
  *
  * Design System: Accordion on MUI `Accordion`, one disclosure per item, with
- * the DSCO `items` API. The look comes from the `MuiAccordion`,
+ * the DSCO `items` API. Each summary sits in MUI's `<h3>`, so the accordion
+ * belongs under an `<h2>`. The look comes from the `MuiAccordion`,
  * `MuiAccordionSummary` and `MuiAccordionDetails` theme entries. `MuiAccordion`
  * names MUI's own part (`import {Accordion as MuiAccordion} from '@mui/material'`),
  * never this wrapper.
