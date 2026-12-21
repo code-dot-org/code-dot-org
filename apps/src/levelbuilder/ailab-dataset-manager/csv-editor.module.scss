@@ -25,6 +25,8 @@
 .scroller {
   max-height: 480px;
   overflow: auto;
+  // Keeps a focused cell clear of the sticky header row and row numbers.
+  scroll-padding: 4.5rem 0 0 6rem;
 }
 
 .table {
@@ -69,6 +71,13 @@
   thead th:first-child {
     z-index: 3;
     left: 0;
+  }
+
+  // Inset, so the sticky header cells do not cover it.
+  th:focus-visible,
+  td:focus-visible {
+    @include mixins.focus-styles;
+    outline-offset: -2px;
   }
 
   label {

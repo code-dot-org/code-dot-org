@@ -1,4 +1,4 @@
-import {fireEvent, render, screen} from '@testing-library/react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import React, {useState} from 'react';
 
@@ -31,6 +31,16 @@ function EditableEditor({initialTable}: {initialTable: CsvTable}) {
 }
 
 const field = (name: string) => screen.getByRole('textbox', {name});
+const button = (name: string) => screen.getByRole('button', {name});
+const cellOf = (element: HTMLElement) =>
+  element.closest('td, th') as HTMLElement;
+
+const tabStops = () =>
+  Array.from(screen.getByRole('grid').querySelectorAll('[tabindex="0"]'));
+
+function focus(element: HTMLElement) {
+  act(() => element.focus());
+}
 
 const tableOf = (rowCount: number): CsvTable => ({
   columns: ['ID', 'Steps'],
@@ -228,6 +238,99 @@ describe('CsvEditor', () => {
 
     fireEvent.click(screen.getByRole('button', {name: 'Previous rows'}));
     expect(field('ID, row 1')).toHaveValue('A1');
+  });
+
+  it('is one tab stop, moved between cells by the arrow keys', () => {
+    renderEditor();
+    expect(tabStops()).toEqual([cellOf(field('ID, row 1'))]);
+
+    focus(cellOf(field('ID, row 1')));
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowRight'});
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowDown'});
+    expect(cellOf(field('Steps, row 2'))).toHaveFocus();
+
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowDown'});
+    expect(cellOf(field('Steps, row 2'))).toHaveFocus();
+
+    fireEvent.keyDown(document.activeElement!, {
+      key: 'ArrowLeft',
+      altKey: true,
+    });
+    expect(cellOf(field('Steps, row 2'))).toHaveFocus();
+
+    fireEvent.keyDown(document.activeElement!, {key: 'Home'});
+    expect(cellOf(button('Delete row 2'))).toHaveFocus();
+
+    fireEvent.keyDown(document.activeElement!, {key: 'End', ctrlKey: true});
+    fireEvent.keyDown(document.activeElement!, {key: 'ArrowUp'});
+    expect(cellOf(field('Steps, row 1'))).toHaveFocus();
+    expect(tabStops()).toEqual([cellOf(field('Steps, row 1'))]);
+  });
+
+  it('edits a cell on Enter and returns to the cell on Enter or Escape', () => {
+    const {onChange} = renderEditor();
+    const cell = cellOf(field('ID, row 1'));
+
+    focus(cell);
+    fireEvent.keyDown(cell, {key: 'Enter'});
+    expect(field('ID, row 1')).toHaveFocus();
+    fireEvent.change(field('ID, row 1'), {target: {value: 'B1'}});
+    fireEvent.keyDown(field('ID, row 1'), {key: 'Enter'});
+    expect(cell).toHaveFocus();
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(cell, {key: 'F2'});
+    fireEvent.change(field('ID, row 1'), {target: {value: 'C1'}});
+    fireEvent.keyDown(field('ID, row 1'), {key: 'Escape'});
+    expect(cell).toHaveFocus();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns to a column header only once its new name is accepted', () => {
+    renderEditor();
+    const header = cellOf(field('Name of column 2'));
+
+    focus(header);
+    fireEvent.keyDown(header, {key: 'Enter'});
+    fireEvent.change(field('Name of column 2'), {target: {value: 'ID'}});
+    fireEvent.keyDown(field('Name of column 2'), {key: 'Enter'});
+    expect(field('Name of column 2')).toHaveFocus();
+
+    fireEvent.change(field('Name of column 2'), {target: {value: 'Count'}});
+    fireEvent.keyDown(field('Name of column 2'), {key: 'Enter'});
+    expect(header).toHaveFocus();
+  });
+
+  it('moves between the controls in a cell with Tab', () => {
+    renderEditor();
+    const header = cellOf(field('Name of column 2'));
+
+    focus(field('Name of column 2'));
+    fireEvent.keyDown(field('Name of column 2'), {key: 'Tab'});
+    expect(button('Delete column Steps')).toHaveFocus();
+
+    fireEvent.keyDown(button('Delete column Steps'), {key: 'Escape'});
+    expect(header).toHaveFocus();
+  });
+
+  it('keeps focus in the table when the focused row is deleted', () => {
+    render(<EditableEditor initialTable={TABLE} />);
+
+    focus(button('Delete row 2'));
+    fireEvent.click(button('Delete row 2'));
+
+    expect(cellOf(button('Delete row 1'))).toHaveFocus();
+    expect(tabStops()).toEqual([cellOf(button('Delete row 1'))]);
+  });
+
+  it('focuses the row before a deleted row that was alone on its page', () => {
+    render(<EditableEditor initialTable={tableOf(PAGE_SIZE + 1)} />);
+    fireEvent.click(screen.getByRole('button', {name: 'Next rows'}));
+
+    focus(button(`Delete row ${PAGE_SIZE + 1}`));
+    fireEvent.click(button(`Delete row ${PAGE_SIZE + 1}`));
+
+    expect(cellOf(button(`Delete row ${PAGE_SIZE}`))).toHaveFocus();
   });
 
   it('keeps the last page in view as rows come and go', () => {

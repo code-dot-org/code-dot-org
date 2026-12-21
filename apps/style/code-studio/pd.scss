@@ -103,15 +103,6 @@
 
   .newWorkshopButton.btn.btn-primary {
     background-color: $brand_secondary_default;
-    + ul {
-      i {
-        margin-right: 1rem;
-        width: 0.5rem;
-      }
-      a {
-        background-image: none;
-      }
-    }
   }
 
   /* stylelint-disable max-line-length */

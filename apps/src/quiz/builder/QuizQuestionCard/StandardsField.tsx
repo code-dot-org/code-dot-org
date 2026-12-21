@@ -1,6 +1,9 @@
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {useDropdownContext} from '@code-dot-org/component-library/common/contexts';
-import {MuiCustomDropdown as CustomDropdown} from '@code-dot-org/component-library/dropdown';
+import {
+  MuiCustomDropdown as CustomDropdown,
+  MuiSimpleDropdown,
+} from '@code-dot-org/component-library/dropdown';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button} from '@mui/material';
 import {visuallyHidden} from '@mui/utils';
@@ -51,6 +54,13 @@ function groupByFramework(
   }));
 }
 
+interface Framework {
+  name: string;
+  shortcode: string;
+}
+
+const ALL_FRAMEWORKS = '';
+
 interface StandardsMenuProps extends StandardsFieldProps {
   dropdownName: string;
 }
@@ -69,16 +79,39 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
   const [results, setResults] = useState<StandardSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [frameworks, setFrameworks] = useState<Framework[] | null>(null);
+  const [framework, setFramework] = useState(ALL_FRAMEWORKS);
   const query = search.trim();
+  // A chosen framework lists its standards even with no query.
+  const isSearching = query !== '' || framework !== ALL_FRAMEWORKS;
 
   useEffect(() => {
     if (isOpen) {
       searchRef.current?.focus();
+    } else {
+      // Each opening starts a fresh search.
+      setSearch('');
+      setFramework(ALL_FRAMEWORKS);
     }
   }, [isOpen]);
 
   useEffect(() => {
-    if (!query) {
+    if (!isOpen || frameworks) {
+      return;
+    }
+    (async () => {
+      try {
+        const response = await HttpClient.get('/standards/frameworks');
+        const body: Framework[] = await response.json();
+        setFrameworks(body);
+      } catch {
+        // Search still works across all frameworks without the list.
+      }
+    })();
+  }, [isOpen, frameworks]);
+
+  useEffect(() => {
+    if (!isSearching) {
       setResults([]);
       setError(null);
       setIsLoading(false);
@@ -93,6 +126,9 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
         query,
         limit: String(MAX_RESULTS),
       });
+      if (framework !== ALL_FRAMEWORKS) {
+        params.set('framework', framework);
+      }
       try {
         const response = await HttpClient.get(`/standards/search?${params}`);
         const body: StandardSummary[] = await response.json();
@@ -114,7 +150,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
       isStale = true;
       clearTimeout(timeout);
     };
-  }, [query]);
+  }, [query, framework, isSearching]);
 
   const selectedKeys = new Set(standards.map(standardKey));
   const toggle = (standard: StandardSummary) => {
@@ -124,8 +160,8 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
         ? standards.filter(s => standardKey(s) !== standardKey(standard))
         : sortStandards([...standards, standard])
     );
-    // Unchecking with no query removes the focused row from the list.
-    if (isSelected && !query) {
+    // Unchecking outside a search removes the focused row from the list.
+    if (isSelected && !isSearching) {
       searchRef.current?.focus();
     }
   };
@@ -149,21 +185,30 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
     }
   };
 
-  // With no query, the selected standards, so they can be unchecked.
-  const shown = query ? results : standards;
+  // A framework's selected standards lead its list, even past the first results.
+  const pinned =
+    framework !== ALL_FRAMEWORKS && !query
+      ? standards.filter(s => s.frameworkShortcode === framework)
+      : [];
+  const pinnedKeys = new Set(pinned.map(standardKey));
+  // Outside a search, the selected standards, so they can be unchecked.
+  const shown = isSearching
+    ? [...pinned, ...results.filter(s => !pinnedKeys.has(standardKey(s)))]
+    : standards;
   let message: string | null = null;
   if (error) {
     message = error;
-  } else if (query && isLoading) {
+  } else if (isSearching && isLoading) {
     message = 'Searching…';
-  } else if (query && results.length === 0) {
+  } else if (isSearching && shown.length === 0) {
     message = 'No results';
-  } else if (!query && standards.length === 0) {
-    message = 'Search by shortcode or description to find standards.';
+  } else if (!isSearching && standards.length === 0) {
+    message =
+      'Choose a framework or search by shortcode or description to find standards.';
   }
   const status =
     message ??
-    (query
+    (isSearching
       ? results.length >= MAX_RESULTS
         ? `First ${MAX_RESULTS} results. Search to narrow the list.`
         : `${results.length} result${results.length === 1 ? '' : 's'}`
@@ -172,6 +217,25 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
   return (
     <div className={styles.menu} onKeyDown={closeOnEscape}>
       <div className={styles.searchRow}>
+        <MuiSimpleDropdown
+          name={`${dropdownName}-framework`}
+          labelText="Framework"
+          isLabelVisible={false}
+          size="xs"
+          color="gray"
+          dropdownTextThickness="thin"
+          className={styles.frameworkSelect}
+          items={[
+            {value: ALL_FRAMEWORKS, text: 'All frameworks'},
+            ...(frameworks ?? []).map(f => ({
+              value: f.shortcode,
+              text: f.name,
+            })),
+          ]}
+          selectedValue={framework}
+          onChange={e => setFramework(e.target.value)}
+          disabled={disabled}
+        />
         <MuiTextField
           ref={searchRef}
           name={`${dropdownName}-search`}

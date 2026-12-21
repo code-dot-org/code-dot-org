@@ -1,0 +1,56 @@
+<Aichat>
+  <config><![CDATA[{
+  "game_id": 71,
+  "created_at": "2026-12-18T20:31:52.000Z",
+  "level_num": "custom",
+  "user_id": 18603,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "##Product Chatbot\r\n\r\nReview, revise, and utilize your chatbot as needed in order to support your product launch social media posting.",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "aichat_settings": {
+      "initialCustomizations": {
+        "selectedModelId": "gemini-2.5-flash",
+        "temperature": 0.7,
+        "systemPrompt": "",
+        "retrievalContexts": [
+
+        ],
+        "modelCardInfo": {
+          "botName": "",
+          "description": "",
+          "intendedUse": "",
+          "limitationsAndWarnings": "",
+          "testingAndEvaluation": "",
+          "exampleTopics": [
+
+          ],
+          "isPublished": false
+        }
+      },
+      "visibilities": {
+        "selectedModelId": "hidden",
+        "temperature": "hidden",
+        "systemPrompt": "editable",
+        "retrievalContexts": "editable",
+        "modelCardInfo": "hidden"
+      },
+      "levelSystemPrompt": "- Stay on task. \n- Be Succinct: Keep sentences short. If two sentences can be one short sentence, combine them. Avoid extra words.\n- Target the 950L Lexile Level: Use vocabulary that a typical 8th grader understands. Do not use complex \"college level\" words.\n- Avoid Jargon or Idioms unless necessary for the audience",
+      "hidePresentationPanel": false,
+      "availableModelIds": [
+        "gemini-2.5-flash"
+      ],
+      "multimodalEnabled": true
+    },
+    "display_name": "Product Chatbot",
+    "project_template_level_name": "problem-solving-with-ai-project-aichat-template_beta",
+    "bubble_choice_description": "Review, revise, and utilize your chatbot as needed in order to support your product launch social media posting.",
+    "thumbnail_url": "https://images.code.org/4a7583c8a1c2f801c8acc74d0ddf2488-ai-chat-lab-icon (1).png",
+    "name_suffix": "_beta"
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-18T20:31:52.356+00:00\",\"changed\":[\"cloned from \\\"problem-solving-with-ai-project-aichat-2\\\"\"],\"cloned_from\":\"problem-solving-with-ai-project-aichat-2\"}]"
+}]]></config>
+</Aichat>
