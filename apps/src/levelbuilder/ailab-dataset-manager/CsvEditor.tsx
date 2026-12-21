@@ -1,5 +1,5 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import {MuiTextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import {Button, IconButton, Typography} from '@mui/material';
 import React, {useCallback, useEffect, useId, useRef, useState} from 'react';
 
@@ -112,7 +112,7 @@ interface CsvEditorRowProps {
   onDeleteRow: (rowIndex: number) => void;
 }
 
-// Plain textareas in memoized rows: MuiTextField cells took seconds per page.
+// Plain textareas in memoized rows: TextField cells took seconds per page.
 const CsvEditorRow = React.memo(function CsvEditorRow({
   row,
   rowIndex,
@@ -448,7 +448,7 @@ const CsvEditor: React.FunctionComponent<CsvEditorProps> = ({
                     tabIndex={headerTabIndexAt(columnIndex + 1)}
                   >
                     <div className={styles.cellWithAction}>
-                      <MuiTextField
+                      <TextField
                         name={`column_name_${columnIndex}`}
                         aria-label={`Name of column ${columnIndex + 1}`}
                         value={isEditing ? nameEdit.value : column}

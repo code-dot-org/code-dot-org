@@ -1,4 +1,4 @@
-import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import React, {useCallback, useEffect, useId, useState} from 'react';
 

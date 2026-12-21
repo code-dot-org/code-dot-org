@@ -1,7 +1,7 @@
 import Alert from '@code-dot-org/component-library/alert';
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
-import {MuiTextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import React, {useId, useMemo} from 'react';
 
@@ -95,7 +95,7 @@ const DatasetDetailsFields: React.FunctionComponent<
       <Typography variant="body3">
         This CSV has {draft.rowCount} rows and {draft.columns.length} columns.
       </Typography>
-      <MuiTextField
+      <TextField
         label="Dataset ID"
         name="dataset_id"
         value={draft.id}
@@ -118,7 +118,7 @@ const DatasetDetailsFields: React.FunctionComponent<
           text={warning}
         />
       )}
-      <MuiTextField
+      <TextField
         label="Name"
         name="dataset_name"
         value={draft.name}
@@ -146,7 +146,7 @@ const DatasetDetailsFields: React.FunctionComponent<
         value={draft.description}
         onChange={description => update({description})}
       />
-      <MuiTextField
+      <TextField
         label="Source"
         name="dataset_source"
         value={draft.source}
@@ -154,7 +154,7 @@ const DatasetDetailsFields: React.FunctionComponent<
         size="s"
         className={styles.fullWidth}
       />
-      <MuiTextField
+      <TextField
         label="Last updated"
         name="dataset_last_updated"
         value={draft.lastUpdated}
@@ -162,7 +162,7 @@ const DatasetDetailsFields: React.FunctionComponent<
         helperMessage="The year the data was last updated."
         size="s"
       />
-      <MuiTextField
+      <TextField
         label="Created by"
         name="dataset_created_by"
         value={draft.createdBy}
