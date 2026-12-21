@@ -181,6 +181,7 @@ const SongRow: React.FunctionComponent<SongRowProps> = ({
       </button>
       {editUrl && (
         <MuiIconButton
+          className={moduleStyles.rowButton}
           component="a"
           href={editUrl}
           target="_blank"
@@ -193,6 +194,7 @@ const SongRow: React.FunctionComponent<SongRowProps> = ({
         </MuiIconButton>
       )}
       <MuiIconButton
+        className={moduleStyles.rowButton}
         size="small"
         aria-label={previewing ? `Stop ${name}` : `Play ${name}`}
         onClick={() => onTogglePreview(value)}
@@ -295,8 +297,8 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
               <SegmentedButtons
                 selectedButtonValue={tab}
                 buttons={[
-                  {label: 'My songs', value: 'mine'},
-                  {label: 'Ready-made songs', value: 'premade'},
+                  {label: 'My music', value: 'mine'},
+                  {label: 'Ready-made music', value: 'premade'},
                 ]}
                 onChange={next => setTab(next as Tab)}
                 size="s"
@@ -305,31 +307,52 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
           </div>
           {tab === 'mine' && remix?.status === 'done' && remix.copy && (
             <p className={moduleStyles.notice} role="status">
-              Your copy of {remix.copy.name} is ready.{' '}
+              Your remix of {remix.copy.name} is ready.{' '}
               <a
                 href={musicProjectEditUrl(remix.copy.channel)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Change it in Music Lab
+                Edit it in Music Lab
               </a>
             </p>
           )}
           {tab === 'mine' && missing && songsStatus === 'ready' && (
             <p className={moduleStyles.notice}>
-              The song on this block is not in your songs. It may be deleted, or
-              it may be someone else’s. Pick a song to change it.
+              The song on this block is not in your projects. It may be deleted,
+              or it may be someone else’s. Pick a song to change it.
             </p>
+          )}
+          {tab === 'mine' && songs.length > 0 && (
+            <div className={moduleStyles.listHeader}>
+              <span>Your Music Lab projects</span>
+              <MuiButton
+                size="small"
+                variant="text"
+                disabled={songsStatus === 'loading'}
+                startIcon={
+                  <FontAwesomeV6Icon
+                    iconName="arrows-rotate"
+                    animationType={
+                      songsStatus === 'loading' ? 'spin' : undefined
+                    }
+                  />
+                }
+                onClick={onRefresh}
+              >
+                Refresh
+              </MuiButton>
+            </div>
           )}
           {/* A different key per tab starts each list scrolled to its top. */}
           <div className={moduleStyles.body} key={tab ?? 'loading'}>
             {tab === null && (
               <p className={moduleStyles.status} role="status">
-                Getting your songs…
+                Getting your projects…
               </p>
             )}
             {tab === 'premade' && (
-              <ul className={moduleStyles.songs} aria-label="Ready-made songs">
+              <ul className={moduleStyles.songs} aria-label="Ready-made music">
                 {PREMADE_SONGS.map(song => {
                   const pack = library?.getFolderForFolderId(song.pack);
                   const measures =
@@ -357,33 +380,17 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
               <>
                 {songs.length > 0 ? (
                   <>
-                    <div className={moduleStyles.listHeader}>
-                      <span>Songs you made in Music Lab</span>
-                      <MuiButton
-                        size="small"
-                        variant="text"
-                        disabled={songsStatus === 'loading'}
-                        startIcon={
-                          <FontAwesomeV6Icon
-                            iconName="arrows-rotate"
-                            animationType={
-                              songsStatus === 'loading' ? 'spin' : undefined
-                            }
-                          />
-                        }
-                        onClick={onRefresh}
-                      >
-                        Refresh
-                      </MuiButton>
-                    </div>
-                    <ul className={moduleStyles.songs} aria-label="My songs">
+                    <ul
+                      className={moduleStyles.songs}
+                      aria-label="Your Music Lab projects"
+                    >
                       {songs.map(song => {
                         const saved = savedDate(song);
                         return (
                           <SongRow
                             key={song.channel}
                             name={song.name}
-                            detail={saved && `Saved ${saved}`}
+                            detail={saved && `Last edited ${saved}`}
                             editUrl={musicProjectEditUrl(song.channel)}
                             {...rowProps(song.channel)}
                           />
@@ -439,7 +446,7 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
                     {signedIn ? (
                       <p className={moduleStyles.hint}>
                         {songsStatus === 'failed'
-                          ? 'We couldn’t get your songs. '
+                          ? 'We couldn’t get your projects. '
                           : 'Made a song? '}
                         <button
                           type="button"
@@ -454,7 +461,7 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
                       </p>
                     ) : (
                       <p className={moduleStyles.hint}>
-                        Sign in to keep your songs and use them here.
+                        Sign in to keep your projects and use them here.
                       </p>
                     )}
                   </div>
@@ -466,9 +473,8 @@ const MusicDialog: React.FunctionComponent<MusicDialogProps> = ({
             {tab === 'premade' && signedIn && selectedPremade && (
               <span className={moduleStyles.remix}>
                 <MuiButton
-                  variant="text"
+                  variant="outlined"
                   disabled={remix?.status === 'working'}
-                  startIcon={<FontAwesomeV6Icon iconName="code-branch" />}
                   onClick={startRemix}
                   title="Make your own copy to change in Music Lab"
                 >

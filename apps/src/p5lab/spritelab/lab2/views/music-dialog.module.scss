@@ -18,6 +18,8 @@ $thumb-size: 48px;
   @include chrome.panel;
 
   width: 760px;
+  // Fixed, so the dialog keeps one size across tabs and while songs load.
+  height: 700px;
   color: chrome.$panel-text;
 }
 
@@ -37,8 +39,8 @@ $thumb-size: 48px;
 }
 
 .body {
-  min-height: 320px;
-  max-height: 60vh;
+  flex: 1;
+  min-height: 0;
   padding: 12px 16px;
   overflow-y: auto;
   border-top: 1px solid chrome.$border-subtle;
@@ -70,7 +72,7 @@ $thumb-size: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 4px 6px;
+  margin: 0 20px 6px;
   color: var(--dialog-text-secondary);
   font-size: 14px;
 }
@@ -101,7 +103,7 @@ $thumb-size: 48px;
 
 .songSelected {
   border-color: var(--borders-brand-primary);
-  background: var(--dialog-active-bg);
+  background: var(--dialog-hover-bg);
 }
 
 .songMain {
@@ -142,6 +144,11 @@ $thumb-size: 48px;
   background: var(--background-brand-primary);
   color: var(--neutral-base-white);
   font-size: 20px;
+}
+
+// MUI's default icon color is for a light page, and this dialog is dark.
+.song .rowButton {
+  color: chrome.$panel-text;
 }
 
 .songText {
