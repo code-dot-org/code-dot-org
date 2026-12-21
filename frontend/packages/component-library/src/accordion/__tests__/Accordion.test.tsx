@@ -219,14 +219,50 @@ describe('Accordion Component', () => {
     expect(getSummary('Plain')).toHaveFocus();
   });
 
-  it('adds no heading, no region, and no ids of its own', () => {
+  it('puts each summary alone in a level-3 heading named by its label', () => {
+    render(<Accordion items={mockAccordionItems} />);
+
+    const headings = screen.getAllByRole('heading');
+    expect(headings).toHaveLength(mockAccordionItems.length);
+    mockAccordionItems.forEach(({label}, index) => {
+      const heading = headings[index];
+      expect(heading.tagName).toBe('H3');
+      expect(heading).toHaveAccessibleName(label as string);
+      expect(Array.from(heading.children)).toEqual([
+        getSummary(label as string),
+      ]);
+    });
+  });
+
+  it('names the heading from a ReactNode label', () => {
+    render(
+      <Accordion
+        items={[
+          {
+            id: 'node-label',
+            label: (
+              <span>
+                Unit 3: <em>Loops</em>
+              </span>
+            ),
+            content: 'Node content',
+          },
+        ]}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', {level: 3, name: 'Unit 3: Loops'}),
+    ).toContainElement(getSummary('Unit 3: Loops'));
+  });
+
+  it('adds no region and no ids of its own', () => {
     const {container} = render(
       <Accordion id="faq-root" items={mockAccordionItems} />,
     );
 
     fireEvent.click(getSummary('First Accordion'));
 
-    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
     const ids = Array.from(container.querySelectorAll('[id]')).map(
       element => element.id,
