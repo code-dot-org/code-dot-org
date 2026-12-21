@@ -23,7 +23,7 @@ export interface LinkBaseProps extends HTMLAttributes<HTMLAnchorElement> {
   /** Callback for click event */
   onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   /** Size of link */
-  size?: ComponentSizeXSToL;
+  size?: 'xxs' | ComponentSizeXSToL;
   /** Type of link */
   type?: 'primary' | 'secondary';
   /** Role of link */
@@ -90,7 +90,12 @@ const Link: React.FunctionComponent<LinkProps> = ({
     {...HTMLAttributes}
   >
     {text || children}
-    {external && <FontAwesomeV6Icon {...externalLinkIconProps} />}
+    {external && (
+      <FontAwesomeV6Icon
+        {...externalLinkIconProps}
+        className={moduleStyles.icon}
+      />
+    )}
   </a>
 );
 
