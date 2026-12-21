@@ -256,20 +256,85 @@ describe('Accordion Component', () => {
     ).toContainElement(getSummary('Unit 3: Loops'));
   });
 
-  it('adds no region and no ids of its own', () => {
-    const {container} = render(
-      <Accordion id="faq-root" items={mockAccordionItems} />,
-    );
+  it('makes each panel a region labelled by its summary', () => {
+    render(<Accordion items={mockAccordionItems} />);
 
-    fireEvent.click(getSummary('First Accordion'));
+    const regions = screen.getAllByRole('region', {hidden: true});
+    expect(regions).toHaveLength(mockAccordionItems.length);
+    mockAccordionItems.forEach(({label, content}, index) => {
+      const summary = getSummary(label as string);
+      expect(summary).toHaveAttribute('aria-controls', regions[index].id);
+      expect(regions[index]).toHaveAttribute('aria-labelledby', summary.id);
+      expect(regions[index]).toHaveTextContent(content as string);
+    });
+  });
+
+  it('exposes only open panels as regions, named by their labels', async () => {
+    render(<Accordion items={mockAccordionItems} />);
 
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+
+    fireEvent.click(getSummary('First Accordion'));
+    fireEvent.click(getSummary('Third Accordion'));
+    const open = screen.getAllByRole('region');
+    expect(open).toHaveLength(2);
+    expect(open[0]).toHaveAccessibleName('First Accordion');
+    expect(open[1]).toHaveAccessibleName('Third Accordion');
+
+    fireEvent.click(getSummary('First Accordion'));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', {name: 'First Accordion'}),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('region')).toHaveAccessibleName('Third Accordion');
+  });
+
+  it('names the region from a ReactNode label', () => {
+    render(
+      <Accordion
+        items={[
+          {
+            id: 'node-label',
+            label: (
+              <span>
+                Unit 3: <em>Loops</em>
+              </span>
+            ),
+            content: 'Node content',
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(getSummary('Unit 3: Loops'));
+    expect(
+      screen.getByRole('region', {name: 'Unit 3: Loops'}),
+    ).toContainElement(screen.getByText('Node content'));
+  });
+
+  it('keeps ids unique across accordions that share item ids', () => {
+    const {container} = render(
+      <>
+        <Accordion id="root-a" items={mockAccordionItems} />
+        <Accordion id="root-b" items={mockAccordionItems} />
+      </>,
+    );
+
     const ids = Array.from(container.querySelectorAll('[id]')).map(
       element => element.id,
     );
-    expect(ids).toEqual(['faq-root']);
+    expect(ids).toHaveLength(2 + 2 * 2 * mockAccordionItems.length);
+    expect(new Set(ids).size).toBe(ids.length);
+    mockAccordionItems.forEach(({id}) => {
+      expect(ids.filter(domId => domId.includes(id))).toEqual([]);
+    });
     screen.getAllByRole('button').forEach(summary => {
-      expect(summary).not.toHaveAttribute('aria-controls');
+      const panel = document.getElementById(
+        summary.getAttribute('aria-controls')!,
+      );
+      expect(panel).toHaveAttribute('role', 'region');
+      expect(panel).toHaveAttribute('aria-labelledby', summary.id);
     });
   });
 

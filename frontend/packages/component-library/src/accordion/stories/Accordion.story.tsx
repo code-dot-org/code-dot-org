@@ -140,6 +140,16 @@ export const ExpandedLightAndDark: Story = {
       },
     ],
   },
+  parameters: {
+    a11y: {
+      config: {
+        rules: [
+          // The Light and Dark panels repeat one accordion, so their open regions share names.
+          {id: 'landmark-unique', enabled: false},
+        ],
+      },
+    },
+  },
   render: args => (
     <div className={styles.themes}>
       {['Light', 'Dark'].map(theme => (

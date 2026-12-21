@@ -6,7 +6,7 @@ import {
   Typography,
 } from '@mui/material';
 import classNames from 'classnames';
-import {HTMLAttributes, ReactNode} from 'react';
+import {HTMLAttributes, ReactNode, useId} from 'react';
 
 import FontAwesomeV6Icon from '@/fontAwesomeV6Icon';
 
@@ -33,8 +33,6 @@ export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const LEGACY_SLOT_PROPS: MuiAccordionProps['slotProps'] = {
-  // No role="region": see "Deferred changes" in ACCORDION_MIGRATION_TO_MUI.md.
-  region: {role: undefined},
   // No height animation: see "Deferred changes" in ACCORDION_MIGRATION_TO_MUI.md.
   transition: {timeout: 0},
 };
@@ -44,8 +42,9 @@ const LEGACY_SLOT_PROPS: MuiAccordionProps['slotProps'] = {
  *
  * Design System: Accordion on MUI `Accordion`, one disclosure per item, with
  * the DSCO `items` API. Each summary sits in MUI's `<h3>`, so the accordion
- * belongs under an `<h2>`. The look comes from the `MuiAccordion`,
- * `MuiAccordionSummary` and `MuiAccordionDetails` theme entries. `MuiAccordion`
+ * belongs under an `<h2>`. Each open panel is a `region` landmark named by
+ * its label. The look comes from the `MuiAccordion`, `MuiAccordionSummary`
+ * and `MuiAccordionDetails` theme entries. `MuiAccordion`
  * names MUI's own part (`import {Accordion as MuiAccordion} from '@mui/material'`),
  * never this wrapper.
  */
@@ -53,36 +52,43 @@ const Accordion: React.FC<AccordionProps> = ({
   items,
   className,
   ...HTMLAttributes
-}) => (
-  <div
-    className={classNames(moduleStyles.accordion, className)}
-    {...HTMLAttributes}
-  >
-    {items.map(({id, label, content}) => (
-      <MuiAccordion key={id} slotProps={LEGACY_SLOT_PROPS}>
-        <AccordionSummary
-          expandIcon={
-            <FontAwesomeV6Icon iconName="chevron-down" aria-hidden="true" />
-          }
-        >
-          {typeof label === 'string' ? (
-            <Typography variant="body2" component="span">
-              <Typography variant="strong">{label}</Typography>
-            </Typography>
-          ) : (
-            label
-          )}
-        </AccordionSummary>
-        <AccordionDetails>
-          {typeof content === 'string' ? (
-            <Typography variant="body2">{content}</Typography>
-          ) : (
-            content
-          )}
-        </AccordionDetails>
-      </MuiAccordion>
-    ))}
-  </div>
-);
+}) => {
+  const idPrefix = useId();
+
+  return (
+    <div
+      className={classNames(moduleStyles.accordion, className)}
+      {...HTMLAttributes}
+    >
+      {items.map(({id, label, content}, index) => (
+        <MuiAccordion key={id} slotProps={LEGACY_SLOT_PROPS}>
+          <AccordionSummary
+            // MUI names the panel's region only from these two props.
+            id={`${idPrefix}-${index}-summary`}
+            aria-controls={`${idPrefix}-${index}-panel`}
+            expandIcon={
+              <FontAwesomeV6Icon iconName="chevron-down" aria-hidden="true" />
+            }
+          >
+            {typeof label === 'string' ? (
+              <Typography variant="body2" component="span">
+                <Typography variant="strong">{label}</Typography>
+              </Typography>
+            ) : (
+              label
+            )}
+          </AccordionSummary>
+          <AccordionDetails>
+            {typeof content === 'string' ? (
+              <Typography variant="body2">{content}</Typography>
+            ) : (
+              content
+            )}
+          </AccordionDetails>
+        </MuiAccordion>
+      ))}
+    </div>
+  );
+};
 
 export default Accordion;

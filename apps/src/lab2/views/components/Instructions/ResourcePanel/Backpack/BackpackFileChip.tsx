@@ -1,5 +1,5 @@
 import {useTheme} from '@code-dot-org/component-library/common/contexts';
-import {ActionDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiActionDropdown as ActionDropdown} from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Typography, IconButton as MuiIconButton, Tooltip} from '@mui/material';
 import React, {useMemo} from 'react';
