@@ -10,3 +10,7 @@ level 'problem-solving-with-ai-lesson12-level1d_v2_2026_dev'
 level 'problem-solving-with-ai-lesson12-level1e_v2_2026_dev'
 
 uses_lab2
+
+markdown <<MARKDOWN
+navigation_type 'next_sublevel
+MARKDOWN

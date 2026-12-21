@@ -1,0 +1,13 @@
+name 'ai-and-the-systems-that-power-it-lesson3-device-choice_beta'
+display_name 'Troubleshooting Hardware Sample Scenarios'
+description 'Revisit your client from Lesson 1 or select a new client. Assist them by employing a structured troubleshooting approach to solve a device issue that they are having.'
+
+sublevels
+level 'ai-and-the-systems-that-power-it-lesson3-device-1_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-device-2_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-device-3_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-device-4_beta'
+level 'ai-and-the-systems-that-power-it-lesson3-device-5_beta'
+
+uses_lab2
+navigation_type 'next_sublevel'

@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 
-import SimpleDropdown from '@/dropdown/simpleDropdown';
-import TextField from '@/textField';
+import {MuiSimpleDropdown as SimpleDropdown} from '@/dropdown/simpleDropdown';
+import {MuiTextField as TextField} from '@/textField';
 
 import Field from '../Field';
 import FormError from '../FormError';
@@ -22,7 +22,7 @@ const US_STATES = [
 const noop = () => undefined;
 
 /**
- * A stack of Fields reads as a form: each stretches its wrapped DSCO control
+ * A stack of Fields reads as a form: each stretches its wrapped control
  * (text inputs and a dropdown) to a common, readable column width.
  */
 export const Fields: Story = {

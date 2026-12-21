@@ -7689,7 +7689,7 @@ en:
           description_teacher: ''
           version_title: ''
         aid-data-makes-ai-pilot:
-          title: aid-data-makes-ai-pilot
+          title: "[Pilot] AI Discoveries - Data Makes AI"
           description_short: In Data Makes AI, students build and interrogate their own AI models, confronting the decisions that make a model work and the ones that make it fail.
           description_student: In Data Makes AI, students build and interrogate their own AI models, confronting the decisions that make a model work and the ones that make it fail. Students work with decision trees, where every prediction can be traced back through a chain of rules to the data decisions that produced it. When a model makes an incorrect prediction, students are able to follow the logic back to find out why. Students curate training data, label examples, and train their own classifiers. They also examine how data choices shape accuracy, fairness, and who a model works for. Students finish the unit building a trained classifier in a peer-testable playground where classmates can probe each other’s models. They end with a working mental model for how the principles of data shaping behavior will operate inside the generative AI systems they build in later units.
           description_teacher: In Data Makes AI, students build and interrogate their own AI models, confronting the decisions that make a model work and the ones that make it fail. Students work with decision trees, where every prediction can be traced back through a chain of rules to the data decisions that produced it. When a model makes an incorrect prediction, students are able to follow the logic back to find out why. Students curate training data, label examples, and train their own classifiers. They also examine how data choices shape accuracy, fairness, and who a model works for. Students finish the unit building a trained classifier in a peer-testable playground where classmates can probe each other’s models. They end with a working mental model for how the principles of data shaping behavior will operate inside the generative AI systems they build in later units.
@@ -7711,4 +7711,10 @@ en:
           description_short: ''
           description_student: ''
           description_teacher: ''
+          version_title: ''
+        ai-foundations-26-27-beta:
+          title: AI Foundations 26/27 Beta
+          description_short: AI Foundations is a course that builds students' CS and AI knowledge while empowering them to create meaningful, human-centered work.
+          description_student: 'AI Foundations is a course where you''ll learn how computers and AI actually work — and how to build with them. You''ll write your own programs, explore how the Internet and cybersecurity work, and dig into how AI makes decisions and shapes real people''s lives. '
+          description_teacher: AI Foundations is a course that builds students' understanding of CS and AI. Students explore how computing systems work, how data powers AI, and how intelligent tools make decisions — writing programs, analyzing the Internet, investigating cybersecurity, and examining how AI impacts individuals and communities.
           version_title: ''

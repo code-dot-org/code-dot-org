@@ -1,3 +1,4 @@
-.usStateDropdown {
+// The type selector outranks MuiFormControl's margin: 0.
+label.usStateDropdown {
   margin-bottom: 1rem;
 }

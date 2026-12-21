@@ -1,9 +1,11 @@
 import Alert from '@code-dot-org/component-library/alert';
-import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import TextField from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
 import {Tooltip} from '@mui/material';
 import React, {useEffect, useId, useState} from 'react';
+
+import {QuizPurpose} from '../types';
 
 import {
   EXAM_FEEDBACK_LOCKED_REASON,
@@ -15,7 +17,11 @@ import {QuizConfigurationData} from './types';
 
 import styles from './quiz-configuration-panel.module.scss';
 
-const PURPOSE_OPTIONS = [
+const PURPOSE_OPTIONS: {
+  value: QuizPurpose;
+  text: string;
+  chooserDescription: string;
+}[] = [
   {
     value: 'check_for_understanding',
     text: 'Check for understanding',
@@ -49,7 +55,7 @@ interface QuizConfigurableFields {
 }
 
 // Applied once, only when a purpose is chosen for the first time.
-const PURPOSE_DEFAULTS: Record<string, QuizConfigurableFields> = {
+const PURPOSE_DEFAULTS: Record<QuizPurpose, QuizConfigurableFields> = {
   check_for_understanding: {
     showIntroScreen: false,
     timeLimitMinutes: null,
@@ -145,7 +151,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
   const error = configError(values);
   const fieldTimeLimitError = timeLimitError(values);
 
-  const handleChoosePurpose = (purposeValue: string) => {
+  const handleChoosePurpose = (purposeValue: QuizPurpose) => {
     const {timeLimitMinutes, ...defaults} = PURPOSE_DEFAULTS[purposeValue];
     onChange({
       purpose: purposeValue,
@@ -157,7 +163,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
   // The feedback toggles become uneditable for an exam, so pin them off when
   // the dropdown switches to it; the dropdown applies no purpose defaults,
   // unlike the first-time chooser.
-  const handlePurposeChange = (purposeValue: string) => {
+  const handlePurposeChange = (purposeValue: QuizPurpose) => {
     onChange({
       purpose: purposeValue,
       ...(purposeValue === 'exam' ? EXAM_LOCKED_FEEDBACK : {}),
@@ -235,7 +241,7 @@ const QuizConfigurationPanel: React.FunctionComponent<
               labelText="Purpose"
               items={PURPOSE_OPTIONS}
               selectedValue={purpose}
-              onChange={e => handlePurposeChange(e.target.value)}
+              onChange={e => handlePurposeChange(e.target.value as QuizPurpose)}
               aria-describedby={
                 purpose === 'exam' ? examRequirementMessageId : undefined
               }

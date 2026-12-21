@@ -2,6 +2,8 @@ import category from '@cdo/apps/blockly/blockDefinitions/category';
 import custom_category from '@cdo/apps/blockly/blockDefinitions/custom_category';
 import {BlockJson, GeneratorFunction} from '@cdo/apps/blockly/types';
 
+import addConstraint from './addConstraint';
+import addContext from './addContext';
 import askAi from './askAi';
 import askAiWithChoices from './askAiWithChoices';
 import beginsBehavior from './beginsBehavior';
@@ -23,11 +25,15 @@ import restartScene from './restartScene';
 import setAsPlatformPlayer from './setAsPlatformPlayer';
 import setAsPlatformPlayer2 from './setAsPlatformPlayer2';
 import setCameraZoom from './setCameraZoom';
+import setOutputFormat from './setOutputFormat';
+import setPersona from './setPersona';
 import setPlatformGravityDirection from './setPlatformGravityDirection';
 import setPlatformJumpHeight from './setPlatformJumpHeight';
 import setSystemPrompt from './setSystemPrompt';
 import setWeather from './setWeather';
 import showTitle from './showTitle';
+import spriteSayValue from './spriteSayValue';
+import textContains from './textContains';
 import thePlayer from './thePlayer';
 import thePlayer2 from './thePlayer2';
 import whenPlayer from './whenPlayer';
@@ -63,6 +69,8 @@ const labBlockDefinitions: {
   setWeather,
   burst,
   showTitle,
+  spriteSayValue,
+  textContains,
   thePlayer,
   thePlayer2,
   touchedSprite,
@@ -70,6 +78,10 @@ const labBlockDefinitions: {
   askAi,
   askAiWithChoices,
   setSystemPrompt,
+  setPersona,
+  addContext,
+  setOutputFormat,
+  addConstraint,
   placeholder,
   // Toolbox edit mode's category marker blocks.
   category,

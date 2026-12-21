@@ -1,0 +1,17 @@
+<Sketchlab>
+  <config><![CDATA[{
+  "published": true,
+  "game_id": 75,
+  "created_at": "2026-12-18T21:33:46.000Z",
+  "level_num": "custom",
+  "user_id": 18754,
+  "properties": {
+    "require_edit_to_continue": "true",
+    "encrypted": "false",
+    "long_instructions": "#### Plan My Sorter\r\n\r\n1. Pick something to sort and choose three labels.\r\n2. Use the flowchart symbols to plan your program. Add a decision with a path for each label, a Not sure path and an else path.\r\n3. Write the prompt that limits the AI to one label from your list.\r\n4. Write what each path does.\r\n5. Copy your plan onto your guide.\r\n\r\n*Example: Sort lost items into Clothing, Supplies or Tech. Else: “Ask the front office.”*\r\n\r\n**Check your plan:** Does every reply the AI could give have a path?",
+    "teacher_markdown": "**What to look for:** Students draw a decision with one path for each label, a Not sure path and an else path for any reply not on the list. The prompt must list the labels and tell the AI to reply with only one. Ask: “What happens if the AI says something that is not on your list?” Students also write what each path does on the guide.\r\n\r\n**Starter label sets:**\r\n- Lost and found: Clothing, Supplies, Tech\r\n- Book shelf: Mystery, Fantasy, Science fiction\r\n- Weekend plan: Indoors, Outdoors, Either\r\n- School club: Sports, Music, Art\r\n\r\n**Common issues:**\r\n- Students plan a path for each label but forget the else path. Ask: What if the AI replies with a word that is not on your list?\r\n- Not sure and else do the same thing. Ask: Which one catches a reply that is not a label at all?\r\n- The prompt does not say to reply with only the label. Have students add it.\r\n\r\n**Tip:** Students use this plan to build in the next level. Check it before they start.",
+    "hide_share_and_remix": "false"
+  },
+  "audit_log": "[{\"changed_at\":\"2026-12-18 21:41:10 +0000\",\"changed\":[\"require_edit_to_continue\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+}]]></config>
+</Sketchlab>

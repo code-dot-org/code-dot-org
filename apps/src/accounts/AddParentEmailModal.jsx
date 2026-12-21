@@ -1,7 +1,7 @@
 import Link from '@code-dot-org/component-library/link';
 import Modal from '@code-dot-org/component-library/modal';
 import RadioButton from '@code-dot-org/component-library/radioButton';
-import TextField from '@code-dot-org/component-library/textField';
+import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import {Typography as MuiTypography} from '@mui/material';
 import PropTypes from 'prop-types';
 import React from 'react';

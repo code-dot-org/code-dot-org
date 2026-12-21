@@ -38,22 +38,27 @@ module Cdo
     #
     # @return [String] e.g. "mysql2://writer:p%40ssword@proxy.example.com:3306/dashboard_production"
     def self.dashboard_writer_uri
-      # Chef substitutes ProxySQL's local listener into this URI at build time, so there is nothing to compose.
-      return CDO.dashboard_db_writer if Cdo::DatabaseProxy.selected == Cdo::DatabaseProxy::PROXYSQL
+      writer_uri(CDO.dashboard_db_name)
+    end
 
-      host, port =
-        if Cdo::DatabaseProxy.rds_proxy_for_writes?
-          [CDO.db_endpoint_proxy_writer, CDO.db_endpoint_proxy_writer_port]
-        else
-          [CDO.db_endpoint_writer, CDO.db_endpoint_writer_port]
-        end
+    # The pegasus writer connection URI for this process.
+    #
+    # @return [String] e.g. "mysql2://writer:p%40ssword@proxy.example.com:3306/pegasus"
+    def self.pegasus_writer_uri
+      writer_uri(CDO.pegasus_db_name)
+    end
 
+    # The read-only connection URI for long-running queries against `database`.
+    #
+    # @param database [String] Database name.
+    # @return [String] e.g. "mysql2://reader:p%40ssword@reporting.example.com:3306/dashboard_production"
+    def self.reporting_uri(database)
       mysql2_uri(
-        host: host,
-        port: port,
-        username: CDO.db_credential_writer['username'],
-        password: CDO.db_credential_writer['password'],
-        database: CDO.dashboard_db_name
+        host: CDO.db_endpoint_proxy_reporting,
+        port: CDO.db_endpoint_proxy_reporting_port,
+        username: CDO.db_credential_reader['username'],
+        password: CDO.db_credential_reader['password'],
+        database: database
       )
     end
 
@@ -125,6 +130,11 @@ module Cdo
       # pinning the connection.
       db_options[:auto_is_null] = true
 
+      # Suppress Sequel's `SET @@wait_timeout = 2147483` so that the session uses the database server's setting. This
+      # ensures our Sequel connection to RDS Proxy has the same configuration (and thus can borrow) as the connections
+      # RDS Proxy opens to a database instance.
+      db_options[:timeout] = nil
+
       if query_timeout
         db_options[:read_timeout] = query_timeout
         db_options[:init_command] = "SET SESSION MAX_EXECUTION_TIME = #{query_timeout * 1000}"
@@ -156,6 +166,25 @@ module Cdo
       end
 
       db
+    end
+
+    # @param database [String] Database name.
+    # @return [String] Writer connection URI for `database` in this process.
+    private_class_method def self.writer_uri(database)
+      host, port =
+        if Cdo::DatabaseProxy.rds_proxy_for_writes?
+          [CDO.db_endpoint_proxy_writer, CDO.db_endpoint_proxy_writer_port]
+        else
+          [CDO.db_endpoint_writer, CDO.db_endpoint_writer_port]
+        end
+
+      mysql2_uri(
+        host: host,
+        port: port,
+        username: CDO.db_credential_writer['username'],
+        password: CDO.db_credential_writer['password'],
+        database: database
+      )
     end
   end
 end

@@ -1,0 +1,17 @@
+name 'computer-systems-preassessment-question14_v2_2026-dev_beta'
+title 'Computer Systems and Devices Pre-Assessment: Question 14'
+
+right 'It shows how real people use a product.'
+wrong 'It finds every bug in a product before it launches.'
+wrong 'It teaches users how to use each feature.'
+wrong 'It checks that the code runs fast.'
+
+allow_multiple_attempts true
+
+markdown <<MARKDOWN
+Why is user testing important?
+MARKDOWN
+
+teacher_markdown <<MARKDOWN
+Lesson 11: User Testing
+MARKDOWN

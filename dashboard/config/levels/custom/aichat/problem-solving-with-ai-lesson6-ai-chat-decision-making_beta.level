@@ -1,0 +1,55 @@
+<Aichat>
+  <config><![CDATA[{
+  "game_id": 71,
+  "created_at": "2026-12-18T20:30:34.000Z",
+  "level_num": "custom",
+  "user_id": 18603,
+  "properties": {
+    "encrypted": "false",
+    "long_instructions": "##Create an Decision-Making Chatbot\r\n\r\n**1. Create the System Prompt:** customize your chatbot by adding the following information into the system prompt dialog box-\r\n- Give the chatbot a role and a task\r\n- Explain which traits / characteristics are most important to consider and those that are less important\r\n\r\n**2. Attach Resources:** Click [_Add File_] and then [_From Library_], selecting the file that contains information about the candidates that you reviewed.\r\n\r\n**3. Test your chatbot:** See if it aligns with your values, and if not, refine the system prompt accordingly.",
+    "offer_browser_tts": "false",
+    "submittable": "false",
+    "disable_edit_run_for_submission": "false",
+    "aichat_settings": {
+      "initialCustomizations": {
+        "selectedModelId": "gemini-2.5-flash",
+        "temperature": 0.8,
+        "systemPrompt": "You are [       ] and you should [          ]\n\nThe most important things to consider are [            ]\n\nThe least important things are [             ]\n",
+        "retrievalContexts": [
+
+        ],
+        "modelCardInfo": {
+          "botName": "",
+          "description": "",
+          "intendedUse": "",
+          "limitationsAndWarnings": "",
+          "testingAndEvaluation": "",
+          "exampleTopics": [
+
+          ],
+          "isPublished": false
+        }
+      },
+      "visibilities": {
+        "selectedModelId": "hidden",
+        "temperature": "hidden",
+        "systemPrompt": "editable",
+        "retrievalContexts": "editable",
+        "modelCardInfo": "hidden"
+      },
+      "levelSystemPrompt": "Follow these rules to make sure your writing is clear and easy to follow:\n- Stay on task. If the user goes off topic, gently redirect to the purpose outlined in the system prompt.\n- Be Succinct: Keep sentences short. If two sentences can be one short sentence, combine them. Avoid extra words.\n- Target the 950L Lexile Level: Use vocabulary that a typical 8th grader understands. Do not use complex \"college level\" words.\n- Avoid Jargon or Idioms unless necessary for the audience\n",
+      "hidePresentationPanel": false,
+      "availableModelIds": [
+        "gemini-2.5-flash"
+      ],
+      "multimodalEnabled": true
+    },
+    "starter_assets": {
+      "Hiring Manager.pdf": "cf66a0c3-fa64-412e-aab5-ee777b8fc126.pdf"
+    },
+    "name_suffix": "_beta"
+  },
+  "published": true,
+  "audit_log": "[{\"changed_at\":\"2026-12-18T20:30:34.454+00:00\",\"changed\":[\"cloned from \\\"problem-solving-with-ai-lesson6-ai-chat-decision-making\\\"\"],\"cloned_from\":\"problem-solving-with-ai-lesson6-ai-chat-decision-making\"}]"
+}]]></config>
+</Aichat>

@@ -1,0 +1,9 @@
+name 'ai-in-your-program-lesson8-multiple-choice-which-path-runs'
+title 'Which Path Runs?'
+description "This is the Thirsty Plant program.\n\n- The water level is set to 4.\n- When the plant is clicked: **if** water level < 4, ask the AI for a worried plea for water. **Else**, ask the AI for a calm thank-you."
+question "The water level is 4. Which path runs?"
+wrong 'The yes path. The AI is asked for a worried plea.'
+right 'The else path. The AI is asked for a calm thank-you.'
+wrong 'Both paths run.'
+wrong 'Neither path runs.'
+allow_multiple_attempts false

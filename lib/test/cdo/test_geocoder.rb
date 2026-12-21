@@ -92,6 +92,22 @@ class GeocoderTest < Minitest::Test
     assert_equal('HR', location.country_code)
   end
 
+  # FreeGeoIP (used for IP lookups) returns the raw ISO 3166-2 subdivision code as the state code, which can be longer
+  # than two characters outside the US (e.g. 'ENG' for England). Columns like hoc_activity.state_code are two characters.
+  def test_two_letter_state_code
+    freegeoip_result = ->(region_code) {Geocoder::Result::Freegeoip.new('region_code' => region_code)}
+
+    assert_equal 'WA', Geocoder.two_letter_state_code(freegeoip_result.call('WA'))
+    assert_equal 'AN', Geocoder.two_letter_state_code(freegeoip_result.call('AN'))
+    assert_equal '', Geocoder.two_letter_state_code(freegeoip_result.call(''))
+    assert_nil Geocoder.two_letter_state_code(freegeoip_result.call(nil))
+    # Longer subdivision codes would not fit the column, and truncating them would store a wrong value.
+    assert_nil Geocoder.two_letter_state_code(freegeoip_result.call('ENG'))
+    assert_nil Geocoder.two_letter_state_code(freegeoip_result.call('SCT'))
+    # Results without a state code (e.g. the Sauce Labs override) are handled.
+    assert_nil Geocoder.two_letter_state_code(OpenStruct.new(country_code: 'US'))
+  end
+
   def test_localhost_lookup
     # Verify localhost lookups result in the same behavior as FreeGeoIP service for backwards compatibility
     # https://github.com/alexreisner/geocoder/blob/350cf0cc6a158d510aec3d91594d9b5718f877a9/lib/geocoder/lookups/freegeoip.rb#L41-L54

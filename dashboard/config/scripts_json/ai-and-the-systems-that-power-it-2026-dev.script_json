@@ -22,7 +22,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-11 21:18:22 UTC",
+    "serialized_at": "2026-12-14 22:50:10 UTC",
     "hide_within_course": false,
     "published_state": null,
     "instruction_type": null,
@@ -6539,7 +6539,7 @@
     {
       "key": "f4c6808b-e0ba-4dff-868a-564fec10bcc4",
       "properties": {
-        "description": "Understand the trade-offs between different AI hardware technologies"
+        "description": "Compare the trade-offs between different AI hardware technologies, such as speed, power use and cost"
       },
       "seeding_key": {
         "lesson.key": "Lesson 9: How AI Uses Data",

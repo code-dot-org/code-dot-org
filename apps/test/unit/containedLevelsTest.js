@@ -151,6 +151,8 @@ describe('getContainedLevelResultInfo', () => {
     const gameButtons = $('#gameButtons');
     assert.isTrue(callouts.addCallouts.calledOnce);
     assert.isTrue(runButton.prop('disabled'));
+    // The disabled attribute alone lets a tap through.
+    assert.equal(getComputedStyle(runButton[0]).pointerEvents, 'none');
 
     gameButtons.click();
     assert.isFalse(attemptedRunButtonClickListener.called);
@@ -162,6 +164,7 @@ describe('getContainedLevelResultInfo', () => {
     codeStudioLevels.hasValidContainedLevelResult.returns(true);
     codeStudioLevels.registerAnswerChangedFn.firstCall.args[0]();
     assert.isFalse(runButton.prop('disabled'));
+    assert.notEqual(getComputedStyle(runButton[0]).pointerEvents, 'none');
 
     attemptedRunButtonClickListener.resetHistory();
     runButton.click();

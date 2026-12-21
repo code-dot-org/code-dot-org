@@ -24,7 +24,8 @@ module HocLegacy
       session_row = @session_row || {}
 
       if session_row[:id] && session_row[:name].blank?
-        session_row[:name] = session_params[:name]&.strip&.presence
+        # hoc_activity is a utf8 (3-byte) table; MySQL rejects 4-byte characters such as emoji.
+        session_row[:name] = session_params[:name]&.strip_utf8mb4&.strip&.presence
         PEGASUS_DB[:hoc_activity].where(id: session_row[:id]).update(name: session_row[:name]) if session_row[:name]
       end
 

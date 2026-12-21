@@ -116,6 +116,30 @@ describe('localizeLevelText', () => {
     );
   });
 
+  it('translates a text shadow plugged into a block whose words are shown', () => {
+    const say = {
+      type: 'spritelab2_spriteSayValue',
+      inputs: {
+        SPEECH: {shadow: {type: 'text', fields: {TEXT: 'We did it!'}}},
+      },
+    };
+    expect(localizeLevelText(say).inputs.SPEECH.shadow.fields.TEXT).toBe(
+      '¡Lo logramos!'
+    );
+  });
+
+  it('leaves a variable plugged in where text would go alone', () => {
+    const say = {
+      type: 'spritelab2_spriteSayValue',
+      inputs: {
+        SPEECH: {
+          block: {type: 'variables_get', fields: {VAR: {name: 'You win!'}}},
+        },
+      },
+    };
+    expect(localizeLevelText(say)).toEqual(say);
+  });
+
   it('leaves other fields and other blocks alone', () => {
     const blocks = [
       {type: 'spritelab2_playSoundEffect', fields: {PATTERN: 'You win!'}},
