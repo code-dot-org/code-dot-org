@@ -1,5 +1,5 @@
-import {ActionDropdown} from '@code-dot-org/component-library/dropdown';
-import {ActionDropdownOption} from '@code-dot-org/component-library/dropdown/actionDropdown';
+import {MuiActionDropdown as ActionDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiActionDropdownOption as ActionDropdownOption} from '@code-dot-org/component-library/dropdown/actionDropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {
   Divider,

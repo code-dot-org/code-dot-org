@@ -530,7 +530,8 @@ span:not(:global(.MuiButton-icon)) {
           border-radius: $regular-border-radius;
         }
 
-        > button {
+        // MuiCheckboxDropdown's trigger sits inside an InputBase root that has no box.
+        > :global(.MuiInputBase-root) > button {
           height: 2.75rem;
 
           span {
