@@ -1,6 +1,6 @@
 import {
-  ActionDropdown,
-  type ActionDropdownProps,
+  MuiActionDropdown as ActionDropdown,
+  type MuiActionDropdownProps as ActionDropdownProps,
 } from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {useToast} from '@code-dot-org/component-library/toast';
@@ -55,7 +55,6 @@ const SaveTreeImageMenu = ({
   }, []);
 
   const saveImage = async (save: (image: Blob) => void | Promise<void>) => {
-    // An ActionDropdown stays open after a choice.
     closeMenu(triggerRef.current!);
     triggerRef.current!.focus();
     try {

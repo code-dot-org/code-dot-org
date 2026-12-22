@@ -1,4 +1,4 @@
-import {ActionDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiActionDropdown as ActionDropdown} from '@code-dot-org/component-library/dropdown';
 import {ToastProvider} from '@code-dot-org/component-library/toast';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import React, {createRef} from 'react';

@@ -1,4 +1,7 @@
+import {collapseClasses} from '@mui/material';
+import {createTheme} from '@mui/material/styles';
 import {
+  act,
   render,
   screen,
   fireEvent,
@@ -174,6 +177,86 @@ describe('Accordion Component', () => {
     );
   });
 
+  it('animates each panel over the height-based duration MUI computes', () => {
+    const panelHeight = 100;
+    const duration =
+      createTheme().transitions.getAutoHeightDuration(panelHeight);
+    // jsdom lays nothing out; at 0px MUI computes a zero duration.
+    const clientHeight = vi
+      .spyOn(Element.prototype, 'clientHeight', 'get')
+      .mockReturnValue(panelHeight);
+    vi.useFakeTimers();
+
+    try {
+      render(<Accordion items={mockAccordionItems} />);
+      const summary = getSummary('First Accordion');
+      const content = screen.getByText('This is the first accordion content.');
+      const collapse = content.closest<HTMLElement>(
+        `.${collapseClasses.root}`,
+      )!;
+      expect(duration).toBeGreaterThan(0);
+
+      fireEvent.click(summary);
+      expect(summary).toHaveAttribute('aria-expanded', 'true');
+      expect(content).toBeVisible();
+      expect(collapse.style.transitionDuration).toBe(`${duration}ms`);
+      expect(collapse.style.height).toBe(`${panelHeight}px`);
+      act(() => vi.advanceTimersByTime(duration));
+      expect(collapse).toHaveClass(collapseClasses.entered);
+      expect(collapse.style.height).toBe('auto');
+
+      fireEvent.click(summary);
+      expect(summary).toHaveAttribute('aria-expanded', 'false');
+      expect(collapse.style.transitionDuration).toBe(`${duration}ms`);
+      expect(collapse.style.height).toBe('0px');
+      act(() => vi.advanceTimersByTime(duration - 1));
+      expect(content).toBeVisible();
+      act(() => vi.advanceTimersByTime(1));
+      expect(content).not.toBeVisible();
+    } finally {
+      vi.useRealTimers();
+      clientHeight.mockRestore();
+    }
+  });
+
+  it('opens and closes at once under prefers-reduced-motion: reduce', async () => {
+    const clientHeight = vi
+      .spyOn(Element.prototype, 'clientHeight', 'get')
+      .mockReturnValue(100);
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    try {
+      render(<Accordion items={mockAccordionItems} />);
+      const summary = getSummary('First Accordion');
+      const content = screen.getByText('This is the first accordion content.');
+      const collapse = content.closest<HTMLElement>(
+        `.${collapseClasses.root}`,
+      )!;
+
+      fireEvent.click(summary);
+      expect(collapse.style.transitionDuration).toBe('0ms');
+      await waitFor(() =>
+        expect(collapse).toHaveClass(collapseClasses.entered),
+      );
+
+      fireEvent.click(summary);
+      expect(collapse.style.transitionDuration).toBe('0ms');
+      await waitFor(() => expect(content).not.toBeVisible());
+    } finally {
+      vi.unstubAllGlobals();
+      clientHeight.mockRestore();
+    }
+  });
+
   it('stops Tab once per item and skips links in closed content', async () => {
     const user = userEvent.setup();
     render(
@@ -219,21 +302,122 @@ describe('Accordion Component', () => {
     expect(getSummary('Plain')).toHaveFocus();
   });
 
-  it('adds no heading, no region, and no ids of its own', () => {
-    const {container} = render(
-      <Accordion id="faq-root" items={mockAccordionItems} />,
+  it('puts each summary alone in a level-3 heading named by its label', () => {
+    render(<Accordion items={mockAccordionItems} />);
+
+    const headings = screen.getAllByRole('heading');
+    expect(headings).toHaveLength(mockAccordionItems.length);
+    mockAccordionItems.forEach(({label}, index) => {
+      const heading = headings[index];
+      expect(heading.tagName).toBe('H3');
+      expect(heading).toHaveAccessibleName(label as string);
+      expect(Array.from(heading.children)).toEqual([
+        getSummary(label as string),
+      ]);
+    });
+  });
+
+  it('names the heading from a ReactNode label', () => {
+    render(
+      <Accordion
+        items={[
+          {
+            id: 'node-label',
+            label: (
+              <span>
+                Unit 3: <em>Loops</em>
+              </span>
+            ),
+            content: 'Node content',
+          },
+        ]}
+      />,
     );
 
-    fireEvent.click(getSummary('First Accordion'));
+    expect(
+      screen.getByRole('heading', {level: 3, name: 'Unit 3: Loops'}),
+    ).toContainElement(getSummary('Unit 3: Loops'));
+  });
 
-    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+  it('makes each panel a region labelled by its summary', () => {
+    render(<Accordion items={mockAccordionItems} />);
+
+    const regions = screen.getAllByRole('region', {hidden: true});
+    expect(regions).toHaveLength(mockAccordionItems.length);
+    mockAccordionItems.forEach(({label, content}, index) => {
+      const summary = getSummary(label as string);
+      expect(summary).toHaveAttribute('aria-controls', regions[index].id);
+      expect(regions[index]).toHaveAttribute('aria-labelledby', summary.id);
+      expect(regions[index]).toHaveTextContent(content as string);
+    });
+  });
+
+  it('exposes only open panels as regions, named by their labels', async () => {
+    render(<Accordion items={mockAccordionItems} />);
+
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
+
+    fireEvent.click(getSummary('First Accordion'));
+    fireEvent.click(getSummary('Third Accordion'));
+    const open = screen.getAllByRole('region');
+    expect(open).toHaveLength(2);
+    expect(open[0]).toHaveAccessibleName('First Accordion');
+    expect(open[1]).toHaveAccessibleName('Third Accordion');
+
+    fireEvent.click(getSummary('First Accordion'));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', {name: 'First Accordion'}),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('region')).toHaveAccessibleName('Third Accordion');
+  });
+
+  it('names the region from a ReactNode label', () => {
+    render(
+      <Accordion
+        items={[
+          {
+            id: 'node-label',
+            label: (
+              <span>
+                Unit 3: <em>Loops</em>
+              </span>
+            ),
+            content: 'Node content',
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(getSummary('Unit 3: Loops'));
+    expect(
+      screen.getByRole('region', {name: 'Unit 3: Loops'}),
+    ).toContainElement(screen.getByText('Node content'));
+  });
+
+  it('keeps ids unique across accordions that share item ids', () => {
+    const {container} = render(
+      <>
+        <Accordion id="root-a" items={mockAccordionItems} />
+        <Accordion id="root-b" items={mockAccordionItems} />
+      </>,
+    );
+
     const ids = Array.from(container.querySelectorAll('[id]')).map(
       element => element.id,
     );
-    expect(ids).toEqual(['faq-root']);
+    expect(ids).toHaveLength(2 + 2 * 2 * mockAccordionItems.length);
+    expect(new Set(ids).size).toBe(ids.length);
+    mockAccordionItems.forEach(({id}) => {
+      expect(ids.filter(domId => domId.includes(id))).toEqual([]);
+    });
     screen.getAllByRole('button').forEach(summary => {
-      expect(summary).not.toHaveAttribute('aria-controls');
+      const panel = document.getElementById(
+        summary.getAttribute('aria-controls')!,
+      );
+      expect(panel).toHaveAttribute('role', 'region');
+      expect(panel).toHaveAttribute('aria-labelledby', summary.id);
     });
   });
 
