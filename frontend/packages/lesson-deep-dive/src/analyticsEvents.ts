@@ -7,4 +7,7 @@ export const EVENTS = {
   TUTOR_PLUS_CHALLENGE_STARTED: 'tutor_plus_challenge_started',
   TUTOR_PLUS_CHALLENGE_RESTARTED: 'tutor_plus_challenge_restarted',
   TUTOR_PLUS_CHALLENGE_SUBMITTED: 'tutor_plus_challenge_submitted',
+  TUTOR_PLUS_SKILLS_CHECK_STARTED: 'tutor_plus_skills_check_started',
+  TUTOR_PLUS_SKILLS_CHECK_ANSWERED: 'tutor_plus_skills_check_answered',
+  TUTOR_PLUS_SKILLS_CHECK_COMPLETED: 'tutor_plus_skills_check_completed',
 } as const;
