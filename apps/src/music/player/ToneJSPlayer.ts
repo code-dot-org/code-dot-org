@@ -30,6 +30,18 @@ import {generateEffectsKeyString} from './utils';
 
 const EMPTY_EFFECTS_KEY = '';
 
+// WebKit engineers advise the 'playback' audio session type for Web Audio that
+// should play on a muted iOS device:
+// https://bugs.webkit.org/show_bug.cgi?id=237322
+function setAudioSessionType(type: 'auto' | 'playback') {
+  const {audioSession} = navigator as Navigator & {
+    audioSession?: {type: string};
+  };
+  if (audioSession && audioSession.type !== type) {
+    audioSession.type = type;
+  }
+}
+
 /**
  * A player implementation using the Tone.js library.
  *
@@ -355,6 +367,7 @@ class ToneJSPlayer {
     Transport.cancel();
     Transport.stop();
     this.stopAllPlayers();
+    setAudioSessionType('auto');
   }
 
   cancelPendingEvents() {
@@ -378,7 +391,8 @@ class ToneJSPlayer {
     this.stopAllSamplers();
   }
 
-  private async startContextIfNeeded() {
+  async startContextIfNeeded() {
+    setAudioSessionType('playback');
     if (getContext().state !== 'running') {
       return start();
     }
