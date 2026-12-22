@@ -1,4 +1,4 @@
-import {CustomDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiCustomDropdown as CustomDropdown} from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {Typography} from '@mui/material';
 import React, {useMemo} from 'react';

@@ -32,3 +32,8 @@
     width: 100%;
   }
 }
+
+// Outranks the min-width on MuiFormControl-root.
+.fullWidthField:global(.MuiFormControl-root) {
+  min-width: 0;
+}

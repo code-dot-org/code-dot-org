@@ -43,10 +43,15 @@ $features-menu-max-height: 240px;
 }
 
 .featuresField .featuresDropdown {
-  display: block;
   width: 100%;
 
-  > button {
+  // Outranks MuiCustomDropdown's (0,2,0) inline-block root.
+  &:global(.MuiFormControl-root) {
+    display: block;
+  }
+
+  // The trigger sits in InputBase's root, which draws no box.
+  > :where(:global(.MuiInputBase-root)) > button {
     width: 100%;
 
     > span {
@@ -56,7 +61,7 @@ $features-menu-max-height: 240px;
   }
 
   // The checkbox menu of features.
-  > div {
+  > :where(:global(.MuiInputBase-root)) + div {
     width: 100%;
     box-sizing: border-box;
     max-height: $features-menu-max-height;

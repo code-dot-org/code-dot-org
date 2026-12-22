@@ -1,4 +1,4 @@
-import {CheckboxDropdown} from '@code-dot-org/component-library/dropdown';
+import {MuiCheckboxDropdown as CheckboxDropdown} from '@code-dot-org/component-library/dropdown';
 import {Button as MuiButton, Typography} from '@mui/material';
 import React, {useCallback, ChangeEvent} from 'react';
 
