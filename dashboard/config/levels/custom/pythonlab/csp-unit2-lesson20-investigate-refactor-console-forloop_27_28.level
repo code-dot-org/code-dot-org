@@ -1,12 +1,13 @@
 <Pythonlab>
   <config><![CDATA[{
+  "published": true,
   "game_id": 72,
   "created_at": "2026-11-05T04:10:14.000Z",
   "level_num": "custom",
   "user_id": 22366,
   "properties": {
     "encrypted": "false",
-    "long_instructions": "## Rewrite the Looop\r\n\r\nThe program below uses a while loop to cheer for the team.\r\n\r\n1. Run the program and note what prints.\r\n2. Rewrite it as a for loop that prints the same thing. Ask the AI Tutor for tips if you get stuck.\r\n3. Run your version and compare.",
+    "long_instructions": "## Rewrite the Loop\r\n\r\nThe program below uses a while loop to cheer for the team.\r\n\r\n1. Run the program and note what prints.\r\n2. Rewrite it as a `for` loop that prints the same thing. Ask the AI Tutor for tips if you get stuck.\r\n3. Run your version and compare.\r\n4. Go to the Validate tab and validate your code before moving on.",
     "offer_browser_tts": "false",
     "submittable": "false",
     "disable_edit_run_for_submission": "false",
@@ -33,7 +34,7 @@
           "name": "main.py",
           "contents": "cheer = 1\nwhile cheer <= 3:\n    print(\"Go team!\")\n    cheer = cheer + 1\nprint(\"Let's play!\")",
           "folderId": "0",
-          "active": true
+          "active": false
         }
       },
       "folders": {
@@ -42,9 +43,16 @@
         "0"
       ]
     },
-    "encrypted_exemplar_sources": "A3vaHWcrNLyiKjVtNgHDFXFU4wUoGwMZZd5XD39qeii5wGPevnxczbgEwyFi\nWMD1VtUw+hiun2p9xPlDbE2m33rSwIF1oO1W9B9lPC7EzMrx26/ix29Ki5yr\nYugW01majgMQmqE2vB/rBVxG8/M8l+1m9q05paltBNgjwSkC8OVZgpQbx4HQ\nbk84vDuRS823FVQO/CFPpluG5gFFI65vsKEk0Z9xA3eDdr+wcBNE7307c9OJ\n4+U7sJxNHv8iwOJjlIG2H6g77voRitBBYBf0/aIobx2bGzr6O0YQmHz0HVcH\nAN1l1w4eH6kZ1FCyPfsG\n"
+    "encrypted_exemplar_sources": "A3vaHWcrNLyiKjVtNgHDFXFU4wUoGwMZZd5XD39qeii5wGPevnxczbgEwyFi\nWMD1VtUw+hiun2p9xPlDbE2m33rSwIF1oO1W9B9lPC7EzMrx26/ix29Ki5yr\nYugW01majgMQmqE2vB/rBVxG8/M8l+1m9q05paltBNgjwSkC8OVZgpQbx4HQ\nbk84vDuRS823FVQO/CFPpluG5gFFI65vsKEk0Z9xA3eDdr+wcBNE7307c9OJ\n4+U7sJxNHv8iwOJjlIG2H6g77voRitBBYBf0/aIobx2bGzr6O0YQmHz0HVcH\nAN1l1w4eH6kZ1FCyPfsG\n",
+    "validation_file": {
+      "id": "1",
+      "name": "test.py",
+      "contents": "import ast\nfrom unittest import TestCase\nfrom unittest_runner import ValidationProtocol\n\n\nclass TestRewriteTheLoop(TestCase):\n    @classmethod\n    def setUpClass(cls):\n        \"\"\"Run the student's code and parse its structure\"\"\"\n        cls.stdout = ValidationProtocol().get_stdout_logs()\n        with open(\"main.py\") as f:\n            cls.source = f.read()\n        cls.tree = ast.parse(cls.source)\n        cls.for_nodes = [n for n in ast.walk(cls.tree) if isinstance(n, ast.For)]\n        cls.while_nodes = [n for n in ast.walk(cls.tree) if isinstance(n, ast.While)]\n\n    def test_uses_for_loop(self):\n        \"\"\"Uses a for loop\"\"\"\n        self.assertTrue(\n            self.for_nodes,\n            \"We didn't find a for loop in your code. Rewrite the while loop as a for loop.\"\n        )\n\n    def test_for_loop_uses_range(self):\n        \"\"\"The for loop uses range()\"\"\"\n        if not self.for_nodes:\n            self.skipTest(\"Add your for loop first, then we'll check that it uses range().\")\n        uses_range = any(\n            isinstance(n.iter, ast.Call)\n            and isinstance(n.iter.func, ast.Name)\n            and n.iter.func.id == \"range\"\n            for n in self.for_nodes\n        )\n        self.assertTrue(\n            uses_range,\n            \"Your for loop should use range() to decide how many times to repeat, like `for cheer in range(3):`. Check what you wrote after `in`.\"\n        )\n\n    def test_no_while_loop_left(self):\n        \"\"\"The while loop has been replaced\"\"\"\n        self.assertFalse(\n            self.while_nodes,\n            \"There is still a while loop in your code. Replace it with your for loop instead of keeping both.\"\n        )\n\n    def test_prints_same_output(self):\n        \"\"\"Prints the same output as the original program\"\"\"\n        if not self.for_nodes:\n            self.skipTest(\"Add your for loop first, then we'll check the output.\")\n        expected = [\"Go team!\", \"Go team!\", \"Go team!\", \"Let's play!\"]\n        self.assertEqual(\n            self.stdout,\n            expected,\n            f\"Your program should print Go team! three times and then Let's play!, but we got {self.stdout}. \"\n            \"Check how many times your loop repeats, and make sure Let's play! prints after the loop, not inside it.\"\n        )",
+      "folderId": "0",
+      "active": false,
+      "type": "validation"
+    }
   },
-  "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-11-05 05:13:02 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-05 05:23:56 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-05 05:45:44 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-11-05 05:13:02 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-05 05:23:56 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-11-05 05:45:44 +0000\",\"changed\":[],\"changed_by_id\":22366,\"changed_by_email\":\"joi.anderson@code.org\"},{\"changed_at\":\"2026-12-22 05:41:17 +0000\",\"changed\":[\"predict_settings\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-22 05:42:03 +0000\",\"changed\":[\"start_sources\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"},{\"changed_at\":\"2026-12-22 05:43:01 +0000\",\"changed\":[\"long_instructions\",\"predict_settings\"],\"changed_by_id\":19378,\"changed_by_email\":\"cody.diliberto@code.org\"}]"
 }]]></config>
 </Pythonlab>
