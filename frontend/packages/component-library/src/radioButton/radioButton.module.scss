@@ -82,7 +82,7 @@
   &:has(input[type='radio']:active:not(:disabled)) {
     .radioIcon {
       background: var(--background-brand-teal-extra-light);
-      border-color: var(--border-selected-primary);
+      border-color: var(--borders-brand-teal-primary);
     }
     &:has(input[type='radio']:checked) {
       .radioIcon {
@@ -210,13 +210,8 @@
   }
 }
 
-// CodeAI (CADS) brand overrides; see themes/README.md ("Component-level
-// brand overrides"). The bridge maps the legacy teal onto brand purple-50;
-// Figma draws the selected ring and dot with the selected tokens instead
-// (brand purple-80 in Light, seafoam in Dark), and presses a selected radio
-// on background/brand/light with the primary ring. Each rule mirrors the
-// legacy selector it overrides, and none matches a disabled input, so the
-// legacy disabled grays still win.
+// CADS selected tokens; see themes/README.md. Each rule mirrors the legacy
+// selector it overrides and skips disabled inputs, so the legacy grays win.
 [data-brand='codeai-next'] {
   .radioButton {
     input[type='radio']:checked:not(:disabled) + .radioIcon {
@@ -237,8 +232,11 @@
 
     &:active:has(input[type='radio']:not(:disabled)),
     &:has(input[type='radio']:active:not(:disabled)) {
+      .radioIcon {
+        border-color: var(--border-selected-primary);
+      }
+
       &:has(input[type='radio']:checked) .radioIcon {
-        background: var(--background-brand-light);
         border-color: var(--border-selected-primary);
 
         &::after {
