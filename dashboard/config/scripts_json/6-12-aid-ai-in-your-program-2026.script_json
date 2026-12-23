@@ -8,7 +8,7 @@
     },
     "new_name": null,
     "family_name": null,
-    "serialized_at": "2026-12-18 22:04:01 UTC",
+    "serialized_at": "2026-12-22 20:53:11 UTC",
     "hide_within_course": false,
     "published_state": "in_development",
     "instruction_type": null,
@@ -76,9 +76,9 @@
       "has_lesson_plan": true,
       "relative_position": 3,
       "properties": {
-        "overview": "How do I steer AI toward what I need?\nIn this lesson, students try an AI model on many jobs and find out when it works well on its own and when it needs help. Students predict what a prompt will do, then check, and see that a model works from patterns in the examples it learned from. When something is missing, such as a fact, today’s date, or the earlier conversation, a model may say so or make a confident guess (hallucination). Students steer the model by adding what it needs or by asking it to say when it doesn’t know. Then they build a bot of their own and think about who will use it.",
+        "overview": "In this lesson, students test an AI model on many jobs and find out when it works well on its own and when it needs help. Students predict what a prompt will do, then check, and see that a model works from patterns in the examples it learned from. When something is missing, such as a fact, today’s date, or the earlier conversation, a model may say so or make a confident guess (hallucination). Students steer the model by adding what it needs or by asking it to say when it doesn’t know. Then they build a bot of their own and think about who will use it.",
         "preparation": "- Print the Student Activity Guide with the Pattern Tracker. Put the Question of the Day on the board.\n- Write today’s date on the board for Level 8.\n- Have the four wrap-up requests ready to show on screen.",
-        "student_overview": "How do I steer AI toward what I need?\nToday you’ll put AI to work on lots of jobs, like inventing, voices, and rewriting. You’ll find out when it works on its own, when it needs help, and how to give it what it needs. Then you’ll build your own bot."
+        "student_overview": "Today you’ll put AI to work on lots of jobs, like inventing, voices, and rewriting. You’ll find out when it works on its own, when it needs help, and how to give it what it needs. Then you’ll build your own bot."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -5800,7 +5800,7 @@
     {
       "key": "b8332451-15d3-43f6-a5e5-f7540c4583a8",
       "properties": {
-        "description": "Use what a model was given (training data, context, memory) to predict when its reply will be reliable and when it will need help."
+        "description": "Build a bot for my own goal, and say what each block does."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -5830,7 +5830,7 @@
     {
       "key": "c6f76fce-454f-4f62-8da4-322e26d93021",
       "properties": {
-        "description": "Build a bot for a goal they choose by filling in prompt blocks, and say what each block is for."
+        "description": "Tell when AI will need help, and what it is missing."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",
@@ -5840,7 +5840,7 @@
     {
       "key": "d691d1a7-b164-4bac-b888-8b369e201957",
       "properties": {
-        "description": "Revise a prompt by adding the context or memory the model is missing, and say what each addition gives it."
+        "description": "Add context or memory to a prompt, and say what it gives the AI."
       },
       "seeding_key": {
         "lesson.key": "lesson-3",

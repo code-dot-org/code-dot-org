@@ -23,7 +23,7 @@
         "layout": "text-top-center"
       },
       {
-        "text": "###Today, find out:\n\n- What AI is **good at**\n- What it **needs help** with\n- What is **not a good fit** for your program",
+        "text": "###Today, find out:\n\n- What AI is **good at**\n- What AI **needs help** with\n- When AI is **not a good fit** for your program",
         "imageUrl": "https://images.code.org/28e6cae8a42b6d4ec9d029aaaae90f21-105586-03-good-fit.png",
         "key": "ai-in-your-program-lesson3-intro-382b2658-45e6-4211-9212-bb8311b1bfa8",
         "fadeInOverPrevious": true,
@@ -32,6 +32,6 @@
     ],
     "use_links": "false"
   },
-  "audit_log": "[{\"changed_at\":\"2026-12-09 05:57:45 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:12:00 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:12:26 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:14:09 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 16:47:52 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"}]"
+  "audit_log": "[{\"changed_at\":\"2026-12-09 05:57:45 +0000\",\"changed\":[],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:12:00 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:12:26 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 06:14:09 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-09 16:47:52 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":18754,\"changed_by_email\":\"katie.frank+levelbuilder2@code.org\"},{\"changed_at\":\"2026-12-22 21:03:11 +0000\",\"changed\":[\"panels\"],\"changed_by_id\":23979,\"changed_by_email\":\"kyra.patton+levelbuilder@code.org\"}]"
 }]]></config>
 </Panels>
