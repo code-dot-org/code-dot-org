@@ -2,7 +2,7 @@ import Checkbox from '@code-dot-org/component-library/checkbox';
 import {Typography} from '@mui/material';
 import _ from 'lodash';
 import PropTypes from 'prop-types';
-import React, {useState, useEffect, useCallback, useMemo} from 'react';
+import React, {useState, useEffect, useCallback, useMemo, useRef} from 'react';
 
 import AssigningAvailableAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningAvailableAiChatToolsAlert';
 import AssigningEssentialAiChatToolsAlert from '@cdo/apps/aiComponentLibrary/aiChatToolsDependencyAlerts/AssigningEssentialAiChatToolsAlert';
@@ -13,6 +13,8 @@ import {
   ParticipantAudience,
 } from '@cdo/apps/generated/curriculum/sharedCourseConstants';
 import {useLocalization} from '@cdo/apps/localization';
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
+import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
 import experiments from '@cdo/apps/util/experiments';
 import {
@@ -66,6 +68,8 @@ export default function CurriculumQuickAssign({
   initialParticipantType,
   courseFilters,
   setIsEditInProgress = () => {},
+  onRecommendedCoursesShown = () => {},
+  onCourseSelectionChange = () => {},
 }) {
   const locale = useLocalization();
   const [courseOfferings, setCourseOfferings] = useState(null);
@@ -262,15 +266,35 @@ export default function CurriculumQuickAssign({
     [recommendedCourses, findCourseOffering]
   );
 
+  const isBannerShown =
+    showCourseRecommendations && assignableRecommendedCourses.length > 0;
+
+  const hasReportedBanner = useRef(false);
+  useEffect(() => {
+    if (!isBannerShown || hasReportedBanner.current) return;
+    hasReportedBanner.current = true;
+    analyticsReporter.sendEvent(
+      EVENTS.RECOMMENDED_COURSES_SECTION_SETUP_VISITED
+    );
+    onRecommendedCoursesShown(assignableRecommendedCourses);
+  }, [isBannerShown, assignableRecommendedCourses, onRecommendedCoursesShown]);
+
   const toggleRecommendedCourse = course => {
     const offering = findCourseOffering(course.course_offering_id);
-    if (sectionCourse?.courseOfferingId === offering.id) {
+    const isAssigned = sectionCourse?.courseOfferingId === offering.id;
+    analyticsReporter.sendEvent(EVENTS.RECOMMENDED_COURSE_TILE_CLICKED, {
+      course_name: course.key,
+      action: isAssigned ? 'unassign' : 'assign',
+    });
+    if (isAssigned) {
       updateCourse({});
       setSelectedCourseOffering(null);
+      onCourseSelectionChange(null);
     } else {
       setDecideLater(false);
       setSelectedCourseOffering(offering);
       updateSectionCourse(updateCourse, offering);
+      onCourseSelectionChange({source: 'card', courseKey: offering.key});
     }
     setIsEditInProgress(true);
   };
@@ -360,6 +384,17 @@ export default function CurriculumQuickAssign({
     might be jarring to the user.
   */
   const toggleDecideLater = () => {
+    if (isBannerShown) {
+      let action = decideLater
+        ? 'decide_later_unchecked'
+        : 'decide_later_checked';
+      if (selectedCourseOffering) action = 'clear_assigned_curriculum';
+      analyticsReporter.sendEvent(EVENTS.DECIDE_LATER_CHECKBOX_CLICKED, {
+        action,
+      });
+    }
+    onCourseSelectionChange(null);
+
     // User clicked "Clear assigned curriculum"
     if (selectedCourseOffering) {
       setDecideLater(false);
@@ -416,15 +451,14 @@ export default function CurriculumQuickAssign({
             <Typography variant="h3" gutterBottom>
               {i18n.assignCurriculum()}
             </Typography>
-            {showCourseRecommendations &&
-              assignableRecommendedCourses.length > 0 && (
-                <RecommendedCoursesBanner
-                  recommendedCourses={assignableRecommendedCourses}
-                  isEnglish={locale.startsWith('en')}
-                  assignedCourseOfferingId={sectionCourse?.courseOfferingId}
-                  onAssignClick={toggleRecommendedCourse}
-                />
-              )}
+            {isBannerShown && (
+              <RecommendedCoursesBanner
+                recommendedCourses={assignableRecommendedCourses}
+                isEnglish={locale.startsWith('en')}
+                assignedCourseOfferingId={sectionCourse?.courseOfferingId}
+                onAssignClick={toggleRecommendedCourse}
+              />
+            )}
             <Typography variant="body2" gutterBottom>
               {i18n.useDropdownMessage()}
             </Typography>
@@ -441,6 +475,10 @@ export default function CurriculumQuickAssign({
               setSelectedCourseOffering={offering => {
                 setDecideLater(false);
                 setSelectedCourseOffering(offering);
+                onCourseSelectionChange({
+                  source: 'quick_assign_table',
+                  courseKey: offering.key,
+                });
               }}
               updateCourse={value => {
                 updateCourse(value);
@@ -481,4 +519,8 @@ CurriculumQuickAssign.propTypes = {
   initialParticipantType: PropTypes.string,
   courseFilters: PropTypes.object,
   setIsEditInProgress: PropTypes.func,
+  // Called once, with the recommended courses the banner shows.
+  onRecommendedCoursesShown: PropTypes.func,
+  // Called with {source: 'card'|'quick_assign_table', courseKey}, or null when the course is cleared.
+  onCourseSelectionChange: PropTypes.func,
 };

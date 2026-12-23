@@ -3,6 +3,8 @@ import {mount} from 'enzyme'; // eslint-disable-line no-restricted-imports
 import React, {act} from 'react';
 
 import DCDO from '@cdo/apps/dcdo';
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
+import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
 import CurriculumQuickAssign from '@cdo/apps/templates/sectionsRefresh/CurriculumQuickAssign';
 import experiments from '@cdo/apps/util/experiments';
@@ -143,9 +145,12 @@ describe('CurriculumQuickAssign', () => {
       },
     });
 
-    let originalFetch, fetchSpy, experimentsSpy;
+    let originalFetch, fetchSpy, experimentsSpy, sendEventSpy;
     beforeEach(() => {
       experimentsSpy = jest.spyOn(experiments, 'isEnabled');
+      sendEventSpy = jest
+        .spyOn(analyticsReporter, 'sendEvent')
+        .mockImplementation(() => {});
       originalFetch = window.fetch;
       fetchSpy = window.fetch = jest.fn(url =>
         Promise.resolve({
@@ -160,11 +165,15 @@ describe('CurriculumQuickAssign', () => {
     afterEach(() => {
       window.fetch = originalFetch;
       experimentsSpy.mockRestore();
+      sendEventSpy.mockRestore();
       DCDO.reset();
     });
 
     const fetchedRecommendations = () =>
       fetchSpy.mock.calls.some(([url]) => url === RECOMMENDED_URL);
+
+    const eventsNamed = name =>
+      sendEventSpy.mock.calls.filter(([eventName]) => eventName === name);
 
     const renderWithBanner = async props => {
       DCDO.set('curriculum-quick-assign-recs-enabled', true);
@@ -189,9 +198,11 @@ describe('CurriculumQuickAssign', () => {
     it('assigns a course from its card without opening its grade band', async () => {
       const updateSection = jest.fn();
       const setIsEditInProgress = jest.fn();
+      const onCourseSelectionChange = jest.fn();
       const {wrapper, banner} = await renderWithBanner({
         updateSection,
         setIsEditInProgress,
+        onCourseSelectionChange,
         sectionCourse: {},
       });
 
@@ -209,6 +220,14 @@ describe('CurriculumQuickAssign', () => {
       expect(setIsEditInProgress).toHaveBeenCalledWith(true);
       expect(wrapper.find('QuickAssignTable')).toHaveLength(0);
       expect(wrapper.text()).toContain(i18n.clearAssignedCurriculum());
+      expect(sendEventSpy).toHaveBeenCalledWith(
+        EVENTS.RECOMMENDED_COURSE_TILE_CLICKED,
+        {course_name: 'ai-discoveries', action: 'assign'}
+      );
+      expect(onCourseSelectionChange).toHaveBeenLastCalledWith({
+        source: 'card',
+        courseKey: 'ai-discoveries',
+      });
     });
 
     it('un-assigns the course when its card is already assigned', async () => {
@@ -223,6 +242,63 @@ describe('CurriculumQuickAssign', () => {
       wrapper.update();
 
       expect(updateSection).toHaveBeenCalledWith('course', {});
+      expect(sendEventSpy).toHaveBeenCalledWith(
+        EVENTS.RECOMMENDED_COURSE_TILE_CLICKED,
+        {course_name: 'ai-discoveries', action: 'unassign'}
+      );
+    });
+
+    it('reports the banner once when it shows', async () => {
+      const onRecommendedCoursesShown = jest.fn();
+      const {wrapper, banner} = await renderWithBanner({
+        updateSection: () => {},
+        onRecommendedCoursesShown,
+        sectionCourse: {},
+      });
+      act(() => banner().prop('onAssignClick')(OFFERED));
+      await settle(wrapper, () => false);
+
+      expect(
+        eventsNamed(EVENTS.RECOMMENDED_COURSES_SECTION_SETUP_VISITED)
+      ).toHaveLength(1);
+      expect(onRecommendedCoursesShown).toHaveBeenCalledTimes(1);
+      expect(onRecommendedCoursesShown).toHaveBeenCalledWith([OFFERED]);
+    });
+
+    it('logs which Decide later checkbox action was clicked', async () => {
+      const {wrapper, banner} = await renderWithBanner({
+        updateSection: () => {},
+        sectionCourse: {},
+      });
+      const checkbox = () => wrapper.find('input[type="checkbox"]');
+
+      checkbox().simulate('change');
+      checkbox().simulate('change');
+      act(() => banner().prop('onAssignClick')(OFFERED));
+      wrapper.update();
+      checkbox().simulate('change');
+
+      expect(
+        eventsNamed(EVENTS.DECIDE_LATER_CHECKBOX_CLICKED).map(
+          ([, payload]) => payload.action
+        )
+      ).toEqual([
+        'decide_later_checked',
+        'decide_later_unchecked',
+        'clear_assigned_curriculum',
+      ]);
+    });
+
+    it('logs no Decide later click when the banner is not shown', () => {
+      const wrapper = render({
+        updateSection: () => {},
+        sectionCourse: {},
+        isNewSection: true,
+      });
+
+      wrapper.find('input[type="checkbox"]').simulate('change');
+
+      expect(eventsNamed(EVENTS.DECIDE_LATER_CHECKBOX_CLICKED)).toHaveLength(0);
     });
 
     it('does not fetch them when editing an existing section', () => {
