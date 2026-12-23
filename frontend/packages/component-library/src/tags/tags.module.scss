@@ -1,20 +1,16 @@
 @use 'sass:map';
 @use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
 
+$brand: (
+  fill: var(--background-brand-light),
+  border: var(--border-brand-mid),
+  label: var(--text-brand-secondary),
+  close-hover: var(--text-brand-primary),
+);
 // An unset color draws brand.
 $colors: (
-  'default': (
-    fill: var(--background-brand-light),
-    border: var(--border-brand-mid),
-    label: var(--text-brand-secondary),
-    close-hover: var(--text-brand-primary),
-  ),
-  'brand': (
-    fill: var(--background-brand-light),
-    border: var(--border-brand-mid),
-    label: var(--text-brand-secondary),
-    close-hover: var(--text-brand-primary),
-  ),
+  'default': $brand,
+  'brand': $brand,
   'neutral': (
     fill: var(--background-neutral-tertiary),
     border: var(--border-neutral-secondary),
@@ -68,7 +64,7 @@ $colors: (
     align-items: center;
     box-sizing: border-box;
     border: 1px solid;
-    border-radius: var(--shape-sm);
+    border-radius: var(--shape-sm, 0.375rem);
     max-width: 15em;
 
     span {
@@ -92,16 +88,15 @@ $colors: (
       flex-shrink: 0;
       color: inherit;
 
-      // Figma's close button is smaller than a 24px target; this widens where
-      // it takes a click without changing how it looks.
+      // Figma's close button is smaller than a 24px target. This makes it 24px
+      // tall and runs it to the tag's edge, clear of the label.
       &::after {
         content: '';
         position: absolute;
-        inset-block-start: 50%;
-        inset-inline-start: 50%;
-        width: 1.5rem;
+        top: 50%;
+        inset-inline-start: 0;
         height: 1.5rem;
-        transform: translate(-50%, -50%);
+        transform: translateY(-50%);
       }
     }
   }
@@ -147,6 +142,10 @@ $colors: (
     line-height: calc(22 / 14);
   }
 
+  button::after {
+    inset-inline-end: -0.625rem;
+  }
+
   button {
     width: 0.75rem;
     height: 1.125rem;
@@ -176,6 +175,10 @@ $colors: (
     line-height: 1.5;
   }
 
+  button::after {
+    inset-inline-end: -0.5rem;
+  }
+
   button {
     width: 0.625rem;
     height: 0.75rem;
@@ -203,6 +206,10 @@ $colors: (
   > i {
     font-size: 0.625rem;
     line-height: 1.4;
+  }
+
+  button::after {
+    inset-inline-end: -0.375rem;
   }
 
   button {

@@ -64,6 +64,10 @@
           > span {
             color: var(--background-error-primary);
           }
+
+          button:hover {
+            color: inherit;
+          }
         }
       }
     }
