@@ -1,12 +1,13 @@
 # Security Policy
 
-CodeAI welcomes reports from security researchers and the public. If you
-believe you have found a vulnerability, a privacy issue, exposed data or
-another security problem in this repository or the sites it runs, we want
-to hear from you.
+CodeAI welcomes reports of vulnerabilities, privacy issues, and exposed data.
+Email **security@code.org** to report an issue privately. We cannot offer
+bounties for new reports at this time. If a paid program opens again,
+we’ll post its reporting instructions here.
 
-This file summarizes our Vulnerability Disclosure Policy. The policy itself
-is published at https://code.org/security and governs where the two differ.
+The [Vulnerability Disclosure Policy](https://code.org/security) governs
+authorized research, disclosure, and safe harbor. This guide lists the
+testing environment and explains how to prepare a report.
 
 ## Reporting a vulnerability
 
@@ -28,14 +29,46 @@ security@code.org before going further.
 
 ## Scope
 
-You may report a suspected vulnerability in any asset owned or operated by
-CodeAI. Active testing is limited to the targets and rules in our published
-policy, https://code.org/security; testing any other asset requires our
-prior written authorization. To run this code without touching our
-services, set up a local copy of this repository (see SETUP.md).
+You may report a suspected vulnerability in any CodeAI-owned or operated
+asset, including the public marketing website. The hosted research
+environment has two in-scope targets:
 
-This policy does not cover assets that CodeAI does not own. Report
-vulnerabilities in third-party systems to their owners.
+- `adhoc-bugcrowd.cdn-code.org` (marketing site; currently unavailable)
+- `adhoc-bugcrowd-studio.cdn-code.org`
+
+Testing any other hosted target requires our prior written authorization.
+This includes production sites. `hourofcode.com` and `advocacy.code.org`
+are out of scope for testing. Report issues in third-party
+systems to their owners. For local research, see the
+[setup instructions](SETUP.md).
+
+## Using the test environment
+
+Use separate test accounts for teacher and student roles and use synthetic
+classroom data. If you need a test account, email security@code.org
+before starting. Keep request volume low.
+The environment may be unavailable for 15–25 minutes during updates.
+
+Check the hostname when following links. Some course catalog links lead to
+production. Federated sign-in is unavailable in the test environment, and
+Web Lab’s published visitor view is unavailable there.
+
+### Classroom walkthroughs
+
+- [Students](https://drive.google.com/file/d/1FbOgFfxeqlNlzLc_6ecPoJjBUF3IszU-/view) create projects and can join a teacher’s section.
+- [Teachers and sections](https://drive.google.com/file/d/18u6Djnc4_nYcPejmIN75B40Je7WCPvOk/view) shows how teachers assign work and create classroom accounts. Students can use [picture or word logins](https://drive.google.com/file/d/1Rp-UYzx8ePXoB2U5txq9sMOat1O1M3f1/view).
+- The [course catalog walkthrough](https://drive.google.com/file/d/1eeGSc08ATwL7EvUlKJDVi5bXuuLvngOO/view) explains how to find curriculum in the test environment.
+
+### Projects and labs
+
+Students can create and share projects. A shared project has a visitor view.
+Remixing creates a separate project. Curriculum levels also save student
+work and have different sharing behavior. These walkthroughs introduce
+the project types:
+
+- [Block-based labs](https://drive.google.com/file/d/1lfOVZoXkwsdRqSvxm6SNukIS6_grGJqU/view)
+- [App Lab](https://drive.google.com/file/d/15Nb71v2cxU1lOFYX4SZetZFxXNpLTfaF/view) and [Game Lab](https://drive.google.com/file/d/1c6584V5b3S0xLl9TyksDyfJWuWZv4iBF/view)
+- [Web Lab](https://drive.google.com/file/d/1pnK6I3zsZAm4PvKbsBwdagVur3dIIoOz/view) and [Python Lab](https://code.org/en-US/tools/python-lab)
 
 ## What we ask of you
 
