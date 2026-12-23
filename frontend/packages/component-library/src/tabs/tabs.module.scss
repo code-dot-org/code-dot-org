@@ -742,3 +742,9 @@
     }
   }
 }
+
+// Dark tabs sit on dark surfaces without a Dark theme, so the close glyph
+// takes the tab's own color.
+[data-brand='codeai-next'] .tabs-dark li button[role='tab'] button {
+  color: inherit;
+}

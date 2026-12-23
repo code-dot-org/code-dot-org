@@ -146,8 +146,8 @@
 }
 
 // CADS sizes and neutral tokens; see themes/README.md. :where() keeps each
-// rule at the specificity of the legacy rule it overrides, so consumers'
-// overrides still win.
+// rule at the specificity of the legacy rule it overrides, so consumer
+// overrides keep the precedence they had.
 :where([data-brand='codeai-next']) {
   .closeButton-primary,
   .closeButton-dark {
