@@ -1,62 +1,61 @@
-@use 'sass:list';
+@use 'sass:map';
 @use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
 
-// Fill, border, label (shared by icons and the close glyph) and close glyph
-// hover, per color. An unset color draws brand.
+// An unset color draws brand.
 $colors: (
   'default': (
-    var(--background-brand-light),
-    var(--border-brand-mid),
-    var(--text-brand-secondary),
-    var(--text-brand-primary),
+    fill: var(--background-brand-light),
+    border: var(--border-brand-mid),
+    label: var(--text-brand-secondary),
+    close-hover: var(--text-brand-primary),
   ),
   'brand': (
-    var(--background-brand-light),
-    var(--border-brand-mid),
-    var(--text-brand-secondary),
-    var(--text-brand-primary),
+    fill: var(--background-brand-light),
+    border: var(--border-brand-mid),
+    label: var(--text-brand-secondary),
+    close-hover: var(--text-brand-primary),
   ),
   'neutral': (
-    var(--background-neutral-tertiary),
-    var(--border-neutral-secondary),
-    var(--text-neutral-secondary),
-    var(--text-neutral-quaternary),
+    fill: var(--background-neutral-tertiary),
+    border: var(--border-neutral-secondary),
+    label: var(--text-neutral-secondary),
+    close-hover: var(--text-neutral-quaternary),
   ),
   'pink': (
-    var(--background-accent-pink-light),
-    var(--border-accent-pink-mid),
-    var(--text-accent-pink-secondary),
-    var(--text-accent-pink-primary),
+    fill: var(--background-accent-pink-light),
+    border: var(--border-accent-pink-mid),
+    label: var(--text-accent-pink-secondary),
+    close-hover: var(--text-accent-pink-primary),
   ),
   'orange': (
-    var(--background-accent-orange-light),
-    var(--border-accent-orange-mid),
-    var(--text-accent-orange-secondary),
-    var(--text-accent-orange-primary),
+    fill: var(--background-accent-orange-light),
+    border: var(--border-accent-orange-mid),
+    label: var(--text-accent-orange-secondary),
+    close-hover: var(--text-accent-orange-primary),
   ),
   'success': (
-    var(--background-success-light),
-    var(--border-success-mid),
-    var(--text-success-secondary),
-    var(--text-success-primary),
+    fill: var(--background-success-light),
+    border: var(--border-success-mid),
+    label: var(--text-success-secondary),
+    close-hover: var(--text-success-primary),
   ),
   'error': (
-    var(--background-error-light),
-    var(--border-error-mid),
-    var(--text-error-secondary),
-    var(--text-error-primary),
+    fill: var(--background-error-light),
+    border: var(--border-error-mid),
+    label: var(--text-error-secondary),
+    close-hover: var(--text-error-primary),
   ),
   'warning': (
-    var(--background-warning-light),
-    var(--border-warning-mid),
-    var(--text-warning-secondary),
-    var(--text-warning-primary),
+    fill: var(--background-warning-light),
+    border: var(--border-warning-mid),
+    label: var(--text-warning-secondary),
+    close-hover: var(--text-warning-primary),
   ),
   'info': (
-    var(--background-info-light),
-    var(--border-info-mid),
-    var(--text-info-secondary),
-    var(--text-info-primary),
+    fill: var(--background-info-light),
+    border: var(--border-info-mid),
+    label: var(--text-info-secondary),
+    close-hover: var(--text-info-primary),
   ),
 );
 
@@ -78,27 +77,48 @@ $colors: (
       text-overflow: ellipsis;
     }
 
+    // Sized by the glyph: kit glyphs such as the TA lettermark are wider than
+    // Font Awesome's square ones.
     i {
       display: flex;
       justify-content: center;
       flex-shrink: 0;
+      width: auto;
     }
 
-    // Outranks CloseButton's own color and size classes.
+    // Outranks CloseButton's own color class.
     button {
+      position: relative;
       flex-shrink: 0;
       color: inherit;
+
+      // Figma's close button is smaller than a 24px target; this widens where
+      // it takes a click without changing how it looks.
+      &::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        width: 1.5rem;
+        height: 1.5rem;
+        transform: translate(-50%, -50%);
+      }
     }
   }
 
   @each $name, $c in $colors {
     .tag.tag-#{$name} {
-      background: list.nth($c, 1);
-      border-color: list.nth($c, 2);
-      color: list.nth($c, 3);
+      background: map.get($c, fill);
+      border-color: map.get($c, border);
+      color: map.get($c, label);
+
+      // Outranks a consumer's `.parent .x div span` label color.
+      span {
+        color: inherit;
+      }
 
       button:hover {
-        color: list.nth($c, 4);
+        color: map.get($c, close-hover);
       }
     }
   }
@@ -108,7 +128,7 @@ $colors: (
   }
 }
 
-// Sizes. Line heights stay unitless so they follow a consumer's font-size.
+// Sizes.
 // Padding is one pixel short of Figma's, which counts the border inside it.
 // The close button's margin tops the gap up to the label-to-close spacing.
 .tags-l .tag {
@@ -122,10 +142,9 @@ $colors: (
     margin-bottom: 0;
   }
 
-  i {
+  > i {
     font-size: 0.875rem;
     line-height: calc(22 / 14);
-    width: 0.875rem;
   }
 
   button {
@@ -152,10 +171,9 @@ $colors: (
     margin-bottom: 0;
   }
 
-  i {
+  > i {
     font-size: 0.75rem;
     line-height: 1.5;
-    width: 0.75rem;
   }
 
   button {
@@ -182,10 +200,9 @@ $colors: (
     margin-bottom: 0;
   }
 
-  i {
+  > i {
     font-size: 0.625rem;
     line-height: 1.4;
-    width: 0.625rem;
   }
 
   button {
