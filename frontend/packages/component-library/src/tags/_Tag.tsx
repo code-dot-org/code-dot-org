@@ -21,7 +21,7 @@ type TagIconProps = FontAwesomeV6IconProps & {
   placement: 'left' | 'right';
 };
 
-export type TagColor = 'default' | 'pink';
+export type TagColor = 'default' | 'neutral' | 'pink';
 
 const TagIcon: FunctionComponent<TagIconProps> = memo(
   ({iconName, iconStyle, iconFamily, title}) => (
@@ -52,7 +52,7 @@ export interface BaseTagProps {
   icon?: TagIconProps;
   /** Unique key */
   key?: Key;
-  /** Tag color. Defaults to the neutral tag. */
+  /** Tag color. Defaults to the brand-colored tag. */
   color?: TagColor;
 }
 

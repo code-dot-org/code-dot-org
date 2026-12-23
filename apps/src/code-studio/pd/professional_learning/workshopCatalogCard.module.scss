@@ -1,0 +1,147 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-neutral-primary);
+  border-radius: var(--shape-lg);
+  background-color: var(--background-neutral-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--spacing-p-xs);
+  border-bottom: 1px solid var(--border-neutral-primary);
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  .title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-neutral-primary);
+  }
+}
+
+.seatTag {
+  flex-shrink: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.grades {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .gradesLabel {
+    margin: 0;
+    color: var(--text-neutral-quaternary);
+  }
+}
+
+.gradeBand {
+  display: flex;
+  height: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border-neutral-primary);
+  border-radius: var(--shape-sm);
+  background-color: var(--background-neutral-primary);
+
+  .grade {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+
+    & + .grade:not(.supportedGrade) {
+      border-left: 1px solid var(--border-neutral-primary);
+    }
+  }
+
+  .gradeLabel {
+    margin: 0;
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1rem;
+    color: var(--text-neutral-quaternary);
+  }
+
+  .supportedGrade {
+    background-color: var(--background-brand-primary);
+
+    // Fixed white: the brand fill under it does not follow the theme.
+    .gradeLabel {
+      color: var(--text-neutral-white-fixed);
+    }
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--spacing-p-xs);
+  background-color: var(--background-neutral-primary);
+}
+
+.sessionLine {
+  min-width: 0;
+}
+
+.infoLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  .infoIcon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 16px;
+    font-size: 0.875rem;
+    color: var(--text-neutral-primary);
+  }
+
+  .infoText {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--text-neutral-primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.footer {
+  display: flex;
+  padding: var(--spacing-p-xs);
+  border-top: 1px solid var(--border-neutral-primary);
+
+  .learnMore {
+    flex: 1;
+  }
+}
