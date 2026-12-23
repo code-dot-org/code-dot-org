@@ -19,6 +19,24 @@ describe('Design System - CloseButton', () => {
     expect(screen.getByRole('button').className).toMatch(/closeButton-primary/);
   });
 
+  it.each([
+    'primary',
+    'secondary',
+    'brand',
+    'pink',
+    'orange',
+    'success',
+    'error',
+    'warning',
+    'info',
+  ] as const)('applies the %s color class', color => {
+    render(<CloseButton onClick={() => {}} aria-label="close" color={color} />);
+
+    expect(screen.getByRole('button').className).toMatch(
+      new RegExp(`closeButton-${color}`),
+    );
+  });
+
   it('keeps the dark and light class names', () => {
     render(
       <>
