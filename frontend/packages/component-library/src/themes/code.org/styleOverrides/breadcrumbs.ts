@@ -1,5 +1,54 @@
 import {Components, Theme} from '@mui/material/styles';
 
+type Size = 'xs' | 's' | 'm' | 'l';
+
+// codeai-next draws breadcrumbs per the CADS Figma Breadcrumbs set; legacy
+// brands keep the rules below. :where() keeps the brand out of the
+// specificity, so each scoped rule wins by source order and consumer
+// overrides keep their margin. The leading * stops emotion from reading the
+// :where() as a pseudo-class of the root itself.
+const CODEAI_NEXT = '*:where([data-brand="codeai-next"]) &';
+
+// Per size: link box (also the icon-only box), icon-to-label gap, gap
+// between items, separator box and glyph.
+const CODEAI_NEXT_SIZES: Record<
+  Size,
+  {box: string; gap: string; between: string; sepBox: string; sepGlyph: string}
+> = {
+  xs: {
+    box: '1.125rem',
+    gap: '0.375rem',
+    between: '0',
+    sepBox: '1.375rem',
+    sepGlyph: '0.625rem',
+  },
+  s: {
+    box: '1.25rem',
+    gap: '0.375rem',
+    between: '0.125rem',
+    sepBox: '1.5rem',
+    sepGlyph: '0.6875rem',
+  },
+  m: {
+    box: '1.375rem',
+    gap: '0.5rem',
+    between: '0.25rem',
+    sepBox: '1.625rem',
+    sepGlyph: '0.6875rem',
+  },
+  l: {
+    box: '1.5rem',
+    gap: '0.625rem',
+    between: '0.375rem',
+    sepBox: '1.75rem',
+    sepGlyph: '0.75rem',
+  },
+};
+
+const LINK = '& .MuiLink-root, & .MuiBreadcrumbs-li > a';
+const NON_LAST = '& .MuiBreadcrumbs-li:not(:last-child)';
+const LAST = '& .MuiBreadcrumbs-li:last-child';
+
 /**
  * MUI Breadcrumbs theme overrides to match the design system Breadcrumbs component.
  *
@@ -14,7 +63,8 @@ import {Components, Theme} from '@mui/material/styles';
 export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
   styleOverrides: {
     root: ({theme, ownerState}) => {
-      const size = (ownerState.size as 'xs' | 's' | 'm' | 'l') || 'm';
+      const size = (ownerState.size as Size) || 'm';
+      const next = CODEAI_NEXT_SIZES[size];
       const label2Styles = theme.typography.label2;
       const label1Styles = theme.typography.label1;
       const label3Styles = theme.typography.label3;
@@ -97,6 +147,41 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
           alignItems: 'center',
           gap: '0.25rem', // Add gap between icon and text
         },
+        [CODEAI_NEXT]: {
+          '& .MuiBreadcrumbs-ol': {
+            gap: next.between,
+          },
+          [LINK]: {
+            minWidth: next.box,
+            minHeight: next.box,
+            gap: next.gap,
+            borderRadius: 'var(--shape-sm, 0.375rem)',
+            color: 'var(--text-neutral-quaternary)',
+            '&[aria-current="page"]': {
+              color: 'var(--text-selected-primary-inverse)',
+            },
+            '&:focus-visible': {
+              color: 'var(--text-neutral-quaternary)',
+            },
+          },
+          [`${NON_LAST} .MuiLink-root:visited, ${NON_LAST} > a:visited`]: {
+            color: 'var(--text-neutral-quaternary)',
+          },
+          [`${NON_LAST} .MuiLink-root:hover, ${NON_LAST} > a:hover, ${NON_LAST} .MuiLink-root:active, ${NON_LAST} > a:active`]:
+            {
+              color: 'var(--text-neutral-secondary)',
+            },
+          [`${LAST} .MuiLink-root, ${LAST} > a`]: {
+            color: 'var(--text-selected-primary-inverse)',
+          },
+          [`${LAST} .MuiTypography-root`]: {
+            color: 'var(--text-selected-primary-inverse) !important',
+          },
+          [`${LAST} > .MuiTypography-root`]: {
+            minHeight: next.box,
+            gap: next.gap,
+          },
+        },
       };
     },
     ol: {
@@ -113,7 +198,8 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
       padding: 0,
     },
     separator: ({ownerState}) => {
-      const size = (ownerState.size as 'xs' | 's' | 'm' | 'l') || 'm';
+      const size = (ownerState.size as Size) || 'm';
+      const next = CODEAI_NEXT_SIZES[size];
 
       const separatorStyles = {
         xs: {
@@ -167,6 +253,16 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0, // Prevent shrinking
+        },
+        [CODEAI_NEXT]: {
+          boxSizing: 'border-box',
+          width: next.sepBox,
+          height: next.sepBox,
+          padding: 0,
+          color: 'var(--text-neutral-quaternary)',
+          '& > i, & > svg, & i, & svg': {
+            fontSize: next.sepGlyph,
+          },
         },
       };
     },
