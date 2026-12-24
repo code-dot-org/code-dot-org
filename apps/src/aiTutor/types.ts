@@ -1,6 +1,7 @@
 export interface AiTutorContext {
   sourceCode?: string;
   hiddenSourceCode?: string;
+  hiddenFilePathsInSourceCode?: string[];
   readOnlySourceCode?: string;
   validationContents?: string;
   validationResults?: string;

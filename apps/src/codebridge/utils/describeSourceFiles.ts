@@ -1,4 +1,8 @@
-import {MultiFileSource, ProjectFileType} from '@cdo/apps/lab2/types';
+import {
+  MultiFileSource,
+  ProjectFile,
+  ProjectFileType,
+} from '@cdo/apps/lab2/types';
 import {getFileExtension} from '@cdo/apps/lab2/utils/multiFileSourceUtils';
 
 import {codeBlock} from './codeBlock';
@@ -25,24 +29,41 @@ export function describeSourceFiles(
     maxTotalChars = Infinity,
   }: DescribeSourceFilesOptions = {}
 ): string {
-  const parts = Object.values(source.files)
-    .filter(
-      file =>
-        file.type !== ProjectFileType.VALIDATION &&
-        file.type !== ProjectFileType.SYSTEM_SUPPORT &&
-        !excludeExtensions.includes(getFileExtension(file.name))
-    )
-    .map(file => {
-      const filePath = getFilePath(file, source.folders);
-      // Image/binary files are stored as asset URLs with no text contents.
-      if (file.url) {
-        return `image: ${filePath}`;
-      }
-      return `filename: ${filePath}\n${codeBlock(
-        file.contents?.slice(0, maxFileChars)
-      )}`;
-    });
+  const parts = describedFiles(source, excludeExtensions).map(file => {
+    const filePath = getFilePath(file, source.folders);
+    const hiddenNote = isSupportFile(file)
+      ? `${filePath} is not visible to the student:\n`
+      : '';
+    // Image/binary files are stored as asset URLs with no text contents.
+    if (file.url) {
+      return `${hiddenNote}image: ${filePath}`;
+    }
+    return `${hiddenNote}filename: ${filePath}\n${codeBlock(
+      file.contents?.slice(0, maxFileChars)
+    )}`;
+  });
   return withinBudget(parts, maxTotalChars).join('\n\n');
+}
+
+export function hiddenFilePaths(
+  source: MultiFileSource,
+  excludeExtensions: string[] = []
+): string[] {
+  return describedFiles(source, excludeExtensions)
+    .filter(isSupportFile)
+    .map(file => getFilePath(file, source.folders));
+}
+
+const isSupportFile = (file: ProjectFile) =>
+  file.type === ProjectFileType.SUPPORT;
+
+function describedFiles(source: MultiFileSource, excludeExtensions: string[]) {
+  return Object.values(source.files).filter(
+    file =>
+      file.type !== ProjectFileType.VALIDATION &&
+      file.type !== ProjectFileType.SYSTEM_SUPPORT &&
+      !excludeExtensions.includes(getFileExtension(file.name))
+  );
 }
 
 // The leading parts whose combined length fits.
