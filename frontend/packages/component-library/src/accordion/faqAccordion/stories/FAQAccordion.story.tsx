@@ -60,7 +60,7 @@ export const Playground: Story = {
       const contentElement = await canvas.findByText(content);
       expect(contentElement).toBeVisible();
 
-      // Collapse hides the panel one macrotask after the click, even with timeout 0.
+      // Collapse hides the panel only once its height animation ends.
       await labelElement.click();
       await waitFor(() => expect(contentElement).not.toBeVisible());
     }
