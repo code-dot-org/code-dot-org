@@ -770,11 +770,16 @@
       }
 
       // The 2px underline takes its height out of the bottom padding.
-      &.selectedTab:not([aria-disabled='true']) {
+      &:where(.selectedTab:not([aria-disabled='true'])) {
+        padding-bottom: calc(#{$padding} - 2px);
+      }
+
+      &.iconOnlyTab:where(.selectedTab:not([aria-disabled='true'])) {
         padding-bottom: calc(#{$padding} - 2px);
       }
 
       > i {
+        flex-shrink: 0;
         font-size: $icon;
         line-height: $line-height;
         width: $icon;
@@ -842,12 +847,14 @@
       }
 
       > i {
+        flex-shrink: 0;
         font-size: $icon;
         line-height: 125%;
         width: $icon;
       }
 
       button {
+        flex-shrink: 0;
         width: $close-box;
         height: $close-box;
 
@@ -898,6 +905,10 @@
         &:active:not([aria-disabled='true']) {
           border-bottom: 2px solid var(--border-selected-primary) !important;
         }
+
+        &:focus-visible:active:not([aria-disabled='true']) {
+          border-bottom-color: transparent !important;
+        }
       }
 
       &[aria-disabled='true'] {
@@ -932,9 +943,9 @@
       &:focus-visible {
         color: var(--text-neutral-quaternary);
         background-color: var(--background-neutral-secondary);
-        // Invisible, except in forced-colors mode, where borders lose their color.
+        // Transparent: forced-colors mode paints it as a ring outside the border.
         outline: 2px solid transparent;
-        outline-offset: -2px;
+        outline-offset: 0;
 
         &:not(.selectedTab, :active) button {
           color: var(--text-neutral-quaternary);
@@ -970,6 +981,12 @@
         color: var(--text-disabled-neutral);
         background-color: var(--background-neutral-primary);
         border: 1px solid var(--border-disabled-neutral);
+
+        button,
+        button:hover {
+          color: var(--text-disabled-neutral);
+          cursor: not-allowed;
+        }
       }
     }
   }
