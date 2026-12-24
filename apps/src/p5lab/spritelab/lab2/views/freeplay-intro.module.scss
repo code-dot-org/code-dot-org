@@ -1,10 +1,6 @@
-// Overrides on the design-system Modal, scoped under .dialogHost so they
-// outrank its own classes by specificity rather than load order.
-.dialogHost {
-  display: contents;
-}
-
-.dialogHost .dialog {
+// Overrides on the design-system Modal, doubled so they outrank its own
+// classes by specificity rather than load order.
+.dialog.dialog {
   width: 450px;
   min-width: 0;
   max-width: calc(100vw - 32px);
@@ -12,13 +8,13 @@
 
 // Modal's title row, the panel's first child: centered, with even padding
 // so the close button does not pull it off center.
-.dialogHost .dialog > div:first-child {
+.dialog.dialog > div:first-child {
   padding: 16px 48px;
   text-align: center;
 }
 
 // The title as a small spaced-out label, to match the design.
-.dialogHost .dialog h3 {
+.dialog.dialog h3 {
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.5;
@@ -27,7 +23,7 @@
 }
 
 // Modal's close button, its 25px box centered on the 53px title row.
-.dialogHost .dialog > button {
+.dialog.dialog > button {
   inset-block-start: 14px;
 }
 

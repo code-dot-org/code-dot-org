@@ -5,6 +5,7 @@ import React, {Component} from 'react';
 import Button from '@cdo/apps/legacySharedComponents/Button';
 import MarkdownEnabledTextarea from '@cdo/apps/levelbuilder/MarkdownEnabledTextarea';
 import {tipShape} from '@cdo/apps/levelbuilder/shapes';
+import {NESTED_DIALOG_Z_INDEX} from '@cdo/apps/templates/BaseDialog';
 import LessonTip, {
   tipTypes,
 } from '@cdo/apps/templates/lessonOverview/activities/LessonTip';
@@ -98,6 +99,7 @@ export default class EditTipDialog extends Component {
             } with key "${this.state.tip.key}" from the Activity?`}
             buttonText={'Delete'}
             containerStyle={styles.confirmDeleteButton}
+            dialogZIndex={NESTED_DIALOG_Z_INDEX}
             onConfirmDelete={this.handleDelete}
           />
           <Button

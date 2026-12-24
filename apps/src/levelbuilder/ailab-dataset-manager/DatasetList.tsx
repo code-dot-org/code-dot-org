@@ -3,7 +3,7 @@ import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-libra
 import Link from '@code-dot-org/component-library/link';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button, Tooltip, Typography} from '@mui/material';
-import React, {useRef, useState} from 'react';
+import React, {useId, useRef, useState} from 'react';
 
 import RailsAuthenticityToken from '@cdo/apps/lib/util/RailsAuthenticityToken';
 import useElementSize from '@cdo/apps/util/hooks/useElementSize';
@@ -111,6 +111,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [datasetToDelete, setDatasetToDelete] = useState<ListedDataset>();
   const [isDeleting, setIsDeleting] = useState(false);
+  const deleteFormId = useId();
   const filtersRef = useRef<HTMLDivElement>(null);
   const [, filtersHeight] = useElementSize(filtersRef);
 
@@ -271,6 +272,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
 
       {datasetToDelete && (
         <form
+          id={deleteFormId}
           method="post"
           action={`${LIST_PATH}/${datasetToDelete.id}`}
           onSubmit={() => setIsDeleting(true)}
@@ -282,6 +284,8 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
             {...deleteDialogText(datasetToDelete)}
             primaryButtonProps={{
               type: 'submit',
+              // The dialog renders on document.body, outside the form; this ties the button back to it.
+              form: deleteFormId,
               children: 'Delete',
               disabled: isDeleting,
             }}

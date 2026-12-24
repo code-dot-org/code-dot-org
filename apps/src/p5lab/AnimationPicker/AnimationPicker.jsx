@@ -10,7 +10,9 @@ import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import MetricsReporter from '@cdo/apps/metrics/MetricsReporter';
 import {AnimationProps} from '@cdo/apps/p5lab/shapes';
 import FlaggedImageModal from '@cdo/apps/sharedComponents/FlaggedImageModal';
-import BaseDialog from '@cdo/apps/templates/BaseDialog.jsx';
+import BaseDialog, {
+  NESTED_DIALOG_Z_INDEX,
+} from '@cdo/apps/templates/BaseDialog.jsx';
 import HttpClient from '@cdo/apps/util/HttpClient';
 import {moderateImage} from '@cdo/apps/util/moderateImage';
 import {createUuid, makeEnum} from '@cdo/apps/utils';
@@ -188,6 +190,7 @@ class AnimationPicker extends React.Component {
         />
         {this.state.exitingDialog && (
           <Dialog
+            zIndex={NESTED_DIALOG_Z_INDEX}
             title={msg.animationPicker_leaveSelectionTitle()}
             description={msg.animationPicker_leaveSelectionText({contextName})}
             primaryButtonProps={{
