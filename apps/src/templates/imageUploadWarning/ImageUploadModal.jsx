@@ -6,6 +6,7 @@ import {Typography} from '@mui/material';
 import PropTypes from 'prop-types';
 import React, {useState} from 'react';
 
+import {NESTED_DIALOG_Z_INDEX} from '@cdo/apps/templates/BaseDialog';
 import msg from '@cdo/locale';
 
 import styles from './image-upload-warning.module.scss';
@@ -36,7 +37,9 @@ export default function ImageUploadModal({
   }
 
   return (
+    // Opens over the animation picker.
     <Modal
+      zIndex={NESTED_DIALOG_Z_INDEX}
       title={msg.animationPicker_restrictedShareRulesHeader()}
       onClose={onCancel}
       customContent={

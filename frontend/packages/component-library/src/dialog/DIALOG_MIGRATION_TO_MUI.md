@@ -623,4 +623,10 @@ panel through an ancestor moved onto it: Sprite Lab's `BlockCatalogDialog`,
 `FreeplayIntroDialog` and `BehindTheScenes`, the unused `PixelEditorModal`,
 and the dataset list's delete form. Inherited text styles, an ancestor `dir`
 (Storybook's RTL toggle) and stacking contexts no longer reach the dialog;
-that needs eyes and the test build.
+that needs eyes and the test build. A dialog opened from inside a legacy
+Bootstrap modal (`BaseDialog`, `LegacyDialog`, both at 1050) used to draw
+inside that modal and now draws under it, so it passes `zIndex` from apps'
+`NESTED_DIALOG_Z_INDEX` (1100): the animation picker's exit prompt,
+`FlaggedImageModal`, `ImageUploadModal`, and the callout editor's delete
+confirm (through `ConfirmDeleteButton`'s new `dialogZIndex`). `Modal` gains
+the `zIndex` prop `Dialog` already had.

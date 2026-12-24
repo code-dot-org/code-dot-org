@@ -16,6 +16,10 @@ import color from '../util/color';
  * To use a styled version of this component that follows our style guide,
  * use StylizedBaseDialog.jsx.
  */
+// For a library dialog opened from inside a BaseDialog or LegacyDialog: both
+// are Bootstrap .modal layers at z-index 1050, above the library's 1040.
+export const NESTED_DIALOG_Z_INDEX = 1100;
+
 export default class BaseDialog extends React.Component {
   static propTypes = {
     isOpen: PropTypes.bool,

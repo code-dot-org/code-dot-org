@@ -40,6 +40,15 @@ describe('Modal Component', () => {
     ).toBeInTheDocument();
   });
 
+  it('should pass zIndex to the dialog root', () => {
+    render(<Modal {...defaultProps} zIndex={1100} />);
+    const root = document.querySelector('.MuiDialog-root') as HTMLElement;
+
+    expect(
+      getComputedStyle(root).getPropertyValue('--cdo-dialog-z-index'),
+    ).toBe('1100');
+  });
+
   it('should trigger onClose when the close button is clicked', () => {
     render(<Modal {...defaultProps} />);
     const closeButton = screen.getByLabelText('Close modal');

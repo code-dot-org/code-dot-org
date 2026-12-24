@@ -46,6 +46,8 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   imageAlt?: string;
   /** Modal image placement */
   imagePlacement?: 'top' | 'inline';
+  /** z-index for the overlay; defaults to $zindex-modal-backdrop (1040). */
+  zIndex?: number;
 }
 
 /**
@@ -80,6 +82,7 @@ const Modal: React.FunctionComponent<ModalProps> = ({
   imageUrl,
   imageAlt,
   imagePlacement = 'top',
+  zIndex,
   ...HTMLAttributes
 }) => {
   const [content, setContent] = useState<HTMLDivElement | null>(null);
@@ -104,6 +107,7 @@ const Modal: React.FunctionComponent<ModalProps> = ({
       onClose={onClose}
       closeLabel={closeLabel}
       aria-label={title}
+      zIndex={zIndex}
       {...HTMLAttributes}
     >
       <div
