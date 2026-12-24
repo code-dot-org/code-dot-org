@@ -1,16 +1,11 @@
 import {Components, Theme} from '@mui/material/styles';
 
-type Size = 'xs' | 's' | 'm' | 'l';
+import type {ComponentSizeXSToL as Size} from '@/common/types';
 
-// codeai-next draws breadcrumbs per the CADS Figma Breadcrumbs set; legacy
-// brands keep the rules below. :where() keeps the brand out of the
-// specificity, so each scoped rule wins by source order and consumer
-// overrides keep their margin. The leading * stops emotion from reading the
-// :where() as a pseudo-class of the root itself.
+// Without the leading *, emotion emits .root:where(...) .root, which never matches.
 const CODEAI_NEXT = '*:where([data-brand="codeai-next"]) &';
 
-// Per size: link box (also the icon-only box), icon-to-label gap, gap
-// between items, separator box and glyph.
+// box is the crumb's minimum height and width, so an icon-only crumb is square.
 const CODEAI_NEXT_SIZES: Record<
   Size,
   {box: string; gap: string; between: string; sepBox: string; sepGlyph: string}
@@ -59,12 +54,14 @@ const LAST = '& .MuiBreadcrumbs-li:last-child';
  * - size="s": label3 (0.75rem / 12px, line-height: 1.5)
  * - size="m": label2 (0.875rem / 14px, line-height: 1.57) - default
  * - size="l": label1 (1rem / 16px, line-height: 1.5)
+ *
+ * Under codeai-next the CODEAI_NEXT blocks follow the CADS Figma Breadcrumbs set.
  */
 export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
   styleOverrides: {
     root: ({theme, ownerState}) => {
       const size = (ownerState.size as Size) || 'm';
-      const next = CODEAI_NEXT_SIZES[size];
+      const next = CODEAI_NEXT_SIZES[size] ?? CODEAI_NEXT_SIZES.m;
       const label2Styles = theme.typography.label2;
       const label1Styles = theme.typography.label1;
       const label3Styles = theme.typography.label3;
@@ -178,6 +175,8 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
             color: 'var(--text-selected-primary-inverse) !important',
           },
           [`${LAST} > .MuiTypography-root`]: {
+            justifyContent: 'center',
+            minWidth: next.box,
             minHeight: next.box,
             gap: next.gap,
           },
@@ -199,7 +198,7 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
     },
     separator: ({ownerState}) => {
       const size = (ownerState.size as Size) || 'm';
-      const next = CODEAI_NEXT_SIZES[size];
+      const next = CODEAI_NEXT_SIZES[size] ?? CODEAI_NEXT_SIZES.m;
 
       const separatorStyles = {
         xs: {
