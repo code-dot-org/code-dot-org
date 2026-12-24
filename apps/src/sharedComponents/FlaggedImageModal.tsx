@@ -56,7 +56,7 @@ const FlaggedImageModal: React.FC<FlaggedImageModalProps> = ({
   );
 
   return (
-    // Opens over the asset manager and the animation picker.
+    // Can open over the asset manager and the animation picker.
     <Modal
       zIndex={NESTED_DIALOG_Z_INDEX}
       id="image-flagged-modal"

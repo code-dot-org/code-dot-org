@@ -37,7 +37,7 @@ export default function ImageUploadModal({
   }
 
   return (
-    // Opens over the animation picker.
+    // Can open over the animation picker.
     <Modal
       zIndex={NESTED_DIALOG_Z_INDEX}
       title={msg.animationPicker_restrictedShareRulesHeader()}
