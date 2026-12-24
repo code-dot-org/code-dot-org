@@ -20,7 +20,8 @@
  *   {MuiSimpleDropdown}                   -> {SimpleDropdown}, with the file's references renamed
  * and the same for `MuiSimpleDropdownProps`. An unaliased name keeps its local
  * name (`{SimpleDropdown as MuiSimpleDropdown}`, reported) when the plain name
- * is already in the file or a nested scope rebinds the `Mui` one. `import type`
+ * is already in the file, a nested scope rebinds the `Mui` one, or the file
+ * exports it (`export {MuiSimpleDropdown}`). `import type`
  * and inline `type` modifiers are kept. See
  * src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md.
  *
@@ -252,7 +253,7 @@ function transformer(file: FileInfo, api: API) {
     if (!renameBinding(j, root, local, plain, namesBefore)) {
       report(
         decl,
-        `kept the local name ${local}; rename its references to ${plain} by hand.`,
+        `kept the local name ${local}; rename its references to ${plain} by hand, but if the file exports ${local}, alias the export instead so its importers keep working.`,
       );
       return;
     }
