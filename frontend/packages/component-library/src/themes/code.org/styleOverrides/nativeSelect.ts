@@ -1,12 +1,12 @@
 import type {Components, Theme} from '@mui/material/styles';
 
 /**
- * The legacy SimpleDropdown's select and chevron on NativeSelect's select and
- * icon slots, ported from simpleDropdown.module.scss. The field chrome the
- * legacy select shares with TextField (border colours, background, error and
- * disabled borders) comes from inputBase.ts; this file holds what only a
- * select has and neutralises the InputBase and NativeSelect defaults the
- * legacy select lacks. The slots see neither size nor colour, so the rules
+ * The deleted DSCO SimpleDropdown's select and chevron, ported to
+ * NativeSelect's select and icon slots. The field chrome the legacy select
+ * shares with TextField (border colours, background, error and disabled
+ * borders) comes from inputBase.ts; this file holds what only a select has
+ * and neutralises the InputBase and NativeSelect defaults the legacy select
+ * lacks. The slots see neither size nor colour, so the rules
  * key on the InputBase root's classes, each one class above the rule it
  * beats; see "Approach and exports" in
  * src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md. Every rule needs a FormControl

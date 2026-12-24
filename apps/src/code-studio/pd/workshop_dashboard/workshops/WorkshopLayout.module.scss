@@ -38,7 +38,7 @@
   }
 
   .navDropdown {
-    // Outranks MuiSimpleDropdown's (0,3,0) thin select font-weight.
+    // Outranks SimpleDropdown's (0,3,0) thin select font-weight.
     select:global(.MuiNativeSelect-select) {
       border-color: var(--borders-neutral-primary);
       font-weight: 600;

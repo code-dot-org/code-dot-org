@@ -1,4 +1,4 @@
-import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import {Typography} from '@mui/material';
 import React, {useState} from 'react';
 

@@ -1,4 +1,4 @@
-import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
+import {SimpleDropdown} from '@code-dot-org/component-library/dropdown/simpleDropdown';
 import React, {useCallback} from 'react';
 
 import {STATE_CODES} from '@cdo/apps/geographyConstants';
