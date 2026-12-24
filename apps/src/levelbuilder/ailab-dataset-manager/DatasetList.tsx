@@ -1,7 +1,7 @@
 import {Dialog} from '@code-dot-org/component-library/dialog';
 import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import Link from '@code-dot-org/component-library/link';
-import {MuiTextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import {Button, Tooltip, Typography} from '@mui/material';
 import React, {useRef, useState} from 'react';
 
@@ -148,7 +148,7 @@ const DatasetList: React.FunctionComponent<DatasetListProps> = ({datasets}) => {
       </header>
 
       <div ref={filtersRef} className={styles.filters}>
-        <MuiTextField
+        <TextField
           label="Search by dataset ID, dataset name or level name"
           name="q"
           value={filters.q}

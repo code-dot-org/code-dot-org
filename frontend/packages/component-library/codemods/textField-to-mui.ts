@@ -1,20 +1,23 @@
 /**
- * Codemod: move `@code-dot-org/component-library/textField` consumers onto
- * `MuiTextField`.
+ * Codemod: move `@code-dot-org/component-library/textField` consumers off the
+ * interim `MuiTextField` / `MuiTextFieldProps` names onto the plain ones, the
+ * default export and `TextFieldProps`.
  *
- * The wrapper takes the legacy props unchanged, so only imports and
- * `jest.mock`, `vi.mock` and `doMock` factories are rewritten; local names,
- * JSX and references such as `find(TextField)` stay as written. Idempotent. Enzyme string selectors
- * and module shapes it cannot rewrite are reported per file for hand work.
+ * The `Mui` names were the MUI wrapper's while the DSCO TextField shipped
+ * beside it. The DSCO source is deleted and the wrapper is the default
+ * export, so only imports and mock factories are rewritten. Default imports
+ * already resolve to the wrapper and are left alone. Idempotent. Enzyme string
+ * selectors and module shapes it cannot rewrite are reported per file for
+ * hand work. See codemods/README.md.
  *
  * Import shapes:
- *   import L from '<source>'            -> import {MuiTextField as L} from '<source>'
- *   import MuiTextField from '<source>' -> import {MuiTextField} from '<source>'
- *   {TextFieldProps}                    -> {MuiTextFieldProps as TextFieldProps}
- *   import L from '@/textField'         -> import {MuiTextField as L} from '@/textField'
- * A default-only import merges into another named import of the same kind
- * (value or type) from the same source. `import type` and inline `type`
- * modifiers are kept. See src/textField/TEXTFIELD_MIGRATION_TO_MUI.md.
+ *   {MuiTextField as L}      -> import L from '<source>'
+ *   {MuiTextField}           -> import TextField from '<source>'
+ *   {MuiTextFieldProps as L} -> {TextFieldProps as L}
+ *   {MuiTextFieldProps}      -> {TextFieldProps}
+ * An unaliased local takes the plain name, and so do its references, unless
+ * the file already uses that name; then it keeps the `Mui` name. The
+ * package's own `@/textField` alias is rewritten the same way.
  *
  *   cd frontend/packages/component-library
  *   TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/textField-to-mui.ts \
@@ -25,6 +28,7 @@ import type {
   API,
   ASTPath,
   CallExpression,
+  Collection,
   FileInfo,
   ImportDeclaration,
   JSCodeshift,
@@ -36,18 +40,15 @@ const SOURCE = '@code-dot-org/component-library/textField';
 // The package's own form stories import it by alias.
 const SOURCES = new Set([SOURCE, '@/textField']);
 
-const RENAMES: Record<string, string> = {
-  default: 'MuiTextField',
-  TextFieldProps: 'MuiTextFieldProps',
+const COMPONENT = 'MuiTextField';
+
+// Interim name -> plain local; the component's plain export is `default`.
+const PLAIN_LOCALS: Record<string, string> = {
+  MuiTextField: 'TextField',
+  MuiTextFieldProps: 'TextFieldProps',
 };
 
-const MOCK_KEYS: Record<string, string> = {
-  default: 'MuiTextField',
-};
-
-const DISPLAY_NAMES: Record<string, string> = {
-  TextField: 'MuiTextField',
-};
+const MOCKERS = new Set(['jest.mock', 'jest.doMock', 'vi.mock', 'vi.doMock']);
 
 // Enzyme wrapper methods that take a selector as their first argument.
 const ENZYME_SELECTOR_METHODS = new Set([
@@ -63,8 +64,12 @@ const ENZYME_SELECTOR_METHODS = new Set([
   'every',
 ]);
 
+// The type part of a selector, as Enzyme matches it against the display name.
+const MUI_SELECTOR = /(^|[\s>+~,(])MuiTextField(?![\w$])/;
+
 type Located = {loc?: {start: {line: number}} | null};
 type Property = ObjectExpression['properties'][number];
+type Node = {type: string; [key: string]: unknown};
 
 const stringOf = (node: unknown): string | undefined => {
   const n = node as {type?: string; value?: unknown};
@@ -84,31 +89,118 @@ const keyOf = (property: Property): string | undefined => {
   return computed ? undefined : nameOf(key);
 };
 
-const isValueImport = (decl: ImportDeclaration) =>
-  !decl.importKind || decl.importKind === 'value';
+const valueNameOf = (property: Property): string | undefined => {
+  const value = (property as {value?: {type?: string; name?: string}}).value;
+  return value?.type === 'Identifier' ? value.name : undefined;
+};
 
-// A new node, not an edited one: recast patches a shorthand specifier's shared source span and drops the alias.
-function specifier(j: JSCodeshift, imported: string, local: string) {
-  return imported === local
-    ? j.importSpecifier(j.identifier(imported))
-    : j.importSpecifier(j.identifier(imported), j.identifier(local));
+const isTypeOnly = (decl: ImportDeclaration, spec: unknown) =>
+  decl.importKind === 'type' ||
+  (spec as {importKind?: string}).importKind === 'type';
+
+// Whether `name` appears as any identifier in the file, binding or not.
+const isUsed = (j: JSCodeshift, root: Collection, name: string) =>
+  root.find(j.Identifier, {name}).size() > 0 ||
+  root.find(j.JSXIdentifier, {name}).size() > 0;
+
+// Whether an identifier at this path names a variable, not a key or a member.
+function isReference(path: ASTPath): boolean {
+  const node = path.value;
+  const parent = path.parent?.value as Node | undefined;
+  if (!parent) return true;
+  switch (parent.type) {
+    case 'ImportSpecifier':
+    case 'ImportDefaultSpecifier':
+    case 'ImportNamespaceSpecifier':
+    case 'ExportSpecifier':
+    case 'JSXAttribute':
+      return false;
+    case 'MemberExpression':
+    case 'OptionalMemberExpression':
+      return parent.object === node || Boolean(parent.computed);
+    case 'JSXMemberExpression':
+      return parent.object === node;
+    case 'TSQualifiedName':
+      return parent.left === node;
+    case 'Property':
+    case 'ObjectProperty':
+    case 'ClassProperty':
+    case 'ObjectMethod':
+    case 'ClassMethod':
+    case 'MethodDefinition':
+    case 'TSPropertySignature':
+    case 'TSMethodSignature':
+      return parent.key !== node || Boolean(parent.computed);
+    default:
+      return true;
+  }
 }
 
-function renameSpecifiers(j: JSCodeshift, decl: ImportDeclaration): boolean {
-  let renamed = false;
-  decl.specifiers = (decl.specifiers ?? []).map(spec => {
-    const imported =
-      spec.type === 'ImportSpecifier' ? nameOf(spec.imported) : undefined;
-    if (!imported || !(imported in RENAMES)) return spec;
-    const next = specifier(j, RENAMES[imported], spec.local?.name ?? imported);
-    Object.assign(next, {
-      importKind: (spec as {importKind?: string}).importKind,
-      comments: (spec as {comments?: unknown[]}).comments,
-    });
-    renamed = true;
-    return next;
-  });
-  return renamed;
+// Whether this identifier declares a variable, parameter, class or type, not an import.
+function isDeclaration(path: ASTPath): boolean {
+  const node = path.value;
+  const parent = path.parent?.value as Node | undefined;
+  switch (parent?.type) {
+    case 'VariableDeclarator':
+    case 'ClassDeclaration':
+    case 'ClassExpression':
+    case 'TSTypeAliasDeclaration':
+    case 'TSInterfaceDeclaration':
+    case 'TSEnumDeclaration':
+      return parent.id === node;
+    case 'FunctionDeclaration':
+    case 'FunctionExpression':
+    case 'ArrowFunctionExpression':
+      return parent.id === node || (parent.params as unknown[]).includes(node);
+    case 'AssignmentPattern':
+      return parent.left === node;
+    case 'CatchClause':
+      return parent.param === node;
+    case 'ArrayPattern':
+    case 'RestElement':
+    case 'TSTypeParameter':
+      return true;
+    case 'Property':
+    case 'ObjectProperty':
+      return (
+        parent.value === node &&
+        (path.parent?.parent?.value as Node | undefined)?.type ===
+          'ObjectPattern'
+      );
+    default:
+      return false;
+  }
+}
+
+// Whether the file declares `name` again, which could shadow the import.
+const isRedeclared = (j: JSCodeshift, root: Collection, name: string) =>
+  root.find(j.Identifier, {name}).some(isDeclaration);
+
+// Renames the import binding `from` to `to` at every reference; the caller has ruled out shadowing.
+function renameReferences(
+  j: JSCodeshift,
+  root: Collection,
+  from: string,
+  to: string,
+) {
+  const rename = (path: ASTPath) => {
+    if (!isReference(path)) return;
+    const parent = path.parent?.value as Node | undefined;
+    // A shorthand `{MuiTextField}` keeps its key and gains a value.
+    if (
+      parent &&
+      (parent.type === 'ObjectProperty' || parent.type === 'Property') &&
+      parent.shorthand
+    ) {
+      parent.shorthand = false;
+      parent.key = j.identifier(from);
+      parent.value = j.identifier(to);
+      return;
+    }
+    (path.value as {name: string}).name = to;
+  };
+  root.find(j.Identifier, {name: from}).forEach(rename);
+  root.find(j.JSXIdentifier, {name: from}).forEach(rename);
 }
 
 function transformer(file: FileInfo, api: API) {
@@ -119,22 +211,26 @@ function transformer(file: FileInfo, api: API) {
     api.report(`line ${node.loc?.start.line ?? '?'}: ${message}`);
   let changed = false;
 
-  // Enzyme matches a string selector against the display name, which becomes MuiTextField.
-  // A test does not import the component it finds, so a match may be another TextField.
+  // Enzyme matches a string selector against the display name, `TextField` again.
   root.find(j.CallExpression).forEach(path => {
     const {callee, arguments: args} = path.value;
-    if (callee.type !== 'MemberExpression') return;
+    if (
+      callee.type !== 'MemberExpression' &&
+      callee.type !== 'OptionalMemberExpression'
+    ) {
+      return;
+    }
     const method = nameOf(callee.property);
     const selector = stringOf(args[0]);
     if (
       method &&
       ENZYME_SELECTOR_METHODS.has(method) &&
       selector &&
-      selector in DISPLAY_NAMES
+      MUI_SELECTOR.test(selector)
     ) {
       report(
         path.value,
-        `.${method}('${selector}'): if it targets the component-library TextField, use '${DISPLAY_NAMES[selector]}'.`,
+        `.${method}('${selector}'): the display name is TextField; use 'TextField' or the imported component.`,
       );
     }
   });
@@ -143,60 +239,120 @@ function transformer(file: FileInfo, api: API) {
     .find(j.ImportDeclaration)
     .filter(path => SOURCES.has(stringOf(path.value.source) ?? ''));
 
-  // Transforms 1-3: default and named imports, from the entry point and the package alias.
+  // Locals to rename after every import is rewritten, so the checks see the original file.
+  const renames: [string, string][] = [];
+  const plainLocal = (local: string) => {
+    const plain = PLAIN_LOCALS[local];
+    if (isUsed(j, root, plain) || isRedeclared(j, root, local))
+      return undefined;
+    renames.push([local, plain]);
+    return plain;
+  };
+
   sourceImports.forEach(path => {
     const decl = path.value;
-    if (
-      (decl.specifiers ?? []).some(s => s.type === 'ImportNamespaceSpecifier')
-    ) {
-      report(decl, 'namespace import; switch its members by hand.');
+    const specifiers = decl.specifiers ?? [];
+    const namespace = specifiers.find(
+      s => s.type === 'ImportNamespaceSpecifier',
+    );
+    if (namespace) {
+      const ns = namespace.local?.name;
+      const usesMui = Object.keys(PLAIN_LOCALS).some(
+        name =>
+          root
+            .find(j.MemberExpression, {
+              object: {name: ns},
+              property: {name},
+            })
+            .size() > 0 ||
+          root
+            .find(j.TSQualifiedName, {left: {name: ns}, right: {name}})
+            .size() > 0,
+      );
+      if (usesMui) {
+        report(decl, `namespace import; switch ${ns}.Mui* members by hand.`);
+      }
       return;
     }
-    if (renameSpecifiers(j, decl)) changed = true;
 
-    const specifiers = decl.specifiers ?? [];
-    const defaultSpec = specifiers.find(
+    const next: typeof specifiers = [];
+    let declChanged = false;
+    let defaultSpecifier = specifiers.find(
       s => s.type === 'ImportDefaultSpecifier',
     );
-    if (!defaultSpec) return;
-    const named = specifier(
-      j,
-      'MuiTextField',
-      defaultSpec.local?.name ?? 'TextField',
-    );
-    const rest = specifiers.filter(s => s !== defaultSpec);
+    for (const spec of specifiers) {
+      const imported =
+        spec.type === 'ImportSpecifier' ? nameOf(spec.imported) : undefined;
+      if (!imported || !(imported in PLAIN_LOCALS)) {
+        next.push(spec);
+        continue;
+      }
+      const local = spec.local?.name ?? imported;
+      if (imported === COMPONENT) {
+        if (isTypeOnly(decl, spec)) {
+          report(
+            decl,
+            `type-only import of ${COMPONENT}; import the default export by hand.`,
+          );
+          next.push(spec);
+          continue;
+        }
+        if (defaultSpecifier) {
+          report(
+            decl,
+            `${COMPONENT} beside a default import; both are the same component now, so merge them by hand.`,
+          );
+          next.push(spec);
+          continue;
+        }
+        const target = local === COMPONENT ? plainLocal(local) : local;
+        if (!target) {
+          report(
+            decl,
+            `kept the local name ${COMPONENT}: TextField is already used in this file, or ${COMPONENT} is declared again.`,
+          );
+        }
+        defaultSpecifier = j.importDefaultSpecifier(
+          j.identifier(target ?? local),
+        );
+        Object.assign(defaultSpecifier, {
+          comments: (spec as {comments?: unknown[]}).comments,
+        });
+        declChanged = true;
+        continue;
+      }
+      const plain = PLAIN_LOCALS[imported];
+      const target = local === imported ? plainLocal(local) : local;
+      if (!target) {
+        report(
+          decl,
+          `kept the local name ${local}: ${plain} is already used in this file, or ${local} is declared again.`,
+        );
+      }
+      // A new node, not an edited one: recast patches a shorthand specifier's shared source span and drops the alias.
+      const renamed =
+        (target ?? local) === plain
+          ? j.importSpecifier(j.identifier(plain))
+          : j.importSpecifier(
+              j.identifier(plain),
+              j.identifier(target ?? local),
+            );
+      Object.assign(renamed, {
+        importKind: (spec as {importKind?: string}).importKind,
+        comments: (spec as {comments?: unknown[]}).comments,
+      });
+      next.push(renamed);
+      declChanged = true;
+    }
+    if (!declChanged) return;
+    const named = next.filter(s => s.type !== 'ImportDefaultSpecifier');
+    decl.specifiers = defaultSpecifier ? [defaultSpecifier, ...named] : named;
     changed = true;
-
-    // A default-only import merges into another named import of the same kind and source, if one exists.
-    const source = stringOf(decl.source);
-    const target =
-      rest.length === 0
-        ? sourceImports
-            .filter(
-              other =>
-                other !== path &&
-                stringOf(other.value.source) === source &&
-                isValueImport(other.value) === isValueImport(decl) &&
-                (other.value.specifiers ?? []).some(
-                  s => s.type === 'ImportSpecifier',
-                ),
-            )
-            .paths()[0]
-        : undefined;
-    if (!target) {
-      decl.specifiers = [named, ...rest];
-      return;
-    }
-    target.value.specifiers = [named, ...(target.value.specifiers ?? [])];
-    const comments = (decl as {comments?: unknown[]}).comments;
-    if (comments?.length) {
-      const targetNode = target.value as {comments?: unknown[]};
-      targetNode.comments = [...comments, ...(targetNode.comments ?? [])];
-    }
-    j(path).remove();
   });
 
-  // Transform 4: jest and vitest mock factories that return an object literal.
+  for (const [from, to] of renames) renameReferences(j, root, from, to);
+
+  // Mock factories that return an object literal: the MuiTextField key becomes `default`.
   root
     .find(j.CallExpression, {callee: {type: 'MemberExpression'}})
     .filter((path: ASTPath<CallExpression>) => {
@@ -204,16 +360,14 @@ function transformer(file: FileInfo, api: API) {
         object?: {type?: string; name?: string};
         property?: {type?: string; name?: string};
       };
-      return (
-        callee.object?.type === 'Identifier' &&
-        ['jest', 'vi'].includes(callee.object.name ?? '') &&
-        callee.property?.type === 'Identifier' &&
-        ['mock', 'doMock'].includes(callee.property.name ?? '')
-      );
+      return MOCKERS.has(`${callee.object?.name}.${callee.property?.name}`);
     })
     .forEach((path: ASTPath<CallExpression>) => {
       const [moduleName, factory] = path.value.arguments;
-      if (stringOf(moduleName) !== SOURCE || !factory) return;
+      if (!SOURCES.has(stringOf(moduleName) ?? '') || !factory) return;
+      const isJest =
+        (path.value.callee as {object?: {name?: string}}).object?.name ===
+        'jest';
       let returned: unknown;
       if (
         factory.type === 'ArrowFunctionExpression' ||
@@ -231,74 +385,80 @@ function transformer(file: FileInfo, api: API) {
         }
       }
       if ((returned as {type?: string})?.type !== 'ObjectExpression') {
-        report(
-          path.value,
-          'Mock factory does not return an object literal; add the MuiTextField key by hand.',
-        );
+        if (j(factory).toSource().includes(COMPONENT)) {
+          report(
+            path.value,
+            `Mock factory does not return an object literal; move its ${COMPONENT} to default by hand.`,
+          );
+        }
         return;
       }
       const object = returned as ObjectExpression;
-      const keys = new Set(object.properties.map(keyOf));
-      const properties: Property[] = [];
-      for (const property of object.properties) {
-        properties.push(property);
-        const key = keyOf(property);
-        if (!key || !(key in MOCK_KEYS) || keys.has(MOCK_KEYS[key])) continue;
-        if (
-          property.type !== 'ObjectProperty' &&
-          property.type !== 'Property'
-        ) {
+      const mui = object.properties.find(p => keyOf(p) === COMPONENT);
+      if (!mui) return;
+      const plain = object.properties.find(p => keyOf(p) === 'default');
+      if (plain) {
+        const same =
+          valueNameOf(mui) !== undefined &&
+          valueNameOf(mui) === valueNameOf(plain);
+        if (!same) {
           report(
-            property,
-            `Mock key '${key}' is a method; add '${MOCK_KEYS[key]}' by hand.`,
+            mui,
+            `Mock has default and ${COMPONENT} with different values; keep one as default by hand.`,
           );
-          continue;
+          return;
         }
-        // Copying an expression would build a second mock; a reference shares one.
-        const valueType = (property.value as {type?: string}).type;
-        if (valueType !== 'Identifier' && valueType !== 'MemberExpression') {
-          report(
-            property,
-            `Mock key '${key}' is not a plain reference; add '${MOCK_KEYS[key]}' by hand, sharing its value.`,
-          );
-          continue;
-        }
-        properties.push(
-          j.objectProperty(
-            j.identifier(MOCK_KEYS[key]),
-            property.value as Parameters<typeof j.objectProperty>[1],
-          ),
-        );
-        keys.add(MOCK_KEYS[key]);
-        changed = true;
+        object.properties = object.properties.filter(p => p !== mui);
+      } else if (mui.type === 'ObjectProperty' || mui.type === 'Property') {
+        mui.key = j.identifier('default');
+        (mui as {shorthand?: boolean}).shorthand = false;
+      } else {
+        report(mui, `Mock key ${COMPONENT} is a method; rename it by hand.`);
+        return;
       }
-      object.properties = properties;
+      // Babel's interop reads `default` only from a module marked as ES.
+      if (isJest && !object.properties.some(p => keyOf(p) === '__esModule')) {
+        object.properties.unshift(
+          j.objectProperty(j.identifier('__esModule'), j.booleanLiteral(true)),
+        );
+      }
+      changed = true;
     });
 
   // Report only: shapes the transforms above do not reach.
-  for (const type of [j.ExportNamedDeclaration, j.ExportAllDeclaration]) {
-    root
-      .find(type)
-      .filter(path => stringOf(path.value.source) === SOURCE)
-      .forEach(path =>
-        report(path.value, 're-export; point it at MuiTextField by hand.'),
-      );
-  }
   root
-    .find(j.CallExpression)
-    .filter(path => {
-      const {callee, arguments: args} = path.value;
-      const loads =
-        callee.type === 'Import' ||
-        (callee.type === 'Identifier' && callee.name === 'require');
-      return loads && stringOf(args[0]) === SOURCE;
-    })
+    .find(j.ExportNamedDeclaration)
+    .filter(
+      path =>
+        SOURCES.has(stringOf(path.value.source) ?? '') &&
+        (path.value.specifiers ?? []).some(
+          s =>
+            nameOf(s.local) !== undefined && nameOf(s.local)! in PLAIN_LOCALS,
+        ),
+    )
     .forEach(path =>
       report(
         path.value,
-        'require() or import() of the entry point; switch its members by hand.',
+        're-export of a Mui name; point it at the plain one by hand.',
       ),
     );
+  if (file.source.includes(COMPONENT)) {
+    root
+      .find(j.CallExpression)
+      .filter(path => {
+        const {callee, arguments: args} = path.value;
+        const loads =
+          callee.type === 'Import' ||
+          (callee.type === 'Identifier' && callee.name === 'require');
+        return loads && SOURCES.has(stringOf(args[0]) ?? '');
+      })
+      .forEach(path =>
+        report(
+          path.value,
+          `require() or import() of the entry point; switch its ${COMPONENT} member to default by hand.`,
+        ),
+      );
+  }
 
   return changed
     ? root.toSource({

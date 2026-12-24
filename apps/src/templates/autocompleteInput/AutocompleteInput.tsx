@@ -1,7 +1,6 @@
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
-import {
-  MuiTextField as TextField,
-  MuiTextFieldProps as TextFieldProps,
+import TextField, {
+  TextFieldProps,
 } from '@code-dot-org/component-library/textField';
 import classNames from 'classnames';
 import React, {

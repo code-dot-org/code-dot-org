@@ -1,58 +1,89 @@
-import classNames from 'classnames';
+import {FormControl, FormHelperText, FormLabel, InputBase} from '@mui/material';
 import {ChangeEvent, forwardRef, InputHTMLAttributes, useId} from 'react';
 
 import {ComponentSizeXSToL} from '@/common/types';
-import {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
-import FormFieldWrapper from '@/formFieldWrapper';
+import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
 
-import moduleStyles from './textfield.module.scss';
+import styles from './textfield.module.scss';
 
-/**
- * @deprecated Use `MuiTextFieldProps` from `@code-dot-org/component-library/textField`.
- * Codemod: `codemods/textField-to-mui.ts` in `frontend/packages/component-library`.
- */
 export interface TextFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
-  /** TextField onChange handler*/
+  /**
+   * Called with the native change event of the `<input>`. Required, even for
+   * a read-only field.
+   */
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
-  /** TextField id */
+  /**
+   * `id` of the `<input>`. The label needs none: it wraps the input, and no id
+   * is generated for it.
+   */
   id?: string;
-  /** Specifies the type of input; see included options below. */
+  /** @default 'text' */
   inputType?: 'text' | 'email' | 'password' | 'number' | 'date';
-  /** The name attribute specifies the name of an input element.
-     The name attribute is used to reference elements in a JavaScript,
-     or to reference form data after a form is submitted.
-     Note: Only form elements with a name attribute will have their values passed when submitting a form. */
   name: string;
-  /** The value attribute specifies the value of an input element. */
+  /** Leave it out for an uncontrolled field. */
   value?: string | number;
-  /** TextField label */
+  /**
+   * Text above the input, inside the wrapping `<label>`. Nothing is drawn when
+   * it is empty; give the input an `aria-label` then.
+   */
   label?: string;
-  /** TextField helper message */
+  /**
+   * Text below the input; hidden while `errorMessage` is set. The label wraps
+   * it, so it is part of the input's accessible name.
+   */
   helperMessage?: string;
-  /** TextField helper icon */
+  /**
+   * Font Awesome icon before `helperMessage`. Hidden from assistive
+   * technology unless these props set `aria-hidden` themselves.
+   */
   helperIcon?: FontAwesomeV6IconProps;
-  /** TextField placeholder */
+  /** Not a substitute for `label`. */
   placeholder?: string;
-  /** Is TextField readOnly */
+  /**
+   * Makes the `<input>` read-only: shaded, with a `not-allowed` cursor, but
+   * still focusable.
+   * @default false
+   */
   readOnly?: boolean;
-  /** Is TextField disabled */
+  /**
+   * Disables the `<input>`, dims the label and helper text, and sets
+   * `aria-disabled="true"`.
+   * @default false
+   */
   disabled?: boolean;
-  /** TextField error message */
+  /**
+   * Error text below the input, in place of `helperMessage`, after a
+   * `circle-exclamation` icon. Sets `aria-invalid="true"` and puts the text's
+   * id first in `aria-describedby`.
+   */
   errorMessage?: string;
-  /** TextField custom className */
+  /**
+   * Class on the wrapping `<label>`, not on the `<input>`; style the input as
+   * `.yourClass input`.
+   */
   className?: string;
-  /** TextField color */
+  /**
+   * `black` for light surfaces, `gray` for a stronger border, `white` for dark
+   * surfaces. The white field has no error border.
+   * @default 'black'
+   */
   color?: 'black' | 'gray' | 'white';
-  /** Size of TextField */
+  /** @default 'm' */
   size?: Exclude<ComponentSizeXSToL, 'xs'>;
-  /** max length of TextField */
   maxLength?: number;
-  /** min length of TextField */
   minLength?: number;
-  /** handle input autoComplete attribute */
   autoComplete?: string;
+  /** No required marker is drawn. */
+  required?: boolean;
 }
+
+const MUI_SIZES = {s: 'small', m: 'medium', l: 'large'} as const;
+const MUI_COLORS = {
+  black: 'primary',
+  gray: 'secondary',
+  white: 'white',
+} as const;
 
 /**
  * ### Production-ready Checklist:
@@ -64,14 +95,13 @@ export interface TextFieldProps
  *
  * ###  Status: ```Ready for dev```
  *
- * Design System: TextField Component.
- * Used to render a text field.
- *
- * Forwards `ref` to the underlying `<input>` so callers can focus/select it.
- *
- * @deprecated Use `MuiTextField` from `@code-dot-org/component-library/textField`; it takes the same props.
- * Codemod: `codemods/textField-to-mui.ts` in `frontend/packages/component-library`.
- * See `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
+ * Design System: TextField on MUI `FormControl`, `FormLabel`, `InputBase` and
+ * `FormHelperText`, styled by the shared field overrides in CdoTheme. It takes
+ * the props of the DSCO `TextField` it replaced and renders that DOM plus one
+ * layout-free `<div>`: a `<label>`, which takes `className`, wrapping the
+ * label text, the `<input>` and the helper or error text. Any other `<input>`
+ * attribute, `style` and `aria-*` included, lands on the `<input>`, and `ref`
+ * is the `<input>`.
  */
 const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
   (
@@ -94,59 +124,90 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       autoComplete,
       color = 'black',
       size = 'm',
+      onBlur,
+      onFocus,
+      onKeyDown,
+      onKeyUp,
       ['aria-describedby']: describedBy,
       ['aria-invalid']: ariaInvalid,
-      ...HTMLAttributes
+      ['aria-disabled']: ariaDisabled,
+      ...inputAttributes
     },
     ref,
   ) => {
     const errorId = useId();
-    // When there's an error, mark the input invalid and point its
-    // aria-describedby at the rendered message (merged with any the caller
-    // passed), so a screen reader reads the error on reaching the field.
     const describedByIds =
       [errorMessage ? errorId : undefined, describedBy]
         .filter(Boolean)
         .join(' ') || undefined;
 
+    // A wrapping <label> with no ids, not MUI's <label for> and generated
+    // ids; see "Deferred changes" in TEXTFIELD_MIGRATION_TO_MUI.md.
     return (
-      <FormFieldWrapper
-        color={color}
-        size={size}
-        label={label}
-        helperMessage={helperMessage}
-        helperIcon={helperIcon}
-        errorMessage={errorMessage}
-        errorMessageId={errorMessage ? errorId : undefined}
-        className={classNames(
-          moduleStyles.textField,
-          moduleStyles[`textField-color-${color}`],
-          moduleStyles[`textField-size-${size}`],
-          className,
-        )}
+      <FormControl
+        component="label"
+        className={className}
+        color={MUI_COLORS[color]}
+        size={MUI_SIZES[size]}
+        disabled={disabled}
+        error={Boolean(errorMessage)}
       >
-        <input
-          ref={ref}
+        {label && <FormLabel component="span">{label}</FormLabel>}
+
+        <InputBase
+          className={styles.inputRoot}
+          // A host <input>, not MUI's full-width styled one; see "Deferred
+          // changes" in TEXTFIELD_MIGRATION_TO_MUI.md.
+          slots={{input: 'input'}}
+          inputRef={ref}
           id={id}
           type={inputType}
           name={name}
           value={value}
           placeholder={placeholder}
           readOnly={readOnly}
-          disabled={disabled}
-          maxLength={maxLength}
-          minLength={minLength}
           autoComplete={autoComplete}
           onChange={onChange}
-          className={classNames({
-            [moduleStyles.hasError]: errorMessage,
-          })}
-          {...HTMLAttributes}
-          aria-invalid={errorMessage ? true : ariaInvalid}
+          onBlur={onBlur}
+          onFocus={onFocus}
+          onKeyDown={onKeyDown}
+          onKeyUp={onKeyUp}
           aria-describedby={describedByIds}
-          aria-disabled={disabled || HTMLAttributes['aria-disabled']}
+          slotProps={{
+            input: {
+              // Holds `required`: FormControl would draw MUI's asterisk (see
+              // "Deferred changes"); InputBase would also set it on its <div>.
+              ...inputAttributes,
+              maxLength,
+              minLength,
+              // Explicit keys replace InputBase's own aria-invalid="false".
+              'aria-invalid': errorMessage ? true : ariaInvalid,
+              'aria-disabled': disabled ? true : ariaDisabled,
+            },
+          }}
         />
-      </FormFieldWrapper>
+
+        {!errorMessage && helperMessage && (
+          <FormHelperText component="div">
+            {helperIcon && (
+              <FontAwesomeV6Icon aria-hidden="true" {...helperIcon} />
+            )}
+            <span>{helperMessage}</span>
+          </FormHelperText>
+        )}
+
+        {errorMessage && (
+          <FormHelperText component="div">
+            {/* Figma draws xmark-circle; see "Deferred changes" in
+                TEXTFIELD_MIGRATION_TO_MUI.md. */}
+            <FontAwesomeV6Icon
+              iconName="circle-exclamation"
+              aria-hidden="true"
+            />
+            <span id={errorId}>{errorMessage}</span>
+          </FormHelperText>
+        )}
+      </FormControl>
     );
   },
 );

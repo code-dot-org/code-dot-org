@@ -406,19 +406,6 @@ source. A PR deletes its row when it lands; the status row becomes
 | 7. Required marker           | `required` sets the native attribute; nothing is drawn                                                                                                                 | FormLabel appends `<span aria-hidden> *</span>` when FormControl is required. Figma draws no marker                                                                                                                | None found; five consumers pass `required` (SignInForm, SectionCodeEntry, SingleSectionSetUp, ManageStudentsNameCell, ResetProgressDialog)                                                                                                                                              | —     | Yes       | RE-245 |
 | 8. Field and input width     | Label `min-width: 18.75rem`; the input keeps its own width, 220px from dashboard's global `input` rule (intrinsic in Storybook)                                        | FormControl `min-width: 0`; MUI's styled input slot is `width: 100%` of its root, with its own padding, height, placeholder opacity and autofill detection. Figma's control fills the Field Wrapper                | `manage_students_tab_views_eyes.feature:24`; `sign_up.feature:13`, `:25`, `:42`; `pl_landing_page.feature:18`; `global_edition/fa/pl_landing_page.feature:17`. Needs eyes and the test build                                                                                            | —     | Yes       | RE-246 |
 
-## Story gaps
-
-| State                                                    | Why                                                                                                      |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| A filled value, in each color                            | Every story is empty, so the value's colour, type and caret are never captured                           |
-| Keyboard focus (`:focus-visible`), black, gray and white | The ring, its offset and the unchanged border are not captured; MUI's focused colours would show here    |
-| Error with disabled; error on gray and white             | Disabled outranks error on border and helper; white has no error border. Rule order decides both         |
-| Disabled and read-only on gray and white                 | White uses primitives; gray's `:focus-visible` border is declared after read-only                        |
-| No label, `aria-label` only                              | At least 16 consumer files pass no `label`; no label span may render and no gap may open above the input |
-| Sizes s and l with placeholder, error and helper icon    | Per-size placeholder and helper gap rules; only m shows an error                                         |
-| In a container narrower than 300px                       | The minimum width overflows today; deferred row 8 is judged against it                                   |
-| Required                                                 | No asterisk and no `Mui-required` class may render                                                       |
-
 ## Consumer chunks
 
 Chunk size 25. Stacked on the Execute PR, which targets `staging-next` during
@@ -608,3 +595,48 @@ none of the four samples was captured. A reviewer should look at sign-in,
 manage students, the Python Lab new-file prompt, the workshop catalog, and
 the restyled fields named above (workshop form rows, move-enrollment dialog,
 TutorVideoDialog, spritelab scene name, quiz builder fields).
+
+Legacy source deleted (RE-238, lifecycle step 4): the DSCO `TextField.tsx`,
+`textfield.module.scss`, their test and stories are gone, and the wrapper
+files took the plain names. `MuiTextField.tsx` is now `TextField.tsx`, and
+the same for the test and stories. `muiTextField.module.scss` is now
+`textfield.module.scss`, lower-case, the DSCO sheet's path: git on a
+case-insensitive checkout would commit a case-only rename under the old
+path, and the import would then fail on Linux. `index.ts` exports the
+wrapper as `default` and the type `TextFieldProps`, the two names the DSCO
+component had, and nothing else; a test pins the runtime list. The policy
+named `default`; no named `TextField` export was added, so each component
+keeps one exported name. The display name is `TextField` again, as the DSCO
+component's was, so Enzyme `find('TextField')` matches it. The codemod,
+turned to move `MuiTextField` to the default import and `MuiTextFieldProps`
+to `TextFieldProps`, rewrote all 93 consumer files in one run (two form
+stories, 73 `apps/src` files, 8 enzyme tests, 10 in `frontend/packages/users`)
+and reported nothing; a second run rewrote none. The five files that imported
+`{MuiTextField}` unaliased now import `TextField`, their references renamed
+by the transform. Hand edits: recast dropped three blank lines between JSX
+siblings in `DatasetList.tsx`, which were restored; two comments in
+`ailab-dataset-manager` (`CsvEditor.tsx`, `csv-editor.module.scss`) named
+`MuiTextField`; prettier wrapped AutocompleteInput's longer import.
+`apps/.eslintrc.js` no longer restricts imports from the entry point. The
+codemod stays until the last Deferred changes row. Behavior is unchanged:
+the DOM, the four shared overrides, the UI-test hooks and the eight Deferred
+changes rows are as they were, and the built wrapper sheet is byte for byte
+the same (`._inputRoot_s1592_1`). The entry point no longer loads the DSCO
+sheet, which also carried the typography module's global `strong`, `em` and
+`figcaption` rules; other component sheets carry the same rules. The tests
+that compared the wrapper with the DSCO component now compare it with fixed
+expectations recorded from the DSCO render before deletion. The twins keep
+the DSCO story ids (`designsystem-textfield--default-text-field` and the
+rest); `group-of-text-field-colors` draws its white field on a dark surface,
+where the DSCO story drew it on the page background, so its Storybook
+baseline changes. Eight stories for states the DSCO stories never drew sit
+beside them, one per row, each with a play function that asserts computed styles:
+`FilledTextFields`, `FocusVisibleTextFields`, `ErrorWithDisabledTextFields`,
+`DisabledAndReadOnlyTextFields`, `NoLabelTextField`,
+`SizesWithPlaceholderErrorAndIconTextFields`, `NarrowContainerTextField` and
+`RequiredTextField`. Verified: the package's 69 test files, typecheck, lint
+and build; the textField and form stories in Storybook Vitest with axe; the
+apps jest suites for the eight enzyme tests, the dataset manager, sign-in,
+sign-up, AutocompleteInput and StandardsField (21 suites, 223 tests); the
+users package's 37 test files and typecheck. Apps typecheck reports no error
+in a touched file beyond the stale generated `sharedConstants`.
