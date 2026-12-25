@@ -81,4 +81,18 @@ class CertificateImagesControllerTest < ActionController::TestCase
     assert_response :bad_request
     assert_includes response.body, 'invalid base64'
   end
+
+  {
+    'non-JSON' => 'foo',
+    'truncated JSON with invalid bytes' => "{(\xFF\xFE".b,
+    'JSON array' => '[]',
+    'JSON null' => 'null',
+    'JSON number' => '1',
+  }.each do |description, payload|
+    test "returns bad request given base64 of #{description}" do
+      get :show, format: 'jpg', params: {filename: Base64.urlsafe_encode64(payload)}
+      assert_response :bad_request
+      assert_includes response.body, 'invalid base64'
+    end
+  end
 end
