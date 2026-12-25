@@ -426,6 +426,7 @@
       DBSubnetGroupName: !ImportValue VPC-DBSubnetGroup
       Engine: aurora-mysql
       DBParameterGroupName: default.aurora-mysql8.0 #Explicitly stop setting a custom Instance ParameterGroup.
+      PromotionTier: 0 # Ensure this instance is promoted to be the new writer in a Failover.
 <%    end -%>
 <%  end -%>
 <%  if rack_env?(:production)
