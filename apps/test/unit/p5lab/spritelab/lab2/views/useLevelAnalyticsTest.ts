@@ -104,12 +104,24 @@ describe('useLevelAnalytics', () => {
     expect(sessionEnds()[0][1]).toMatchObject({buttonPressesWhilePlaying: 1});
   });
 
+  it('counts a gamepad key only while the game plays', () => {
+    const view = visit({playing: false});
+    view.result.current.reportGamepadPress();
+    view.rerender({playing: true, enabled: true, level});
+    view.result.current.reportGamepadPress();
+    view.unmount();
+    expect(sessionEnds()[0][1]).toMatchObject({gamepadPressesWhilePlaying: 1});
+  });
+
   it('ends the visit with how long it took and how the game was played', () => {
     const view = visit({playing: true});
     keyboard('ArrowLeft');
     keyboard('ArrowLeft', {repeat: true});
     keyboard(' ');
     view.result.current.reportButtonPress();
+    view.result.current.reportGamepadPress();
+    view.result.current.reportGamepadPress();
+    view.result.current.reportGamepadPress();
     view.result.current.reportCompleted({finish: false});
     jest.advanceTimersByTime(90_000);
     view.unmount();
@@ -121,6 +133,7 @@ describe('useLevelAnalytics', () => {
           completed: true,
           keyboardPressesWhilePlaying: 2,
           buttonPressesWhilePlaying: 1,
+          gamepadPressesWhilePlaying: 3,
           ...context,
         },
         true,

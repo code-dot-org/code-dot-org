@@ -35,7 +35,7 @@ export const ARROW_AND_SPACE_KEYS = new Set([
   'Spacebar',
 ]);
 
-export type GameKey = 'left' | 'right' | 'up' | 'down';
+export type GameKey = 'left' | 'right' | 'up' | 'down' | 'space';
 
 /** The legacy key code p5 knows each game key by. */
 export const GAME_KEY_CODES: Record<GameKey, number> = {
@@ -43,6 +43,7 @@ export const GAME_KEY_CODES: Record<GameKey, number> = {
   right: KeyCodes.RIGHT,
   up: KeyCodes.UP,
   down: KeyCodes.DOWN,
+  space: KeyCodes.SPACE,
 };
 
 export type GameKeyHandler = (key: GameKey, down: boolean) => void;

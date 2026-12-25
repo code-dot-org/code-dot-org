@@ -21,7 +21,13 @@ describe('arrowSetFor', () => {
 
 describe('GAME_KEY_CODES', () => {
   it('names each game key by the legacy code p5 reads', () => {
-    expect(GAME_KEY_CODES).toEqual({left: 37, up: 38, right: 39, down: 40});
+    expect(GAME_KEY_CODES).toEqual({
+      left: 37,
+      up: 38,
+      right: 39,
+      down: 40,
+      space: 32,
+    });
   });
 });
 

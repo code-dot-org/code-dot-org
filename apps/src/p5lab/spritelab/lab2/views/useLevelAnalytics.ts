@@ -17,6 +17,7 @@ export interface LevelAnalytics {
   reportActivity: () => void;
   /** Counts a press of an on-screen game key. */
   reportButtonPress: () => void;
+  reportGamepadPress: () => void;
   /** Sends the level-complete event with `details`, once per visit. */
   reportCompleted: (details: Record<string, unknown>) => void;
   /** Sends an event about something the student did, in a standalone
@@ -60,6 +61,7 @@ export default function useLevelAnalytics(
     ended: false,
     keyboardPressesWhilePlaying: 0,
     buttonPressesWhilePlaying: 0,
+    gamepadPressesWhilePlaying: 0,
   });
   // Read through a ref so that `send` never changes. The effect that ends
   // the visit depends on it, and its cleanup would end the visit early if it
@@ -164,6 +166,14 @@ export default function useLevelAnalytics(
     reportActivity();
   }, [reportActivity]);
 
+  const reportGamepadPress = useCallback(() => {
+    if (!latest.current.playing) {
+      return;
+    }
+    visit.current.gamepadPressesWhilePlaying++;
+    reportActivity();
+  }, [reportActivity]);
+
   useEffect(() => {
     const end = () => {
       const {active, ended, startedAt, completed} = visit.current;
@@ -176,6 +186,7 @@ export default function useLevelAnalytics(
         completed,
         keyboardPressesWhilePlaying: visit.current.keyboardPressesWhilePlaying,
         buttonPressesWhilePlaying: visit.current.buttonPressesWhilePlaying,
+        gamepadPressesWhilePlaying: visit.current.gamepadPressesWhilePlaying,
       });
     };
     // beforeunload comes before pagehide, when the analytics client sends
@@ -187,5 +198,11 @@ export default function useLevelAnalytics(
     };
   }, [send]);
 
-  return {reportActivity, reportButtonPress, reportCompleted, reportEvent};
+  return {
+    reportActivity,
+    reportButtonPress,
+    reportGamepadPress,
+    reportCompleted,
+    reportEvent,
+  };
 }
