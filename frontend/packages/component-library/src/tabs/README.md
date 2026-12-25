@@ -8,11 +8,11 @@ This package exports one styled React component: [Tabs](Tabs.tsx). You can impor
 import Tabs from '@code-dot-org/component-library/tabs';
 ```
 
-## Brands and modes
+## Modes
 
-Under the `codeai-next` brand, `mode="light"` tabs follow the CADS Figma Tab Group set:
-its heights, padding, colors and focus treatment. `mode="dark"` has no Figma counterpart
-and keeps its fixed palette for dark surfaces under every brand.
+`mode="light"` tabs follow the CADS Figma Tab Group set: its heights, padding, colors and
+focus treatment. `mode="dark"` has no Figma counterpart and keeps its fixed palette for
+dark surfaces.
 
 ## Overflowing tab strips
 
