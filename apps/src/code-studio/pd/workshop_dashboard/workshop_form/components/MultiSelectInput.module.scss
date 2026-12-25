@@ -59,9 +59,14 @@
           background-color: var(--background-neutral-primary);
           border: 1px solid var(--background-error-primary);
           box-sizing: border-box;
+          color: var(--background-error-primary);
 
           > span {
             color: var(--background-error-primary);
+          }
+
+          button:hover {
+            color: inherit;
           }
         }
       }

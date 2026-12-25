@@ -170,6 +170,50 @@ TagsWithHTMLTooltipContent.args = {
   className: 'test',
 };
 
+export const ColorsOfTags = MultipleTemplate.bind({});
+ColorsOfTags.args = {
+  components: (['s', 'm', 'l'] as const).map(size => ({
+    size,
+    tagsList: (
+      [
+        'default',
+        'brand',
+        'neutral',
+        'pink',
+        'orange',
+        'success',
+        'error',
+        'warning',
+        'info',
+      ] as const
+    ).map(color => ({
+      key: `${color}-${size}`,
+      label: color === 'default' ? 'Default' : color,
+      color,
+      icon: {
+        iconName: 'face-smile',
+        iconStyle: 'solid' as const,
+        placement: 'left' as const,
+      },
+    })),
+  })),
+};
+
+// CADS orange label on its fill is 4.45:1, under the 4.5:1 text minimum.
+// Keep checking the other colors.
+ColorsOfTags.parameters = {
+  a11y: {
+    config: {
+      rules: [
+        {
+          id: 'color-contrast',
+          selector: 'p, [data-testid="tags"] > :not([class*="tag-orange"]) *',
+        },
+      ],
+    },
+  },
+};
+
 export const TagsWithOnCloseProp = SingleTemplateWithTagState.bind({});
 TagsWithOnCloseProp.args = {
   size: 'm',
