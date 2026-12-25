@@ -25,7 +25,7 @@
 
     &::after {
       content: '';
-      background: var(--background-brand-teal-primary);
+      background: var(--background-selected-primary);
       position: absolute;
       border-radius: 50%;
       top: 50%;
@@ -37,7 +37,7 @@
   }
 
   input[type='radio']:checked + .radioIcon {
-    border-color: var(--borders-brand-teal-primary);
+    border-color: var(--border-selected-primary);
 
     &::after {
       opacity: 1;
@@ -61,11 +61,11 @@
         background: var(--background-brand-teal-extra-light);
       }
       &:checked + .radioIcon {
-        border-color: var(--borders-brand-teal-strong);
+        border-color: var(--border-selected-strong);
         background: var(--background-neutral-primary);
 
         &::after {
-          background: var(--background-brand-teal-strong);
+          background: var(--background-selected-strong);
         }
       }
     }
@@ -82,15 +82,15 @@
   &:has(input[type='radio']:active:not(:disabled)) {
     .radioIcon {
       background: var(--background-brand-teal-extra-light);
-      border-color: var(--borders-brand-teal-primary);
+      border-color: var(--border-selected-primary);
     }
     &:has(input[type='radio']:checked) {
       .radioIcon {
         background: var(--background-brand-teal-extra-light);
-        border-color: var(--borders-brand-teal-strong);
+        border-color: var(--border-selected-primary);
 
         &::after {
-          background: var(--background-brand-teal-strong);
+          background: var(--background-selected-primary);
         }
       }
     }
@@ -207,42 +207,5 @@
   .radioButtonLabel-thin {
     @include typography.body-four;
     margin-bottom: 0;
-  }
-}
-
-// CADS selected tokens; see themes/README.md. Each rule mirrors the legacy
-// selector it overrides and skips disabled inputs, so the legacy grays win.
-[data-brand='codeai-next'] {
-  .radioButton {
-    input[type='radio']:checked:not(:disabled) + .radioIcon {
-      border-color: var(--border-selected-primary);
-
-      &::after {
-        background: var(--background-selected-primary);
-      }
-    }
-
-    &:hover input[type='radio']:not(:disabled):checked + .radioIcon {
-      border-color: var(--border-selected-strong);
-
-      &::after {
-        background: var(--background-selected-strong);
-      }
-    }
-
-    &:active:has(input[type='radio']:not(:disabled)),
-    &:has(input[type='radio']:active:not(:disabled)) {
-      .radioIcon {
-        border-color: var(--border-selected-primary);
-      }
-
-      &:has(input[type='radio']:checked) .radioIcon {
-        border-color: var(--border-selected-primary);
-
-        &::after {
-          background: var(--background-selected-primary);
-        }
-      }
-    }
   }
 }
