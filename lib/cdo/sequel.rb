@@ -172,7 +172,7 @@ module Cdo
     # @return [String] Writer connection URI for `database` in this process.
     private_class_method def self.writer_uri(database)
       host, port =
-        if Cdo::DatabaseProxy.rds_proxy_for_writes?
+        if Cdo::DatabaseProxy.use_rds_proxy?(:writing)
           [CDO.db_endpoint_proxy_writer, CDO.db_endpoint_proxy_writer_port]
         else
           [CDO.db_endpoint_writer, CDO.db_endpoint_writer_port]

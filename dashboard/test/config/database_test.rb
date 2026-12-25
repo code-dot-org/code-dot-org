@@ -106,4 +106,12 @@ class DatabaseConfigurationTest < ActiveSupport::TestCase
         "#{context.inspect} must not move reads onto the writer instance"
     end
   end
+
+  test 'connects reads and writes directly to the database writer endpoint where no RDS Proxy is selected' do
+    %w[primary primary_replica].each do |name|
+      assert_equal DATABASE_WRITER,
+        rendered_pool(name, db_proxy: 'none', execution_context: :web_application)['host'],
+        "#{name} must connect directly to the database writer endpoint"
+    end
+  end
 end
