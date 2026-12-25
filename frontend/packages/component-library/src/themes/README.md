@@ -113,10 +113,6 @@ Rules for these blocks:
   at `:root` in `component-library-styles/shapeAndSpacingVariables.css`.
   Reference them with a fallback (e.g. `var(--shape-sm, 0.375rem)`) for
   surfaces that don't load the token entry points.
-- A migrated MUI component is styled in `code.org/styleOverrides/`. Scope
-  its block with the key `'*:where([data-brand="codeai-next"]) &'` (see
-  `breadcrumbs.ts`). The `*` is required: emotion reads a key that starts
-  with `:` as a pseudo-class of the component itself.
 
 ---
 

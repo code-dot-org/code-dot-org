@@ -2,11 +2,8 @@ import {Components, Theme} from '@mui/material/styles';
 
 import type {ComponentSizeXSToL as Size} from '@/common/types';
 
-// Without the leading *, emotion emits .root:where(...) .root, which never matches.
-const CODEAI_NEXT = '*:where([data-brand="codeai-next"]) &';
-
 // box is the crumb's minimum height and width, so an icon-only crumb is square.
-const CODEAI_NEXT_SIZES: Record<
+const SIZES: Record<
   Size,
   {box: string; gap: string; between: string; sepBox: string; sepGlyph: string}
 > = {
@@ -54,14 +51,12 @@ const LAST = '& .MuiBreadcrumbs-li:last-child';
  * - size="s": label3 (0.75rem / 12px, line-height: 1.5)
  * - size="m": label2 (0.875rem / 14px, line-height: 1.57) - default
  * - size="l": label1 (1rem / 16px, line-height: 1.5)
- *
- * Under codeai-next the CODEAI_NEXT blocks follow the CADS Figma Breadcrumbs set.
  */
 export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
   styleOverrides: {
     root: ({theme, ownerState}) => {
       const size = (ownerState.size as Size) || 'm';
-      const next = CODEAI_NEXT_SIZES[size] ?? CODEAI_NEXT_SIZES.m;
+      const box = SIZES[size] ?? SIZES.m;
       const label2Styles = theme.typography.label2;
       const label1Styles = theme.typography.label1;
       const label3Styles = theme.typography.label3;
@@ -89,97 +84,70 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
         fontFeatureSettings: "'liga' off, 'clig' off",
         // Use typography styles based on size
         ...sizeStyles[size],
+        '& .MuiBreadcrumbs-ol': {
+          gap: box.between,
+        },
         // Style the links within breadcrumbs
         // MUI uses Link components for breadcrumb items
-        '& .MuiLink-root, & .MuiBreadcrumbs-li > a': {
+        [LINK]: {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          color: 'var(--text-neutral-primary)',
+          minWidth: box.box,
+          minHeight: box.box,
+          color: 'var(--text-neutral-quaternary)',
           textDecoration: 'none',
-          borderRadius: '4px',
+          borderRadius: 'var(--shape-sm, 0.375rem)',
           margin: 0,
           ...sizeStyles[size],
           lineHeight: 'inherit',
-          gap: '0.375rem',
+          gap: box.gap,
           // Remove default Link underline
           '&:hover, &:active, &:visited': {
             textDecoration: 'none',
           },
           // Current/active breadcrumb (last item)
           '&[aria-current="page"]': {
-            color: 'var(--text-brand-teal-primary)',
+            color: 'var(--text-selected-primary-inverse)',
             cursor: 'default',
             pointerEvents: 'none',
           },
           // Focus styles
           '&:focus-visible': {
-            color: 'var(--text-neutral-primary)',
+            color: 'var(--text-neutral-quaternary)',
             outline: '2px solid var(--border-focused-primary)',
             outlineOffset: '2px',
           },
         },
-        // Hover, active, visited states for non-last breadcrumbs
-        '& .MuiBreadcrumbs-li:not(:last-child) .MuiLink-root:hover, & .MuiBreadcrumbs-li:not(:last-child) > a:hover, & .MuiBreadcrumbs-li:not(:last-child) .MuiLink-root:active, & .MuiBreadcrumbs-li:not(:last-child) > a:active, & .MuiBreadcrumbs-li:not(:last-child) .MuiLink-root:visited, & .MuiBreadcrumbs-li:not(:last-child) > a:visited':
+        // Visited, then hover and active, for non-last breadcrumbs
+        [`${NON_LAST} .MuiLink-root:visited, ${NON_LAST} > a:visited`]: {
+          color: 'var(--text-neutral-quaternary)',
+        },
+        [`${NON_LAST} .MuiLink-root:hover, ${NON_LAST} > a:hover, ${NON_LAST} .MuiLink-root:active, ${NON_LAST} > a:active`]:
           {
             color: 'var(--text-neutral-secondary)',
           },
         // Last breadcrumb link styling (when not using aria-current)
-        '& .MuiBreadcrumbs-li:last-child .MuiLink-root, & .MuiBreadcrumbs-li:last-child > a':
-          {
-            color: 'var(--text-brand-teal-primary)',
-            cursor: 'default',
-            pointerEvents: 'none',
-          },
+        [`${LAST} .MuiLink-root, ${LAST} > a`]: {
+          color: 'var(--text-selected-primary-inverse)',
+          cursor: 'default',
+          pointerEvents: 'none',
+        },
         // Last breadcrumb Typography styling (current page)
         // Need higher specificity to override Typography default color
-        '& .MuiBreadcrumbs-li:last-child .MuiTypography-root': {
-          color: 'var(--text-brand-teal-primary) !important',
+        [`${LAST} .MuiTypography-root`]: {
+          color: 'var(--text-selected-primary-inverse) !important',
           cursor: 'default',
         },
         // Also target Typography directly within breadcrumbs li:last-child
-        '& .MuiBreadcrumbs-li:last-child > .MuiTypography-root': {
-          color: 'var(--text-brand-teal-primary) !important',
+        [`${LAST} > .MuiTypography-root`]: {
+          color: 'var(--text-selected-primary-inverse) !important',
           display: 'inline-flex',
+          justifyContent: 'center',
           alignItems: 'center',
-          gap: '0.25rem', // Add gap between icon and text
-        },
-        [CODEAI_NEXT]: {
-          '& .MuiBreadcrumbs-ol': {
-            gap: next.between,
-          },
-          [LINK]: {
-            minWidth: next.box,
-            minHeight: next.box,
-            gap: next.gap,
-            borderRadius: 'var(--shape-sm, 0.375rem)',
-            color: 'var(--text-neutral-quaternary)',
-            '&[aria-current="page"]': {
-              color: 'var(--text-selected-primary-inverse)',
-            },
-            '&:focus-visible': {
-              color: 'var(--text-neutral-quaternary)',
-            },
-          },
-          [`${NON_LAST} .MuiLink-root:visited, ${NON_LAST} > a:visited`]: {
-            color: 'var(--text-neutral-quaternary)',
-          },
-          [`${NON_LAST} .MuiLink-root:hover, ${NON_LAST} > a:hover, ${NON_LAST} .MuiLink-root:active, ${NON_LAST} > a:active`]:
-            {
-              color: 'var(--text-neutral-secondary)',
-            },
-          [`${LAST} .MuiLink-root, ${LAST} > a`]: {
-            color: 'var(--text-selected-primary-inverse)',
-          },
-          [`${LAST} .MuiTypography-root`]: {
-            color: 'var(--text-selected-primary-inverse) !important',
-          },
-          [`${LAST} > .MuiTypography-root`]: {
-            justifyContent: 'center',
-            minWidth: next.box,
-            minHeight: next.box,
-            gap: next.gap,
-          },
+          minWidth: box.box,
+          minHeight: box.box,
+          gap: box.gap,
         },
       };
     },
@@ -198,29 +166,25 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
     },
     separator: ({ownerState}) => {
       const size = (ownerState.size as Size) || 'm';
-      const next = CODEAI_NEXT_SIZES[size] ?? CODEAI_NEXT_SIZES.m;
+      const box = SIZES[size] ?? SIZES.m;
 
       const separatorStyles = {
         xs: {
-          padding: '4px 6px',
           fontSize: '10px',
           width: '13px',
           lineHeight: 1.25,
         },
         s: {
-          padding: '5px 6px',
           fontSize: '11px',
           width: '14px',
           lineHeight: 1.25,
         },
         m: {
-          padding: '5px 6px',
           fontSize: '12px',
           width: '15px',
           lineHeight: 1.25,
         },
         l: {
-          padding: '6px',
           fontSize: '13px',
           width: '16px',
           lineHeight: 1.25,
@@ -234,17 +198,20 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        color: 'var(--text-neutral-tertiary)',
+        boxSizing: 'border-box',
+        width: box.sepBox,
+        height: box.sepBox,
+        color: 'var(--text-neutral-quaternary)',
         marginLeft: 0,
         marginRight: 0,
-        padding: sizeConfig.padding,
+        padding: 0,
         fontSize: sizeConfig.fontSize,
         lineHeight: sizeConfig.lineHeight,
         // Target child icon elements (FontAwesomeV6Icon renders as i or svg)
         // The width and fontSize should be applied to the icon element itself,
         // matching the SCSS where the i element has these properties directly
         '& > i, & > svg, & i, & svg': {
-          fontSize: sizeConfig.fontSize,
+          fontSize: box.sepGlyph,
           width: sizeConfig.width,
           height: 'auto',
           lineHeight: sizeConfig.lineHeight,
@@ -252,16 +219,6 @@ export const BREADCRUMBS_OVERRIDES: Components<Theme>['MuiBreadcrumbs'] = {
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0, // Prevent shrinking
-        },
-        [CODEAI_NEXT]: {
-          boxSizing: 'border-box',
-          width: next.sepBox,
-          height: next.sepBox,
-          padding: 0,
-          color: 'var(--text-neutral-quaternary)',
-          '& > i, & > svg, & i, & svg': {
-            fontSize: next.sepGlyph,
-          },
         },
       };
     },
