@@ -4,6 +4,9 @@ require 'cdo/db'
 
 module HocLegacy
   class CertificatesController < ApplicationController
+    # hoc_activity.name is varchar(255) (pegasus migration 060).
+    NAME_MAX_LENGTH = 255
+
     before_action :assign_session_row, only: %i[show update]
 
     # GET /api/hour/certificates/:session_id
@@ -25,7 +28,7 @@ module HocLegacy
 
       if session_row[:id] && session_row[:name].blank?
         # hoc_activity is a utf8 (3-byte) table; MySQL rejects 4-byte characters such as emoji.
-        session_row[:name] = session_params[:name]&.strip_utf8mb4&.strip&.presence
+        session_row[:name] = session_params[:name]&.strip_utf8mb4&.strip&.first(NAME_MAX_LENGTH)&.strip&.presence
         PEGASUS_DB[:hoc_activity].where(id: session_row[:id]).update(name: session_row[:name]) if session_row[:name]
       end
 
