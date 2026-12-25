@@ -1,6 +1,7 @@
-// A saved project may keep its scenes inside `source` rather than beside it,
-// each with its program under `workspace`. The lab works with them beside
-// `source`, each program under `source`; this module reads both shapes.
+// A saved project keeps its scenes inside `source`, each with its program
+// under `workspace`; an earlier one keeps them beside `source`. The lab works
+// with them beside `source`, each program under `source`. This module reads
+// both saved shapes and writes the first.
 
 import {isEqual} from 'lodash';
 
@@ -26,6 +27,9 @@ const NO_PROGRAM: Sources['source'] = {};
 // Each saved list is converted once, so that two reads of the same project
 // give the same scenes.
 const labScenesOf = new WeakMap<SavedScene[], Scene[]>();
+// The saved list each lab list was read from or written as, so that a list
+// the lab left alone reads back as the very same list.
+const savedScenesOf = new WeakMap<Scene[], SavedScene[]>();
 
 function toLabScenes(saved: SavedScene[]): Scene[] {
   let scenes = labScenesOf.get(saved);
@@ -38,8 +42,21 @@ function toLabScenes(saved: SavedScene[]): Scene[] {
       return {...rest, source: workspace};
     });
     labScenesOf.set(saved, scenes);
+    savedScenesOf.set(scenes, saved);
   }
   return scenes;
+}
+
+function toSavedScenes(scenes: Scene[]): SavedScene[] {
+  let saved = savedScenesOf.get(scenes);
+  if (!saved) {
+    saved = scenes.map(({source, ...rest}) =>
+      source === undefined ? rest : {...rest, workspace: source}
+    );
+    savedScenesOf.set(scenes, saved);
+    labScenesOf.set(saved, scenes);
+  }
+  return saved;
 }
 
 /** A stored project in the shape the lab works with. */
@@ -51,16 +68,26 @@ export function fromSaved(saved: Sources): Sources {
   return {...saved, source: NO_PROGRAM, scenes: toLabScenes(source.scenes)};
 }
 
-/** Runs `update` on the project in the lab's shape. When the update changes
-    nothing, even by rebuilding equal values, returns the stored project
-    rather than the converted copy, so nothing is saved. */
+/** The lab's project in the shape it is saved in. A project with no scenes
+    yet keeps its one program in `source`. */
+export function toSaved(sources: Sources): Sources {
+  const {scenes, ...rest} = sources;
+  if (!scenes?.length) {
+    return sources;
+  }
+  return {...rest, source: {scenes: toSavedScenes(scenes)}};
+}
+
+/** Runs `update` on the project in the lab's shape and returns the result in
+    the saved shape. When the update changes nothing, even by rebuilding
+    equal values, returns the stored project, so nothing is saved. */
 export function updateSaved(
   saved: Sources,
   update: (sources: Sources) => Sources
 ): Sources {
   const sources = unpackSources(fromSaved(saved));
   const updated = update(sources);
-  return isEqual(updated, sources) ? saved : updated;
+  return isEqual(updated, sources) ? saved : toSaved(updated);
 }
 
 // Keys that are not considered student edits.

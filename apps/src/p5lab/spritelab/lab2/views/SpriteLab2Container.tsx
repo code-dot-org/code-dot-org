@@ -26,7 +26,7 @@ import {
 } from '../blockly/setup';
 import defaultSources from '../defaultSources.json';
 import {unpackSources} from '../packedWorld';
-import {fromSaved, isStudentEdit, updateSaved} from '../savedProject';
+import {fromSaved, isStudentEdit, toSaved, updateSaved} from '../savedProject';
 import type {SpriteLab2LevelProperties, Sources} from '../types';
 
 import SpriteLab2View from './SpriteLab2View';
@@ -156,8 +156,20 @@ const SpriteLab2Container: React.FunctionComponent<
       if (readOnlyLevel || isShareView || isViewOnly) {
         return;
       }
+      if (isLevelEditMode) {
+        // A level being edited keeps its start sources in the lab's shape.
+        updateStoredSources(
+          typeof next === 'function'
+            ? prev => next(unpackSources(fromSaved(prev)))
+            : next,
+          forceSave
+        );
+        return;
+      }
       updateStoredSources(
-        typeof next === 'function' ? prev => updateSaved(prev, next) : next,
+        typeof next === 'function'
+          ? prev => updateSaved(prev, next)
+          : toSaved(next),
         forceSave
       );
     },
