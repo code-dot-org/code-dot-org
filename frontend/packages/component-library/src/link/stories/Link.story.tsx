@@ -101,6 +101,7 @@ GroupOfTypesOfLinks.args = {
 export const GroupOfSizesOfLinks = MultipleTemplate.bind({});
 GroupOfSizesOfLinks.args = {
   components: [
+    {children: 'Link XXS', href: '#', size: 'xxs'},
     {children: 'Link XS', href: '#', size: 'xs'},
     {children: 'Link S', href: '#', size: 's'},
     {children: 'Link M', href: '#', size: 'm'},

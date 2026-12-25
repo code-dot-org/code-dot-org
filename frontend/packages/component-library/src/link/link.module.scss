@@ -5,12 +5,13 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 0.375rem;
+  // Figma draws no underline; it stays so a link inside body text is not told
+  // apart by color alone (WCAG 1.4.1).
   text-decoration: underline;
 
   &:focus-visible {
     @include mixins.focus-styles;
-    border-radius: 0.25rem;
+    border-radius: var(--shape-sm);
   }
 
   &:active:not([aria-disabled='true']) {
@@ -18,16 +19,18 @@
   }
 
   &-primary {
-    color: var(--text-brand-purple-primary);
+    color: var(--text-brand-primary);
 
+    // :where keeps these at the base class's weight, so consumer colors win.
+    // Once any onClick link with the default href '#' is clicked, the page's
+    // '#' URL is visited, and every such link would match :visited.
     &:hover,
-    :active,
-    :visited {
-      color: var(--text-brand-purple-secondary);
+    &:where(:active, :visited:not([href='#'])) {
+      color: var(--text-brand-secondary);
     }
 
     &:focus-visible {
-      color: var(--text-brand-purple-primary);
+      color: var(--text-brand-primary);
     }
   }
 
@@ -35,35 +38,63 @@
     color: var(--text-neutral-primary);
 
     &:hover,
-    :active,
-    :visited {
+    &:where(:active, :visited:not([href='#'])) {
       color: var(--text-neutral-tertiary);
+
+      .icon {
+        color: var(--text-neutral-secondary);
+      }
     }
 
     &:focus-visible {
       color: var(--text-neutral-primary);
+
+      .icon {
+        color: inherit;
+      }
     }
   }
 
   &[aria-disabled='true'] {
     cursor: not-allowed;
-    color: var(--text-neutral-disabled);
+    color: var(--text-disabled-neutral);
+
+    .icon {
+      color: inherit;
+    }
   }
 }
 
-// Sizes
+.icon {
+  padding-bottom: 0.125rem;
+}
+
+// Sizes. Line heights stay unitless so they follow a consumer's font-size.
 .link-l {
   @include mixins.link-body-one;
+  line-height: calc(26 / 18);
+  gap: 0.5rem;
 }
 
 .link-m {
   @include mixins.link-body-two;
+  gap: 0.5rem;
 }
 
 .link-s {
   @include mixins.link-body-three;
+  line-height: calc(22 / 14);
+  gap: 0.375rem;
 }
 
 .link-xs {
   @include mixins.link-body-four;
+  gap: 0.25rem;
+}
+
+.link-xxs {
+  @include mixins.link-body-common;
+  font-size: var(--font-size-body-xxs);
+  line-height: 1.6;
+  gap: 0.25rem;
 }

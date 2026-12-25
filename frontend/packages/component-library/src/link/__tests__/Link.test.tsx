@@ -4,6 +4,8 @@ import {vi} from 'vitest';
 
 import Link from '@/link';
 
+import moduleStyles from '../link.module.scss';
+
 describe('Design System - Link', () => {
   it('renders with correct text when passed as children prop', () => {
     render(<Link href="https://studio.code.org/home">Home</Link>);
@@ -82,5 +84,17 @@ describe('Design System - Link', () => {
 
     const link = screen.getByText('Disabled');
     expect(link).not.toHaveAttribute('href');
+  });
+
+  it('applies the xxs size class', () => {
+    render(
+      <Link href="https://studio.code.org/home" size="xxs">
+        Small
+      </Link>,
+    );
+
+    expect(screen.getByRole('link', {name: 'Small'})).toHaveClass(
+      moduleStyles['link-xxs'],
+    );
   });
 });
