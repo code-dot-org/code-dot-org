@@ -741,8 +741,9 @@
   }
 }
 
-// CodeAI (CADS) brand overrides — see themes/README.md
-[data-brand='codeai-next'] {
+// Figma menu-row states. :root keeps each rule one class above the base
+// rule it overrides.
+:root {
   .dropdownContainer {
     .dropdownMenuContainer {
       ul {

@@ -43,6 +43,7 @@ description: Guidelines for using and contributing to the @code-dot-org/componen
 - Radii and spacing come from `shapeAndSpacingVariables.css`; both it and the color files are imported globally by `createReactRoot`.
 - **Never rely on stylesheet load order** for specificity. Always use CSS selector specificity rules.
 - Override component styles via parent element selectors or component-specific class selectors in SCSS modules.
+- Component rules apply under every brand: never scope them with `[data-brand]`. Brands differ only in token values (see `src/themes/README.md`).
 
 ## Contributing & Extending the Design System
 - For building new DSCO components, see `frontend/packages/component-library/CONTRIBUTING.md` and `README.md`.

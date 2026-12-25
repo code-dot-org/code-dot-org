@@ -21,7 +21,7 @@ export interface SegmentedButtonsProps {
    * 'number' - we can not render any icons at all.
    * */
   type?: SegmentButtonType;
-  /** Segmented Buttons color */
+  /** Has no visual effect: both values draw the same Figma design. */
   color?: 'primary' | 'strong';
   /** Segmented Buttons selected button unique value */
   selectedButtonValue: string;
