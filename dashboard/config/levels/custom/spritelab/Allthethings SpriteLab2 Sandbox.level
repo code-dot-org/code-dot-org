@@ -66,9 +66,8 @@
               "id": "[E49b?e4^A0kn|@%[G[z",
               "inputs": {
                 "COLOR": {
-                  "shadow": {
+                  "block": {
                     "type": "colour_picker",
-                    "id": "+K.ZF_7^OHlbRmmFh4ZS",
                     "fields": {
                       "COLOUR": "#ff0000"
                     }
@@ -153,9 +152,8 @@
               },
               "inputs": {
                 "NUM": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "H5`UbWQNv(0l_v+@,(h#",
                     "fields": {
                       "NUM": 10
                     }
@@ -170,9 +168,8 @@
               "id": "s!PWnw}A{[=}6hW2b7n{",
               "inputs": {
                 "QUESTION": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "t=RljL]J*k%q.?_x:x,3",
                     "fields": {
                       "TEXT": ""
                     }
@@ -202,9 +199,8 @@
               "id": "BD|O[HeP1WV8Ri^%Psjg",
               "inputs": {
                 "QUESTION": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "}mFZ;}$R~Mk]|FT6p+dm",
                     "fields": {
                       "TEXT": ""
                     }
@@ -226,27 +222,24 @@
                   }
                 },
                 "A": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "!Q!5B5/%qhx;+2lE{B{1",
                     "fields": {
                       "TEXT": "choice 1"
                     }
                   }
                 },
                 "B": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "`Lhldu`V|A:w.oYbD57@",
                     "fields": {
                       "TEXT": "choice 2"
                     }
                   }
                 },
                 "C": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "|jZ%z(g2LTgvW3%_?!*X",
                     "fields": {
                       "TEXT": "choice 3"
                     }
@@ -831,33 +824,23 @@
             },
             {
               "kind": "block",
-              "type": "gamelab_spriteSayTime",
-              "id": "^4G[wh@ptXV(rnCKR(Im",
+              "type": "spritelab2_spriteSayValue",
+              "id": "?ekKx4-$U26aMULYy-(K",
               "inputs": {
                 "SPRITE": {
                   "shadow": {
                     "type": "gamelab_allSpritesWithAnimation",
-                    "id": "j5v/XU%DzQ^z6EeTSLV!",
+                    "id": "F#3E5p-XqX$phzHDVf==",
                     "fields": {
                       "ANIMATION": "<field name=\"ANIMATION\">null</field>"
                     }
                   }
                 },
-                "TEXT1": {
-                  "shadow": {
+                "SPEECH": {
+                  "block": {
                     "type": "text",
-                    "id": "Y5,o_pNo=(pZg]N~8G02",
                     "fields": {
-                      "TEXT": "Hello!"
-                    }
-                  }
-                },
-                "NUM": {
-                  "shadow": {
-                    "type": "math_number",
-                    "id": "1i#jo,ai/POyi-hpRcFP",
-                    "fields": {
-                      "NUM": 2
+                      "TEXT": ""
                     }
                   }
                 }
@@ -892,6 +875,39 @@
             },
             {
               "kind": "block",
+              "type": "gamelab_spriteSayTime",
+              "id": "^4G[wh@ptXV(rnCKR(Im",
+              "inputs": {
+                "SPRITE": {
+                  "shadow": {
+                    "type": "gamelab_allSpritesWithAnimation",
+                    "id": "j5v/XU%DzQ^z6EeTSLV!",
+                    "fields": {
+                      "ANIMATION": "<field name=\"ANIMATION\">null</field>"
+                    }
+                  }
+                },
+                "TEXT1": {
+                  "block": {
+                    "type": "text",
+                    "fields": {
+                      "TEXT": "Hello!"
+                    }
+                  }
+                },
+                "NUM": {
+                  "block": {
+                    "type": "math_number",
+                    "fields": {
+                      "NUM": 2
+                    }
+                  }
+                }
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
               "type": "gamelab_moveBackward",
               "id": "F16x`u|lSWpd~5S[aqS6",
               "inputs": {
@@ -905,9 +921,8 @@
                   }
                 },
                 "DISTANCE": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "DmHOiaoC72|~b`@~a.I1",
                     "fields": {
                       "NUM": 20
                     }
@@ -934,9 +949,8 @@
                   }
                 },
                 "DISTANCE": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "MxAe#_^KKX|.}[.l64#N",
                     "fields": {
                       "NUM": 100
                     }
@@ -963,9 +977,8 @@
                   }
                 },
                 "VAL": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "+zRkewHTOuX=fz9I%13H",
                     "fields": {
                       "NUM": 100
                     }
@@ -980,8 +993,9 @@
               "id": "PjvK$dLgGkxkk`WgN@R1",
               "inputs": {
                 "THIS": {
-                  "block": {
+                  "shadow": {
                     "type": "gamelab_allSpritesWithAnimation",
+                    "id": "1w%K[hkzF.HK|5Qveu/r",
                     "fields": {
                       "ANIMATION": "<field name=\"ANIMATION\">null</field>"
                     }
@@ -1035,9 +1049,8 @@
               },
               "inputs": {
                 "N": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "k7Qe2mVx9LpT4nZc8RbW",
                     "fields": {
                       "NUM": 2
                     }
@@ -1084,9 +1097,8 @@
               },
               "inputs": {
                 "N": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "ryl,6kopf!.*L4#i0F!w",
                     "fields": {
                       "NUM": 3
                     }
@@ -1143,9 +1155,8 @@
               "id": "~JhtOUV#m:hb^|l+c$7T",
               "inputs": {
                 "PROMPT": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "!YCA~D%%r#_VO=:.qtI/",
                     "fields": {
                       "TEXT": ""
                     }
@@ -1160,9 +1171,8 @@
               "id": ";Q,)X,%_lu]nD$#oxcSp",
               "inputs": {
                 "PROMPT": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "3MnFdB0=aemL)kUrjY+k",
                     "fields": {
                       "TEXT": ""
                     }
@@ -1191,36 +1201,32 @@
               "id": "g_*2H24sLKE_Lz5C*zv4",
               "inputs": {
                 "PROMPT": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "^D|)Ji3eCX=Y[F0TXC1,",
                     "fields": {
                       "TEXT": ""
                     }
                   }
                 },
                 "CHOICE1": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "i4(q*`(RV;sY!?2ZAVA_",
                     "fields": {
                       "TEXT": ""
                     }
                   }
                 },
                 "CHOICE2": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "lnpfv`LVTT:|feWoyDjO",
                     "fields": {
                       "TEXT": ""
                     }
                   }
                 },
                 "CHOICE3": {
-                  "shadow": {
+                  "block": {
                     "type": "text",
-                    "id": "]Zjq#tEOIJ3EBPddY:k^",
                     "fields": {
                       "TEXT": ""
                     }
@@ -1308,6 +1314,21 @@
                   }
                 }
               },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_turnOnMemory",
+              "id": "pQ6%yk1vD]3rTn!#aWz_",
+              "fields": {
+                "EXCHANGES": 2
+              },
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "spritelab2_clearMemory",
+              "id": "Rj8=sM/0e,xK2hdLuC}b",
               "enabled": true
             },
             {
@@ -1465,9 +1486,8 @@
               },
               "inputs": {
                 "DELTA": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "G8aL?DHm?#IFkd0d{dt7",
                     "fields": {
                       "NUM": 1
                     }
@@ -1482,18 +1502,16 @@
               "id": "Hctw7etMQ.dn$1{sH(5l",
               "inputs": {
                 "FROM": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "@d}bl0pfjw-81up98=H0",
                     "fields": {
                       "NUM": 1
                     }
                   }
                 },
                 "TO": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "px8|p)(=h`RD8o;6rNd,",
                     "fields": {
                       "NUM": 100
                     }
@@ -1604,9 +1622,8 @@
               "id": "p:94(NLuFo+ymULsYWpm",
               "inputs": {
                 "TIMES": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "Kuy4WF2w#;e`WT-[yPW]",
                     "fields": {
                       "NUM": 10
                     }
@@ -1637,27 +1654,24 @@
               },
               "inputs": {
                 "FROM": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": ":GL_4U%g^kCd_zDX|_Rv",
                     "fields": {
                       "NUM": 1
                     }
                   }
                 },
                 "TO": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "Nq*[iT~S+%b6k22~TQYD",
                     "fields": {
                       "NUM": 10
                     }
                   }
                 },
                 "BY": {
-                  "shadow": {
+                  "block": {
                     "type": "math_number",
-                    "id": "51nl}og|.mT9{E^At~Uj",
                     "fields": {
                       "NUM": 1
                     }
@@ -1687,19 +1701,25 @@
           "contents": [
             {
               "kind": "block",
-              "type": "text_join_simple",
-              "id": "w2pQn(d39N/POSw}L~`R",
-              "extraState": {
-                "itemCount": 2
+              "type": "text",
+              "id": "tj-!l6`];#D40D]Nz_2Y",
+              "fields": {
+                "TEXT": ""
               },
               "enabled": true
             },
             {
               "kind": "block",
-              "type": "text",
-              "id": "tj-!l6`];#D40D]Nz_2Y",
-              "fields": {
-                "TEXT": ""
+              "type": "spritelab2_textContains",
+              "id": "DczDppxXa=!K)TWEBO0v",
+              "enabled": true
+            },
+            {
+              "kind": "block",
+              "type": "text_join_simple",
+              "id": "w2pQn(d39N/POSw}L~`R",
+              "extraState": {
+                "itemCount": 2
               },
               "enabled": true
             }
@@ -2026,27 +2046,44 @@
                                   },
                                   "next": {
                                     "block": {
-                                      "type": "gamelab_setPrompt",
-                                      "id": "E:(aAykiH1eagA^SFUOV",
+                                      "type": "spritelab2_setPersona",
+                                      "id": "mK@MWj)%Gd,D)4T1XgLb",
                                       "inputs": {
-                                        "QUESTION": {
+                                        "PERSONA": {
                                           "block": {
                                             "type": "text",
-                                            "id": "{[h3xvI//aa$cv@J|oeh",
+                                            "id": "wK0zt2T%[#6E|?M3$!/B",
                                             "fields": {
-                                              "TEXT": "What do you want to ask the witch?"
+                                              "TEXT": "A mystical witch who lives in a cave"
                                             }
                                           }
-                                        },
-                                        "VAR": {
-                                          "block": {
-                                            "type": "variables_get",
-                                            "id": ";[/nAPk$iLta%?H5-V1*",
-                                            "extraState": {
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "gamelab_setPrompt",
+                                          "id": "E:(aAykiH1eagA^SFUOV",
+                                          "inputs": {
+                                            "QUESTION": {
+                                              "block": {
+                                                "type": "text",
+                                                "id": "{[h3xvI//aa$cv@J|oeh",
+                                                "fields": {
+                                                  "TEXT": "What do you want to ask the witch?"
+                                                }
+                                              }
                                             },
-                                            "fields": {
-                                              "VAR": {
-                                                "id": "5E6u$etG5$`GU_G;x+,x"
+                                            "VAR": {
+                                              "block": {
+                                                "type": "variables_get",
+                                                "id": ";[/nAPk$iLta%?H5-V1*",
+                                                "extraState": {
+                                                },
+                                                "fields": {
+                                                  "VAR": {
+                                                    "id": "5E6u$etG5$`GU_G;x+,x"
+                                                  }
+                                                }
                                               }
                                             }
                                           }
@@ -2090,33 +2127,13 @@
                       "inputs": {
                         "PROMPT": {
                           "block": {
-                            "type": "text_join_simple",
-                            "id": "nvpSdQlPqIPT+DX^@`GL",
+                            "type": "variables_get",
+                            "id": "DQAVm(w!WYVP}1iKtvS|",
                             "extraState": {
-                              "itemCount": 2
                             },
-                            "inputs": {
-                              "ADD0": {
-                                "block": {
-                                  "type": "text",
-                                  "id": ",XiDapsXhAbzZ+JvXCqj",
-                                  "fields": {
-                                    "TEXT": "Answer the following question like a witch"
-                                  }
-                                }
-                              },
-                              "ADD1": {
-                                "block": {
-                                  "type": "variables_get",
-                                  "id": "DQAVm(w!WYVP}1iKtvS|",
-                                  "extraState": {
-                                  },
-                                  "fields": {
-                                    "VAR": {
-                                      "id": "5E6u$etG5$`GU_G;x+,x"
-                                    }
-                                  }
-                                }
+                            "fields": {
+                              "VAR": {
+                                "id": "5E6u$etG5$`GU_G;x+,x"
                               }
                             }
                           }
@@ -2238,7 +2255,7 @@
     "preload_asset_list": null
   },
   "published": true,
-  "audit_log": "[{\"changed_at\":\"2026-10-29 12:31:19 -0700\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-04 14:17:47 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:16 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:24 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:09:52 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:28:35 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 12:04:22 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:30:21 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:46:28 -0800\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-13 13:06:32 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-13 13:30:40 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-18 17:51:56 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-12-14 10:23:51 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:24:11 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:24:34 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:44:05 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 11:53:17 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 11:54:35 -0800\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 14:05:29 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"}]",
+  "audit_log": "[{\"changed_at\":\"2026-10-29 12:31:19 -0700\",\"changed\":[\"show_debug_watch\",\"use_default_sprites\",\"hide_animation_mode\",\"all_animations_single_frame\",\"use_modal_function_editor\",\"preload_asset_list\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-04 14:17:47 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:16 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-05 13:51:24 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:09:52 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 11:28:35 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-09 12:04:22 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:30:21 -0500\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"levelbuilder@code.org\"},{\"changed_at\":\"2026-11-12 13:46:28 -0800\",\"changed\":[\"level_mode\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-11-13 13:06:32 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-13 13:30:40 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-11-18 17:51:56 +0000\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":22403,\"changed_by_email\":\"alex.brown@code.org\"},{\"changed_at\":\"2026-12-14 10:23:51 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"contained_level_names\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:24:11 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:24:34 -0800\",\"changed\":[\"block_pools\",\"preload_asset_list\",\"encrypted_examples\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 10:44:05 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 11:53:17 -0800\",\"changed\":[],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-14 11:54:35 -0800\",\"changed\":[\"encrypted_exemplar_sources\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-16 14:05:29 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 13:20:28 -0800\",\"changed\":[\"toolbox_definition\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"},{\"changed_at\":\"2026-12-18 13:21:20 -0800\",\"changed\":[\"start_sources\"],\"changed_by_id\":2,\"changed_by_email\":\"molly+levelbuilder@code.org\"}]",
   "level_concept_difficulty": {
   }
 }]]></config>

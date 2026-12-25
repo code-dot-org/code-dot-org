@@ -19,7 +19,9 @@ import {
   askAiRefusal,
   askAiText,
   AskAiError,
+  choiceQuestion,
 } from './ai/text/askAi';
+import {ChatMemory} from './ai/text/chatMemory';
 import {PromptLayers} from './ai/text/promptLayers';
 import {SPRITELAB2_HELPER_CODE} from './blockly/blockDefinitions';
 import {burstBoxes} from './bursts';
@@ -957,19 +959,28 @@ export default class SpriteLab2Engine extends SpriteLab {
       return !refusal;
     };
     const promptLayers = new PromptLayers();
-    // We only support the prompt blocks when AI is available.
-    const promptCommand =
-      method =>
+    const chatMemory = new ChatMemory();
+    // We only support the prompt and memory blocks when AI is available.
+    const aiCommand =
+      (target, method) =>
       (...args) => {
         if (canAskAi()) {
-          promptLayers[method](...args);
+          target[method](...args);
         }
       };
-    library.commands.setSystemPrompt = promptCommand('setSystemPrompt');
-    library.commands.setPersona = promptCommand('setPersona');
-    library.commands.addContext = promptCommand('addContext');
-    library.commands.setOutputFormat = promptCommand('setOutputFormat');
-    library.commands.addConstraint = promptCommand('addConstraint');
+    library.commands.setSystemPrompt = aiCommand(
+      promptLayers,
+      'setSystemPrompt'
+    );
+    library.commands.setPersona = aiCommand(promptLayers, 'setPersona');
+    library.commands.addContext = aiCommand(promptLayers, 'addContext');
+    library.commands.setOutputFormat = aiCommand(
+      promptLayers,
+      'setOutputFormat'
+    );
+    library.commands.addConstraint = aiCommand(promptLayers, 'addConstraint');
+    library.commands.turnOnMemory = aiCommand(chatMemory, 'setMemoryLimit');
+    library.commands.clearMemory = aiCommand(chatMemory, 'clearHistory');
     const askAi = (variableName, setterCallback, request) => {
       if (pending.has(variableName) || !canAskAi()) {
         return;
@@ -1004,10 +1015,24 @@ export default class SpriteLab2Engine extends SpriteLab {
           }
         });
     };
-    library.commands.askAI = (promptText, variableName, setterCallback) =>
+    const askAndStoreMessages = (
+      storedQuestion,
+      variableName,
+      setterCallback,
+      request
+    ) =>
       askAi(variableName, setterCallback, () =>
-        askAiText(String(promptText ?? ''), promptLayers.prompt)
+        request(chatMemory.history).then(answer => {
+          chatMemory.storeMessages(storedQuestion, answer);
+          return answer;
+        })
       );
+    library.commands.askAI = (promptText, variableName, setterCallback) => {
+      const question = String(promptText ?? '');
+      askAndStoreMessages(question, variableName, setterCallback, history =>
+        askAiText(question, promptLayers.prompt, history)
+      );
+    };
     library.commands.askAIWithChoices = (
       promptText,
       variableName,
@@ -1018,10 +1043,17 @@ export default class SpriteLab2Engine extends SpriteLab {
     ) => {
       const question = String(promptText ?? '');
       const choices = toChoices(choice1, choice2, choice3);
-      askAi(variableName, setterCallback, () =>
-        choices.length
-          ? askAiChoice(question, choices, promptLayers.prompt)
-          : askAiText(question, promptLayers.prompt)
+      const storedQuestion = choices.length
+        ? choiceQuestion(question, choices)
+        : question;
+      askAndStoreMessages(
+        storedQuestion,
+        variableName,
+        setterCallback,
+        history =>
+          choices.length
+            ? askAiChoice(question, choices, promptLayers.prompt, history)
+            : askAiText(question, promptLayers.prompt, history)
       );
     };
     return library;
