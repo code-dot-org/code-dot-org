@@ -52,18 +52,12 @@
 
 .closeButton-primary,
 .closeButton-dark {
-  @include glyph(
-    var(--text-neutral-quaternary),
-    var(--text-neutral-placeholder)
-  );
+  @include glyph(var(--text-neutral-primary), var(--text-neutral-quaternary));
 }
 
 .closeButton-secondary,
 .closeButton-light {
-  @include glyph(
-    var(--text-neutral-placeholder),
-    var(--text-neutral-quaternary)
-  );
+  @include glyph(var(--text-neutral-quaternary), var(--text-neutral-primary));
 }
 
 .closeButton-brand {
@@ -102,24 +96,24 @@
 
 // Close Button Sizes
 .closeButton-l {
-  width: 1.5625rem;
-  height: 1.5625rem;
-
-  i {
-    font-size: 1.25rem;
-    line-height: 125%;
-    width: 1.5625rem;
-  }
-}
-
-.closeButton-m {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
 
   i {
     font-size: 1rem;
     line-height: 125%;
-    width: 1.25rem;
+    width: 1.5rem;
+  }
+}
+
+.closeButton-m {
+  width: 1.125rem;
+  height: 1.125rem;
+
+  i {
+    font-size: 0.875rem;
+    line-height: 125%;
+    width: 1.125rem;
   }
 }
 
@@ -142,40 +136,5 @@
     font-size: 0.625rem;
     line-height: 125%;
     width: 0.8125rem;
-  }
-}
-
-// CADS sizes and neutral tokens; see themes/README.md. :where() keeps each
-// rule at the specificity of the legacy rule it overrides, so consumer
-// overrides keep the precedence they had.
-:where([data-brand='codeai-next']) {
-  .closeButton-primary,
-  .closeButton-dark {
-    @include glyph(var(--text-neutral-primary), var(--text-neutral-quaternary));
-  }
-
-  .closeButton-secondary,
-  .closeButton-light {
-    @include glyph(var(--text-neutral-quaternary), var(--text-neutral-primary));
-  }
-
-  .closeButton-l {
-    width: 1.5rem;
-    height: 1.5rem;
-
-    i {
-      font-size: 1rem;
-      width: 1.5rem;
-    }
-  }
-
-  .closeButton-m {
-    width: 1.125rem;
-    height: 1.125rem;
-
-    i {
-      font-size: 0.875rem;
-      width: 1.125rem;
-    }
   }
 }
