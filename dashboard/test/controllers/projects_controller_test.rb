@@ -472,6 +472,25 @@ class ProjectsControllerTest < ActionController::TestCase
     assert_equal body['started'], false
   end
 
+  test 'get_or_create_for_level with user returns not started if non-channel-backed level has progress but no channel' do
+    teacher = create(:teacher)
+    section = create(:section, user: teacher, login_type: 'word')
+    student = create(:user)
+    create(:follower, section: section, student_user: student)
+    sign_in teacher
+
+    script = create(:script, :in_single_unit_course)
+    level = create(:music, is_project_level: true)
+    refute level.channel_backed?
+    create(:script_level, script: script, levels: [level])
+    create(:user_level, level: level, user: student, script: script)
+
+    get :get_or_create_for_level, params: {script_id: script.id, level_id: level.id, user_id: student.id}
+    assert_response :success
+    body = JSON.parse(@response.body)
+    assert_equal false, body['started']
+  end
+
   test 'get_or_create_for_level with user returns channel' do
     teacher = create(:teacher)
     section = create(:section, user: teacher, login_type: 'word')
