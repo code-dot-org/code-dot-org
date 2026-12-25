@@ -65,14 +65,15 @@
   --background-info-mid: var(--background-info-light);
 
   /* Backgrounds — selected state (no legacy equivalent; teal fill). The
-     inverse is the legacy selected-menu glyph box: white on the teal
-     row (paired with a teal check via text-selected-primary-inverse). */
+     inverse is the selected-menu glyph box on the teal row. It follows
+     the theme because its glyph, text-selected-primary-inverse, does:
+     teal on white in Light, white on black in Dark. */
   --background-selected-primary: var(--background-brand-teal-strong);
   --background-selected-strong: var(
     --brand-teal-80
   ); /* primitive: theme-fixed */
 
-  --background-selected-primary-inverse: var(--background-neutral-white-fixed);
+  --background-selected-primary-inverse: var(--background-neutral-primary);
 
   /* Backgrounds — disabled family collapses onto legacy neutral disabled */
   --background-disabled-brand: var(--background-neutral-disabled);
