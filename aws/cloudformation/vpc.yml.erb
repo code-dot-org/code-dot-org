@@ -192,6 +192,19 @@ Resources:
           FromPort: 9000
           ToPort: 9000
           SourceSecurityGroupId: {Ref: ELBSecurityGroup}
+        # The same three ports from CloudFront-only load balancers (stacks behind the edge auth gate).
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: {Ref: ALBSecurityGroup}
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          SourceSecurityGroupId: {Ref: ALBSecurityGroup}
+        - IpProtocol: tcp
+          FromPort: 9000
+          ToPort: 9000
+          SourceSecurityGroupId: {Ref: ALBSecurityGroup}
         - IpProtocol: tcp
           FromPort: 22
           ToPort: 22

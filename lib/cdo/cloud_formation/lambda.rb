@@ -36,9 +36,9 @@ module Cdo::CloudFormation
 
     # Pass `uglify: false` when `npx uglifyjs` may be unavailable in the deploy environment
     # (e.g. CI runs `yarn install --production` and uglify-js is a devDep).
-    def js_erb(filename, **args)
+    def js_erb(filename, vars: {}, **args)
       Tempfile.open do |tmp|
-        File.write(tmp, erb_file(filename))
+        File.write(tmp, erb_file(filename, vars))
         inline_js(tmp.path, **args)
       end
     end

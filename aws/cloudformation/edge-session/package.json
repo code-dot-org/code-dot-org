@@ -1,0 +1,11 @@
+{
+  "name": "studio-edge-session",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test *.test.js"
+  },
+  "dependencies": {
+    "aws-jwt-verify": "5.2.1"
+  }
+}

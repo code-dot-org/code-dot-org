@@ -7,6 +7,14 @@ This directory contains CloudFormation stack templates, associated Custom Resour
 - `*.js, *.rb` (e.g., [`ami-manager.js`](ami-manager.js), [`count_asg.js`](count_asg.js), [`fast_snapshot_restore.rb`](fast_snapshot_restore.rb)) - Custom Resource Lambda function code.
 - `package.json`, `yarn.lock`, `test/*` -  Package definitions and test files related to Custom Resource Lambda functions.
 
+## Edge Auth for nonproduction Studio
+
+Enable Edge Auth per nonproduction Studio distribution after pilot approval. The viewer-request Lambda authorizes every protected cache behavior before lookup. The language variant preserves existing Accept-Language handling. Production and the designated research adhoc are excluded.
+
+Cognito handles browser sign-in using Workspace SAML or invited partner accounts. Each site policy names its exact host, browser client, permitted groups and optional machine clients. For machine access, pin each client to a custom scope and approved GET/HEAD routes. The edge removes its own token header and cookies before forwarding, leaving Studio authorization intact. CI egress and Sauce tunnels establish no identity.
+
+Package the handler using [the build instructions](edge-session/README.md). Publish the two versions in us-east-1 using the infrastructure template. Inspect the distribution change set before activating the gate. Preserve earlier version ARNs for rollback. Validate direct-origin denial and production curriculum assets on the disposable pilot before enabling a shared environment. See the [rollout proposal](https://docs.google.com/document/d/1yn4nCyIYH98n3cF88a-0PoxnfAmtfPYR6Wt26G_n7e0/edit).
+
 ## See also
 
 - [`stack.rake`](../../lib/rake/stack.rake), [`adhoc.rake`](../../lib/rake/adhoc.rake) - Rakefiles implementing `stack:*` / `adhoc:*` commands for managing various CloudFormation stacks.

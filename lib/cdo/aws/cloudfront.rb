@@ -110,11 +110,13 @@ module AWS
 
     # Returns a CloudFront DistributionConfig in CloudFormation syntax.
     # `app` is a symbol containing the app name (:pegasus, :dashboard or :hourofcode)
-    def self.distribution_config(app, origin, aliases, ssl_cert = nil)
+    # `edge_auth` attaches the versioned Cognito viewer Lambda to every behavior.
+    def self.distribution_config(app, origin, aliases, ssl_cert = nil, edge_auth: false)
       # Add root-domain aliases to production environment stack.
       aliases += CONFIG[app][:aliases] if rack_env?(:production)
+      raise 'Edge auth must not be attached to production distributions' if edge_auth && rack_env?(:production)
 
-      behaviors, cloudfront, config = get_app_config(app)
+      behaviors, cloudfront, config = get_app_config(app, edge_auth: edge_auth)
       {
         Aliases: aliases,
         CacheBehaviors: behaviors,
@@ -141,7 +143,7 @@ module AWS
                 end
               end
             end,
-        DefaultCacheBehavior: cache_behavior(config[:default]),
+        DefaultCacheBehavior: cache_behavior(config[:default], edge_auth: edge_auth),
         DefaultRootObject: '',
         Enabled: true,
         Logging: {
@@ -221,7 +223,7 @@ module AWS
       }.to_json
     end
 
-    def self.get_app_config(app)
+    def self.get_app_config(app, edge_auth: false)
       config = app == :hourofcode ? HTTP_CACHE[:pegasus] : HTTP_CACHE[app]
       cloudfront = CONFIG[app]
       behaviors = config[:behaviors].map do |behavior|
@@ -229,14 +231,14 @@ module AWS
         paths = [paths] unless paths.is_a? Array
         LegacyVarnishHelpers.validate_paths paths
         paths.map do |path|
-          cache_behavior(behavior, path)
+          cache_behavior(behavior, path, edge_auth: edge_auth)
         end
       end.flatten
       return behaviors, cloudfront, config
     end
 
     # Returns a CloudFront CacheBehavior Hash compatible with AWS CloudFormation.
-    def self.cache_behavior(behavior_config, path = nil)
+    def self.cache_behavior(behavior_config, path = nil, edge_auth: false)
       headers = behavior_config[:headers]
       headers += DEFAULT_HEADERS unless exclude_default_headers?(behavior_config[:proxy])
 
@@ -277,8 +279,14 @@ module AWS
           Headers: headers,
           QueryString: behavior_config[:query] != false
         },
-        FunctionAssociations: normalize_accept_language ? [function_associations[:accept_language]] : [],
-        LambdaFunctionAssociations: behavior_config[:include_marketing_router_lambda] ? [function_associations[:marketing_router]] : [],
+        FunctionAssociations: !edge_auth && normalize_accept_language ? [function_associations[:accept_language]] : [],
+        LambdaFunctionAssociations: [
+          (if edge_auth
+             version = normalize_accept_language ? 'EdgeLanguageVersion' : 'EdgeViewerVersion'
+             {EventType: 'viewer-request', LambdaFunctionARN: {Ref: version}}
+           end),
+          (function_associations[:marketing_router] if behavior_config[:include_marketing_router_lambda])
+        ].compact,
         MaxTTL: 31_536_000, # =1 year,
         MinTTL: 0,
         SmoothStreaming: false,
