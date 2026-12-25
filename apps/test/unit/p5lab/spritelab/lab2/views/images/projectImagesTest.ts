@@ -2,6 +2,7 @@ import {CHARACTER_STRIP_BASE_FRAME} from '@cdo/apps/p5lab/spritelab/lab2/charact
 import {
   imageSpokenName,
   listProjectImages,
+  objectImageNames,
 } from '@cdo/apps/p5lab/spritelab/lab2/views/images/projectImages';
 import {
   promptText,
@@ -212,5 +213,20 @@ describe('imageSpokenName', () => {
   it('falls back to the name, then a generic word', () => {
     expect(imageSpokenName({name: 'Stone'})).toBe('Stone');
     expect(imageSpokenName({})).toBe('image');
+  });
+});
+
+describe('objectImageNames', () => {
+  it('names the sprites saved as objects, and no other image', () => {
+    const names = objectImageNames({
+      orderedKeys: ['a', 'b', 'c', 'd'],
+      propsByKey: {
+        a: {name: 'Gem', categories: [], subject: 'object'},
+        b: {name: 'Hero', categories: [], subject: 'character'},
+        c: {name: 'Sprite 3', categories: []},
+        d: {name: 'Grass', categories: ['blocks']},
+      },
+    });
+    expect([...names]).toEqual(['Gem']);
   });
 });
