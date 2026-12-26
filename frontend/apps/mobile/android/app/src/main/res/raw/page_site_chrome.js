@@ -43,6 +43,10 @@ var HIDDEN = [
   // "You are not signed in" callout on a course's levels: the app has no
   // sign-in, and its links lead to sign-in and sign-up.
   '.signin_callout_wrapper',
+  // Alerts above a page, such as Devise's "You need to sign in or sign up
+  // before continuing", left when the app sends a redirect to sign-in home;
+  // the next page shows it.
+  '#main_content > .container.main > .alert-danger',
   // Links off studio.code.org, such as Get help: Amazon Kids+ allows no
   // links out of the app, so MainActivity.kt ignores them and they would
   // do nothing. Relative links stay on the site; other schemes, such as
