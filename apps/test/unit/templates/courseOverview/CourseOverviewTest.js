@@ -26,6 +26,7 @@ const defaultProps = {
       name: 'csp1',
       description: 'desc',
       path: '/courses/csp/units/1',
+      hide_within_course: true,
     },
     {
       course_id: 30,
@@ -118,6 +119,14 @@ describe('CourseOverview', () => {
   it('renders a CourseScript for each script', () => {
     const wrapper = shallow(<CourseOverview {...defaultProps} />);
     expect(wrapper.find('Connect(CourseScript)').length).toEqual(2);
+  });
+
+  it('passes each unit course visibility to CourseScript', () => {
+    const scripts = shallow(<CourseOverview {...defaultProps} />).find(
+      'Connect(CourseScript)'
+    );
+    expect(scripts.at(0).prop('hideWithinCourse')).toBe(true);
+    expect(scripts.at(1).prop('hideWithinCourse')).toBeUndefined();
   });
 
   describe('VerifiedResourcesNotification', () => {

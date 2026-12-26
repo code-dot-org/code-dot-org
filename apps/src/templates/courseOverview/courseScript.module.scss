@@ -17,6 +17,11 @@
 
 .content {
   padding: 20px;
+
+  .hiddenWithinCourse {
+    color: var(--text-error-secondary);
+    font-style: italic;
+  }
 }
 
 .description {

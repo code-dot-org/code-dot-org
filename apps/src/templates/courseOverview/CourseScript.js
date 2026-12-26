@@ -33,6 +33,7 @@ class CourseScript extends React.Component {
     courseVersionId: PropTypes.number,
     description: PropTypes.string,
     assignedSectionId: PropTypes.number,
+    hideWithinCourse: PropTypes.bool,
     showAssignButton: PropTypes.bool,
     participantAudience: PropTypes.string,
     aiChatToolsDependency: PropTypes.string,
@@ -87,6 +88,7 @@ class CourseScript extends React.Component {
       hiddenLessonState,
       hasNoSections,
       assignedSectionId,
+      hideWithinCourse,
       courseId,
       courseOfferingId,
       courseVersionId,
@@ -139,6 +141,15 @@ class CourseScript extends React.Component {
           <Typography variant="h5" component="h5">
             {title}
           </Typography>
+          {hideWithinCourse && (
+            <Typography
+              variant="body2"
+              component="p"
+              className={styles.hiddenWithinCourse}
+            >
+              Hidden within this course (visible to levelbuilders only)
+            </Typography>
+          )}
           <div className={styles.description}>
             <SafeMarkdown markdown={description} />
           </div>

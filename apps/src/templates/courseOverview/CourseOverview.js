@@ -264,6 +264,7 @@ class CourseOverview extends Component {
             path={script.scriptPath}
             description={determineUnitDescription(script)}
             assignedSectionId={script.assigned_section_id}
+            hideWithinCourse={script.hide_within_course}
             courseId={id}
             courseOfferingId={courseOfferingId}
             courseVersionId={courseVersionId}
