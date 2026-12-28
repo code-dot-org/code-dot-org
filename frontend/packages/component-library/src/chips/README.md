@@ -73,7 +73,9 @@ chip, Space toggles, and the focus ring is drawn on the chip.
 
 The styles follow the Figma Chip and Chip Group sets: one-line chips are
 48, 40, 32 or 24px tall, and every color is a CADS token, under every brand.
-A chip wider than its row wraps its text instead of overflowing. A thin chip
+Chips are at least 64px wide, which Figma does not draw, so one-character
+labels stay even. A chip wider than its row wraps its text instead of
+overflowing. A thin chip
 carries a 1em bottom margin (0.5rem for thick), kept from the legacy type
 mixins; cancel it from a parent class when chips sit in a tight layout.
 

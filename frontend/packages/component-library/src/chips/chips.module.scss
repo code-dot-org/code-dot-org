@@ -23,6 +23,7 @@
       // A block wrapper would add the parent's line box under a short chip.
       > div {
         display: flex;
+        align-items: flex-start;
       }
     }
 
@@ -33,8 +34,10 @@
       vertical-align: baseline;
       transition: none;
       background-color: var(--background-neutral-primary);
-      border: 1px solid var(--border-neutral-solid);
+      border: 1px solid var(--chips-rest-border, var(--border-neutral-solid));
       color: var(--text-neutral-primary);
+      // Not in Figma; kept so one-character chips (grades K to 12) stay tappable and even.
+      min-width: 64px;
       text-align: center;
       border-radius: 100px;
       // Legacy nowrap let a long chip overflow its row; MUI's max-width: 100% now bounds it.
@@ -127,12 +130,12 @@
   }
 }
 
+.chips-black {
+  --chips-rest-border: var(--border-neutral-solid);
+}
+
 .chips-gray {
-  fieldset {
-    .chip {
-      border-color: var(--border-neutral-secondary);
-    }
-  }
+  --chips-rest-border: var(--border-neutral-secondary);
 }
 
 // Padding is Figma's less the 1px border; block padding sets the

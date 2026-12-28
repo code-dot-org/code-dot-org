@@ -433,7 +433,8 @@ Migrate (only when all six consumer files are moved):
   `--font-size-body-*`, which the CADS brand can change.
 - The `[data-brand='codeai-next']` block must be ported, or every selected
   chip under the default brand reverts to teal; no story would show it (step 4
-  added `CheckedChipsCodeaiNext` for it).
+  added `CheckedChipsCodeaiNext` for it). The Figma parity pass later folded
+  the block into the base rules, so every brand draws the CADS tokens.
 - The built wrapper has no display name, so Enzyme string selectors on
   `'Chips'` match nothing; the codemod reports them. (Step 4 sets
   `displayName = 'Chips'`; see Outcome.)
