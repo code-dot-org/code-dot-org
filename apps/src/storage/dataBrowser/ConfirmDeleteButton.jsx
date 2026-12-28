@@ -15,6 +15,8 @@ class ConfirmDeleteButton extends React.Component {
     buttonText: PropTypes.string.isRequired,
     confirmText: PropTypes.string,
     containerStyle: PropTypes.any,
+    /** z-index for the confirm dialog, needed when the button sits inside a legacy modal. */
+    dialogZIndex: PropTypes.number,
     onConfirmDelete: PropTypes.func.isRequired,
   };
 
@@ -35,6 +37,7 @@ class ConfirmDeleteButton extends React.Component {
       <div style={{display: 'inline-block', ...this.props.containerStyle}}>
         {this.state.open && (
           <Dialog
+            zIndex={this.props.dialogZIndex}
             title={this.props.title}
             description={this.props.body}
             onClose={this.handleClose}

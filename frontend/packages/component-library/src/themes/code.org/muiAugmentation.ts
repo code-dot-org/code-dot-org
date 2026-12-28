@@ -2,14 +2,16 @@
  * Design-system MUI module augmentations: Button, IconButton, and
  * Breadcrumbs custom sizes, colors, and variants; the field's `extraSmall`
  * and `large` sizes and `white` color on FormControl and InputBase; anchor
- * attrs on ButtonOwnProps; Typography variants matching the design-system
- * type scale; and the MuiFooter custom component slot declarations.
+ * attrs on ButtonOwnProps; `data-theme` on Tooltip's tooltip slot and
+ * Dialog's paper slot; Typography variants matching the design-system type
+ * scale; and the MuiFooter custom component slot declarations.
  */
 
 import '@mui/material/Button';
 import '@mui/material/IconButton';
 import '@mui/material/Breadcrumbs';
 import '@mui/material/Tooltip';
+import '@mui/material/Dialog';
 import '@mui/material/FormControl';
 import '@mui/material/InputBase';
 
@@ -101,6 +103,14 @@ declare module '@mui/material/Breadcrumbs' {
 // pass the theme to its slot explicitly. See styleOverrides/tooltip.ts.
 declare module '@mui/material/Tooltip' {
   interface TooltipTooltipSlotPropsOverrides {
+    'data-theme'?: DataThemeMode;
+  }
+}
+
+// The dialog portals out of any surrounding `data-theme` subtree too;
+// src/dialog passes the theme to its paper slot.
+declare module '@mui/material/Dialog' {
+  interface DialogPaperSlotPropsOverrides {
     'data-theme'?: DataThemeMode;
   }
 }

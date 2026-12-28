@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import {useEffect, useRef, useState} from 'react';
 import {vi} from 'vitest';
 
+import {ThemeProvider, useTheme} from '@/common/contexts';
+
 import {CustomDialog, CustomDialogProps} from './../index';
 
 const description = (
@@ -153,7 +155,7 @@ describe('CustomDialog Component', () => {
     );
     await settle();
 
-    screen.getByRole('button', {name: 'Outside'}).focus();
+    screen.getByRole('button', {name: 'Outside', hidden: true}).focus();
     await user.keyboard('{Escape}');
     fireEvent.keyDown(document, {key: 'Escape', code: 'Escape'});
 
@@ -231,7 +233,9 @@ describe('CustomDialog Component', () => {
       expect(screen.getByRole('button', {name: 'Inside'})).toHaveFocus(),
     );
 
-    await user.click(screen.getByRole('button', {name: 'Drawer'}));
+    await user.click(
+      screen.getByRole('button', {name: 'Drawer', hidden: true}),
+    );
     await user.click(screen.getByText('Drawer text'));
     rerender(<Host inside={false} />);
     // Longer than the 50ms MUI's trap waits before it checks focus.
@@ -351,11 +355,11 @@ describe('CustomDialog Component', () => {
     expect(panel).toHaveAttribute('aria-describedby', 'custom-description');
   });
 
-  it('should render in place, inside the render container', () => {
+  it('should render on document.body, outside the render container', () => {
     const {container} = render(<CustomDialog {...defaultProps} />);
 
-    expect(container.contains(getPanel())).toBe(true);
-    expect(container.contains(getRoot())).toBe(true);
+    expect(container.contains(getPanel())).toBe(false);
+    expect(getRoot().parentElement).toBe(document.body);
   });
 
   it('should keep the legacy overlay marker and z-index on the MUI root', () => {
@@ -391,22 +395,64 @@ describe('CustomDialog Component', () => {
     ).toBe('0');
   });
 
-  it('should aria-hide nothing but the backdrop', () => {
-    render(
+  it('should aria-hide the rest of the page while open and restore it on close', () => {
+    const Host = ({open}: {open: boolean}) => (
       <>
-        <CustomDialog {...defaultProps} />
-        <CustomDialog aria-label="Second">{description}</CustomDialog>
-      </>,
+        <button type="button">Outside</button>
+        {open && <CustomDialog {...defaultProps} />}
+      </>
     );
-    const hidden = Array.from(
-      document.querySelectorAll('[aria-hidden="true"]'),
+    const {container, rerender} = render(<Host open />);
+
+    expect(container).toHaveAttribute('aria-hidden', 'true');
+    expect(getRoot()).not.toHaveAttribute('aria-hidden');
+    expect(
+      screen.queryByRole('button', {name: 'Outside'}),
+    ).not.toBeInTheDocument();
+
+    rerender(<Host open={false} />);
+
+    expect(container).not.toHaveAttribute('aria-hidden');
+    expect(screen.getByRole('button', {name: 'Outside'})).toBeInTheDocument();
+  });
+
+  it('should leave data-theme off the panel outside a ThemeProvider', () => {
+    render(<CustomDialog {...defaultProps} />);
+
+    expect(getPanel()).not.toHaveAttribute('data-theme');
+  });
+
+  it('should put the enclosing ThemeProvider theme on the panel', () => {
+    const ThemeToggle = () => {
+      const {toggleTheme} = useTheme();
+      return (
+        <button type="button" onClick={toggleTheme}>
+          Toggle theme
+        </button>
+      );
+    };
+    render(
+      <ThemeProvider>
+        <CustomDialog {...defaultProps}>
+          {description}
+          <ThemeToggle />
+        </CustomDialog>
+      </ThemeProvider>,
     );
 
-    expect(hidden).toHaveLength(2);
-    hidden.forEach(element => {
-      expect(element).toHaveClass('MuiBackdrop-root');
-    });
-    expect(screen.getAllByRole('dialog')).toHaveLength(2);
+    expect(getPanel()).toHaveAttribute('data-theme', 'Light');
+    fireEvent.click(screen.getByRole('button', {name: 'Toggle theme'}));
+    expect(getPanel()).toHaveAttribute('data-theme', 'Dark');
+  });
+
+  it('should let an explicit data-theme win over the ThemeProvider theme', () => {
+    render(
+      <ThemeProvider>
+        <CustomDialog {...defaultProps} data-theme="Dark" />
+      </ThemeProvider>,
+    );
+
+    expect(getPanel()).toHaveAttribute('data-theme', 'Dark');
   });
 
   it('should focus the first focusable element once entered and restore focus on unmount', async () => {
@@ -476,18 +522,18 @@ describe('CustomDialog Component', () => {
   });
 
   it('should keep focus that a mount effect moved into the panel', async () => {
-    const Host = () => {
+    const Target = () => {
       const inputRef = useRef<HTMLInputElement>(null);
       useEffect(() => inputRef.current?.focus(), []);
-      return (
-        <CustomDialog {...defaultProps}>
-          <p id="dsco-dialog-description">Description</p>
-          <button type="button">First</button>
-          <input aria-label="Target" ref={inputRef} />
-        </CustomDialog>
-      );
+      return <input aria-label="Target" ref={inputRef} />;
     };
-    render(<Host />);
+    render(
+      <CustomDialog {...defaultProps}>
+        <p id="dsco-dialog-description">Description</p>
+        <button type="button">First</button>
+        <Target />
+      </CustomDialog>,
+    );
     await settle();
 
     expect(screen.getByRole('textbox', {name: 'Target'})).toHaveFocus();
@@ -499,18 +545,22 @@ describe('CustomDialog Component', () => {
       useEffect(() => ref.current?.focus(), []);
       return <input ref={ref} aria-label="Overlay" />;
     };
-    render(
+    const Host = ({overlay}: {overlay: boolean}) => (
       <>
         <CustomDialog {...defaultProps}>
           <p id="dsco-dialog-description">Description</p>
           <button type="button">First</button>
         </CustomDialog>
-        <Overlay />
-      </>,
+        {overlay && <Overlay />}
+      </>
     );
+    const {rerender} = render(<Host overlay={false} />);
+    rerender(<Host overlay />);
     await settle();
 
-    expect(screen.getByRole('textbox', {name: 'Overlay'})).toHaveFocus();
+    expect(
+      screen.getByRole('textbox', {name: 'Overlay', hidden: true}),
+    ).toHaveFocus();
   });
 
   it('should focus the panel when it has nothing focusable', async () => {
@@ -537,10 +587,11 @@ describe('CustomDialog Component', () => {
       expect(screen.getByRole('button', {name: 'First'})).toHaveFocus(),
     );
 
-    screen.getByRole('button', {name: 'Outside'}).focus();
+    const outside = screen.getByRole('button', {name: 'Outside', hidden: true});
+    outside.focus();
     await settle();
 
-    expect(screen.getByRole('button', {name: 'Outside'})).toHaveFocus();
+    expect(outside).toHaveFocus();
   });
 
   it('should wrap Tab and Shift+Tab inside the panel', async () => {
@@ -650,6 +701,19 @@ describe('CustomDialog Component', () => {
       },
     );
 
+    it('should expose only the dialog opened last, and the other again once it closes', () => {
+      const {rerender} = render(<Host first second />);
+
+      expect(screen.getByRole('dialog')).toHaveAccessibleName('Second');
+      expect(
+        screen.getByRole('dialog', {name: 'First', hidden: true}),
+      ).toBeInTheDocument();
+
+      rerender(<Host first second={false} />);
+
+      expect(screen.getByRole('dialog')).toHaveAccessibleName('First');
+    });
+
     it('should focus the dialog opened last and wrap Tab inside it', async () => {
       const user = userEvent.setup();
       render(
@@ -703,10 +767,13 @@ describe('CustomDialog Component', () => {
 
       it('should ignore Escape pressed inside the dialog underneath', () => {
         renderBoth();
-        fireEvent.keyDown(screen.getByRole('dialog', {name: 'First'}), {
-          key: 'Escape',
-          code: 'Escape',
-        });
+        fireEvent.keyDown(
+          screen.getByRole('dialog', {name: 'First', hidden: true}),
+          {
+            key: 'Escape',
+            code: 'Escape',
+          },
+        );
 
         expect(onFirstClose).not.toHaveBeenCalled();
         expect(onSecondClose).not.toHaveBeenCalled();

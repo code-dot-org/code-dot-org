@@ -41,112 +41,108 @@ const BlockCatalogDialog: React.FunctionComponent<BlockCatalogDialogProps> = ({
   const added = !!selected && inToolbox.has(selected.type);
 
   return (
-    <div className={moduleStyles.dialogHost}>
-      <CustomDialog
-        aria-label={TITLE}
-        onClose={onClose}
-        mode={mode}
-        className={moduleStyles.dialog}
-      >
-        <div className={moduleStyles.header}>
-          <div className={moduleStyles.headerIcon} aria-hidden="true">
-            <FontAwesomeV6Icon iconName="magnifying-glass-plus" />
-          </div>
-          <div>
-            <h2>{TITLE}</h2>
-            <p>Pick a block to read about it, then add it to your toolbox.</p>
-          </div>
+    <CustomDialog
+      aria-label={TITLE}
+      onClose={onClose}
+      mode={mode}
+      className={moduleStyles.dialog}
+    >
+      <div className={moduleStyles.header}>
+        <div className={moduleStyles.headerIcon} aria-hidden="true">
+          <FontAwesomeV6Icon iconName="magnifying-glass-plus" />
         </div>
-        <div className={moduleStyles.columns}>
-          <ul className={moduleStyles.list} aria-label="New blocks">
-            {entries.map(entry => (
-              <li key={entry.type}>
-                <button
-                  type="button"
-                  className={moduleStyles.listItem}
-                  aria-current={
-                    entry.type === selectedType ? 'true' : undefined
-                  }
-                  onClick={() => setSelectedType(entry.type)}
-                >
-                  <span className={moduleStyles.listTitle}>
-                    {entry.help.title}
-                  </span>
-                  {inToolbox.has(entry.type) && (
-                    <span
-                      className={moduleStyles.added}
-                      role="img"
-                      aria-label="Added"
-                    />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className={moduleStyles.info}>
-            {selected && (
-              <>
-                <div className={moduleStyles.infoHeader}>
-                  <h3>{selected.help.title}</h3>
-                </div>
-                <div className={moduleStyles.infoRow}>
-                  {selected.help.animation ? (
-                    <img
-                      className={moduleStyles.animation}
-                      src={selected.help.animation.src}
-                      alt={selected.help.animation.alt}
-                    />
-                  ) : (
-                    // An empty outline where the block's picture goes, for an
-                    // entry that has none yet.
-                    <div
-                      className={classNames(
-                        moduleStyles.animation,
-                        moduleStyles.animationPending
-                      )}
-                      aria-hidden
-                    />
-                  )}
-                  <div className={moduleStyles.infoText}>
-                    <p className={moduleStyles.summary}>
-                      {selected.help.summary}
-                    </p>
-                    {selected.help.body && (
-                      <Markdown
-                        content={selected.help.body}
-                        className={moduleStyles.body}
-                      />
+        <div>
+          <h2>{TITLE}</h2>
+          <p>Pick a block to read about it, then add it to your toolbox.</p>
+        </div>
+      </div>
+      <div className={moduleStyles.columns}>
+        <ul className={moduleStyles.list} aria-label="New blocks">
+          {entries.map(entry => (
+            <li key={entry.type}>
+              <button
+                type="button"
+                className={moduleStyles.listItem}
+                aria-current={entry.type === selectedType ? 'true' : undefined}
+                onClick={() => setSelectedType(entry.type)}
+              >
+                <span className={moduleStyles.listTitle}>
+                  {entry.help.title}
+                </span>
+                {inToolbox.has(entry.type) && (
+                  <span
+                    className={moduleStyles.added}
+                    role="img"
+                    aria-label="Added"
+                  />
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className={moduleStyles.info}>
+          {selected && (
+            <>
+              <div className={moduleStyles.infoHeader}>
+                <h3>{selected.help.title}</h3>
+              </div>
+              <div className={moduleStyles.infoRow}>
+                {selected.help.animation ? (
+                  <img
+                    className={moduleStyles.animation}
+                    src={selected.help.animation.src}
+                    alt={selected.help.animation.alt}
+                  />
+                ) : (
+                  // An empty outline where the block's picture goes, for an
+                  // entry that has none yet.
+                  <div
+                    className={classNames(
+                      moduleStyles.animation,
+                      moduleStyles.animationPending
                     )}
-                  </div>
-                </div>
-                <div className={moduleStyles.addRow}>
-                  {added ? (
-                    <p className={moduleStyles.addedNote}>
-                      <span className={moduleStyles.added} aria-hidden="true" />
-                      Added to your toolbox
-                    </p>
-                  ) : (
-                    <MuiButton
-                      variant="contained"
-                      color="primary"
-                      startIcon={<FontAwesomeV6Icon iconName="plus" />}
-                      onClick={() => onAdd(selected.type)}
-                    >
-                      Add block
-                    </MuiButton>
+                    aria-hidden
+                  />
+                )}
+                <div className={moduleStyles.infoText}>
+                  <p className={moduleStyles.summary}>
+                    {selected.help.summary}
+                  </p>
+                  {selected.help.body && (
+                    <Markdown
+                      content={selected.help.body}
+                      className={moduleStyles.body}
+                    />
                   )}
                 </div>
-              </>
-            )}
-          </div>
+              </div>
+              <div className={moduleStyles.addRow}>
+                {added ? (
+                  <p className={moduleStyles.addedNote}>
+                    <span className={moduleStyles.added} aria-hidden="true" />
+                    Added to your toolbox
+                  </p>
+                ) : (
+                  <MuiButton
+                    variant="contained"
+                    color="primary"
+                    startIcon={<FontAwesomeV6Icon iconName="plus" />}
+                    onClick={() => onAdd(selected.type)}
+                  >
+                    Add block
+                  </MuiButton>
+                )}
+              </div>
+            </>
+          )}
         </div>
-        <div className={moduleStyles.footer}>
-          <MuiButton variant="contained" color="secondary" onClick={onClose}>
-            Done
-          </MuiButton>
-        </div>
-      </CustomDialog>
-    </div>
+      </div>
+      <div className={moduleStyles.footer}>
+        <MuiButton variant="contained" color="secondary" onClick={onClose}>
+          Done
+        </MuiButton>
+      </div>
+    </CustomDialog>
   );
 };
 

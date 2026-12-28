@@ -44,10 +44,11 @@ export class LegacyBlocklyLab extends LessonLevelPage {
   readonly showCodeHeader: Locator;
 
   /**
-   * Show Code dialog's overlay (the DSCO Modal's MUI Dialog root, mounted on
-   * #showCodeModal appended to body). Carries the modal-backdrop z-index; this
-   * is the element whose stacking sits in front of the callouts. Its inner
-   * .MuiDialog-container is also role="presentation", so match the class.
+   * Show Code dialog's overlay: the MUI Dialog root that holds the dialog
+   * named "Show Code". MUI portals it to body, outside the #showCodeModal
+   * React root. Carries the modal-backdrop z-index; this is the element whose
+   * stacking sits in front of the callouts. Its inner .MuiDialog-container is
+   * also role="presentation", so match the class.
    */
   readonly showCodeModalOverlay: Locator;
 
@@ -97,7 +98,9 @@ export class LegacyBlocklyLab extends LessonLevelPage {
     this.loadingSpinner = page.locator('#codeApp .loading');
     this.resetButton = page.locator('#resetButton');
     this.showCodeHeader = page.locator('#show-code-header');
-    this.showCodeModalOverlay = page.locator('#showCodeModal .MuiDialog-root');
+    this.showCodeModalOverlay = page
+      .locator('.MuiDialog-root')
+      .filter({has: page.getByRole('dialog', {name: 'Show Code'})});
     this.inlineFeedback = page.locator(
       '.uitest-topInstructions-inline-feedback',
     );

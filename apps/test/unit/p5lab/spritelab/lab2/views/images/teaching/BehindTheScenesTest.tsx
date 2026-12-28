@@ -81,23 +81,14 @@ describe('BehindTheScenes', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('draws the dialog in the nearest themed element, not beside its button', () => {
-    render(
-      <ThemeProvider>
-        <div data-theme="Dark">
-          <div role="toolbar">
-            <BehindTheScenes
-              sent={sentPromptsFor('A cat', OPTIONS, 'pixel', false)}
-            />
-          </div>
-        </div>
-      </ThemeProvider>
-    );
+  it('draws the dialog on the page body in the lab theme, not beside its button', () => {
+    const {container} = renderBehind({
+      sent: sentPromptsFor('A cat', OPTIONS, 'pixel', false),
+    });
     fireEvent.click(screen.getByRole('button', {name: 'Behind the scenes'}));
     const dialog = screen.getByRole('dialog');
-    const toolbar = screen.getByRole('toolbar');
-    expect(toolbar.contains(dialog)).toBe(false);
-    expect(dialog.closest('[data-theme]')).toBe(toolbar.parentElement);
+    expect(container.contains(dialog)).toBe(false);
+    expect(dialog).toHaveAttribute('data-theme', 'Light');
   });
 
   it("switches between a set's first-picture words and the shared pose words", () => {

@@ -4,7 +4,7 @@ import {
   Typography as MuiTypography,
 } from '@mui/material';
 import classnames from 'classnames';
-import {HTMLAttributes, ReactNode, useRef} from 'react';
+import {HTMLAttributes, ReactNode, useState} from 'react';
 
 import CustomDialog from '@/dialog/CustomDialog';
 
@@ -46,6 +46,8 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   imageAlt?: string;
   /** Modal image placement */
   imagePlacement?: 'top' | 'inline';
+  /** z-index for the overlay; defaults to $zindex-modal-backdrop (1040). */
+  zIndex?: number;
 }
 
 /**
@@ -80,10 +82,11 @@ const Modal: React.FunctionComponent<ModalProps> = ({
   imageUrl,
   imageAlt,
   imagePlacement = 'top',
+  zIndex,
   ...HTMLAttributes
 }) => {
-  const contentRef = useRef<HTMLDivElement>(null);
-  useTabStopWhileOverflowing(contentRef);
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  useTabStopWhileOverflowing(content);
 
   // Deprecation warning for mode prop
   if (mode) {
@@ -104,6 +107,7 @@ const Modal: React.FunctionComponent<ModalProps> = ({
       onClose={onClose}
       closeLabel={closeLabel}
       aria-label={title}
+      zIndex={zIndex}
       {...HTMLAttributes}
     >
       <div
@@ -118,7 +122,7 @@ const Modal: React.FunctionComponent<ModalProps> = ({
       </div>
       <hr />
       <div
-        ref={contentRef}
+        ref={setContent}
         className={classnames(
           moduleStyles.modalContentSection,
           moduleStyles[`modalContentSection-${imagePlacement}-imagePlacement`],

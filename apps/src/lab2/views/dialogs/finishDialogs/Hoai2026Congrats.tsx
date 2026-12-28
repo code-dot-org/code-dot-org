@@ -1,3 +1,4 @@
+import {Theme} from '@code-dot-org/component-library/common/contexts';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import Modal from '@code-dot-org/component-library/modal';
 import {
@@ -111,6 +112,8 @@ export interface Hoai2026CongratsProps {
   certificateUrl?: string;
   shareDisabled?: boolean;
   showShareSpinner?: boolean;
+  /** The lab's theme; the dialog renders on document.body, outside the lab's own `data-theme`. */
+  theme?: Theme;
 }
 
 /**
@@ -126,12 +129,14 @@ const Hoai2026Congrats: React.FunctionComponent<Hoai2026CongratsProps> = ({
   certificateUrl,
   shareDisabled = false,
   showShareSpinner = false,
+  theme,
 }) => {
   useEffect(() => {
     report('shown');
   }, []);
   return (
     <Modal
+      data-theme={theme}
       className={styles.dialog}
       title="Congratulations!"
       description="You made sprites with AI, built a world, and coded your own game."

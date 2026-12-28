@@ -6,13 +6,8 @@
 
 $list-width: 220px;
 
-.dialogHost {
-  display: contents;
-
-  @include chrome.theme;
-}
-
-.dialogHost .dialog {
+// Doubled to outrank CustomDialog's own panel class whatever the load order.
+.dialog.dialog {
   @include chrome.panel;
 
   // chrome.panel is a lighter gray in the dark theme. This matches the
@@ -23,6 +18,8 @@ $list-width: 220px;
   display: flex;
   flex-direction: column;
   color: chrome.$panel-text;
+
+  @include chrome.theme;
 }
 
 .header {

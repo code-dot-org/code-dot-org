@@ -1686,8 +1686,7 @@ const PixelEditor: React.FunctionComponent<PixelEditorProps> = ({
   };
 
   return (
-    // display: contents host for the chrome wherever the host puts the
-    // parts; in the modal its selector also outranks CustomDialog's.
+    // display: contents host for the chrome wherever the host puts the parts.
     <div className={moduleStyles.dialogHost}>{children(parts)}</div>
   );
 };

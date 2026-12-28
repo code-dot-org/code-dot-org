@@ -7,6 +7,10 @@ import i18n from '@cdo/locale';
 import {BASE_DIALOG_WIDTH} from '../constants';
 import color from '../util/color';
 
+// For a library dialog opened from inside a BaseDialog or LegacyDialog: both
+// are Bootstrap .modal layers at z-index 1050, above the library's 1040.
+export const NESTED_DIALOG_Z_INDEX = 1100;
+
 /**
  * BaseDialog
  * A generic modal dialog that has an x-close in the upper right, and a

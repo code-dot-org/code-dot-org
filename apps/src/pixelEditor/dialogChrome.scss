@@ -1,9 +1,10 @@
 // The dialog chrome shared by the pixel editor and SpriteLab2's image
 // dialog: rounded panel, header/footer bars, plain buttons, enter animation.
-// Include the pieces from a `.dialogHost .modal`-style parent selector so
-// they outrank CustomDialog's own classes by specificity, never load order.
-// Themed: include `theme` on the host element and every piece follows the
-// page's brand and light/dark mode through the semantic tokens below.
+// Include the pieces from a doubled `.dialog.dialog`-style selector so they
+// outrank CustomDialog's own classes by specificity, never load order.
+// Themed: include `theme` on the panel, or on a host around the pieces, and
+// every piece follows the page's brand and light/dark mode through the
+// semantic tokens below.
 
 // Kept as SCSS variables for the few places that need the raw values.
 $border-subtle: var(--dialog-border-subtle);
@@ -45,8 +46,10 @@ $panel-text: var(--dialog-panel-text);
   );
 
   // On the dark theme the panel sits two steps above the page, a readable
-  // gray rather than near-black, and its controls step up with it.
-  [data-theme='Dark'] & {
+  // gray rather than near-black, and its controls step up with it. A dialog
+  // panel carries data-theme itself.
+  [data-theme='Dark'] &,
+  &[data-theme='Dark'] {
     --dialog-panel-bg: var(--background-neutral-tertiary);
     --dialog-control-bg: var(--background-neutral-quaternary);
     --dialog-inset-bg: var(--background-neutral-quaternary);

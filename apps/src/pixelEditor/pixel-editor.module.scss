@@ -6,23 +6,27 @@
 
 $border-subtle: chrome.$border-subtle;
 
-// Wraps CustomDialog without affecting layout; the parent selector gives the
-// panel styles below higher specificity than CustomDialog's own class
-// (stylesheet order must not matter).
-.dialogHost {
-  display: contents;
-
+// Wraps the editor's parts without affecting layout. The modal's panel
+// renders on document.body, outside this host, so it takes the palette too.
+.dialogHost,
+.modal {
   // The chrome's palette, on the page's tokens.
   @include chrome.theme;
 }
 
+.dialogHost {
+  display: contents;
+}
+
 // One high-contrast keyboard focus ring for everything the editor renders,
 // in the modal or in a host's panel; UA defaults are hard to see on dark.
-.dialogHost :focus-visible {
+.dialogHost :focus-visible,
+.modal :focus-visible {
   @include chrome.focus-ring;
 }
 
-.dialogHost .modal {
+// Doubled to outrank CustomDialog's own panel class whatever the load order.
+.modal.modal {
   // The panel mounts already at its final size (after the image decodes);
   // the chrome's quick scale-fade makes that arrival feel deliberate.
   @include chrome.panel;
