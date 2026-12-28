@@ -18,9 +18,9 @@
  *   - accent-pink maps to legacy strawberry.
  *
  * Rows that reference legacy SEMANTIC tokens follow Light/Dark
- * automatically; rows that reference legacy primitives do not, which is
- * acceptable for a pre-cutover shim (dark mode ships with the CADS
- * schema, not the legacy one).
+ * automatically; rows that reference legacy primitives do not, so some
+ * pairs miss contrast in Dark. Rails serves only CADS brands, so this
+ * reaches Storybook alone.
  *
  * Under both CADS brands every one of these names is re-declared at
  * higher specificity by the brand's own token file — brandCodeAiNext.css

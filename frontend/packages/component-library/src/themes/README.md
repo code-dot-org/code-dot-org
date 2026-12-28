@@ -82,10 +82,11 @@ Components should use **semantic** variables (e.g. `var(--background-neutral-pri
 ### Component styles and brands
 
 Component styles are written once and apply under every brand; brands
-differ only in their color tokens. A new brand defines its token values and
-needs no component changes; until no component uses legacy token names, it
-must also be listed in `brandLegacyAliases.css`. Do not scope component
-rules with `[data-brand]`.
+differ only in their color tokens. A new brand defines a value for every
+CADS token name and needs no component changes (a name it leaves out falls
+through to the legacy shim's value). Until no component uses legacy token
+names, it must also be listed in `brandLegacyAliases.css`. Do not scope
+component rules with `[data-brand]`.
 
 - Reference **CADS semantic tokens** only (the names in
   `colors_codeAi.css`). They resolve per brand and per theme, so neither

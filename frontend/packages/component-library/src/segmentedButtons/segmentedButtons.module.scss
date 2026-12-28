@@ -105,11 +105,13 @@
       color: var(--text-selected-primary);
     }
 
-    // Pressed styles
+    // Pressed styles. The color is restated because the unselected press
+    // rule outranks the selected base rule.
     &:active:not(:disabled) {
       background-color: var(--background-selected-strong);
       border-color: var(--border-selected-strong);
       box-shadow: none;
+      color: var(--text-selected-primary);
     }
   }
 }
