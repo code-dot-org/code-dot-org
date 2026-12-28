@@ -46,29 +46,6 @@ TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/simpleDropdown-to-mui
   --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
 ```
 
-### `menuDropdowns-to-mui.ts`
-
-Moves imports of `MuiCustomDropdown`, `MuiActionDropdown`,
-`MuiCheckboxDropdown` and `MuiIconDropdown`, and their `Props` types, from
-`@code-dot-org/component-library/dropdown` and its `actionDropdown`,
-`checkboxDropdown` and `iconDropdown` subpaths to the plain names. The
-`Option` types are exported by the subpaths only and move there. The DSCO
-sources are deleted and the MUI wrappers ship under the plain names only,
-so an import of a plain name, or of a subpath's default, already resolves
-to a wrapper and is left alone; see
-`src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
-
-- Rewrites `{MuiX as X}` to `{X}` and `{MuiX as L}` to `{X as L}`, and the same for the `Props` and `Option` types
-- Rewrites an unaliased `{MuiX}` to `{X}` and renames its references, unless the plain name is already in the file, a nested scope rebinds the `Mui` one, or the file exports it with `export {MuiX}`; then it keeps the local name and reports the file
-- Leaves `SimpleDropdown` and `dropdownColors` alone
-- Renames the `MuiX` keys in `jest.mock`, `vi.mock` and `doMock` factories, or drops one when the plain key holds the same value
-- Reports Enzyme string selectors, import shapes it cannot rewrite, and `.MuiX` member accesses such as `actual.MuiX` in a mock factory
-
-```bash
-TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/menuDropdowns-to-mui.ts \
-  --parser=tsx --extensions=js,jsx,ts,tsx --require ts-node/register <path>
-```
-
 ## Usage
 
 Codemods are one-off migration scripts. Run `jscodeshift` from the `component-library` package directory.

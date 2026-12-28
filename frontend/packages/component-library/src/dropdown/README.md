@@ -26,9 +26,8 @@ deleted. [SimpleDropdown](simpleDropdown/README.md), `CustomDropdown`,
 [CheckboxDropdown](checkboxDropdown/README.md) and
 [IconDropdown](iconDropdown/README.md) are the MUI versions under the same
 names and props. See [DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md)
-and the codemods that move imports of the interim `Mui` names,
-[simpleDropdown-to-mui.ts](../../codemods/README.md#simpledropdown-to-muits)
-and [menuDropdowns-to-mui.ts](../../codemods/README.md#menudropdowns-to-muits).
+and the codemod that moves imports of the interim `MuiSimpleDropdown` names,
+[simpleDropdown-to-mui.ts](../../codemods/README.md#simpledropdown-to-muits).
 
 `CustomDropdown` keeps the legacy ids and menu. The root is a MUI
 `FormControl`; the field-style trigger is the `<button>` input of an

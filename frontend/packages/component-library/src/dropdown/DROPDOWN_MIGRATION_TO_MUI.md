@@ -1393,8 +1393,8 @@ components in `trainPanel.module.scss`, `theme-dropdown.module.scss`,
 `WorkshopForm.module.scss`, `backpack-list-controls.module.scss`,
 `signUpFlowStyles.module.scss` and `CourseOverviewActionRowTest.tsx` were
 edited by hand; the `DisabledReason.tsx` comment above is right again. The
-codemod stays until the last Deferred changes (menu family) row, so
-branches cut earlier can still move their imports. `apps/.eslintrc.js` no
+codemod was then deleted: no file imports the `Mui` names, and a branch cut
+earlier that still does fails to typecheck until its imports are renamed. `apps/.eslintrc.js` no
 longer restricts the menu names or the subpaths' `default`. New tests
 compare the wrappers with what the DSCO components rendered: 28 cases whose
 expected values were recorded from the DSCO components before the deletion

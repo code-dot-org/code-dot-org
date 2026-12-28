@@ -22,8 +22,6 @@ set, a row of Select all or Clear all and Done buttons pinned below them.
 
 See [the menu family part](../DROPDOWN_MIGRATION_TO_MUI.md#second-run-the-menu-family-re-260)
 of DROPDOWN_MIGRATION_TO_MUI.md for the migration and the legacy behaviors
-kept for now. To move an import of the interim `MuiCheckboxDropdown` name, use
-the [codemod](../../../codemods/README.md#menudropdowns-to-muits). For props
-and examples, see DesignSystem / Dropdown / CheckboxDropdown in Storybook, or
-run it locally and go to
+kept for now. For props and examples, see DesignSystem / Dropdown /
+CheckboxDropdown in Storybook, or run it locally and go to
 [CheckboxDropdown](http://localhost:9001/?path=/story/designsystem-dropdown-checkboxdropdown--default-checkbox-dropdown).

@@ -23,8 +23,6 @@ focus to the trigger.
 
 See [the menu family part](../DROPDOWN_MIGRATION_TO_MUI.md#second-run-the-menu-family-re-260)
 of DROPDOWN_MIGRATION_TO_MUI.md for the migration and the legacy behaviors
-kept for now. To move an import of the interim `MuiIconDropdown` name, use
-the [codemod](../../../codemods/README.md#menudropdowns-to-muits). For props
-and examples, see DesignSystem / Dropdown / IconDropdown in Storybook, or
-run it locally and go to
+kept for now. For props and examples, see DesignSystem / Dropdown /
+IconDropdown in Storybook, or run it locally and go to
 [IconDropdown](http://localhost:9001/?path=/story/designsystem-dropdown-icondropdown--default-icon-dropdown).

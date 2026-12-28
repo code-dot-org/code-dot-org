@@ -23,8 +23,6 @@ its `onClick`, closes the menu and returns focus to the trigger.
 
 See [the menu family part](../DROPDOWN_MIGRATION_TO_MUI.md#second-run-the-menu-family-re-260)
 of DROPDOWN_MIGRATION_TO_MUI.md for the migration and the legacy behaviors
-kept for now. To move an import of the interim `MuiActionDropdown` name, use
-the [codemod](../../../codemods/README.md#menudropdowns-to-muits). For props
-and examples, see DesignSystem / Dropdown / ActionDropdown in Storybook, or
-run it locally and go to
+kept for now. For props and examples, see DesignSystem / Dropdown /
+ActionDropdown in Storybook, or run it locally and go to
 [ActionDropdown](http://localhost:9001/?path=/story/designsystem-dropdown-actiondropdown--default-action-dropdown).
