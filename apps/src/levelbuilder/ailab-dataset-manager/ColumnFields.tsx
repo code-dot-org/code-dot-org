@@ -1,5 +1,5 @@
 import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
-import {MuiTextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import {Typography} from '@mui/material';
 import React, {useId, useMemo} from 'react';
 
@@ -131,7 +131,7 @@ const ColumnFields: React.FunctionComponent<ColumnFieldsProps> = ({
                 </div>
               </td>
               <td>
-                <MuiTextField
+                <TextField
                   aria-label={`Description of ${column.id}`}
                   name={`column_description_${index}`}
                   value={column.description}

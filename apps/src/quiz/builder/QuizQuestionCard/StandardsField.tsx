@@ -4,7 +4,7 @@ import {
   MuiCustomDropdown as CustomDropdown,
   MuiSimpleDropdown,
 } from '@code-dot-org/component-library/dropdown';
-import {MuiTextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import {Button} from '@mui/material';
 import {visuallyHidden} from '@mui/utils';
 import React, {useEffect, useId, useRef, useState} from 'react';
@@ -236,7 +236,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
           onChange={e => setFramework(e.target.value)}
           disabled={disabled}
         />
-        <MuiTextField
+        <TextField
           ref={searchRef}
           name={`${dropdownName}-search`}
           inputType="text"

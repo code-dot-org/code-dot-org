@@ -1,7 +1,7 @@
 import Alert from '@code-dot-org/component-library/alert';
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import Modal from '@code-dot-org/component-library/modal';
-import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import PropTypes from 'prop-types';
 import React from 'react';
 

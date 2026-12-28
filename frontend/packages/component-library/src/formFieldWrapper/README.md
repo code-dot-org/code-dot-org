@@ -18,6 +18,6 @@ Or run storybook locally and go to [Design System / FormFieldWrapper](http://loc
 Its styles now also live in CdoTheme's shared field overrides,
 `MuiFormControl`, `MuiFormLabel` and `MuiFormHelperText` in
 [styleOverrides](../themes/code.org/styleOverrides), which
-[MuiTextField](../textField/MuiTextField.tsx) composes. Its own consumers move
+[TextField](../textField/TextField.tsx) composes. Its own consumers move
 onto those parts in a later `formFieldWrapper` migration; see
 [TEXTFIELD_MIGRATION_TO_MUI.md](../textField/TEXTFIELD_MIGRATION_TO_MUI.md).

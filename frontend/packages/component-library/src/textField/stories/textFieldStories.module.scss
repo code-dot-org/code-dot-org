@@ -1,0 +1,10 @@
+.darkSurface {
+  padding: 1rem;
+  background: var(--background-neutral-primary-inverse);
+}
+
+// Narrower than the field's 18.75rem minimum width; the outline shows the overflow.
+.narrowContainer {
+  width: 12rem;
+  outline: 1px dashed var(--borders-neutral-strong);
+}

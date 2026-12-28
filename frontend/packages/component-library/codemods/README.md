@@ -13,13 +13,20 @@ stale import on an older branch.
 
 ### `textField-to-mui.ts`
 
-Moves `TextField` imports from `@code-dot-org/component-library/textField` to
-`MuiTextField`. The props are unchanged, so only imports and mock
-factories (`jest.mock`, `vi.mock`, `doMock`) change; see `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
+Moves `MuiTextField` and `MuiTextFieldProps` imports from
+`@code-dot-org/component-library/textField` (and the package's `@/textField`)
+to the default export and `TextFieldProps`, the names the MUI wrapper ships
+under now that the DSCO source is deleted. Only imports and mock factories
+(`jest.mock`, `vi.mock`, `doMock`) change. Before the deletion it moved the
+DSCO names the other way; that direction is gone, since the default export
+now resolves to the wrapper. See `src/textField/TEXTFIELD_MIGRATION_TO_MUI.md`.
 
-- Rewrites the default import and `TextFieldProps`, keeping local names
-- Adds the `MuiTextField` key to `jest.mock`, `vi.mock` and `doMock` factories
-- Reports Enzyme string selectors and import shapes it cannot rewrite
+- Rewrites `{MuiTextField as X}` to `import X from`, and `{MuiTextFieldProps as X}` to `{TextFieldProps as X}`
+- Gives an unaliased `MuiTextField` or `MuiTextFieldProps` local the plain name and renames its references, unless the file already uses that name or declares the `Mui` name again; then it keeps the local and reports it
+- Leaves default imports alone
+- Renames the `MuiTextField` key of a mock factory that returns one object literal to `default`, adding `__esModule: true` to a jest factory, or drops it when a `default` key names the same identifier; a `default` key with another value is reported
+- Reports Enzyme string selectors that name `MuiTextField`, type-only imports of `MuiTextField`, namespace imports that use a `Mui` member, re-exports of the `Mui` names and `require()` / `import()` of the entry point, for hand work
+- Recast can drop blank lines between JSX siblings next to a renamed element; review the diff
 
 ```bash
 TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/textField-to-mui.ts \

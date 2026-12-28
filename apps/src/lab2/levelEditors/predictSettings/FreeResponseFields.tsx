@@ -1,4 +1,4 @@
-import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 import React from 'react';
 
 import {PREDICT_FREE_RESPONSE_DEFAULT_HEIGHT} from '../../constants';

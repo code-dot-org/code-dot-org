@@ -3,7 +3,7 @@ import {Box} from '@mui/material';
 import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {Field, useField} from '@code-dot-org/component-library/form';
 import Tags from '@code-dot-org/component-library/tags';
-import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
+import TextField from '@code-dot-org/component-library/textField';
 
 import Section from './Section';
 import type {SectionProps} from './types';
