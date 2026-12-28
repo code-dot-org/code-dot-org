@@ -1369,8 +1369,8 @@ Found outside the moved files, not edited:
 Legacy source deleted (RE-262, lifecycle step 4): the DSCO
 `CustomDropdown.tsx`, `customDropdown.module.scss`, `ActionDropdown.tsx`,
 `CheckboxDropdown.tsx` and `IconDropdown.tsx`, their tests and stories are
-gone, and the wrapper files took the plain names (`MuiCustomDropdown.tsx` is
-now `CustomDropdown.tsx`, `muiCustomDropdown.module.scss` is now
+gone, and the wrapper files took the plain names (`MuiCustomDropdown.tsx`
+is now `CustomDropdown.tsx`, `muiCustomDropdown.module.scss` is now
 `customDropdown.module.scss`, `MuiActionDropdown.tsx` is now
 `ActionDropdown.tsx`, and the same for `MuiCheckboxDropdown` and
 `MuiIconDropdown`, the tests, the stories and the story sheet, now
@@ -1386,10 +1386,10 @@ and nothing else. A test pins each entry point. The story titles lost the
 same change, as the export policy says. The codemod was turned to move
 `MuiX`, `MuiXProps` and `MuiXOption` imports to the plain names: one run
 over the 43 files that imported them (39 in `apps/src`, 4 apps tests)
-rewrote all 43 and reported nothing, each an import-only diff. Its rewritten
-specifiers always carry their local name, since ast-types' scope lookup
-throws on a specifier without one. Comments naming the `Mui` components in
-`trainPanel.module.scss`, `theme-dropdown.module.scss`,
+rewrote all 43 and reported nothing, each an import-only diff. Its
+rewritten specifiers always carry their local name, since ast-types' scope
+lookup throws on a specifier without one. Comments naming the `Mui`
+components in `trainPanel.module.scss`, `theme-dropdown.module.scss`,
 `WorkshopForm.module.scss`, `backpack-list-controls.module.scss`,
 `signUpFlowStyles.module.scss` and `CourseOverviewActionRowTest.tsx` were
 edited by hand; the `DisabledReason.tsx` comment above is right again. The
@@ -1399,19 +1399,20 @@ longer restricts the menu names or the subpaths' `default`. New tests
 compare the wrappers with what the DSCO components rendered: 28 cases whose
 expected values were recorded from the DSCO components before the deletion
 and written into each test file (`__tests__/dscoContract.ts` reads the
-wrapper's side). Twelve new stories, one per former Story gaps row, pin the pointer states with `stories/menuStoryHelpers.ts`, which
-copies `:hover` and `:active` rules onto attributes, open their menus on
-mount, and check computed styles against tokens in their play functions:
-trigger hover and pressed in each colour, keyboard focus on both triggers
-and on action and checkbox rows, row hover, pressed and selected under the
-default brand and a nested codeai-next panel, error, disabled and read-only
-on gray and white, xs, s and l with label, helper and error, thin at each
-size, the pinned action row at each size, top placement and an
-`overflow: hidden` box inside a `CustomDialog`, a long `styleAsFormField`
-value, a button trigger with label, helper or error, and a pressed
-destructive row beside a disabled tagged one. The white error text measures
-4.14:1 on the dark surface, as in legacy (RE-211), and axe cannot tell that
-a disabled dropdown's helper is exempt from contrast, so those two stories
-leave that text out of their axe checks. Behavior is unchanged: the
-wrappers, their module and the shared overrides render as before, and
-every Deferred changes (menu family) row stays.
+wrapper's side). Twelve new stories, one per former Story gaps row, pin the
+pointer states with `stories/menuStoryHelpers.ts`, which copies `:hover`
+and `:active` rules onto attributes, open their menus on mount, and check
+computed styles against tokens in their play functions: trigger hover and
+pressed in each colour, keyboard focus on both triggers and on action and
+checkbox rows, row hover, pressed and selected under the default brand and
+a nested codeai-next panel, error, disabled and read-only on gray and
+white, xs, s and l with label, helper and error, thin at each size, the
+pinned action row at each size, top placement and an `overflow: hidden` box
+inside a `CustomDialog`, a long `styleAsFormField` value, a button trigger
+with label, helper or error, and a pressed destructive row beside a
+disabled tagged one. The white error text measures 4.14:1 on the dark
+surface, as in legacy (RE-211), and axe cannot tell that a disabled
+dropdown's helper is exempt from contrast, so those two stories leave that
+text out of their axe checks. Behavior is unchanged: the wrappers, their
+module and the shared overrides render as before, and every Deferred
+changes (menu family) row stays.

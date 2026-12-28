@@ -7,8 +7,9 @@
  * plain names only, so a plain name or a subpath's default already resolves
  * to a wrapper and is left alone. Only imports and `jest.mock`, `vi.mock` and
  * `doMock` factories are rewritten. Idempotent. `SimpleDropdown` and
- * `dropdownColors` are left alone. Enzyme string selectors and module shapes
- * it cannot rewrite are reported per file for hand work.
+ * `dropdownColors` are left alone. Enzyme string selectors, module shapes it
+ * cannot rewrite and `.MuiX` member accesses are reported per file for hand
+ * work.
  *
  * Import shapes, with X one of the four, for
  * '@code-dot-org/component-library/dropdown' and the package's own
@@ -133,8 +134,12 @@ const keyOf = (property: Property): string | undefined => {
   return computed ? undefined : nameOf(key);
 };
 
+// Own keys only, so `toString` and the like never match.
+const owns = (map: Record<string, string> | object, key: string) =>
+  Object.prototype.hasOwnProperty.call(map, key);
+
 const isSource = (source: string | undefined): source is string =>
-  !!source && source in RENAMES_BY_SOURCE;
+  !!source && owns(RENAMES_BY_SOURCE, source);
 
 // Where an identifier names a property, attribute or import, not a binding.
 function isReference(path: ASTPath): boolean {
@@ -239,7 +244,7 @@ function transformer(file: FileInfo, api: API) {
       method &&
       ENZYME_SELECTOR_METHODS.has(method) &&
       selector &&
-      selector in DISPLAY_NAMES
+      owns(DISPLAY_NAMES, selector)
     ) {
       report(
         path.value,
@@ -364,7 +369,7 @@ function transformer(file: FileInfo, api: API) {
       const properties: Property[] = [];
       for (const property of object.properties) {
         const key = keyOf(property);
-        if (!key || !(key in mockKeys)) {
+        if (!key || !owns(mockKeys, key)) {
           properties.push(property);
           continue;
         }
@@ -409,8 +414,8 @@ function transformer(file: FileInfo, api: API) {
       const source = stringOf(path.value.source);
       return (
         isSource(source) &&
-        (path.value.specifiers ?? []).some(
-          spec => (nameOf(spec.local) ?? '') in RENAMES_BY_SOURCE[source],
+        (path.value.specifiers ?? []).some(spec =>
+          owns(RENAMES_BY_SOURCE[source], nameOf(spec.local) ?? ''),
         )
       );
     })
@@ -439,7 +444,7 @@ function transformer(file: FileInfo, api: API) {
       path =>
         !path.value.computed &&
         path.value.property.type === 'Identifier' &&
-        path.value.property.name in DISPLAY_NAMES,
+        owns(DISPLAY_NAMES, path.value.property.name),
     )
     .forEach(path => {
       const name = (path.value.property as {name: string}).name;
