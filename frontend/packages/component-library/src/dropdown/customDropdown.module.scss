@@ -3,46 +3,84 @@
 @use '@code-dot-org/component-library-styles/typography.module.scss' as
   typography;
 
+// The DSCO component's sheet, ported rule for rule onto CustomDropdown's
+// parts. Where legacy agrees with the shared field overrides (the trigger's
+// border, background and error border; label and helper type) nothing is
+// restated, since Storybook layers emotion under every rule here. See
+// "Approach and exports (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+
 // Dropdown common styles
-.dropdownContainer {
+.dropdownContainer:global(.MuiFormControl-root) {
   position: relative;
   display: inline-block;
   margin: 0;
+  // The shared FormControl override sets TextField's 18.75rem minimum.
+  min-width: auto;
+}
 
-  &.styleAsFormField {
-    width: variables.$form-field-width;
-    text-wrap: nowrap;
-    text-overflow: ellipsis;
+// The legacy trigger is the root's child; this root draws no box around it.
+.inputRoot:global(.MuiInputBase-root),
+.inputRoot:global(.MuiInputBase-root.Mui-disabled) {
+  display: contents;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: inherit;
+}
 
-    > button {
-      width: 100%;
+// Legacy's size rules turn the white helper text back to the default colour,
+// except at xs, which has none.
+.dropdownContainer-white.dropdownContainer {
+  --cdo-field-text: var(--text-neutral-primary);
+  --cdo-field-error-text: var(--text-error-primary);
+  --cdo-field-disabled-text: var(--neutral-gray-70);
 
-      span {
-        flex-grow: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        text-align: start;
-        white-space: nowrap;
-      }
+  &.dropdownContainer-xs {
+    --cdo-field-text: var(--text-neutral-inverse);
+  }
+}
+
+.dropdownContainer.styleAsFormField {
+  width: variables.$form-field-width;
+  text-wrap: nowrap;
+  text-overflow: ellipsis;
+
+  > button,
+  .dropdownButton {
+    width: 100%;
+    box-sizing: border-box;
+
+    span {
+      flex-grow: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: start;
+      white-space: nowrap;
     }
   }
+}
 
+.dropdownContainer {
   .dropdownLabel {
     display: block;
+    // Legacy's per-state rules give this span the trigger's colour.
+    color: inherit;
   }
 
-  .dropdownFieldLabel {
-    color: var(--text-neutral-primary);
+  // The field label keeps the default text colour in every colour and state.
+  .dropdownFieldLabel:global(.MuiFormLabel-root) {
+    --cdo-field-text: var(--text-neutral-primary);
+    margin-bottom: 0.125rem;
   }
 
+  // InputBase's <button> slot. Fixed heights and paddings by size stay as
+  // legacy has them; see "Deferred changes (menu family)" in
+  // DROPDOWN_MIGRATION_TO_MUI.md.
   .dropdownButton {
     display: inline-flex;
     align-items: center;
     align-self: stretch;
     width: auto;
-    background-color: unset;
-    border-radius: 0.25rem;
-    border: 1px solid;
     color: var(--text-neutral-primary);
     box-shadow: none;
     gap: 0.5rem;
@@ -56,10 +94,9 @@
     -webkit-appearance: none;
     appearance: none;
 
-    &:focus-visible {
-      outline: 2px solid var(--border-focused-primary);
-      border-radius: 0.25rem;
-      outline-offset: 2px;
+    &:disabled {
+      cursor: not-allowed;
+      color: var(--text-neutral-disabled);
     }
 
     i {
@@ -73,11 +110,12 @@
     }
   }
 
-  .helperSection {
-    @include mixins.field-helper-section-common;
+  .helperSection:global(.MuiFormHelperText-root) {
     margin-top: 0.125rem;
   }
 
+  // In place, never portaled, with legacy's z-index; see "Deferred changes
+  // (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
   .dropdownMenuContainer {
     position: absolute;
     bottom: auto;
@@ -95,6 +133,8 @@
     min-width: 100%;
     white-space: nowrap;
 
+    // The input in :is() and :not() never matches an li; it keeps the
+    // specificity legacy's :has() had against the Checkbox's own rules.
     ul {
       margin: 0;
       padding: 0.25rem 0 0.25rem 0;
@@ -169,8 +209,8 @@
         }
 
         &:active,
-        &:has(input[type='checkbox']:checked),
-        &:has(.selectedDropdownMenuItem) {
+        &:is(.checkedRow, input[type='checkbox']:checked),
+        &.selectedRow {
           background-color: var(--background-brand-teal-primary);
 
           i::before {
@@ -194,8 +234,8 @@
           }
         }
 
-        &:has(input[type='checkbox']:disabled),
-        &:has(.disabledDropdownMenuItem) {
+        &:is(.disabledCheckboxRow, input[type='checkbox']:disabled),
+        &.disabledRow {
           color: var(--text-neutral-disabled);
           background-color: unset;
           cursor: not-allowed;
@@ -231,27 +271,30 @@
   }
 }
 
+// Children stay mounted while closed; see "Deferred changes (menu family)" in
+// DROPDOWN_MIGRATION_TO_MUI.md.
 .dropdownContainer.open {
   .dropdownMenuContainer {
     display: block;
+  }
 
-    // Pins the action row so it's always visible.
-    &:has(.bottomButtonsContainer) {
-      display: flex;
-      flex-direction: column;
-      max-height: min(20rem, calc(100vh - 8rem));
-      overflow: hidden;
+  // Pins the action row so it's always visible.
+  &.pinnedActions .dropdownMenuContainer {
+    display: flex;
+    flex-direction: column;
+    max-height: min(20rem, calc(100vh - 8rem));
+    overflow: hidden;
 
-      ul {
-        overflow-y: auto;
-        min-height: 0;
-        overscroll-behavior: contain;
-      }
+    ul {
+      overflow-y: auto;
+      min-height: 0;
+      overscroll-behavior: contain;
     }
   }
 }
 
-// Dropdown Menu placements
+// Dropdown Menu placements, with no flip or shift; see "Deferred changes (menu
+// family)" in DROPDOWN_MIGRATION_TO_MUI.md.
 
 .dropdownContainer-left-menuPlacement {
   .dropdownMenuContainer {
@@ -279,65 +322,23 @@
   }
 }
 
-// Dropdown colors
+// Dropdown colors. Hover, pressed and read-only stay legacy's; see "Deferred
+// changes (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
 .dropdownContainer-black {
-  .dropdownLabel {
+  // inputBase.ts resets the border to the resting colour on focus.
+  &.hasError .dropdownButton:focus-visible {
+    border-color: var(--borders-error-primary);
+  }
+
+  .dropdownButton:hover:not(:disabled),
+  .activeDropdownButton:not(:disabled) {
     color: var(--text-neutral-primary);
+    background-color: var(--background-neutral-tertiary);
   }
 
-  .helperSection {
-    @include mixins.field-helper-section-black;
-  }
-
-  &.hasError {
-    .errorSection {
-      @include mixins.field-error-section-black;
-    }
-
-    .dropdownButton {
-      border-color: var(--borders-error-primary);
-    }
-  }
-
-  .dropdownButton {
+  .dropdownButton:active:not(:disabled) {
     color: var(--text-neutral-primary);
-    border-color: var(--borders-neutral-solid);
     background-color: var(--background-neutral-primary);
-  }
-
-  &:has(.dropdownButton:hover),
-  &:has(.activeDropdownButton) {
-    .dropdownButton:not(:disabled) {
-      color: var(--text-neutral-primary);
-      background-color: var(--background-neutral-tertiary);
-    }
-  }
-  &:has(.dropdownButton:active) {
-    .dropdownButton:not(:disabled) {
-      color: var(--text-neutral-primary);
-      background-color: var(--background-neutral-primary);
-    }
-  }
-
-  &:has(.dropdownButton:disabled) {
-    .dropdownButton {
-      color: var(--text-neutral-disabled);
-      border-color: var(--borders-neutral-disabled) !important;
-      cursor: not-allowed;
-
-      .dropdownLabel {
-        color: var(--text-neutral-disabled);
-      }
-    }
-
-    .dropdownLabel {
-      color: var(--text-neutral-disabled);
-    }
-
-    .helperSection,
-    .errorSection {
-      @include mixins.field-helper-section-black-disabled;
-    }
   }
 
   &.readOnly {
@@ -349,66 +350,22 @@
       }
     }
 
-    .helperSection,
-    .errorSection {
+    .helperSection {
       @include mixins.field-read-only-black-colors;
     }
   }
 }
 
 .dropdownContainer-gray {
-  .dropdownLabel {
+  .dropdownButton:hover:not(:disabled),
+  .activeDropdownButton:not(:disabled) {
     color: var(--text-neutral-primary);
+    background-color: var(--background-neutral-tertiary);
   }
 
-  .helperSection {
-    @include mixins.field-helper-section-black;
-  }
-
-  &.hasError .errorSection {
-    @include mixins.field-error-section-black;
-  }
-
-  .dropdownButton {
+  .dropdownButton:active:not(:disabled) {
     color: var(--text-neutral-primary);
-    border-color: var(--borders-neutral-strong);
     background-color: var(--background-neutral-primary);
-  }
-
-  &:has(.dropdownButton:hover),
-  &:has(.activeDropdownButton) {
-    .dropdownButton:not(:disabled) {
-      color: var(--text-neutral-primary);
-      background-color: var(--background-neutral-tertiary);
-    }
-  }
-
-  &:has(.dropdownButton:active) {
-    .dropdownButton:not(:disabled) {
-      color: var(--text-neutral-primary);
-      background-color: var(--background-neutral-primary);
-    }
-  }
-
-  &:has(.dropdownButton:disabled) {
-    .dropdownButton {
-      color: var(--text-neutral-disabled);
-      border-color: var(--borders-neutral-disabled) !important;
-      cursor: not-allowed;
-
-      .dropdownLabel {
-        color: var(--text-neutral-disabled);
-      }
-    }
-
-    .dropdownLabel {
-      color: var(--text-neutral-disabled);
-    }
-
-    .helperSection,
-    .errorSection {
-      @include mixins.field-helper-section-black-disabled;
-    }
   }
 
   &.readOnly {
@@ -420,71 +377,37 @@
       }
     }
 
-    .helperSection,
-    .errorSection {
+    .helperSection {
       @include mixins.field-read-only-black-colors;
     }
   }
 }
 
+// Primitives kept as legacy has them; RE-211 audits them.
 .dropdownContainer-white {
-  .dropdownLabel {
+  &.dropdownContainer .dropdownButton {
     color: var(--neutral-base-white);
-  }
-
-  .helperSection {
-    @include mixins.field-helper-section-white;
-  }
-
-  &.hasError {
-    .errorSection {
-      @include mixins.field-error-section-black;
-    }
-
-    .dropdownButton {
-      border-color: var(--sentiment-error-50);
-    }
-  }
-
-  .dropdownButton {
-    color: var(--neutral-base-white);
-    border-color: var(--neutral-base-white);
     background-color: var(--neutral-base-black);
-
-    span {
-      color: var(--neutral-base-white);
-    }
   }
 
-  &:has(.dropdownButton:hover),
-  &:has(.activeDropdownButton) {
-    .dropdownButton:not(:disabled) {
-      color: var(--neutral-base-white);
-      background-color: var(--neutral-gray-90);
-    }
+  &.hasError .dropdownButton,
+  &.hasError .dropdownButton:focus-visible {
+    border-color: var(--sentiment-error-50);
   }
 
-  &:has(.dropdownButton:active) {
-    .dropdownButton:not(:disabled) {
-      color: var(--neutral-base-white);
-    }
+  .dropdownButton:hover:not(:disabled),
+  .activeDropdownButton:not(:disabled) {
+    color: var(--neutral-base-white);
+    background-color: var(--neutral-gray-90);
   }
 
-  &:has(.dropdownButton:disabled) {
-    .dropdownButton {
-      color: var(--neutral-gray-90);
-      border-color: var(--neutral-gray-90);
-      cursor: not-allowed;
+  .dropdownButton:active:not(:disabled) {
+    color: var(--neutral-base-white);
+  }
 
-      .dropdownLabel {
-        color: var(--neutral-gray-90);
-      }
-    }
-
-    .helperSection,
-    .errorSection {
-      @include mixins.field-helper-section-white-disabled;
-    }
+  &.dropdownContainer .dropdownButton:disabled {
+    color: var(--neutral-gray-90);
+    border-color: var(--neutral-gray-90);
   }
 
   &.readOnly {
@@ -496,8 +419,7 @@
       }
     }
 
-    .helperSection,
-    .errorSection {
+    .helperSection {
       @include mixins.field-read-only-white-colors;
     }
   }
@@ -505,11 +427,6 @@
 
 // Sizes
 .dropdownContainer-l {
-  .dropdownFieldLabel {
-    @include mixins.label-one;
-    margin-bottom: 0.125rem;
-  }
-
   .dropdownLabel-thick {
     @include mixins.button-one-text;
     margin-bottom: 0;
@@ -518,6 +435,7 @@
   .dropdownLabel-thin {
     @include typography.body-one;
     margin-bottom: 0;
+    color: inherit;
   }
 
   .dropdownButton {
@@ -533,13 +451,11 @@
     }
   }
 
-  .helperSection {
-    @include mixins.field-helper-section-l;
-  }
-
   .dropdownMenuContainer {
     ul {
       li {
+        // Physical padding, mirrored wrong in RTL; see "Deferred changes (menu
+        // family)" in DROPDOWN_MIGRATION_TO_MUI.md.
         label,
         .dropdownMenuItem {
           padding: 0.625rem 1rem 0.625rem 0.75rem;
@@ -566,11 +482,6 @@
 }
 
 .dropdownContainer-m {
-  .dropdownFieldLabel {
-    @include mixins.label-two;
-    margin-bottom: 0.125rem;
-  }
-
   .dropdownLabel-thick {
     @include mixins.button-two-text;
     margin-bottom: 0;
@@ -579,6 +490,7 @@
   .dropdownLabel-thin {
     @include typography.body-two;
     margin-bottom: 0;
+    color: inherit;
   }
 
   .dropdownButton {
@@ -592,10 +504,6 @@
       line-height: 125%;
       width: 1.25rem;
     }
-  }
-
-  .helperSection {
-    @include mixins.field-helper-section-m;
   }
 
   .dropdownMenuContainer {
@@ -626,11 +534,6 @@
 }
 
 .dropdownContainer-s {
-  .dropdownFieldLabel {
-    @include mixins.label-three;
-    margin-bottom: 0.125rem;
-  }
-
   .dropdownLabel-thick {
     @include mixins.button-three-text;
     margin-bottom: 0;
@@ -639,6 +542,7 @@
   .dropdownLabel-thin {
     @include typography.body-three;
     margin-bottom: 0;
+    color: inherit;
   }
 
   .dropdownButton {
@@ -652,10 +556,6 @@
       line-height: 125%;
       width: 1.125rem;
     }
-  }
-
-  .helperSection {
-    @include mixins.field-helper-section-s;
   }
 
   .dropdownMenuContainer {
@@ -686,11 +586,6 @@
 }
 
 .dropdownContainer-xs {
-  .dropdownFieldLabel {
-    @include mixins.label-four;
-    margin-bottom: 0.125rem;
-  }
-
   .dropdownLabel-thick {
     @include mixins.button-four-text;
     margin-bottom: 0;
@@ -699,6 +594,7 @@
   .dropdownLabel-thin {
     @include typography.body-four;
     margin-bottom: 0;
+    color: inherit;
   }
 
   .dropdownButton {
@@ -773,8 +669,8 @@
           }
 
           // Selected.
-          &:has(input[type='checkbox']:checked),
-          &:has(.selectedDropdownMenuItem) {
+          &:is(.checkedRow, input[type='checkbox']:checked),
+          &.selectedRow {
             background-color: var(--background-selected-primary);
 
             i::before {
@@ -811,10 +707,10 @@
           }
 
           // Selected + hover / pressed.
-          &:hover:has(input[type='checkbox']:checked),
-          &:hover:has(.selectedDropdownMenuItem),
-          &:active:has(input[type='checkbox']:checked),
-          &:active:has(.selectedDropdownMenuItem) {
+          &:hover:is(.checkedRow, input[type='checkbox']:checked),
+          &:hover.selectedRow,
+          &:active:is(.checkedRow, input[type='checkbox']:checked),
+          &:active.selectedRow {
             background-color: var(--background-selected-strong);
 
             .dropdownMenuItem i::before {
@@ -826,10 +722,7 @@
             outline-color: var(--border-focused-primary);
           }
 
-          &:not(
-              :has(input[type='checkbox']:checked),
-              :has(.selectedDropdownMenuItem)
-            ) {
+          &:not(.checkedRow, .selectedRow, input[type='checkbox']:checked) {
             .dropdownMenuItem:focus-visible {
               background-color: var(--background-brand-light);
             }
@@ -840,7 +733,8 @@
           // the ring itself is drawn by the Checkbox component on the
           // glyph.
           &:has(input[type='checkbox']:focus-visible):not(
-              :has(input[type='checkbox']:checked)
+              .checkedRow,
+              input[type='checkbox']:checked
             ) {
             background-color: var(--background-brand-light);
           }
@@ -864,8 +758,8 @@
             }
           }
 
-          &:has(input[type='checkbox']:disabled),
-          &:has(.disabledDropdownMenuItem) {
+          &:is(.disabledCheckboxRow, input[type='checkbox']:disabled),
+          &.disabledRow {
             background-color: unset;
 
             i::before {
@@ -885,8 +779,11 @@
           }
 
           // Disabled + selected. Last so it outranks every state above.
-          &:has(input[type='checkbox']:disabled:checked),
-          &:has(.selectedDropdownMenuItem.disabledDropdownMenuItem) {
+          &:is(
+              .checkedRow.disabledCheckboxRow,
+              input[type='checkbox']:disabled:checked
+            ),
+          &.selectedRow.disabledRow {
             background-color: var(--background-disabled-neutral);
 
             i::before {

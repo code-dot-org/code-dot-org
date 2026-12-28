@@ -1,4 +1,4 @@
-import {MuiCustomDropdown as CustomDropdown} from '@code-dot-org/component-library/dropdown';
+import {CustomDropdown} from '@code-dot-org/component-library/dropdown';
 import {Typography} from '@mui/material';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';

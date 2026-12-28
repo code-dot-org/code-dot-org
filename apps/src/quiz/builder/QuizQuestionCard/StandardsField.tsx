@@ -1,7 +1,7 @@
 import Checkbox from '@code-dot-org/component-library/checkbox';
 import {useDropdownContext} from '@code-dot-org/component-library/common/contexts';
 import {
-  MuiCustomDropdown as CustomDropdown,
+  CustomDropdown,
   SimpleDropdown,
 } from '@code-dot-org/component-library/dropdown';
 import {MuiTextField} from '@code-dot-org/component-library/textField';

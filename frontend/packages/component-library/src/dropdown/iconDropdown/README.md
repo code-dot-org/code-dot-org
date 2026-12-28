@@ -1,15 +1,18 @@
 # `componentLibrary/dropdown/iconDropdown`
 
-[MuiIconDropdown](MuiIconDropdown.tsx) is the MUI version of the deprecated DSCO
-[IconDropdown](IconDropdown.tsx). It takes the same props, so moving a call site
-over changes only its import.
+[IconDropdown](IconDropdown.tsx) is a single-select menu whose trigger shows
+the selected option's icon, built on the package's `CustomDropdown`. It
+replaced the DSCO component of the same name and takes the same props.
 
 ```javascript
-import {MuiIconDropdown} from '@code-dot-org/component-library/dropdown';
-import {MuiIconDropdown} from '@code-dot-org/component-library/dropdown/iconDropdown';
+import {IconDropdown} from '@code-dot-org/component-library/dropdown';
+import {IconDropdown} from '@code-dot-org/component-library/dropdown/iconDropdown';
 ```
 
-It renders the legacy DOM on `MuiCustomDropdown`: a MUI `FormControl` root
+The subpath's default export is the same component. Use it, not MUI's `Menu`
+or `Select` directly.
+
+It renders the legacy DOM on `CustomDropdown`: a MUI `FormControl` root
 with `id="<name>-dropdown"` and `data-dropdown-root`, the trigger
 (`id="<name>-dropdown-button"`), the in-place menu `div`, always mounted, and
 the helper or error text in a `FormHelperText`.
@@ -18,17 +21,8 @@ box, showing the selected option's icon. The menu is a `ul` of `li > button`
 rows; choosing an enabled row calls `onChange`, closes the menu and returns
 focus to the trigger.
 
-The legacy component still resolves until it is deleted:
-
-```javascript
-import {IconDropdown} from '@code-dot-org/component-library/dropdown';
-import IconDropdown from '@code-dot-org/component-library/dropdown/iconDropdown';
-```
-
 See [the menu family part](../DROPDOWN_MIGRATION_TO_MUI.md#second-run-the-menu-family-re-260)
-of DROPDOWN_MIGRATION_TO_MUI.md for the legacy behaviors kept for now. To move
-a legacy call site, use the
-[codemod](../../../codemods/README.md#menudropdowns-to-muits). For props and
-examples, see DesignSystem / Dropdown / MuiIconDropdown in Storybook, or run it locally
-and go to
-[MuiIconDropdown](http://localhost:9001/?path=/story/designsystem-dropdown-muiicondropdown--default-icon-dropdown).
+of DROPDOWN_MIGRATION_TO_MUI.md for the migration and the legacy behaviors
+kept for now. For props and examples, see DesignSystem / Dropdown /
+IconDropdown in Storybook, or run it locally and go to
+[IconDropdown](http://localhost:9001/?path=/story/designsystem-dropdown-icondropdown--default-icon-dropdown).

@@ -1,7 +1,4 @@
-import {
-  ButtonProps as MuiButtonProps,
-  IconButtonProps as MuiIconButtonProps,
-} from '@mui/material';
+import {ButtonProps, IconButtonProps} from '@mui/material';
 import classNames from 'classnames';
 import {AriaAttributes} from 'react';
 
@@ -13,50 +10,78 @@ import Tags from '@/tags';
 import CustomDropdown, {
   CustomDropdownMenuPlacement,
   CustomDropdownMenuVerticalPlacement,
-  CustomDropdownOption,
 } from '../CustomDropdown';
 
-import moduleStyles from './../customDropdown.module.scss';
+import styles from './../customDropdown.module.scss';
 
-/**
- * @deprecated Use `MuiActionDropdownOption` from `@code-dot-org/component-library/dropdown/actionDropdown`.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- */
-export interface ActionDropdownOption extends CustomDropdownOption {
+export interface ActionDropdownOption {
+  /** The row's React key. */
+  value: string;
+  /** The row's text. */
+  label: string;
+  /**
+   * Disables the row's button and greys the row out.
+   * @default false
+   */
+  isOptionDisabled?: boolean;
+  /** Called when the row is chosen; the menu then closes. */
   onClick: () => void;
+  /**
+   * Draws the row in the error colours, for actions such as delete.
+   * @default false
+   */
   isOptionDestructive?: boolean;
+  /** Font Awesome icon before the row's text. */
   icon: FontAwesomeV6IconProps;
-  /** Short text shown in a tag after the label, e.g. "Beta" */
+  /** Short text shown in a tag after the label, e.g. "Beta". */
   tag?: string;
 }
 
-/**
- * @deprecated Use `MuiActionDropdownProps` from `@code-dot-org/component-library/dropdown`.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- */
 export interface ActionDropdownProps extends AriaAttributes {
-  /** ActionDropdown name.
-   * Name of the dropdown, used as unique identifier of the dropdown's HTML element */
+  /**
+   * Names the dropdown: the root's `id` is `<name>-dropdown` and the
+   * trigger's `<name>-dropdown-button`. It must be unique on the page.
+   */
   name: string;
-  /** ActionDropdown custom class name */
+  /** Class on the root, a MUI FormControl. */
   className?: string;
-  /** ActionDropdown size */
+  /**
+   * Trigger and row size.
+   * @default 'm'
+   */
   size?: ComponentSizeXSToL;
-  /** ActionDropdown Menu placement */
+  /**
+   * Aligns the menu with the root's start (`left`) or end (`right`) edge,
+   * mirrored in RTL.
+   * @default 'left'
+   */
   menuPlacement?: CustomDropdownMenuPlacement;
-  /** ActionDropdown menu vertical placement */
+  /**
+   * Opens the menu below (`bottom`) or above (`top`) the trigger.
+   * @default 'bottom'
+   */
   menuVerticalPlacement?: CustomDropdownMenuVerticalPlacement;
-  /** ActionDropdown disabled state */
+  /**
+   * Disables the trigger and every row.
+   * @default false
+   */
   disabled?: boolean;
-  /** ActionDropdown label
-   * The user-facing label of the dropdown */
+  /**
+   * The `IconButton` trigger's `aria-label` when `triggerButtonProps` sets
+   * none.
+   */
   labelText: string;
-  /** ActionDropdown options */
+  /** One row per option, in order. */
   options: ActionDropdownOption[];
-  /** ActionDropdown trigger button props */
-  triggerButtonProps?: MuiButtonProps | MuiIconButtonProps;
-  /** Whether to use MUI IconButton (true, default) or MUI Button (false) as trigger
-   * @default true */
+  /**
+   * Props for the `IconButton` or `Button` trigger: its icon, text, variant
+   * and colour.
+   */
+  triggerButtonProps?: ButtonProps | IconButtonProps;
+  /**
+   * Renders the trigger as a MUI `IconButton` (true) or `Button` (false).
+   * @default true
+   */
   useIconButton?: boolean;
 }
 
@@ -65,6 +90,8 @@ const ActionDropdownMenu: React.FunctionComponent<
 > = ({options, disabled}) => {
   const closeMenu = useCloseDropdownMenu();
 
+  // Plain list rows, not MUI's MenuList and MenuItem; see "Deferred changes
+  // (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
   return (
     <ul>
       {options.map(option => {
@@ -83,12 +110,14 @@ const ActionDropdownMenu: React.FunctionComponent<
           },
         } = option;
         return (
-          <li key={value}>
+          <li
+            key={value}
+            className={classNames(isOptionDisabled && styles.disabledRow)}
+          >
             <button
               className={classNames(
-                moduleStyles.dropdownMenuItem,
-                isOptionDisabled && moduleStyles.disabledDropdownMenuItem,
-                isOptionDestructive && moduleStyles.destructiveDropdownMenuItem,
+                styles.dropdownMenuItem,
+                isOptionDestructive && styles.destructiveDropdownMenuItem,
               )}
               disabled={isOptionDisabled || disabled}
               type="button"
@@ -125,12 +154,10 @@ const ActionDropdownMenu: React.FunctionComponent<
  *
  * ###  Status: ```Ready for dev```
  *
- * Design System: Action Dropdown Component.
- * Used to render dropdowns with a menu/list of different actions.
- *
- * @deprecated Use `MuiActionDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
+ * Design System: ActionDropdown on `CustomDropdown`, with a MUI
+ * `IconButton` or `Button` trigger and a menu of action rows. It takes the
+ * DSCO component's props unchanged. Choosing an enabled row calls its
+ * `onClick`, closes the menu and returns focus to the trigger.
  */
 const ActionDropdown: React.FunctionComponent<ActionDropdownProps> = ({
   name,

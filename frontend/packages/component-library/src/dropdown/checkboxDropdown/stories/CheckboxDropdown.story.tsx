@@ -1,13 +1,40 @@
-import {Meta, StoryFn} from '@storybook/react-vite';
-import {ChangeEvent, MouseEvent, useState, useCallback} from 'react';
-import {expect, userEvent, within} from 'storybook/test';
+import {
+  buttonClasses,
+  formHelperTextClasses,
+  formLabelClasses,
+} from '@mui/material';
+import {Meta, StoryFn, StoryObj} from '@storybook/react-vite';
+import {
+  ChangeEvent,
+  MouseEvent,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
+import {expect, userEvent, waitFor, within} from 'storybook/test';
 
-import CheckboxDropdown, {CheckboxDropdownProps} from '../index';
+import {
+  CheckboxDropdown,
+  CheckboxDropdownOption,
+  CheckboxDropdownProps,
+} from '../index';
 
 import {dropdownColors} from './../../index';
+import {
+  decorated,
+  menuOf,
+  openMenus,
+  rem,
+  rootNamed,
+  settled,
+  triggerOf,
+} from './../../stories/menuStoryHelpers';
+
+import styles from './../../stories/menuDropdownStories.module.scss';
 
 export default {
-  title: 'DesignSystem/Dropdown/Checkbox Dropdown',
+  title: 'DesignSystem/Dropdown/CheckboxDropdown',
   component: CheckboxDropdown,
 } as Meta;
 
@@ -82,7 +109,7 @@ const MultipleTemplate: StoryFn<{
         only added to improve storybook view *
       </p>
       <p>Multiple Dropdown:</p>
-      <div style={{display: 'flex', gap: '20px'}}>
+      <div className={styles.row}>
         {args.components?.map(componentArg => {
           if (values[componentArg.name] === undefined) {
             setValues({
@@ -723,4 +750,212 @@ GroupOfAllPlacements.args = {
       menuVerticalPlacement: 'top',
     },
   ],
+};
+
+type Sample = {
+  name: string;
+  labelText: string;
+  size: NonNullable<CheckboxDropdownProps['size']>;
+  allOptions: CheckboxDropdownOption[];
+  checkedOptions: string[];
+  styleAsFormField?: boolean;
+  helperMessage?: string;
+  errorMessage?: string;
+};
+type SamplesArgs = {samples: Sample[]};
+
+const SHORT_OPTIONS = [
+  {value: 'one', label: 'One'},
+  {value: 'two', label: 'Two'},
+];
+
+const SampleDropdown: React.FC<Sample> = props => (
+  <CheckboxDropdown
+    {...props}
+    onChange={() => {}}
+    onSelectAll={() => {}}
+    onClearAll={() => {}}
+    selectAllText="Select all"
+    clearAllText="Clear all"
+    doneText="Done"
+  />
+);
+
+const part = (root: Element, className: string) =>
+  root.querySelector(`.${className}`) as HTMLElement;
+
+// The label's and the helper's font sizes; they differ only at xs.
+const FIELD_TYPE = {
+  xs: {height: 1.5, label: 0.625, helper: 0.75},
+  s: {height: 2, label: 0.75, helper: 0.75},
+  l: {height: 3, label: 1, helper: 1},
+};
+
+export const SizesWithLabelHelperAndError: StoryObj<SamplesArgs> = {
+  render: ({samples}) => (
+    <div className={styles.wrappingRow}>
+      {samples.map(props => (
+        <SampleDropdown key={props.name} {...props} />
+      ))}
+    </div>
+  ),
+  args: {
+    samples: (['xs', 's', 'l'] as const).flatMap(size => [
+      {
+        name: `size-${size}-helper`,
+        labelText: `Size ${size}`,
+        size,
+        allOptions: SHORT_OPTIONS,
+        checkedOptions: ['one'],
+        styleAsFormField: true,
+        helperMessage: 'Helper message',
+      },
+      {
+        name: `size-${size}-error`,
+        labelText: `Size ${size} error`,
+        size,
+        allOptions: SHORT_OPTIONS,
+        checkedOptions: ['one'],
+        styleAsFormField: true,
+        errorMessage: 'Error message',
+      },
+    ]),
+  },
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    for (const size of ['xs', 's', 'l'] as const) {
+      const type = FIELD_TYPE[size];
+      for (const kind of ['helper', 'error']) {
+        const root = rootNamed(canvasElement, `size-${size}-${kind}`);
+
+        await settled(triggerOf(root), {height: rem(type.height)});
+        await settled(part(root, formLabelClasses.root), {
+          fontSize: rem(type.label),
+        });
+        await settled(part(root, formHelperTextClasses.root), {
+          fontSize: rem(type.helper),
+        });
+      }
+    }
+    // Legacy gave the xs helper no type of its own; the shared extraSmall pair now sets it.
+    await settled(
+      part(
+        rootNamed(canvasElement, 'size-xs-helper'),
+        formHelperTextClasses.root,
+      ),
+      {
+        lineHeight: `${parseFloat(rem(0.75)) * 1.5}px`,
+        gap: rem(0.25),
+      },
+    );
+  },
+};
+
+const LONG_LIST = Array.from({length: 16}, (_, i) => ({
+  value: `option-${i + 1}`,
+  label: `Option ${i + 1}`,
+}));
+
+// The action row's button size for each dropdown size; buttonClasses lacks the augmented extraSmall.
+const ACTION_BUTTON_SIZE = {
+  xs: 'MuiButton-sizeExtraSmall',
+  s: 'MuiButton-sizeExtraSmall',
+  l: buttonClasses.sizeMedium,
+};
+
+const OpenSamplesTemplate: StoryFn<SamplesArgs> = ({samples}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (ref.current) openMenus(ref.current);
+  }, []);
+
+  return (
+    <div ref={ref} className={styles.row}>
+      {samples.map(props => (
+        <div key={props.name} className={styles.tallOpenCell}>
+          <SampleDropdown {...props} />
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export const ActionRowAtEachSize: StoryObj<SamplesArgs> = {
+  render: OpenSamplesTemplate,
+  args: {
+    samples: (['xs', 's', 'l'] as const).map(size => ({
+      name: `action-row-${size}`,
+      labelText: `Action row ${size}`,
+      size,
+      allOptions: LONG_LIST,
+      checkedOptions: ['option-2'],
+    })),
+  },
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    const rect = (element: Element) => element.getBoundingClientRect();
+    for (const size of ['xs', 's', 'l'] as const) {
+      const menu = menuOf(rootNamed(canvasElement, `action-row-${size}`));
+      await waitFor(() => expect(menu).toBeVisible());
+      const list = menu.querySelector('ul') as HTMLElement;
+      const buttons = Array.from(
+        menu.querySelectorAll<HTMLElement>(':scope > div button'),
+      );
+
+      await expect(buttons).toHaveLength(2);
+      for (const button of buttons) {
+        await expect(button).toHaveClass(ACTION_BUTTON_SIZE[size]);
+        // Pinned: the list scrolls and the row stays inside the menu.
+        await expect(rect(button).bottom).toBeLessThanOrEqual(
+          rect(menu).bottom,
+        );
+      }
+      await expect(rect(menu).height).toBeLessThanOrEqual(parseFloat(rem(20)));
+      await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    }
+  },
+};
+
+const LONG_LABELS = [
+  {value: 'first', label: 'First option with a long label'},
+  {value: 'second', label: 'Second option with a long label'},
+];
+
+export const StyleAsFormFieldLongValueAtEachSize: StoryObj<SamplesArgs> = {
+  render: ({samples}) => (
+    <div className={styles.column}>
+      {samples.map(props => (
+        <SampleDropdown key={props.name} {...props} />
+      ))}
+    </div>
+  ),
+  args: {
+    samples: (['xs', 's', 'm', 'l'] as const).map(size => ({
+      name: `long-value-${size}`,
+      labelText: `Long value ${size}`,
+      size,
+      allOptions: LONG_LABELS,
+      checkedOptions: ['first', 'second'],
+      styleAsFormField: true,
+    })),
+  },
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    const width = parseFloat(rem(18.75));
+    for (const size of ['xs', 's', 'm', 'l']) {
+      const root = rootNamed(canvasElement, `long-value-${size}`);
+      const trigger = triggerOf(root);
+      const value = trigger.querySelector(':scope > span') as HTMLElement;
+
+      await expect(root.getBoundingClientRect().width).toBe(width);
+      await expect(trigger.getBoundingClientRect().width).toBe(width);
+      await settled(value, {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+      });
+      await expect(value.scrollWidth).toBeGreaterThan(value.clientWidth);
+    }
+  },
 };

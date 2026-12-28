@@ -133,7 +133,7 @@ describe('CourseOverviewActionRow', () => {
       })
     );
 
-    // MuiActionDropdown renders each option as a <button> that calls
+    // ActionDropdown renders each option as a <button> that calls
     // `window.open` rather than as an <a href>. Verify the click forwards
     // the resource URL through window.open.
     fireEvent.click(screen.getByRole('button', {name: 'Curriculum'}));

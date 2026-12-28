@@ -1,11 +1,26 @@
-import {Meta, StoryFn} from '@storybook/react-vite';
+import {Meta, StoryFn, StoryObj} from '@storybook/react-vite';
+import {useEffect, useRef} from 'react';
+import {expect, waitFor} from 'storybook/test';
 
 import FontAwesomeV6Icon from '@/fontAwesomeV6Icon';
 
-import ActionDropdown, {ActionDropdownProps} from '../index';
+import {ActionDropdown, ActionDropdownProps} from '../index';
+
+import {
+  decorated,
+  menuOf,
+  openMenus,
+  pinPointer,
+  rootNamed,
+  rowsOf,
+  settled,
+  token,
+} from './../../stories/menuStoryHelpers';
+
+import styles from './../../stories/menuDropdownStories.module.scss';
 
 export default {
-  title: 'DesignSystem/Dropdown/Action Dropdown',
+  title: 'DesignSystem/Dropdown/ActionDropdown',
   component: ActionDropdown,
 } as Meta;
 
@@ -26,7 +41,7 @@ const MultipleTemplate: StoryFn<{
         only added to improve storybook view *
       </p>
       <p>Multiple Dropdown:</p>
-      <div style={{display: 'flex', gap: '20px'}}>
+      <div className={styles.row}>
         {args.components?.map(componentArg => {
           return (
             <ActionDropdown key={`${componentArg.name}`} {...componentArg} />
@@ -655,4 +670,86 @@ GroupOfAllPlacements.args = {
       menuVerticalPlacement: 'top',
     },
   ],
+};
+
+const ROW_STATE_OPTIONS = [
+  {
+    value: 'edit',
+    label: 'Edit',
+    icon: {iconName: 'pencil'},
+    onClick: () => {},
+  },
+  {
+    value: 'delete',
+    label: 'Delete',
+    icon: {iconName: 'trash'},
+    isOptionDestructive: true,
+    onClick: () => {},
+  },
+  {
+    value: 'share',
+    label: 'Share',
+    icon: {iconName: 'share'},
+    tag: 'New',
+    isOptionDisabled: true,
+    onClick: () => {},
+  },
+];
+
+// Opens the menu and pins a press on the destructive row; a play function cannot move the real pointer.
+const DestructivePressedTemplate: StoryFn = () => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    openMenus(container);
+    const [, destructive] = rowsOf(rootNamed(container, 'row-states'));
+    pinPointer(destructive.querySelector('button') as Element, [
+      'hover',
+      'active',
+    ]);
+  }, []);
+
+  return (
+    <div ref={ref} className={styles.openCell}>
+      <ActionDropdown
+        name="row-states"
+        labelText="Row states"
+        options={ROW_STATE_OPTIONS}
+        triggerButtonProps={{
+          color: 'primary',
+          variant: 'contained',
+          children: <FontAwesomeV6Icon iconName="ellipsis" iconStyle="solid" />,
+        }}
+      />
+    </div>
+  );
+};
+
+export const DestructiveRowPressedAndTaggedRowDisabled: StoryObj = {
+  render: DestructivePressedTemplate,
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    const root = rootNamed(canvasElement, 'row-states');
+    await waitFor(() => expect(menuOf(root)).toBeVisible());
+    const [, destructive, tagged] = rowsOf(root);
+    const pressed = destructive.querySelector('button') as HTMLElement;
+
+    await settled(pressed, {
+      backgroundColor: token('--background-error-primary'),
+      color: token('--text-neutral-white-fixed'),
+    });
+    await settled(pressed.querySelector(':scope > span'), {
+      color: token('--text-neutral-white-fixed'),
+    });
+
+    const disabled = tagged.querySelector('button') as HTMLButtonElement;
+    await expect(disabled).toBeDisabled();
+    await expect(disabled).toHaveTextContent('New');
+    await settled(tagged, {cursor: 'not-allowed'});
+    await settled(disabled.querySelector(':scope > span'), {
+      color: token('--text-neutral-disabled'),
+    });
+  },
 };
