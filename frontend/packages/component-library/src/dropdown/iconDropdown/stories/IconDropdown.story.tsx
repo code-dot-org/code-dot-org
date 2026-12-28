@@ -844,7 +844,7 @@ const RowStatesTemplate: StoryFn = () => {
         'active',
       ]);
     });
-  });
+  }, []);
 
   return (
     <div ref={ref} className={styles.row}>

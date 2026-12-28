@@ -709,7 +709,7 @@ const DestructivePressedTemplate: StoryFn = () => {
       'hover',
       'active',
     ]);
-  });
+  }, []);
 
   return (
     <div ref={ref} className={styles.openCell}>

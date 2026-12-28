@@ -17,7 +17,8 @@ export default mergeConfig(
         modules: {
           // Transitional: a few tests assert on un-hashed CSS-module class
           // names (e.g. ActionDropdown.test.tsx → 'disabledRow';
-          // Facade.test.tsx → 'facade'). 'non-scoped' yields the original
+          // Facade.test.tsx → 'facade'; dropdown/__tests__/dscoContract.ts
+          // finds the menu by 'dropdownMenuContainer'). 'non-scoped' yields the original
           // class name, matching what jest's identity-obj-proxy produced.
           // Drop this block once those components migrate off CSS modules
           // to MUI/Emotion.

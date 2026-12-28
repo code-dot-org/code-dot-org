@@ -1395,11 +1395,11 @@ throws on a specifier without one. Comments naming the `Mui` components in
 edited by hand; the `DisabledReason.tsx` comment above is right again. The
 codemod stays until the last Deferred changes (menu family) row, so
 branches cut earlier can still move their imports. `apps/.eslintrc.js` no
-longer restricts the menu names or the subpaths' `default`. The tests that
-compared the wrappers with the DSCO components now compare them with the
-DSCO contract, 28 cases recorded before the deletion
-(`__tests__/dscoContract.ts` reads them). Twelve new stories, one per Story
-gaps row, pin the pointer states with `stories/menuStoryHelpers.ts`, which
+longer restricts the menu names or the subpaths' `default`. New tests
+compare the wrappers with what the DSCO components rendered: 28 cases whose
+expected values were recorded from the DSCO components before the deletion
+and written into each test file (`__tests__/dscoContract.ts` reads the
+wrapper's side). Twelve new stories, one per former Story gaps row, pin the pointer states with `stories/menuStoryHelpers.ts`, which
 copies `:hover` and `:active` rules onto attributes, open their menus on
 mount, and check computed styles against tokens in their play functions:
 trigger hover and pressed in each colour, keyboard focus on both triggers

@@ -432,6 +432,22 @@ function transformer(file: FileInfo, api: API) {
         'require() or import() of a dropdown entry point; check it for Mui names by hand.',
       ),
     );
+  // Such as `actual.MuiActionDropdown` in a mock factory whose key was renamed.
+  root
+    .find(j.MemberExpression)
+    .filter(
+      path =>
+        !path.value.computed &&
+        path.value.property.type === 'Identifier' &&
+        path.value.property.name in DISPLAY_NAMES,
+    )
+    .forEach(path => {
+      const name = (path.value.property as {name: string}).name;
+      report(
+        path.value,
+        `member '${name}'; rename it to '${DISPLAY_NAMES[name]}' by hand.`,
+      );
+    });
 
   return changed
     ? root.toSource({

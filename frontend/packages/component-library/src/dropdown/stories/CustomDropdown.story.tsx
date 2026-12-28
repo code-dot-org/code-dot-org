@@ -390,7 +390,7 @@ const OpenInDialogTemplate: StoryFn = () => {
 
   useEffect(() => {
     if (ref.current) openMenus(ref.current);
-  });
+  }, []);
 
   return (
     <CustomDialog aria-label="Menus in a dialog">

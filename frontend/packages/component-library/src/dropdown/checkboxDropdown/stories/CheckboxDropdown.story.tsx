@@ -868,7 +868,7 @@ const OpenSamplesTemplate: StoryFn<SamplesArgs> = ({samples}) => {
 
   useEffect(() => {
     if (ref.current) openMenus(ref.current);
-  });
+  }, []);
 
   return (
     <div ref={ref} className={styles.row}>
