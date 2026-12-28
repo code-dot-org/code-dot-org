@@ -14,11 +14,7 @@ import MuiIconDropdown, {
   MuiIconDropdownProps,
 } from './iconDropdown/MuiIconDropdown';
 import MuiCustomDropdown, {MuiCustomDropdownProps} from './MuiCustomDropdown';
-import SimpleDropdown, {
-  MuiSimpleDropdown,
-  MuiSimpleDropdownProps,
-  SimpleDropdownProps,
-} from './simpleDropdown';
+import SimpleDropdown, {SimpleDropdownProps} from './simpleDropdown';
 
 export {dropdownColors} from '@/common/constants';
 
@@ -31,8 +27,6 @@ export {
   type IconDropdownProps,
   SimpleDropdown,
   type SimpleDropdownProps,
-  MuiSimpleDropdown,
-  type MuiSimpleDropdownProps,
   CustomDropdown,
   type CustomDropdownProps,
   MuiCustomDropdown,

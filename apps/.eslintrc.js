@@ -200,9 +200,6 @@ module.exports = {
           {
             name: '@code-dot-org/component-library/dropdown',
             importNames: [
-              'SimpleDropdown',
-              'SimpleDropdownProps',
-              'default',
               'CustomDropdown',
               'CustomDropdownProps',
               'ActionDropdown',
@@ -213,7 +210,7 @@ module.exports = {
               'IconDropdownProps',
             ],
             message:
-              'DSCO SimpleDropdown, CustomDropdown, ActionDropdown, CheckboxDropdown and IconDropdown are deprecated. Import the Mui-prefixed name (MuiSimpleDropdown, MuiCustomDropdown, ...) and its Props type from the same path instead. Codemods available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts and menuDropdowns-to-mui.ts; see codemods/README.md there',
+              'DSCO CustomDropdown, ActionDropdown, CheckboxDropdown and IconDropdown are deprecated. Import the Mui-prefixed name (MuiCustomDropdown, ...) and its Props type from the same path instead. Codemod available: frontend/packages/component-library/codemods/menuDropdowns-to-mui.ts; see codemods/README.md there',
           },
           {
             name: '@code-dot-org/component-library/dropdown/actionDropdown',
@@ -240,12 +237,6 @@ module.exports = {
             importNames: ['default', 'IconDropdownProps', 'IconDropdownOption'],
             message:
               'DSCO IconDropdown is deprecated. Import MuiIconDropdown (and MuiIconDropdownProps / MuiIconDropdownOption) from the same path instead. Codemod available: frontend/packages/component-library/codemods/menuDropdowns-to-mui.ts; see codemods/README.md there',
-          },
-          {
-            name: '@code-dot-org/component-library/dropdown/simpleDropdown',
-            importNames: ['SimpleDropdown', 'SimpleDropdownProps', 'default'],
-            message:
-              'DSCO SimpleDropdown is deprecated. Import MuiSimpleDropdown (and MuiSimpleDropdownProps) from the same path instead. Codemod available: frontend/packages/component-library/codemods/simpleDropdown-to-mui.ts; see codemods/README.md there',
           },
           {
             name: '@code-dot-org/component-library/textField',

@@ -67,8 +67,8 @@ declare module '@mui/material/IconButton' {
   }
 }
 
-// MuiTextField and MuiSimpleDropdown map the legacy sizes and white color
-// onto these; only MuiSimpleDropdown uses extraSmall.
+// MuiTextField and SimpleDropdown map the legacy sizes and white color
+// onto these; only SimpleDropdown uses extraSmall.
 declare module '@mui/material/FormControl' {
   interface FormControlPropsSizeOverrides {
     extraSmall: true;

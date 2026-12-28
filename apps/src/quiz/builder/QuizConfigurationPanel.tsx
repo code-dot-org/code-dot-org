@@ -1,5 +1,5 @@
 import Alert from '@code-dot-org/component-library/alert';
-import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';
 import Toggle from '@code-dot-org/component-library/toggle';
 import {Tooltip} from '@mui/material';

@@ -1,5 +1,5 @@
 import Alert, {alertTypes} from '@code-dot-org/component-library/alert';
-import {MuiSimpleDropdown as SimpleDropdown} from '@code-dot-org/component-library/dropdown';
+import {SimpleDropdown} from '@code-dot-org/component-library/dropdown';
 import FormFieldWrapper from '@code-dot-org/component-library/formFieldWrapper';
 import Link from '@code-dot-org/component-library/link';
 import {MuiTextField as TextField} from '@code-dot-org/component-library/textField';

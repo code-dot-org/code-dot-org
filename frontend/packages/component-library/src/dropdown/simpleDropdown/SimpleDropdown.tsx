@@ -1,63 +1,113 @@
-import classNames from 'classnames';
-import {SelectHTMLAttributes, useEffect} from 'react';
-
 import {
-  ComponentSizeXSToL,
-  DropdownFormFieldRelatedProps,
-} from '@/common/types';
+  FormControl,
+  FormHelperText,
+  FormLabel,
+  InputBase,
+  NativeSelect,
+} from '@mui/material';
+import classNames from 'classnames';
+import {ChangeEvent, SelectHTMLAttributes, useEffect, useId} from 'react';
+
+import {ComponentSizeXSToL} from '@/common/types';
 import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
 
-import moduleStyles from './simpleDropdown.module.scss';
+import styles from './simpleDropdown.module.scss';
 
-export interface ItemProps {
+interface SimpleDropdownItem {
   value: string;
   text: string;
   disabled?: boolean;
 }
 
-/**
- * @deprecated Use `MuiSimpleDropdownProps` from `@code-dot-org/component-library/dropdown`.
- * Codemod: `codemods/simpleDropdown-to-mui.ts` in `frontend/packages/component-library`.
- */
 export interface SimpleDropdownProps
-  extends DropdownFormFieldRelatedProps,
-    Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
-  /** SimpleDropdown items list */
-  items?: ItemProps[];
-  /** SimpleDropdown grouped list of items */
+  extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size' | 'children'> {
+  /**
+   * Options. Ignored when `itemGroups` has entries.
+   * @default []
+   */
+  items?: SimpleDropdownItem[];
+  /**
+   * Options grouped under `<optgroup>` labels. Wins over `items`.
+   * @default []
+   */
   itemGroups?: {
     label: string;
-    groupItems: ItemProps[];
+    groupItems: SimpleDropdownItem[];
   }[];
-  /** SimpleDropdown selected value */
+  /** Selected value. Leave it out for an uncontrolled select. */
   selectedValue?: string;
-  /** SimpleDropdown onChange handler */
-  onChange: (args: React.ChangeEvent<HTMLSelectElement>) => void;
-  /** SimpleDropdown label text */
+  /** Change handler; read `event.target.value`. */
+  onChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+  /** Label text, or the `aria-label` when `isLabelVisible` is false. */
   labelText: string;
-  /** SimpleDropdown dropdown text thickness */
+  /**
+   * Weight of the selected value: semi-bold or regular.
+   * @default 'thick'
+   */
   dropdownTextThickness?: 'thick' | 'thin';
-  /** Is SimpleDropdown label visible or added via aria-label attribute */
+  /**
+   * Shows the label. When false, `labelText` becomes the `aria-label`.
+   * @default true
+   */
   isLabelVisible?: boolean;
-  /** SimpleDropdown name */
+  /** The select's `name`. */
   name: string;
-  /** SimpleDropdown id */
+  /** The select's `id`. */
   id?: string;
-  /** Custom class name */
+  /** Class on the wrapping `<label>`, not on the `<select>`. */
   className?: string;
-  /** Is SimpleDropdown disabled */
+  /**
+   * Disables the select.
+   * @default false
+   */
   disabled?: boolean;
-  /** Is SimpleDropdown readOnly */
+  /**
+   * Shades the select and disables it, so it is skipped by Tab and left out
+   * of form submission.
+   * @default false
+   */
   readOnly?: boolean;
-  /** SimpleDropdown color. Sets the color of dropdown arrow, text, label and border color.
-   * White stands for 'white' dropdown that'll be rendered on dark background,
-   * 'black' stands for black dropdown that'll be rendered on the white/light background. */
+  /**
+   * `black` for light surfaces, `gray` for a stronger border. `white`, for
+   * dark surfaces, is deprecated.
+   * @default 'black'
+   */
   color?: 'white' | 'black' | 'gray';
-  /** SimpleDropdown size */
+  /**
+   * Select size.
+   * @default 'm'
+   */
   size?: ComponentSizeXSToL;
-  /** Simple Dropdown IconLeft */
+  /** Icon inside the select, before the value. */
   iconLeft?: FontAwesomeV6IconProps;
+  /** Text below the select. Hidden while `errorMessage` is set. */
+  helperMessage?: string;
+  /** Icon before `helperMessage`. */
+  helperIcon?: FontAwesomeV6IconProps;
+  /** Error text below the select. Marks the select invalid. */
+  errorMessage?: string;
+  /**
+   * Fixes the width at 18.75rem and ends a long value with an ellipsis.
+   * @default false
+   */
+  styleAsFormField?: boolean;
 }
+
+const MUI_SIZES = {
+  xs: 'extraSmall',
+  s: 'small',
+  m: 'medium',
+  l: 'large',
+} as const;
+const MUI_COLORS = {
+  black: 'primary',
+  gray: 'secondary',
+  white: 'white',
+} as const;
+
+const ChevronIcon = ({className}: {className?: string}) => (
+  <span className={className} aria-hidden="true" />
+);
 
 /**
  * ### Production-ready Checklist:
@@ -65,17 +115,13 @@ export interface SimpleDropdownProps
  * * (✔) has storybook, covered with stories and documentation;
  * * (✔) has tests: test every prop, every state and every interaction that's js related;
  * * (see ./__tests__/SimpleDropdown.test.tsx)
- * * (?) passes accessibility checks;
+ * * (✔) passes accessibility checks;
  *
  * ###  Status: ```Ready for dev```
  *
- * Design System: SimpleDropdown Component.
- * Used to render simple SimpleDropdowns with styled select (SimpleDropdown button)
- * and browser's native select options.
- *
- * @deprecated Use `MuiSimpleDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
- * Codemod: `codemods/simpleDropdown-to-mui.ts` in `frontend/packages/component-library`.
- * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
+ * Design System: SimpleDropdown on MUI `FormControl` and `NativeSelect`,
+ * styled by CdoTheme. It takes the legacy props and renders the legacy DOM;
+ * other `<select>` attributes land on the `<select>`.
  */
 const SimpleDropdown: React.FunctionComponent<SimpleDropdownProps> = ({
   items = [],
@@ -97,6 +143,8 @@ const SimpleDropdown: React.FunctionComponent<SimpleDropdownProps> = ({
   color = 'black',
   size = 'm',
   styleAsFormField = false,
+  ['aria-describedby']: describedBy,
+  ['aria-invalid']: ariaInvalid,
   ...rest
 }) => {
   useEffect(() => {
@@ -107,77 +155,124 @@ const SimpleDropdown: React.FunctionComponent<SimpleDropdownProps> = ({
     }
   }, [color]);
 
+  // A hidden label leaves the message out of the name, so it describes instead.
+  const messageId = useId();
+  const describesMessage =
+    !isLabelVisible && Boolean(errorMessage || helperMessage);
+  const describedByIds =
+    [describesMessage ? messageId : undefined, describedBy]
+      .filter(Boolean)
+      .join(' ') || undefined;
+  const helperClassName = readOnly
+    ? color === 'white'
+      ? styles.readOnlyHelperWhite
+      : styles.readOnlyHelper
+    : undefined;
+
+  // A wrapping <label> with no ids, as legacy; see the plan's Deferred changes.
   return (
-    <label
+    <FormControl
+      component="label"
       className={classNames(
-        moduleStyles.dropdownContainer,
-        moduleStyles[`dropdownContainer-${size}`],
-        moduleStyles[`dropdownContainer-${color}`],
-        moduleStyles[`dropdownContainer-${dropdownTextThickness}`],
-        styleAsFormField && moduleStyles.styleAsFormField,
+        styles.dropdown,
+        styles[`size-${size}`],
+        styles[dropdownTextThickness],
+        color === 'white' && styles.white,
+        styleAsFormField && styles.styleAsFormField,
         className,
       )}
-      aria-describedby={rest['aria-describedby']}
+      color={MUI_COLORS[color]}
+      size={MUI_SIZES[size]}
+      // Read-only masks the error colours, as in the legacy dropdown.
+      error={Boolean(errorMessage) && !readOnly}
     >
       {isLabelVisible && (
-        <span className={moduleStyles.dropdownLabel}>{labelText}</span>
+        <FormLabel component="span" className={styles.label}>
+          {labelText}
+        </FormLabel>
       )}
 
-      <div className={moduleStyles.dropdownArrowDiv}>
-        {iconLeft && (
-          <FontAwesomeV6Icon
-            {...iconLeft}
-            className={classNames(moduleStyles.iconLeft, iconLeft.className)}
+      <NativeSelect
+        input={
+          <InputBase
+            className={styles.inputRoot}
+            // For the MuiInputBase-readOnly class; <select> has no readonly.
+            readOnly={readOnly}
+            inputProps={{readOnly: undefined}}
           />
-        )}
-        <select
-          name={name}
-          aria-label={isLabelVisible ? undefined : labelText}
-          onChange={onChange}
-          value={selectedValue}
-          id={id}
-          disabled={disabled || readOnly}
-          className={classNames({
-            [moduleStyles.hasError]: errorMessage,
-            [moduleStyles.readOnly]: readOnly,
-          })}
-          {...rest}
-        >
-          {itemGroups.length > 0
-            ? itemGroups.map(({label, groupItems}, index) => (
-                <optgroup key={index} label={label}>
-                  {groupItems.map(({value, text, disabled}) => (
-                    <option value={value} disabled={disabled} key={value}>
-                      {text}
-                    </option>
-                  ))}
-                </optgroup>
-              ))
-            : items.map(({value, text, disabled}) => (
-                <option value={value} disabled={disabled} key={value}>
-                  {text}
-                </option>
-              ))}
-        </select>
-      </div>
+        }
+        IconComponent={ChevronIcon}
+        id={id}
+        name={name}
+        value={selectedValue}
+        onChange={onChange}
+        // Not on FormControl, so the label keeps its colour, as legacy.
+        disabled={disabled || readOnly}
+        startAdornment={
+          iconLeft && (
+            <FontAwesomeV6Icon
+              aria-hidden="true"
+              {...iconLeft}
+              className={classNames(styles.iconLeft, iconLeft.className)}
+            />
+          )
+        }
+        inputProps={{
+          'aria-label': isLabelVisible ? undefined : labelText,
+          ...rest,
+          // A visible label already names the message; RE-253 changes that.
+          'aria-describedby': describedByIds,
+          // Replaces InputBase's own aria-invalid="false".
+          'aria-invalid': errorMessage ? true : ariaInvalid,
+        }}
+      >
+        {itemGroups.length > 0
+          ? itemGroups.map(({label, groupItems}, index) => (
+              <optgroup key={index} label={label}>
+                {groupItems.map(({value, text, disabled}) => (
+                  <option value={value} disabled={disabled} key={value}>
+                    {text}
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          : items.map(({value, text, disabled}) => (
+              <option value={value} disabled={disabled} key={value}>
+                {text}
+              </option>
+            ))}
+      </NativeSelect>
+
       {!errorMessage && (helperMessage || helperIcon) && (
-        <div className={moduleStyles.helperSection}>
-          {helperIcon && <FontAwesomeV6Icon {...helperIcon} />}
-          {helperMessage && <span>{helperMessage}</span>}
-        </div>
-      )}
-      {errorMessage && (
-        <div
-          className={classNames(
-            moduleStyles.errorSection,
-            moduleStyles.helperSection,
-          )}
+        <FormHelperText
+          component="div"
+          disabled={disabled && !readOnly}
+          className={helperClassName}
         >
-          <FontAwesomeV6Icon iconName={'circle-exclamation'} />
-          <span>{errorMessage}</span>
-        </div>
+          {helperIcon && (
+            <FontAwesomeV6Icon aria-hidden="true" {...helperIcon} />
+          )}
+          {helperMessage && (
+            <span id={describesMessage ? messageId : undefined}>
+              {helperMessage}
+            </span>
+          )}
+        </FormHelperText>
       )}
-    </label>
+
+      {errorMessage && (
+        <FormHelperText
+          component="div"
+          disabled={disabled && !readOnly}
+          className={helperClassName}
+        >
+          <FontAwesomeV6Icon iconName="circle-exclamation" aria-hidden="true" />
+          <span id={describesMessage ? messageId : undefined}>
+            {errorMessage}
+          </span>
+        </FormHelperText>
+      )}
+    </FormControl>
   );
 };
 

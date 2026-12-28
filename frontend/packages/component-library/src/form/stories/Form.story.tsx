@@ -3,7 +3,7 @@ import {useEffect, useRef} from 'react';
 import {expect, userEvent, waitFor, within} from 'storybook/test';
 
 import type {ComponentSizeXSToL} from '@/common/types';
-import {MuiSimpleDropdown as SimpleDropdown} from '@/dropdown/simpleDropdown';
+import {SimpleDropdown} from '@/dropdown/simpleDropdown';
 import {MuiTextField as TextField} from '@/textField';
 import {ToastProvider, useToast} from '@/toast';
 

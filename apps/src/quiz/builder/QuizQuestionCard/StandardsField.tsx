@@ -2,7 +2,7 @@ import Checkbox from '@code-dot-org/component-library/checkbox';
 import {useDropdownContext} from '@code-dot-org/component-library/common/contexts';
 import {
   MuiCustomDropdown as CustomDropdown,
-  MuiSimpleDropdown,
+  SimpleDropdown,
 } from '@code-dot-org/component-library/dropdown';
 import {MuiTextField} from '@code-dot-org/component-library/textField';
 import {Button} from '@mui/material';
@@ -217,7 +217,7 @@ const StandardsMenu: React.FunctionComponent<StandardsMenuProps> = ({
   return (
     <div className={styles.menu} onKeyDown={closeOnEscape}>
       <div className={styles.searchRow}>
-        <MuiSimpleDropdown
+        <SimpleDropdown
           name={`${dropdownName}-framework`}
           labelText="Framework"
           isLabelVisible={false}

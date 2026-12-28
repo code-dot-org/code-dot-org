@@ -1,7 +1,7 @@
 import {Skeleton} from '@mui/material';
 import {styled} from '@mui/material/styles';
 
-import {MuiSimpleDropdown as SimpleDropdown} from '@/dropdown';
+import {SimpleDropdown} from '@/dropdown';
 
 import type {FooterLanguageOption} from './Footer.types';
 
@@ -25,7 +25,7 @@ interface FooterLocalePickerProps {
 }
 
 /**
- * Language picker: renders a MuiSimpleDropdown (a native select) when
+ * Language picker: renders a SimpleDropdown (a native select) when
  * languages are ready, or a skeleton placeholder while they load.
  *
  * @param props - {@link FooterLocalePickerProps}

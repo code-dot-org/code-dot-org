@@ -20,14 +20,15 @@ to [Design System / Action Dropdown](http://localhost:9001/?path=/story/designsy
 
 ## Migration to MUI
 
-The entry point moved to MUI in two runs. Use
-[MuiSimpleDropdown](simpleDropdown/README.md) for `SimpleDropdown`, and
-`MuiCustomDropdown`, `MuiActionDropdown`, `MuiCheckboxDropdown` and
-`MuiIconDropdown` for the menu family; each takes the legacy props unchanged.
-See [DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the
-codemods, [simpleDropdown-to-mui.ts](../../codemods/README.md#simpledropdown-to-muits)
+The entry point moved to MUI in two runs. `SimpleDropdown` has moved: its
+DSCO source is deleted, and [SimpleDropdown](simpleDropdown/README.md) is the
+MUI version under the same name and props. Use `MuiCustomDropdown`,
+`MuiActionDropdown`, `MuiCheckboxDropdown` and `MuiIconDropdown` for the menu
+family; each takes the legacy props unchanged. See
+[DROPDOWN_MIGRATION_TO_MUI.md](DROPDOWN_MIGRATION_TO_MUI.md) and the codemods,
+[simpleDropdown-to-mui.ts](../../codemods/README.md#simpledropdown-to-muits)
 and [menuDropdowns-to-mui.ts](../../codemods/README.md#menudropdowns-to-muits).
-The legacy names are deprecated and banned in apps by ESLint; they still
+The legacy menu names are deprecated and banned in apps by ESLint; they still
 resolve until they are deleted.
 
 ```javascript
