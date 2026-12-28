@@ -39,10 +39,23 @@ DefaultCloseButton.args = {
 
 export const GroupOfColorsOfCloseButton = MultipleTemplate.bind({});
 GroupOfColorsOfCloseButton.args = {
-  components: [
-    {onClick: () => null, color: 'light', 'aria-label': 'Close light'},
-    {onClick: () => null, color: 'dark', 'aria-label': 'Close dark'},
-  ],
+  components: (
+    [
+      'primary',
+      'secondary',
+      'brand',
+      'pink',
+      'orange',
+      'success',
+      'error',
+      'warning',
+      'info',
+    ] as const
+  ).map(color => ({
+    onClick: () => null,
+    color,
+    'aria-label': `Close ${color}`,
+  })),
 };
 
 export const GroupOfSizesOfCloseButton = MultipleTemplate.bind({});

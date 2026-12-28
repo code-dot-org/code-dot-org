@@ -13,6 +13,44 @@ describe('Design System - CloseButton', () => {
     expect(button).toHaveAttribute('aria-label', 'default close');
   });
 
+  it('defaults to the primary color', () => {
+    render(<CloseButton onClick={() => {}} aria-label="default close" />);
+
+    expect(screen.getByRole('button').className).toMatch(/closeButton-primary/);
+  });
+
+  it.each([
+    'primary',
+    'secondary',
+    'brand',
+    'pink',
+    'orange',
+    'success',
+    'error',
+    'warning',
+    'info',
+  ] as const)('applies the %s color class', color => {
+    render(<CloseButton onClick={() => {}} aria-label="close" color={color} />);
+
+    expect(screen.getByRole('button').className).toMatch(
+      new RegExp(`closeButton-${color}`),
+    );
+  });
+
+  it('keeps the dark and light class names', () => {
+    render(
+      <>
+        <CloseButton onClick={() => {}} aria-label="dark" color="dark" />
+        <CloseButton onClick={() => {}} aria-label="light" color="light" />
+      </>,
+    );
+
+    expect(screen.getByLabelText('dark').className).toMatch(/closeButton-dark/);
+    expect(screen.getByLabelText('light').className).toMatch(
+      /closeButton-light/,
+    );
+  });
+
   it('applies custom class name', () => {
     const className = 'custom-class';
     render(

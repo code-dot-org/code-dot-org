@@ -6,6 +6,19 @@ import FontAwesomeV6Icon from '@/fontAwesomeV6Icon';
 
 import moduleStyles from './closeButton.module.scss';
 
+export type CloseButtonColor =
+  | 'primary'
+  | 'secondary'
+  | 'brand'
+  | 'pink'
+  | 'orange'
+  | 'success'
+  | 'error'
+  | 'warning'
+  | 'info'
+  | 'dark'
+  | 'light';
+
 export interface CloseButtonProps extends HTMLAttributes<HTMLButtonElement> {
   /** Close Button onClick */
   onClick: (
@@ -15,8 +28,8 @@ export interface CloseButtonProps extends HTMLAttributes<HTMLButtonElement> {
   ) => void;
   /** Close Button size */
   size?: ComponentSizeXSToL;
-  /** Close Button Color*/
-  color?: 'light' | 'dark';
+  /** Close Button color. `dark` renders as `primary` and `light` as `secondary`. */
+  color?: CloseButtonColor;
   /** Close Button Custom class name */
   className?: string;
   /** Close Button id */
@@ -43,7 +56,7 @@ const CloseButton: React.FunctionComponent<CloseButtonProps> = ({
   onClick,
   size = 'm',
   'aria-label': ariaLabel,
-  color = 'dark',
+  color = 'primary',
   id,
   className,
   ...HTMLAttributes

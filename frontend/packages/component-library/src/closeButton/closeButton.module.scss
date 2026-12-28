@@ -37,51 +37,83 @@
   }
 }
 
-// Button Colors
-.closeButton-dark {
-  color: var(--text-neutral-quaternary);
+// Button Colors. Press draws the rest color.
+@mixin glyph($rest, $hover) {
+  color: $rest;
 
   &:hover {
-    color: var(--text-neutral-placeholder);
+    color: $hover;
   }
 
   &:active {
-    color: var(--text-neutral-quaternary);
+    color: $rest;
   }
 }
 
+.closeButton-primary,
+.closeButton-dark {
+  @include glyph(var(--text-neutral-primary), var(--text-neutral-quaternary));
+}
+
+.closeButton-secondary,
 .closeButton-light {
-  color: var(--text-neutral-placeholder);
+  @include glyph(var(--text-neutral-quaternary), var(--text-neutral-primary));
+}
 
-  &:hover {
-    color: var(--text-neutral-quaternary);
-  }
+.closeButton-brand {
+  @include glyph(var(--text-brand-secondary), var(--text-brand-primary));
+}
 
-  &:active {
-    color: var(--text-neutral-placeholder);
-  }
+.closeButton-pink {
+  @include glyph(
+    var(--text-accent-pink-secondary),
+    var(--text-accent-pink-primary)
+  );
+}
+
+.closeButton-orange {
+  @include glyph(
+    var(--text-accent-orange-secondary),
+    var(--text-accent-orange-primary)
+  );
+}
+
+.closeButton-success {
+  @include glyph(var(--text-success-secondary), var(--text-success-primary));
+}
+
+.closeButton-error {
+  @include glyph(var(--text-error-secondary), var(--text-error-primary));
+}
+
+.closeButton-warning {
+  @include glyph(var(--text-warning-secondary), var(--text-warning-primary));
+}
+
+.closeButton-info {
+  @include glyph(var(--text-info-secondary), var(--text-info-primary));
 }
 
 // Close Button Sizes
 .closeButton-l {
-  width: 1.5625rem;
-  height: 1.5625rem;
-
-  i {
-    font-size: 1.25rem;
-    line-height: 125%;
-    width: 1.5625rem;
-  }
-}
-
-.closeButton-m {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
 
   i {
     font-size: 1rem;
     line-height: 125%;
-    width: 1.25rem;
+    width: 1.5rem;
+  }
+}
+
+.closeButton-m {
+  width: 1.125rem;
+  height: 1.125rem;
+
+  i {
+    font-size: 0.875rem;
+    line-height: 125%;
+    width: 1.125rem;
   }
 }
 
