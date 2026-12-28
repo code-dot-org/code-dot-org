@@ -1,19 +1,70 @@
-@use '@code-dot-org/component-library-styles/typography.module.scss' as
-  typography;
+@use 'sass:map';
+@use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
 
-// Tags common styles
+$brand: (
+  fill: var(--background-brand-light),
+  border: var(--border-brand-mid),
+  label: var(--text-brand-secondary),
+  close-hover: var(--text-brand-primary),
+);
+// An unset color draws brand.
+$colors: (
+  'default': $brand,
+  'brand': $brand,
+  'neutral': (
+    fill: var(--background-neutral-tertiary),
+    border: var(--border-neutral-secondary),
+    label: var(--text-neutral-secondary),
+    close-hover: var(--text-neutral-quaternary),
+  ),
+  'pink': (
+    fill: var(--background-accent-pink-light),
+    border: var(--border-accent-pink-mid),
+    label: var(--text-accent-pink-secondary),
+    close-hover: var(--text-accent-pink-primary),
+  ),
+  'orange': (
+    fill: var(--background-accent-orange-light),
+    border: var(--border-accent-orange-mid),
+    label: var(--text-accent-orange-secondary),
+    close-hover: var(--text-accent-orange-primary),
+  ),
+  'success': (
+    fill: var(--background-success-light),
+    border: var(--border-success-mid),
+    label: var(--text-success-secondary),
+    close-hover: var(--text-success-primary),
+  ),
+  'error': (
+    fill: var(--background-error-light),
+    border: var(--border-error-mid),
+    label: var(--text-error-secondary),
+    close-hover: var(--text-error-primary),
+  ),
+  'warning': (
+    fill: var(--background-warning-light),
+    border: var(--border-warning-mid),
+    label: var(--text-warning-secondary),
+    close-hover: var(--text-warning-primary),
+  ),
+  'info': (
+    fill: var(--background-info-light),
+    border: var(--border-info-mid),
+    label: var(--text-info-secondary),
+    close-hover: var(--text-info-primary),
+  ),
+);
+
 .tags {
   display: flex;
   column-gap: 0.5em;
 
   .tag {
     display: flex;
-    align-items: baseline;
-    gap: 2px;
-    color: var(--text-neutral-primary);
-    padding: 2px 12px;
-    background: var(--background-brand-teal-light);
-    border-radius: 6.25rem;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px solid;
+    border-radius: var(--shape-sm, 0.375rem);
     max-width: 15em;
 
     span {
@@ -22,125 +73,160 @@
       text-overflow: ellipsis;
     }
 
+    // Sized by the glyph: kit glyphs such as the TA lettermark are wider than
+    // Font Awesome's square ones.
     i {
       display: flex;
       justify-content: center;
+      flex-shrink: 0;
+      width: auto;
     }
 
-    &:has(i:first-child) {
-      padding-inline-start: 8px;
-    }
+    // Outranks CloseButton's own color class.
+    button {
+      position: relative;
+      flex-shrink: 0;
+      color: inherit;
 
-    &:has(i:last-child),
-    &:has(button:last-child) {
-      padding-inline-end: 8px;
+      // Figma's close button is smaller than a 24px target. This makes it 24px
+      // tall and runs it to the tag's edge, clear of the label.
+      &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        inset-inline-start: 0;
+        height: 1.5rem;
+        transform: translateY(-50%);
+      }
+    }
+  }
+
+  @each $name, $c in $colors {
+    .tag.tag-#{$name} {
+      background: map.get($c, fill);
+      border-color: map.get($c, border);
+      color: map.get($c, label);
+
+      // Outranks a consumer's `.parent .x div span` label color.
+      span {
+        color: inherit;
+      }
+
+      button:hover {
+        color: map.get($c, close-hover);
+      }
     }
   }
 
-  // Colors. The default tag keeps whatever the base rule sets. Each color is
-  // doubled up on .tag so it outranks `.tags .tag` above, which sets a
-  // background of its own, on specificity rather than on source order.
-  .tag.tag-pink {
-    background: var(--background-accent-pink-light);
-    color: var(--text-accent-pink-secondary);
-    // The TA lettermark fills more of its box than the icons the base 2px gap
-    // was set for, so the label would otherwise sit against it.
-    gap: 6px;
-
-    span {
-      color: var(--text-accent-pink-secondary);
-    }
-
-    i {
-      color: var(--text-accent-pink-primary-fixed);
-    }
-  }
-}
-
-// Sizes
-.tags-l {
-  .tag {
-    span {
-      @include typography.overline-one;
-      line-height: 1.5;
-      margin-bottom: 0;
-    }
-
-    i {
-      font-size: 0.875rem;
-      line-height: 1.25;
-      width: 1.25rem;
-      height: 1.125rem;
-    }
+  .tag.tag-neutral button {
+    color: var(--text-neutral-tertiary);
   }
 }
 
-.tags-m {
-  .tag {
-    span {
-      @include typography.overline-two;
-      line-height: 1.54;
-      margin-bottom: 0;
-    }
+// Sizes.
+// Padding is one pixel short of Figma's, which counts the border inside it.
+// The close button's margin tops the gap up to the label-to-close spacing.
+.tags-l .tag {
+  min-height: 1.75rem;
+  padding: 0 0.5625rem;
+  gap: 0.375rem;
+
+  span {
+    @include mixins.label-two;
+    line-height: calc(22 / 14);
+    margin-bottom: 0;
+  }
+
+  > i {
+    font-size: 0.875rem;
+    line-height: calc(22 / 14);
+  }
+
+  button::after {
+    inset-inline-end: -0.625rem;
+  }
+
+  button {
+    width: 0.75rem;
+    height: 1.125rem;
+    margin-inline-start: 0.125rem;
 
     i {
       font-size: 0.75rem;
       line-height: 1.25;
-      width: 1.125rem;
-      height: 0.9375rem;
+      width: 0.75rem;
     }
   }
 }
 
-.tags-s {
-  .tag {
-    min-height: 24px;
-    span {
-      @include typography.overline-three;
-      line-height: 1.8;
-      margin-bottom: 0;
-    }
+.tags-m .tag {
+  min-height: 1.5rem;
+  padding: 0 0.4375rem;
+  gap: 0.25rem;
+
+  span {
+    @include mixins.label-three;
+    line-height: 1.5;
+    margin-bottom: 0;
+  }
+
+  > i {
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  button::after {
+    inset-inline-end: -0.5rem;
+  }
+
+  button {
+    width: 0.625rem;
+    height: 0.75rem;
+    margin-inline-start: 0.125rem;
 
     i {
       font-size: 0.625rem;
       line-height: 1.25;
-      width: 1rem;
-      height: 0.8125rem;
+      width: 0.625rem;
     }
   }
 }
 
-// CodeAI (CADS) brand overrides.
-[data-brand='codeai-next'] {
-  .tags {
-    .tag {
-      background: var(--background-brand-light);
-      border: 1px solid var(--border-brand-mid);
-      border-radius: var(--shape-sm, 0.375rem);
-      color: var(--text-brand-secondary);
+.tags-s .tag {
+  min-height: 1.25rem;
+  padding: 0 0.3125rem;
+  gap: calc(2.5rem / 16);
 
-      span {
-        // CADS tags use the Label style, not an overline.
-        text-transform: none;
-        letter-spacing: normal;
-        color: var(--text-brand-secondary);
-      }
-    }
+  span {
+    @include mixins.label-four;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
 
-    // Repeated here because this brand gives every tag a border and colors the
-    // label on the span itself, both more specific than the block above.
-    .tag.tag-pink {
-      background: var(--background-accent-pink-light);
-      border-color: var(--border-accent-pink-primary);
-      color: var(--text-accent-pink-secondary);
+  > i {
+    font-size: 0.625rem;
+    line-height: 1.4;
+  }
 
-      span {
-        color: var(--text-accent-pink-secondary);
-      }
+  button::after {
+    inset-inline-end: -0.375rem;
+  }
 
-      i {
-        color: var(--text-accent-pink-primary-fixed);
-      }
+  button {
+    width: 0.5rem;
+    height: 0.75rem;
+    margin-inline-start: calc(1.5rem / 16);
+
+    i {
+      font-size: 0.5rem;
+      line-height: 1.25;
+      width: 0.5rem;
     }
   }
+}
+
+// Figma draws the neutral end icon one step lighter at medium and small.
+.tags-m .tag.tag-neutral span + i,
+.tags-s .tag.tag-neutral span + i {
+  color: var(--text-neutral-tertiary);
 }

@@ -2,7 +2,9 @@ import {render, screen, waitFor} from '@testing-library/react';
 import userEvent, {UserEvent} from '@testing-library/user-event';
 import {type Mock, vi} from 'vitest';
 
-import Tags, {TagProps} from './../index';
+import Tags, {TagColor, TagProps} from './../index';
+
+import moduleStyles from '../tags.module.scss';
 
 describe('Design System - Tags Component', () => {
   const tagsList: TagProps[] = [
@@ -142,6 +144,31 @@ describe('Design System - Tags Component', () => {
 
     expect(tagLabel).toBeInTheDocument();
     expect(icon).toBeInTheDocument();
+  });
+
+  it.each<TagColor>([
+    'brand',
+    'neutral',
+    'pink',
+    'orange',
+    'success',
+    'error',
+    'warning',
+    'info',
+  ])('applies the %s color class', color => {
+    render(<Tags tagsList={[{label: 'colored', color}]} />);
+
+    expect(screen.getByText('colored').parentElement).toHaveClass(
+      moduleStyles[`tag-${color}`],
+    );
+  });
+
+  it('draws an unset color as the default tag', () => {
+    render(<Tags tagsList={[{label: 'plain'}]} />);
+
+    expect(screen.getByText('plain').parentElement).toHaveClass(
+      moduleStyles['tag-default'],
+    );
   });
 
   describe('onClose', () => {
