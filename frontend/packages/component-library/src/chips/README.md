@@ -56,26 +56,28 @@ chip, Space toggles, and the focus ring is drawn on the chip.
 
 ## Props
 
-| Prop                  | Values                      | Default   | Effect                                                                    |
-| --------------------- | --------------------------- | --------- | ------------------------------------------------------------------------- |
-| `name`                | string                      |           | Input name `<name>[]`; `data-testid="chips-<name>"` on the root           |
-| `options`             | `{value, label}[]`          |           | One chip per option, in order                                             |
-| `values`              | string[]                    |           | Checked values                                                            |
-| `setValues`           | `(values) => void`          |           | Called with the next `values`                                             |
-| `label`               | string                      | none      | Group heading and accessible name                                         |
-| `required`            | boolean                     | `false`   | Blocks an empty submit                                                    |
-| `requiredMessageText` | string                      | English   | Validation message for `required`                                         |
-| `disabled`            | boolean                     | `false`   | Disables every checkbox                                                   |
-| `size`                | `'xs'`, `'s'`, `'m'`, `'l'` | `'m'`     | Chip padding and text size, and heading size                              |
-| `color`               | `'black'`, `'gray'`         | `'black'` | Unchecked border: `--borders-neutral-solid` or `--borders-neutral-strong` |
-| `textThickness`       | `'thick'`, `'thin'`         | `'thin'`  | Chip text weight: button (semi-bold) or body (regular)                    |
-| `className`           | string                      | none      | Added to the root `div`                                                   |
+| Prop                  | Values                      | Default   | Effect                                                                     |
+| --------------------- | --------------------------- | --------- | -------------------------------------------------------------------------- |
+| `name`                | string                      |           | Input name `<name>[]`; `data-testid="chips-<name>"` on the root            |
+| `options`             | `{value, label}[]`          |           | One chip per option, in order                                              |
+| `values`              | string[]                    |           | Checked values                                                             |
+| `setValues`           | `(values) => void`          |           | Called with the next `values`                                              |
+| `label`               | string                      | none      | Group heading and accessible name                                          |
+| `required`            | boolean                     | `false`   | Blocks an empty submit                                                     |
+| `requiredMessageText` | string                      | English   | Validation message for `required`                                          |
+| `disabled`            | boolean                     | `false`   | Disables every checkbox                                                    |
+| `size`                | `'xs'`, `'s'`, `'m'`, `'l'` | `'m'`     | Chip padding and text size, and heading size                               |
+| `color`               | `'black'`, `'gray'`         | `'black'` | Unchecked border: `--border-neutral-solid` or `--border-neutral-secondary` |
+| `textThickness`       | `'thick'`, `'thin'`         | `'thin'`  | Chip text weight: semi-bold or regular                                     |
+| `className`           | string                      | none      | Added to the root `div`                                                    |
 
-Checked chips fill with the brand teal (CADS selected tokens under
-`[data-brand='codeai-next']`). A chip wider than its row wraps its text
-instead of overflowing. The thin text style carries a 1em bottom margin
-(0.5rem for thick) from the type mixins; cancel it from a parent class when
-chips sit in a tight layout.
+The styles follow the Figma Chip and Chip Group sets: one-line chips are
+48, 40, 32 or 24px tall, and every color is a CADS token, under every brand.
+Chips are at least 64px wide, which Figma does not draw, so one-character
+labels stay even. A chip wider than its row wraps its text instead of
+overflowing. A thin chip
+carries a 1em bottom margin (0.5rem for thick), kept from the legacy type
+mixins; cancel it from a parent class when chips sit in a tight layout.
 
 For live examples, including the checked, focused, hovered and pressed
 states, see DesignSystem / Chips in Storybook.

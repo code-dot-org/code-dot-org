@@ -273,10 +273,6 @@ const token = (name: string) => {
   return value;
 };
 
-// The module's [data-brand='codeai-next'] block restyles the selected and pressed states.
-const isCodeaiNext = ({globals}: {globals: {brand?: string}}) =>
-  globals.brand === 'codeai-next';
-
 const chipIn = (canvasElement: HTMLElement, group: string, chip: string) =>
   within(within(canvasElement).getByRole('group', {name: group}))
     .getByRole('checkbox', {name: chip})
@@ -306,11 +302,9 @@ export const CheckedChips: StoryObj<GroupsArgs> = {
       },
     ],
   },
-  // code has no [data-brand] token block, so the :root teal tokens apply.
+  // The module styles every brand alike; this runs under code, its twin under codeai-next.
   globals: {brand: 'code'},
-  play: async context => {
-    const {canvasElement} = context;
-    const cads = isCodeaiNext(context);
+  play: async ({canvasElement}) => {
     const checked = chipIn(canvasElement, 'Checked', 'Chip1');
     const disabledChecked = chipIn(
       canvasElement,
@@ -321,33 +315,18 @@ export const CheckedChips: StoryObj<GroupsArgs> = {
     await expect(chipIn(canvasElement, 'Checked', 'Chip2')).toHaveStyle({
       backgroundColor: token('--background-neutral-primary'),
     });
-    await expect(checked).toHaveStyle(
-      cads
-        ? {
-            borderColor: token('--border-selected-primary'),
-            backgroundColor: token('--background-selected-primary'),
-          }
-        : {
-            borderColor: token('--borders-brand-teal-primary'),
-            backgroundColor: token('--background-brand-teal-primary'),
-          },
-    );
+    await expect(checked).toHaveStyle({
+      borderColor: token('--border-selected-primary'),
+      backgroundColor: token('--background-selected-primary'),
+    });
     await expect(labelSlotOf(checked)).toHaveStyle({
-      color: token(
-        cads ? '--text-selected-primary' : '--text-neutral-white-fixed',
-      ),
+      color: token('--text-selected-primary'),
     });
     await expect(disabledChecked).toHaveStyle({
-      backgroundColor: token(
-        cads
-          ? '--background-disabled-neutral'
-          : '--background-neutral-disabled',
-      ),
+      backgroundColor: token('--background-disabled-neutral'),
     });
     await expect(labelSlotOf(disabledChecked)).toHaveStyle({
-      color: token(
-        cads ? '--text-disabled-neutral-inverse' : '--text-neutral-white-fixed',
-      ),
+      color: token('--text-disabled-neutral-inverse'),
     });
   },
 };
@@ -376,7 +355,7 @@ export const FocusVisibleChip: StoryObj<ChipsProps> = {
       outlineStyle: 'solid',
       outlineWidth: '2px',
       outlineOffset: '2px',
-      outlineColor: token('--borders-brand-teal-primary'),
+      outlineColor: token('--border-focused-primary'),
     });
   },
 };
@@ -410,19 +389,10 @@ export const HoveredAndPressedChips: StoryObj<PinnedGroupsArgs> = {
       },
     ],
   },
-  play: async context => {
-    const {canvasElement} = context;
-    const cads = isCodeaiNext(context);
+  play: async ({canvasElement}) => {
     const hovered = (chip: string) => chipIn(canvasElement, 'Hovered', chip);
     const pressed = (chip: string) => chipIn(canvasElement, 'Pressed', chip);
-    const checkedFill = token(
-      cads ? '--background-selected-strong' : '--background-brand-teal-strong',
-    );
-    const insetRing = {
-      outlineStyle: 'solid',
-      outlineWidth: '2px',
-      outlineOffset: '-2px',
-    };
+    const checkedFill = token('--background-selected-strong');
 
     // MUI's Chip root animates background-color; legacy never did.
     for (const chip of [
@@ -440,18 +410,17 @@ export const HoveredAndPressedChips: StoryObj<PinnedGroupsArgs> = {
       backgroundColor: checkedFill,
     });
     await expect(pressed('Unchecked')).toHaveStyle({
-      ...insetRing,
-      backgroundColor: token(
-        cads ? '--background-brand-light' : '--background-neutral-tertiary',
-      ),
-      outlineColor: token('--borders-brand-teal-primary'),
+      outlineStyle: 'none',
+      backgroundColor: token('--background-brand-light'),
+      borderColor: token('--border-selected-primary'),
     });
+    // Figma's 2px inside stroke, drawn inset so the label does not move.
     await expect(pressed('Checked')).toHaveStyle({
-      ...insetRing,
+      outlineStyle: 'solid',
+      outlineWidth: '2px',
+      outlineOffset: '-2px',
       backgroundColor: checkedFill,
-      outlineColor: token(
-        cads ? '--border-selected-strong' : '--borders-brand-teal-primary',
-      ),
+      outlineColor: token('--border-selected-strong'),
     });
   },
 };

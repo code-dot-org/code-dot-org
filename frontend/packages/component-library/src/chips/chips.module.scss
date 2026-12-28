@@ -1,6 +1,5 @@
 @use '@code-dot-org/component-library-styles/mixins.scss' as mixins;
-@use '@code-dot-org/component-library-styles/typography.module.scss' as
-  typography;
+@use '@code-dot-org/component-library-styles/font.scss' as font;
 
 // Every rule that meets an MUI slot (.chipsContainer, .chip, .chipLabel)
 // carries two classes or more: apps injects emotion's one-class rules after
@@ -12,15 +11,20 @@
     border: 0;
     margin: 0;
 
-    // No color, so it inherits as legacy; see "Deferred changes" in CHIPS_MIGRATION_TO_MUI.md.
     > label {
       display: block;
+      color: var(--text-neutral-primary);
     }
 
     .chipsContainer {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+
+      // A block wrapper would add the parent's line box under a short chip.
+      > div {
+        display: flex;
+        align-items: flex-start;
+      }
     }
 
     .chip {
@@ -30,8 +34,9 @@
       vertical-align: baseline;
       transition: none;
       background-color: var(--background-neutral-primary);
-      border: 1px solid var(--borders-neutral-solid);
+      border: 1px solid var(--chips-rest-border, var(--border-neutral-solid));
       color: var(--text-neutral-primary);
+      // Not in Figma; kept so one-character chips (grades K to 12) stay tappable and even.
       min-width: 64px;
       text-align: center;
       border-radius: 100px;
@@ -53,55 +58,60 @@
         opacity: 0;
       }
 
-      &:has(input[type='checkbox']:checked) {
-        border: 1px solid var(--borders-brand-teal-primary);
-        background-color: var(--background-brand-teal-primary);
-        color: var(--text-neutral-white-fixed);
-      }
-
       &:hover {
         background-color: var(--background-neutral-tertiary);
-
-        &:has(input[type='checkbox']:checked) {
-          background-color: var(--background-brand-teal-strong);
-        }
       }
 
       &:active {
-        background-color: var(--background-neutral-tertiary);
-        outline: var(--borders-brand-teal-primary) solid 2px;
-        outline-offset: -2px;
+        background-color: var(--background-brand-light);
+        border-color: var(--border-selected-primary);
+      }
 
-        &:has(input[type='checkbox']:checked) {
-          background-color: var(--background-brand-teal-strong);
-          outline: var(--borders-brand-teal-primary) solid 2px;
+      &:has(input[type='checkbox']:checked) {
+        border-color: var(--border-selected-primary);
+        background-color: var(--background-selected-primary);
+        color: var(--text-selected-primary);
+
+        &:hover {
+          border-color: var(--border-selected-strong);
+          background-color: var(--background-selected-strong);
+        }
+
+        // Figma's 2px inside stroke; an inset outline so the label stays put.
+        &:active {
+          border-color: var(--border-selected-strong);
+          background-color: var(--background-selected-strong);
+          outline: 2px solid var(--border-selected-strong);
           outline-offset: -2px;
         }
       }
 
       &:has(input[type='checkbox']:focus-visible) {
-        outline: 2px solid var(--borders-brand-teal-primary);
+        outline: 2px solid var(--border-focused-primary);
         outline-offset: 2px;
       }
 
       &:has(input[type='checkbox']:disabled) {
-        color: var(--text-neutral-disabled);
-        border-color: var(--borders-neutral-disabled);
+        cursor: not-allowed;
 
-        &:hover {
-          cursor: not-allowed;
-          background-color: var(--background-neutral-primary);
-        }
-
+        &,
+        &:hover,
         &:active {
           background-color: var(--background-neutral-primary);
+          border-color: var(--border-disabled-neutral);
+          color: var(--text-disabled-neutral);
           outline: none;
         }
       }
 
       &:has(input[type='checkbox']:disabled:checked) {
-        background-color: var(--background-neutral-disabled);
-        color: var(--text-neutral-white-fixed);
+        &,
+        &:hover,
+        &:active {
+          background-color: var(--background-disabled-neutral);
+          border-color: var(--border-disabled-neutral);
+          color: var(--text-disabled-neutral-inverse);
+        }
       }
     }
 
@@ -121,17 +131,30 @@
 }
 
 .chips-black {
-  fieldset {
-    .chip {
-      border-color: var(--borders-neutral-solid);
-    }
-  }
+  --chips-rest-border: var(--border-neutral-solid);
 }
 
 .chips-gray {
-  fieldset {
-    .chip {
-      border-color: var(--borders-neutral-strong);
+  --chips-rest-border: var(--border-neutral-secondary);
+}
+
+// Padding is Figma's less the 1px border; block padding sets the
+// one-line height (48/40/32/24) and lets a wrapped label grow the chip.
+// The bottom margins are legacy and kept: consumers lay out around them.
+@mixin chip-size($pad-block, $pad-inline, $font-size, $line-height) {
+  .chip {
+    padding: $pad-block $pad-inline;
+    font-size: $font-size;
+    line-height: $line-height;
+
+    &.chip-thick {
+      @include font.main-font-semi-bold;
+      margin-bottom: 0.5rem;
+    }
+
+    &.chip-thin {
+      @include font.main-font-regular;
+      margin-bottom: 1em;
     }
   }
 }
@@ -141,107 +164,48 @@
     @include mixins.label-one;
   }
 
-  .chip {
-    padding: 0.62rem 1.25rem;
-
-    &.chip-thick {
-      @include mixins.button-one-text;
-    }
-
-    &.chip-thin {
-      @include typography.body-one;
-    }
+  fieldset .chipsContainer {
+    gap: 0.5rem;
   }
+
+  @include chip-size(0.625rem, 1.1875rem, var(--font-size-body-lg), 1.625rem);
 }
 
 .chips-m {
   .groupLabel {
     @include mixins.label-two;
+    margin-bottom: 0.375rem;
   }
 
-  .chip {
-    padding: 0.5rem 1rem;
-
-    &.chip-thick {
-      @include mixins.button-two-text;
-    }
-
-    &.chip-thin {
-      @include typography.body-two;
-    }
+  fieldset .chipsContainer {
+    gap: 0.375rem;
   }
+
+  @include chip-size(0.4375rem, 1.0625rem, var(--font-size-body-md), 1.5rem);
 }
 
 .chips-s {
   .groupLabel {
     @include mixins.label-three;
+    margin-bottom: 0.375rem;
   }
 
-  .chip {
-    padding: 0.31rem 0.75rem;
-
-    &.chip-thick {
-      @include mixins.button-three-text;
-    }
-
-    &.chip-thin {
-      @include typography.body-three;
-    }
+  fieldset .chipsContainer {
+    gap: 0.375rem;
   }
+
+  @include chip-size(0.25rem, 0.8125rem, var(--font-size-body-sm), 1.375rem);
 }
 
 .chips-xs {
   .groupLabel {
     @include mixins.label-four;
+    margin-bottom: 0.25rem;
   }
 
-  .chip {
-    padding: 0.12rem 0.5rem;
-
-    &.chip-thick {
-      @include mixins.button-four-text;
-    }
-
-    &.chip-thin {
-      @include typography.body-four;
-    }
+  fieldset .chipsContainer {
+    gap: 0.25rem;
   }
-}
 
-// CodeAI (CADS) brand overrides — see themes/README.md
-[data-brand='codeai-next'] {
-  .chips fieldset .chip {
-    &:active {
-      background-color: var(--background-brand-light);
-    }
-
-    &:has(input[type='checkbox']:checked) {
-      border-color: var(--border-selected-primary);
-      background-color: var(--background-selected-primary);
-      color: var(--text-selected-primary);
-    }
-
-    // Selected + hover (border intentionally matches the fill)
-    &:hover:has(input[type='checkbox']:checked) {
-      border-color: var(--border-selected-strong);
-      background-color: var(--background-selected-strong);
-    }
-
-    // Selected + pressed; border and the legacy inset outline both take
-    // the fill color, so no ring shows regardless of hover state.
-    &:active:has(input[type='checkbox']:checked) {
-      border-color: var(--border-selected-strong);
-      background-color: var(--background-selected-strong);
-      outline-color: var(--border-selected-strong);
-    }
-
-    // Selected + disabled — solid disabled fill with the inverse label
-    // (white in light, black in dark), unlike the always-white legacy
-    // label. Last so it outranks the checked hover/pressed rules above.
-    &:has(input[type='checkbox']:disabled:checked) {
-      border-color: var(--border-disabled-neutral);
-      background-color: var(--background-disabled-neutral);
-      color: var(--text-disabled-neutral-inverse);
-    }
-  }
+  @include chip-size(0.125rem, 0.5625rem, var(--font-size-body-xs), 1.125rem);
 }
