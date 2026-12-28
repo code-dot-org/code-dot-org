@@ -98,16 +98,18 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>(
           <div className={moduleStyles.contentSection}>
             <div className={moduleStyles.textSection}>
               <div className={moduleStyles.textWrapper}>
-                <Typography variant="h5" className={moduleStyles.title}>
+                <Typography
+                  variant="body1"
+                  component="h5"
+                  className={moduleStyles.title}
+                >
                   {title}
                 </Typography>
-                <Typography variant="body2" className={moduleStyles.body}>
-                  {content}
-                </Typography>
+                <Typography variant="body3">{content}</Typography>
               </div>
-              {children && (
+              {children ? (
                 <div className={moduleStyles.customContent}>{children}</div>
-              )}
+              ) : null}
             </div>
             {buttons && (
               <div className={moduleStyles.buttonsSection}>{buttons}</div>

@@ -150,6 +150,25 @@ WithIconPopover.args = {
   ),
 };
 
+export const WithCustomContentPopover = SingleTemplate.bind({});
+WithCustomContentPopover.args = {
+  title: 'Title',
+  content: 'Children render below the title and content.',
+  onClose: () => console.log('onClose'),
+  children: (
+    <>
+      <label style={{display: 'flex', flexDirection: 'column', gap: 6}}>
+        Prompt
+        <textarea rows={3} />
+      </label>
+      <label style={{display: 'flex', gap: 8}}>
+        <input type="checkbox" />
+        Start from this image
+      </label>
+    </>
+  ),
+};
+
 export const NoneDirectionPopover = SingleTemplate.bind({});
 NoneDirectionPopover.args = {
   title: 'Title (Right Bottom Corner aligned)',

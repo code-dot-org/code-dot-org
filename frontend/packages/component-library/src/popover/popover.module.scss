@@ -44,18 +44,19 @@ $caret-nudge: 0.414px;
   // Figma measures the 20px padding from the outer edge, stroke included.
   padding: calc(1.25rem - 1px);
   border: 1px solid var(--border-neutral-primary);
-  border-radius: var(--shape-lg);
+  border-radius: var(--shape-lg, 0.625rem);
   background: var(--background-neutral-primary);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(
+    --shadow-md,
+    0 10px 15px -3px rgb(0 0 0 / 10%),
+    0 4px 6px -4px rgb(0 0 0 / 10%)
+  );
   color: var(--text-neutral-primary);
 
   .informationalSection {
     display: flex;
     align-items: flex-start;
-
-    &:has(.iconSection) {
-      gap: 1.25rem;
-    }
+    gap: 1.25rem;
 
     .iconSection {
       color: var(--text-brand-purple-primary);
@@ -84,6 +85,12 @@ $caret-nudge: 0.414px;
         gap: 0.125rem;
       }
 
+      .customContent {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
       h5,
       p,
       div {
@@ -92,18 +99,6 @@ $caret-nudge: 0.414px;
 
       .title {
         @include font.main-font-semi-bold;
-        font-size: var(--font-size-body-lg);
-        line-height: 1.625rem;
-        letter-spacing: 0;
-        color: inherit;
-      }
-
-      .body {
-        @include font.main-font-regular;
-        font-size: var(--font-size-body-sm);
-        line-height: 1.375rem;
-        letter-spacing: 0;
-        color: inherit;
       }
 
       .buttonsSection {
@@ -129,7 +124,7 @@ $caret-nudge: 0.414px;
         max-width: 100%;
         width: auto;
         border: 0;
-        border-radius: var(--shape-sm);
+        border-radius: var(--shape-sm, 0.375rem);
       }
     }
   }
@@ -137,8 +132,8 @@ $caret-nudge: 0.414px;
 
 .closeButton {
   position: absolute;
-  right: 4px;
-  top: 4px;
+  inset-inline-end: 4px;
+  inset-block-start: 4px;
 }
 
 // Popover directions (placement): the caret sits on the side facing the

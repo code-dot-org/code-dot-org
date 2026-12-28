@@ -64,6 +64,28 @@ describe('Design System - Popover Component', () => {
     );
   });
 
+  it('renders children after the title and content', () => {
+    render(
+      <Popover
+        title="Test Popover"
+        content="This is the content of the popover."
+        onClose={mockOnClose}
+      >
+        <label>
+          Prompt
+          <textarea />
+        </label>
+      </Popover>,
+    );
+
+    const content = screen.getByText('This is the content of the popover.');
+    const field = screen.getByRole('textbox', {name: 'Prompt'});
+
+    expect(
+      content.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('renders with an image when provided', () => {
     render(
       <Popover
