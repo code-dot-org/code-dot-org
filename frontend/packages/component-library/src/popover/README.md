@@ -71,6 +71,17 @@ This will render a popover with title and content positioned at the bottom right
 
 ---
 
+The styling follows the Figma Popover set: a 320px card with a 1px
+`--border-neutral-primary` border, 10px radius and `--shadow-md`; an 18/26
+semi-bold title over a 14/22 body; small buttons, right-aligned and 6px apart;
+and an 18px caret centred on the side that faces the connected element.
+`direction` covers Figma's four centred caret placements and `none`; the
+off-centre placements, the step counter and a popover without a close button
+have no props. `children` render below the title and body, 16px down. The
+`icon` prop predates the Figma set, which has no icon slot.
+
+---
+
 For guidelines on how to use these components and the features they
 offer, [visit Storybook](https://code-dot-org.github.io/dsco_)
 (link to be updated once code-dot-org storybook will be public.).

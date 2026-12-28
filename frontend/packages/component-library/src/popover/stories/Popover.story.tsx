@@ -75,12 +75,17 @@ DefaultPopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
     </>
   ),
@@ -101,12 +106,17 @@ WithImagePopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
     </>
   ),
@@ -124,13 +134,37 @@ WithIconPopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
+    </>
+  ),
+};
+
+export const WithCustomContentPopover = SingleTemplate.bind({});
+WithCustomContentPopover.args = {
+  title: 'Title',
+  content: 'Children render below the title and content.',
+  onClose: () => console.log('onClose'),
+  children: (
+    <>
+      <label style={{display: 'flex', flexDirection: 'column', gap: 6}}>
+        Prompt
+        <textarea rows={3} />
+      </label>
+      <label style={{display: 'flex', gap: 8}}>
+        <input type="checkbox" />
+        Start from this image
+      </label>
     </>
   ),
 };
@@ -148,12 +182,17 @@ NoneDirectionPopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
     </>
   ),
