@@ -81,7 +81,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>(
         <CloseButton
           className={moduleStyles.closeButton}
           onClick={onClose}
-          size="l"
+          size="s"
           aria-label="Close"
         />
         {image && (
@@ -97,13 +97,17 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>(
           )}
           <div className={moduleStyles.contentSection}>
             <div className={moduleStyles.textSection}>
-              <Typography variant="h5" gutterBottom>
-                {title}
-              </Typography>
-              <Typography variant="body2" gutterBottom>
-                {content}
-              </Typography>
-              {children}
+              <div className={moduleStyles.textWrapper}>
+                <Typography variant="h5" className={moduleStyles.title}>
+                  {title}
+                </Typography>
+                <Typography variant="body2" className={moduleStyles.body}>
+                  {content}
+                </Typography>
+              </div>
+              {children && (
+                <div className={moduleStyles.customContent}>{children}</div>
+              )}
             </div>
             {buttons && (
               <div className={moduleStyles.buttonsSection}>{buttons}</div>

@@ -18,7 +18,7 @@ import Popover, {PopoverProps} from './Popover';
 // Define the tail offset and length values
 const tailOffset = 4;
 const tailLengths = {
-  m: 12,
+  m: 9,
 };
 
 export interface WithPopoverProps {

@@ -1,6 +1,9 @@
+@use '@code-dot-org/component-library-styles/font.scss' as font;
+
 /*
 Popover classNames structure:
   .popover {
+    .closeButton
     .imageSection {
       img
     }
@@ -10,70 +13,45 @@ Popover classNames structure:
       }
       .contentSection {
         .textSection {
-          h5
-          p
+          .textWrapper {
+            .title
+            .body
+          }
+          .customContent
         }
         .buttonsSection {
-        button[]
+          button[]
         }
       }
     }
   }
 */
 
-$m-tail-length: 12px;
-
-@mixin popover-tail-sizing($tail-length) {
-  &::after {
-    border-width: $tail-length;
-    margin-inline-start: -$tail-length;
-  }
-
-  &.popover-onTop {
-    &::after {
-      border-bottom-width: 0;
-    }
-  }
-
-  &.popover-onRight {
-    &::after {
-      border-inline-start-width: 0;
-      inset-block-start: calc(50% - $tail-length);
-    }
-  }
-
-  &.popover-onBottom {
-    &::after {
-      border-top-width: 0;
-    }
-  }
-
-  &.popover-onLeft {
-    &::after {
-      border-inline-end-width: 0;
-      margin-inline-start: 0;
-      margin-inline-end: -$tail-length;
-      inset-block-start: calc(50% - $tail-length);
-    }
-  }
-}
+// A square whose diagonal is the 18px caret; rotated, its two bordered
+// sides draw the caret's outline and its fill covers the card border.
+$caret-side: 12.728px;
+$caret-half: calc($caret-side / 2);
+// Puts the tip 9.414px past the inner border edge, as in Figma.
+$caret-nudge: 0.414px;
 
 // Popover styles
 .popover {
   position: fixed;
-  border-radius: 8px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
+  gap: 1rem;
+  // Figma measures the 20px padding from the outer edge, stroke included.
+  padding: calc(1.25rem - 1px);
+  border: 1px solid var(--border-neutral-primary);
+  border-radius: var(--shape-lg);
   background: var(--background-neutral-primary);
-  box-shadow: 0 0 16px 0 rgba(0 0 0 / 0.19);
+  box-shadow: var(--shadow-md);
+  color: var(--text-neutral-primary);
 
   .informationalSection {
     display: flex;
-    padding: 1.5rem 2rem 1.5rem 1.5rem;
     align-items: flex-start;
-    align-self: stretch;
 
     &:has(.iconSection) {
       gap: 1.25rem;
@@ -90,16 +68,20 @@ $m-tail-length: 12px;
     .contentSection {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
       gap: 1rem;
       flex: 1 0 0;
+      min-width: 0;
 
       .textSection {
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
-        gap: 0.5rem;
-        align-self: stretch;
+        gap: 1rem;
+      }
+
+      .textWrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
       }
 
       h5,
@@ -108,53 +90,46 @@ $m-tail-length: 12px;
         margin: 0;
       }
 
-      h5 {
-        align-self: stretch;
+      .title {
+        @include font.main-font-semi-bold;
+        font-size: var(--font-size-body-lg);
+        line-height: 1.625rem;
+        letter-spacing: 0;
+        color: inherit;
+      }
+
+      .body {
+        @include font.main-font-regular;
+        font-size: var(--font-size-body-sm);
+        line-height: 1.375rem;
+        letter-spacing: 0;
+        color: inherit;
       }
 
       .buttonsSection {
         display: flex;
         justify-content: flex-end;
-        align-items: flex-start;
-        gap: 0.5rem;
+        align-items: center;
+        gap: 0.375rem;
       }
     }
   }
 
   // Popover with image styles
   &.popover-withImage {
-    display: flex;
     max-width: 800px;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
+    padding-top: calc(1.5rem - 1px);
+    gap: 0.75rem;
 
     .imageSection {
       display: flex;
-      padding: 2.5rem 1.5rem 0 1.5rem;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.625rem;
-      align-self: stretch;
 
       img {
+        display: block;
         max-width: 100%;
         width: auto;
-        vertical-align: middle;
         border: 0;
-      }
-    }
-
-    .informationalSection {
-      display: flex;
-      padding: 1.5rem;
-
-      .contentSection {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        align-self: stretch;
-        gap: 1rem;
+        border-radius: var(--shape-sm);
       }
     }
   }
@@ -162,66 +137,61 @@ $m-tail-length: 12px;
 
 .closeButton {
   position: absolute;
-  right: 6px;
-  top: 6px;
+  right: 4px;
+  top: 4px;
 }
 
-// Popover directions (placement)
-.popover-onTop {
-  display: flex;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline-start: 50%;
-    border-style: solid;
-    border-color: var(--background-neutral-primary) transparent transparent
-      transparent;
-  }
-}
-
-.popover-onRight {
-  &::after {
-    content: '';
-    position: absolute;
-    inset-inline-end: 100%;
-    border-style: solid;
-    border-color: transparent var(--background-neutral-primary) transparent
-      transparent;
-
-    html[dir='rtl'] & {
-      border-color: transparent transparent transparent
-        var(--background-neutral-primary);
-    }
-  }
-}
-
-.popover-onBottom {
-  &::after {
-    content: '';
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-start: 50%;
-    border-style: solid;
-    border-color: transparent transparent var(--background-neutral-primary)
-      transparent;
-  }
-}
-
+// Popover directions (placement): the caret sits on the side facing the
+// connected element.
+.popover-onTop,
+.popover-onRight,
+.popover-onBottom,
 .popover-onLeft {
   &::after {
     content: '';
     position: absolute;
-    inset-inline-start: 100%;
-    border-style: solid;
-    border-color: transparent transparent transparent
-      var(--background-neutral-primary);
+    box-sizing: border-box;
+    width: $caret-side;
+    height: $caret-side;
+    border: 0 solid var(--border-neutral-primary);
+    background: var(--background-neutral-primary);
+    transform: rotate(45deg);
+  }
+}
 
-    html[dir='rtl'] & {
-      border-color: transparent var(--background-neutral-primary) transparent
-        transparent;
-    }
+.popover-onTop::after {
+  inset-block-start: calc(100% - $caret-half + $caret-nudge);
+  inset-inline-start: calc(50% - $caret-half);
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.popover-onBottom::after {
+  inset-block-start: calc(-1 * $caret-half - $caret-nudge);
+  inset-inline-start: calc(50% - $caret-half);
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.popover-onRight::after {
+  inset-block-start: calc(50% - $caret-half);
+  inset-inline-start: calc(-1 * $caret-half - $caret-nudge);
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+
+  html[dir='rtl'] & {
+    border-width: 1px 1px 0 0;
+  }
+}
+
+.popover-onLeft::after {
+  inset-block-start: calc(50% - $caret-half);
+  inset-inline-end: calc(-1 * $caret-half - $caret-nudge);
+  border-top-width: 1px;
+  border-right-width: 1px;
+
+  html[dir='rtl'] & {
+    border-width: 0 0 1px 1px;
   }
 }
 
@@ -232,6 +202,4 @@ $m-tail-length: 12px;
 // Popover Sizes
 .popover-m {
   width: 320px;
-
-  @include popover-tail-sizing($m-tail-length);
 }

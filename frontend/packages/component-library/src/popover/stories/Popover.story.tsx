@@ -75,12 +75,17 @@ DefaultPopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
     </>
   ),
@@ -101,12 +106,17 @@ WithImagePopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
     </>
   ),
@@ -124,12 +134,17 @@ WithIconPopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
     </>
   ),
@@ -148,12 +163,17 @@ NoneDirectionPopover.args = {
       <Button
         variant="outlined"
         color="secondary"
-        onClick={() => console.log('Cancel Clicked')}
+        size="small"
+        onClick={() => console.log('Back Clicked')}
       >
-        Cancel
+        Back
       </Button>
-      <Button variant="contained" onClick={() => console.log('Ok Clicked')}>
-        Ok
+      <Button
+        variant="contained"
+        size="small"
+        onClick={() => console.log('Next Clicked')}
+      >
+        Next
       </Button>
     </>
   ),
