@@ -125,9 +125,12 @@ describe('SaveTreeImageMenu', () => {
 
     await choose('Save to device');
 
+    // The toast repeats its message in a live region one frame later.
     expect(
-      screen.getByText("Couldn't save an image of your tree. Please try again.")
-    ).toBeInTheDocument();
+      screen.getAllByText(
+        "Couldn't save an image of your tree. Please try again."
+      ).length
+    ).toBeGreaterThan(0);
     expect(downloadBlobAsPng).not.toHaveBeenCalled();
   });
 });
