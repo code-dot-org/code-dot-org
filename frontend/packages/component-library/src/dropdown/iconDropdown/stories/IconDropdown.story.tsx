@@ -1,12 +1,26 @@
-import {Meta, StoryFn} from '@storybook/react-vite';
-import {useState, useCallback} from 'react';
+import {formHelperTextClasses} from '@mui/material';
+import {Meta, StoryFn, StoryObj} from '@storybook/react-vite';
+import {useState, useCallback, useEffect, useRef} from 'react';
 
-import IconDropdown, {IconDropdownProps, IconDropdownOption} from '../index';
+import {IconDropdown, IconDropdownOption, IconDropdownProps} from '../index';
 
 import {dropdownColors} from './../../index';
+import {
+  decorated,
+  openMenus,
+  pinPointer,
+  rem,
+  rootNamed,
+  rowsOf,
+  settled,
+  token,
+  triggerOf,
+} from './../../stories/menuStoryHelpers';
+
+import styles from './../../stories/menuDropdownStories.module.scss';
 
 export default {
-  title: 'DesignSystem/Dropdown/Icon Dropdown',
+  title: 'DesignSystem/Dropdown/IconDropdown',
   component: IconDropdown,
 } as Meta;
 
@@ -48,7 +62,7 @@ const MultipleTemplate: StoryFn<{
         only added to improve storybook view *
       </p>
       <p>Multiple Dropdown:</p>
-      <div style={{display: 'flex', gap: '20px'}}>
+      <div className={styles.row}>
         {args.components?.map(componentArg => {
           if (values[componentArg.name] === undefined) {
             setValues({
@@ -763,4 +777,283 @@ GroupOfAllPlacements.args = {
       onChange: () => null,
     },
   ],
+};
+
+const OPTIONS: IconDropdownOption[] = [
+  {value: 'circle', label: 'Circle', icon: {iconName: 'circle'}},
+  {value: 'square', label: 'Square', icon: {iconName: 'square'}},
+  {value: 'star', label: 'Star', icon: {iconName: 'star'}},
+];
+
+type Sample = Omit<IconDropdownProps, 'onChange' | 'selectedOption'> & {
+  darkSurface?: boolean;
+};
+type SamplesArgs = {samples: Sample[]};
+
+const sample = (
+  name: string,
+  labelText: string,
+  props: Partial<Sample> = {},
+): Sample => ({name, labelText, options: OPTIONS, size: 'm', ...props});
+
+const Samples: React.FC<SamplesArgs> = ({samples}) => (
+  <div className={styles.wrappingRow}>
+    {samples.map(({darkSurface, ...props}) => {
+      const dropdown = (
+        <IconDropdown
+          key={props.name}
+          {...props}
+          selectedOption={OPTIONS[0]}
+          onChange={() => {}}
+        />
+      );
+      return darkSurface ? (
+        <div key={props.name} className={styles.darkSurface}>
+          {dropdown}
+        </div>
+      ) : (
+        dropdown
+      );
+    })}
+  </div>
+);
+
+const helperOf = (root: Element) =>
+  root.querySelector(`.${formHelperTextClasses.root}`) as HTMLElement;
+const labelOf = (row: Element) =>
+  row.querySelector('button > span') as HTMLElement;
+
+const BRAND_PANELS = [
+  {name: 'rows-code', brand: undefined},
+  {name: 'rows-codeai-next', brand: 'codeai-next'},
+];
+
+// Opens each menu and pins hover on the second row and a press on the third; a play function cannot move the real pointer.
+const RowStatesTemplate: StoryFn = () => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = ref.current;
+    if (!container) return;
+    openMenus(container);
+    BRAND_PANELS.forEach(({name}) => {
+      const [, hovered, pressed] = rowsOf(rootNamed(container, name));
+      pinPointer(hovered, ['hover']);
+      pinPointer(pressed.querySelector('button') as Element, [
+        'hover',
+        'active',
+      ]);
+    });
+  });
+
+  return (
+    <div ref={ref} className={styles.row}>
+      {BRAND_PANELS.map(({name, brand}) => (
+        <div
+          key={name}
+          data-brand={brand}
+          data-theme="Light"
+          className={styles.themePanel}
+        >
+          <div className={styles.openCell}>
+            <IconDropdown
+              name={name}
+              labelText={brand ?? 'Default brand'}
+              size="m"
+              options={OPTIONS}
+              selectedOption={OPTIONS[0]}
+              onChange={() => {}}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export const RowHoverPressedAndSelectedInEachBrand: StoryObj = {
+  // The page brand has no token block, so the first panel shows the default rules and the second nests codeai-next.
+  globals: {brand: 'code'},
+  render: RowStatesTemplate,
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    const panel = (name: string) =>
+      rootNamed(canvasElement, name).closest('[data-theme]') as Element;
+
+    const code = panel('rows-code');
+    const [selected, hovered, pressed] = rowsOf(
+      rootNamed(canvasElement, 'rows-code'),
+    );
+    const teal = token('--background-brand-teal-primary', code);
+    const onTeal = token('--text-neutral-white-fixed', code);
+    await settled(selected, {backgroundColor: teal});
+    await settled(labelOf(selected), {color: onTeal});
+    await settled(hovered, {
+      backgroundColor: token('--background-neutral-tertiary', code),
+    });
+    await settled(pressed, {backgroundColor: teal});
+    await settled(labelOf(pressed), {color: onTeal});
+
+    const cads = panel('rows-codeai-next');
+    const [cadsSelected, cadsHovered, cadsPressed] = rowsOf(
+      rootNamed(canvasElement, 'rows-codeai-next'),
+    );
+    await settled(cadsSelected, {
+      backgroundColor: token('--background-selected-primary', cads),
+    });
+    await settled(labelOf(cadsSelected), {
+      color: token('--text-selected-primary', cads),
+    });
+    for (const row of [cadsHovered, cadsPressed]) {
+      await settled(row, {
+        backgroundColor: token('--background-neutral-tertiary', cads),
+      });
+    }
+    await settled(labelOf(cadsPressed), {
+      color: token('--text-neutral-primary', cads),
+    });
+  },
+};
+
+export const ErrorOnGrayAndWhite: StoryObj<SamplesArgs> = {
+  parameters: {
+    a11y: {
+      // The white dropdown's error text is --text-error-primary, 4.14:1 on the dark surface as in legacy; RE-211 audits the white colours.
+      context: {exclude: ['#error-white-dropdown .MuiFormHelperText-root']},
+    },
+  },
+  render: args => <Samples {...args} />,
+  args: {
+    samples: [
+      sample('error-gray', 'Gray error', {
+        color: 'gray',
+        errorMessage: 'Error message',
+      }),
+      sample('error-white', 'White error', {
+        color: 'white',
+        errorMessage: 'Error message',
+        darkSurface: true,
+      }),
+    ],
+  },
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    const gray = rootNamed(canvasElement, 'error-gray');
+    const white = rootNamed(canvasElement, 'error-white');
+
+    // Gray draws no error border.
+    await settled(triggerOf(gray), {
+      borderColor: token('--borders-neutral-strong'),
+    });
+    await settled(helperOf(gray), {
+      color: token('--text-error-primary'),
+    });
+    await settled(triggerOf(white), {
+      borderColor: token('--sentiment-error-50'),
+    });
+    // The shared white field would draw it in the inverse text colour.
+    await settled(helperOf(white), {
+      color: token('--text-error-primary'),
+    });
+  },
+};
+
+export const DisabledAndReadOnlyOnGrayAndWhite: StoryObj<SamplesArgs> = {
+  parameters: {
+    a11y: {
+      // WCAG exempts a disabled control's text from contrast, but axe cannot tie the helper to the disabled trigger.
+      context: {exclude: ['.MuiFormHelperText-root.Mui-disabled']},
+    },
+  },
+  render: args => <Samples {...args} />,
+  args: {
+    samples: [
+      sample('disabled-gray', 'Gray disabled', {
+        color: 'gray',
+        disabled: true,
+        helperMessage: 'Helper message',
+      }),
+      sample('read-only-gray', 'Gray read-only', {
+        color: 'gray',
+        readOnly: true,
+        helperMessage: 'Helper message',
+      }),
+      sample('disabled-white', 'White disabled', {
+        color: 'white',
+        disabled: true,
+        helperMessage: 'Helper message',
+        darkSurface: true,
+      }),
+      sample('read-only-white', 'White read-only', {
+        color: 'white',
+        readOnly: true,
+        helperMessage: 'Helper message',
+        darkSurface: true,
+      }),
+    ],
+  },
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    const root = (name: string) => rootNamed(canvasElement, name);
+
+    await settled(triggerOf(root('disabled-gray')), {
+      color: token('--text-neutral-disabled'),
+      borderColor: token('--borders-neutral-disabled'),
+    });
+    await settled(helperOf(root('disabled-gray')), {
+      color: token('--text-neutral-disabled'),
+    });
+
+    const grayShade = {
+      color: token('--text-neutral-primary'),
+      backgroundColor: token('--background-neutral-secondary'),
+    };
+    await settled(triggerOf(root('read-only-gray')), {
+      ...grayShade,
+      borderColor: token('--borders-neutral-disabled'),
+    });
+    await settled(helperOf(root('read-only-gray')), grayShade);
+
+    await settled(triggerOf(root('disabled-white')), {
+      color: token('--neutral-gray-90'),
+      borderColor: token('--neutral-gray-90'),
+    });
+    await settled(helperOf(root('disabled-white')), {
+      color: token('--neutral-gray-70'),
+    });
+
+    const whiteShade = {
+      color: token('--text-neutral-inverse'),
+      backgroundColor: token('--neutral-white-alpha-10'),
+    };
+    await settled(triggerOf(root('read-only-white')), {
+      ...whiteShade,
+      borderColor: token('--neutral-gray-70'),
+    });
+    await settled(helperOf(root('read-only-white')), whiteShade);
+  },
+};
+
+const THIN_FONT_SIZES = {xs: 0.75, s: 0.875, l: 1.125};
+
+export const ThinAtEachSize: StoryObj<SamplesArgs> = {
+  render: args => <Samples {...args} />,
+  args: {
+    samples: (['xs', 's', 'l'] as const).map(size =>
+      sample(`thin-${size}`, `Thin ${size}`, {size, labelType: 'thin'}),
+    ),
+  },
+  play: async ({canvasElement, globals}) => {
+    await decorated(globals);
+    for (const size of ['xs', 's', 'l'] as const) {
+      const text = triggerOf(
+        rootNamed(canvasElement, `thin-${size}`),
+      ).querySelector(':scope > span') as HTMLElement;
+
+      await settled(text, {
+        fontWeight: '400',
+        fontSize: rem(THIN_FONT_SIZES[size]),
+      });
+    }
+  },
 };

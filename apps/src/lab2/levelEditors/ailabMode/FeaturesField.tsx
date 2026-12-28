@@ -1,5 +1,5 @@
 import Checkbox from '@code-dot-org/component-library/checkbox';
-import {MuiCheckboxDropdown as CheckboxDropdown} from '@code-dot-org/component-library/dropdown';
+import {CheckboxDropdown} from '@code-dot-org/component-library/dropdown';
 import React from 'react';
 
 import {setJsonObjectValue} from '../jsonUtils';

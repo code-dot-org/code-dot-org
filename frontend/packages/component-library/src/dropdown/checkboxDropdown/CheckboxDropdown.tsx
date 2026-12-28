@@ -1,60 +1,106 @@
-import {Button as MuiButton} from '@mui/material';
+import {Button} from '@mui/material';
+import classNames from 'classnames';
 import {AriaAttributes} from 'react';
 
 import Checkbox from '@/checkbox';
-import {dropdownColors} from '@/common/constants';
 import {useCloseDropdownMenu} from '@/common/contexts/DropdownContext';
-import {
-  ComponentSizeXSToL,
-  DropdownColor,
-  DropdownFormFieldRelatedProps,
-} from '@/common/types';
+import {ComponentSizeXSToL, DropdownColor} from '@/common/types';
+import {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
 
 import CustomDropdown, {
   CustomDropdownMenuPlacement,
   CustomDropdownMenuVerticalPlacement,
-  CustomDropdownOption,
 } from '../CustomDropdown';
 
-import moduleStyles from './../customDropdown.module.scss';
+import styles from './../customDropdown.module.scss';
 
-/**
- * @deprecated Use `MuiCheckboxDropdownOption` from `@code-dot-org/component-library/dropdown/checkboxDropdown`.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- */
-export type CheckboxDropdownOption = CustomDropdownOption;
+export interface CheckboxDropdownOption {
+  /** The checkbox's `name` and `value`; listed in `checkedOptions` when checked. */
+  value: string;
+  /** The checkbox's label, and its part of the trigger text. */
+  label: string;
+  /**
+   * Disables the checkbox and greys the row out.
+   * @default false
+   */
+  isOptionDisabled?: boolean;
+}
 
-interface BaseCheckboxDropdownProps
-  extends DropdownFormFieldRelatedProps,
-    AriaAttributes {
-  /** CheckboxDropdown name.
-   * Name of the dropdown, used as unique identifier of the dropdown's HTML element */
+interface BaseCheckboxDropdownProps extends AriaAttributes {
+  /**
+   * Names the dropdown: the root's `id` is `<name>-dropdown`, the trigger's
+   * `<name>-dropdown-button`, and the default trigger `aria-label` is
+   * `<name> filter dropdown`. It must be unique on the page.
+   */
   name: string;
-  /** CheckboxDropdown custom class name */
+  /** Class on the root, a MUI FormControl. */
   className?: string;
-  /** CheckboxDropdown color */
+  /**
+   * `black` for light surfaces, `gray` for a stronger border and no error
+   * border. `white` is deprecated and logs a warning.
+   * @default 'black'
+   */
   color?: DropdownColor;
-  /** CheckboxDropdown size */
+  /**
+   * Trigger heights 1.5, 2, 2.5 and 3rem for xs, s, m and l, with matching
+   * rows, checkboxes and action buttons.
+   * @default 'm'
+   */
   size?: ComponentSizeXSToL;
-  /** CheckboxDropdown disabled state */
+  /**
+   * Disables the trigger and every checkbox, and dims the helper text.
+   * @default false
+   */
   disabled?: boolean;
-  /** CheckboxDropdown readOnly state */
+  /**
+   * Shades the trigger and renders it disabled: it cannot open and is
+   * skipped by Tab.
+   * @default false
+   */
   readOnly?: boolean;
-  /** CheckboxDropdown label
-   * The user-facing label of the dropdown */
+  /** The trigger's text, or the label above it with `styleAsFormField`. */
   labelText: string;
-  /** CheckboxDropdown label style type*/
+  /**
+   * `thick` sets the trigger text semi-bold, `thin` regular.
+   * @default 'thick'
+   */
   labelType?: 'thick' | 'thin';
-  /** CheckboxDropdown options */
+  /** One checkbox row per option, in order. */
   allOptions: CheckboxDropdownOption[];
-  /** CheckboxDropdown checked options */
+  /**
+   * Values of the checked options. Any entry draws a `check-circle` in the
+   * trigger.
+   * @default []
+   */
   checkedOptions: string[];
-  /** CheckboxDropdown onChange handler */
+  /** Called with a checkbox's native change event; read `e.target.value`. */
   onChange: (args: React.ChangeEvent<HTMLInputElement>) => void;
-  /** CheckboxDropdown menu placement */
+  /**
+   * Aligns the menu with the root's start (`left`) or end (`right`) edge,
+   * mirrored in RTL.
+   * @default 'left'
+   */
   menuPlacement?: CustomDropdownMenuPlacement;
-  /** CheckboxDropdown menu vertical placement */
+  /**
+   * Opens the menu below (`bottom`) or above (`top`) the trigger.
+   * @default 'bottom'
+   */
   menuVerticalPlacement?: CustomDropdownMenuVerticalPlacement;
+  /** Text below the trigger; hidden while `errorMessage` is set. */
+  helperMessage?: string;
+  /** Font Awesome icon before `helperMessage`, drawn even without a message. */
+  helperIcon?: FontAwesomeV6IconProps;
+  /**
+   * Error text below the trigger, in place of `helperMessage`. Draws the
+   * error border, except on `gray` or `readOnly`.
+   */
+  errorMessage?: string;
+  /**
+   * Draws `labelText` above the trigger and the checked labels, joined by
+   * ", ", in it, at 18.75rem wide.
+   * @default false
+   */
+  styleAsFormField?: boolean;
 }
 
 type ActionClickEvent =
@@ -63,12 +109,19 @@ type ActionClickEvent =
 
 interface CheckboxDropdownWithoutControlProps
   extends BaseCheckboxDropdownProps {
+  /** Leaves out the row of Select all, Clear all and Done buttons. */
   hideControls: true;
 }
 
 interface CheckboxDropdownWithControlsProps extends BaseCheckboxDropdownProps {
+  /**
+   * Leaves out the row of Select all, Clear all and Done buttons.
+   * @default false
+   */
   hideControls?: false;
+  /** Called by the toggle while nothing is checked. */
   onSelectAll: (event: ActionClickEvent) => void;
+  /** Called by the toggle while anything is checked. */
   onClearAll: (event: ActionClickEvent) => void;
   /** Shown on the toggle when nothing is selected. */
   selectAllText: string;
@@ -78,10 +131,6 @@ interface CheckboxDropdownWithControlsProps extends BaseCheckboxDropdownProps {
   doneText: string;
 }
 
-/**
- * @deprecated Use `MuiCheckboxDropdownProps` from `@code-dot-org/component-library/dropdown`.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- */
 export type CheckboxDropdownProps =
   | CheckboxDropdownWithoutControlProps
   | CheckboxDropdownWithControlsProps;
@@ -119,23 +168,23 @@ const CheckboxDropdownActionRow: React.FunctionComponent<{
   const hasSelection = selectionCount > 0;
 
   return (
-    <div className={moduleStyles.bottomButtonsContainer}>
-      <MuiButton
+    <div className={styles.bottomButtonsContainer}>
+      <Button
         variant="text"
         color="secondary"
         size={actionButtonSize(size)}
         onClick={hasSelection ? onClearAll : onSelectAll}
       >
         {hasSelection ? clearAllText : selectAllText}
-      </MuiButton>
-      <MuiButton
+      </Button>
+      <Button
         variant="contained"
         color="secondary"
         size={actionButtonSize(size)}
         onClick={event => closeMenu(event.currentTarget)}
       >
         {hasSelection ? `${doneText} (${selectionCount})` : doneText}
-      </MuiButton>
+      </Button>
     </div>
   );
 };
@@ -145,17 +194,15 @@ const CheckboxDropdownActionRow: React.FunctionComponent<{
  * * (✔) implementation of component approved by design team;
  * * (✔) has storybook, covered with stories and documentation;
  * * (✔) has tests: test every prop, every state and every interaction that's js related;
- * * (see ./__tests__/CheckboxDropdown.test.jsx)
+ * * (see ./__tests__/CheckboxDropdown.test.tsx)
  * * (?) passes accessibility checks;
  *
  * ###  Status: ```Ready for dev```
  *
- * Design System: Checkbox Dropdown Component.
- * Used to render checkbox (multiple choice) dropdowns.
- *
- * @deprecated Use `MuiCheckboxDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
+ * Design System: CheckboxDropdown on `CustomDropdown`: a field-style
+ * trigger and a menu of DSCO `Checkbox` rows, with a row of Select all or
+ * Clear all and Done buttons pinned below them. It takes the DSCO
+ * component's props unchanged.
  */
 const CheckboxDropdown: React.FunctionComponent<CheckboxDropdownProps> = ({
   name,
@@ -167,7 +214,7 @@ const CheckboxDropdown: React.FunctionComponent<CheckboxDropdownProps> = ({
   onChange,
   disabled = false,
   readOnly = false,
-  color = dropdownColors.black,
+  color = 'black',
   size = 'm',
   helperMessage,
   helperIcon,
@@ -180,7 +227,10 @@ const CheckboxDropdown: React.FunctionComponent<CheckboxDropdownProps> = ({
   return (
     <CustomDropdown
       name={name}
-      className={className}
+      className={classNames(
+        !rest.hideControls && styles.pinnedActions,
+        className,
+      )}
       labelText={labelText}
       labelType={labelType}
       color={color}
@@ -199,20 +249,32 @@ const CheckboxDropdown: React.FunctionComponent<CheckboxDropdownProps> = ({
       menuVerticalPlacement={menuVerticalPlacement}
       {...rest}
     >
+      {/* Plain list rows, not MUI's MenuList and MenuItem; see "Deferred
+          changes (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md. */}
       <ul>
-        {allOptions.map(({value, label, isOptionDisabled}) => (
-          <li key={value}>
-            <Checkbox
-              checked={checkedOptions.includes(value)}
-              disabled={disabled || isOptionDisabled}
-              onChange={onChange}
-              size={size}
-              name={value}
-              value={value}
-              label={label}
-            />
-          </li>
-        ))}
+        {allOptions.map(({value, label, isOptionDisabled}) => {
+          const checked = checkedOptions.includes(value);
+          const rowDisabled = disabled || isOptionDisabled;
+          return (
+            <li
+              key={value}
+              className={classNames(
+                checked && styles.checkedRow,
+                rowDisabled && styles.disabledCheckboxRow,
+              )}
+            >
+              <Checkbox
+                checked={checked}
+                disabled={rowDisabled}
+                onChange={onChange}
+                size={size}
+                name={value}
+                value={value}
+                label={label}
+              />
+            </li>
+          );
+        })}
       </ul>
       {!rest.hideControls && (
         <CheckboxDropdownActionRow

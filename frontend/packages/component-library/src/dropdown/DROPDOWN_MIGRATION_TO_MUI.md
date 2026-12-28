@@ -1182,23 +1182,6 @@ only its own wrapper's stand-in.
 | 15. Portal and modal behaviors     | In place, inside the consumer's subtree (Lab2's Dark theme, dialogs); no scroll lock, no `aria-hidden` on siblings, no focus trap; `$zindex-dropdown`                                                                                    | `Menu` and `Popover` portal to `body` through `Modal`: scroll lock, `aria-hidden` siblings, focus trap, `zIndex.modal`. A portal leaves Lab2's `[data-theme='Dark']` subtree | `teacher_homepage_v2.feature:52` (`#ui-test-archive-section`); `chat_multimodal.feature:24`, `:37`; the eyes features of row 6                                                                                                                                                                                                                                 | Placement and collision, Menu roles and arrow keys | Yes       | RE-272 |
 | 16. Row components                 | Native `li > button` rows with physical padding (wrong in RTL)                                                                                                                                                                           | `MenuItem`, `ListItemIcon`, `ListItemText`; logical padding. The rows' `Checkbox` and `Tags` stay what the design system prescribes and move with their own migrations       | `workshop_form.feature:14-24` (`input[name='K']`, `label:contains(…)`); `sign_up.feature:18`; `curriculum_catalog_filters.feature:7`, `:51`, `:66`; `section_management_steps.rb:293`; `teacher_dashboard_progress_v2.feature:52-64`; the eyes features of row 6                                                                                               | Menu roles and arrow keys                          | Yes       | RE-273 |
 
-### Story gaps (menu family)
-
-| State                                                                                                   | Why                                                                                       |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Field trigger hover and pressed in black, gray and white                                                | Moved from `:has()` to the trigger's `:hover` and `:active`; no story captures them       |
-| Keyboard focus on the field trigger, the button trigger and rows; the `codeai-next` checkbox focus fill | The shared `:focus-visible` and the legacy ring meet here; the fill keeps `:has()`        |
-| Row hover, pressed and selected, in the default brand and `codeai-next`                                 | Moved from `li:has()` to row classes; only resting rows are captured                      |
-| Error on gray and white                                                                                 | Gray draws no error border (`error={false}`); white error text overrides the shared value |
-| Disabled and read-only on gray and white                                                                | White uses `--neutral-gray-90` and `--neutral-gray-70`; only black is storied             |
-| Sizes xs, s and l with label, helper and error                                                          | The xs helper fix and the shared `extraSmall` label pair render only here                 |
-| Thin text at xs, s and l                                                                                | Only m is storied                                                                         |
-| The checkbox action row at xs, s and l                                                                  | The MUI `Button` size mapping and the pinned row's maximum height                         |
-| Top placement with a label and helper; a menu inside an `overflow: hidden` box or a dialog              | The in-place offsets and clipping that rows 14 and 15 change                              |
-| `styleAsFormField` with a long value                                                                    | The ellipsis now runs on a span inside the InputBase root                                 |
-| A button trigger with a label, helper or error                                                          | FormLabel and FormHelperText around a `Button` root child                                 |
-| A destructive row pressed, and a tagged row disabled                                                    | Row state combinations moved off `:has()`                                                 |
-
 ### Consumer chunks (menu family)
 
 Chunk size 12. Stacked on the Execute PR, which stacks on the
@@ -1382,3 +1365,53 @@ Found outside the moved files, not edited:
 
 - `quiz/builder/DisabledReason.tsx:13`: a comment still names
   `ActionDropdown`.
+
+Legacy source deleted (RE-262, lifecycle step 4): the DSCO
+`CustomDropdown.tsx`, `customDropdown.module.scss`, `ActionDropdown.tsx`,
+`CheckboxDropdown.tsx` and `IconDropdown.tsx`, their tests and stories are
+gone, and the wrapper files took the plain names (`MuiCustomDropdown.tsx` is
+now `CustomDropdown.tsx`, `muiCustomDropdown.module.scss` is now
+`customDropdown.module.scss`, `MuiActionDropdown.tsx` is now
+`ActionDropdown.tsx`, and the same for `MuiCheckboxDropdown` and
+`MuiIconDropdown`, the tests, the stories and the story sheet, now
+`menuDropdownStories.module.scss`). The sections above keep the interim
+names. `dropdown/index.ts` exports `CustomDropdown`, `ActionDropdown`,
+`CheckboxDropdown` and `IconDropdown` with their Props types, beside
+`SimpleDropdown` and `dropdownColors`; `dropdown/actionDropdown`,
+`dropdown/checkboxDropdown` and `dropdown/iconDropdown` each export the
+component, its Props and Option types and `default` (the same component),
+and nothing else. A test pins each entry point. The story titles lost the
+`Mui` prefix (`DesignSystem/Dropdown/ActionDropdown`, not the legacy
+`Action Dropdown`), so the story ids changed. The `Mui` names went in the
+same change, as the export policy says. The codemod was turned to move
+`MuiX`, `MuiXProps` and `MuiXOption` imports to the plain names: one run
+over the 43 files that imported them (39 in `apps/src`, 4 apps tests)
+rewrote all 43 and reported nothing, each an import-only diff. Its rewritten
+specifiers always carry their local name, since ast-types' scope lookup
+throws on a specifier without one. Comments naming the `Mui` components in
+`trainPanel.module.scss`, `theme-dropdown.module.scss`,
+`WorkshopForm.module.scss`, `backpack-list-controls.module.scss`,
+`signUpFlowStyles.module.scss` and `CourseOverviewActionRowTest.tsx` were
+edited by hand; the `DisabledReason.tsx` comment above is right again. The
+codemod stays until the last Deferred changes (menu family) row, so
+branches cut earlier can still move their imports. `apps/.eslintrc.js` no
+longer restricts the menu names or the subpaths' `default`. The tests that
+compared the wrappers with the DSCO components now compare them with the
+DSCO contract, 28 cases recorded before the deletion
+(`__tests__/dscoContract.ts` reads them). Twelve new stories, one per Story
+gaps row, pin the pointer states with `stories/menuStoryHelpers.ts`, which
+copies `:hover` and `:active` rules onto attributes, open their menus on
+mount, and check computed styles against tokens in their play functions:
+trigger hover and pressed in each colour, keyboard focus on both triggers
+and on action and checkbox rows, row hover, pressed and selected under the
+default brand and a nested codeai-next panel, error, disabled and read-only
+on gray and white, xs, s and l with label, helper and error, thin at each
+size, the pinned action row at each size, top placement and an
+`overflow: hidden` box inside a `CustomDialog`, a long `styleAsFormField`
+value, a button trigger with label, helper or error, and a pressed
+destructive row beside a disabled tagged one. The white error text measures
+4.14:1 on the dark surface, as in legacy (RE-211), and axe cannot tell that
+a disabled dropdown's helper is exempt from contrast, so those two stories
+leave that text out of their axe checks. Behavior is unchanged: the
+wrappers, their module and the shared overrides render as before, and
+every Deferred changes (menu family) row stays.

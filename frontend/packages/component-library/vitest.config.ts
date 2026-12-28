@@ -15,8 +15,8 @@ export default mergeConfig(
       setupFiles: ['./src/setupTests.ts'],
       css: {
         modules: {
-          // Transitional: a few DSCO tests assert on un-hashed CSS-module
-          // class names (e.g. CustomDropdown.test.tsx → 'open', 'hasError';
+          // Transitional: a few tests assert on un-hashed CSS-module class
+          // names (e.g. ActionDropdown.test.tsx → 'disabledRow';
           // Facade.test.tsx → 'facade'). 'non-scoped' yields the original
           // class name, matching what jest's identity-obj-proxy produced.
           // Drop this block once those components migrate off CSS modules

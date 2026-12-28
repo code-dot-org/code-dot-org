@@ -48,15 +48,19 @@ TS_NODE_TRANSPILE_ONLY=true yarn jscodeshift -t ./codemods/simpleDropdown-to-mui
 
 ### `menuDropdowns-to-mui.ts`
 
-Moves `CustomDropdown`, `ActionDropdown`, `CheckboxDropdown` and
-`IconDropdown` imports from `@code-dot-org/component-library/dropdown` and its
-`actionDropdown`, `checkboxDropdown` and `iconDropdown` subpaths to their Mui
-names. The props are unchanged, so only imports and mock factories change; see
+Moves imports of `MuiCustomDropdown`, `MuiActionDropdown`,
+`MuiCheckboxDropdown` and `MuiIconDropdown`, and their `Props` and `Option`
+types, from `@code-dot-org/component-library/dropdown` and its
+`actionDropdown`, `checkboxDropdown` and `iconDropdown` subpaths to the plain
+names. The DSCO sources are deleted and the MUI wrappers ship under the plain
+names only, so an import of a plain name, or of a subpath's default, already
+resolves to a wrapper and is left alone; see
 `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
 
-- Rewrites the four components, the subpaths' default imports and the `Props` and `Option` types, keeping local names
-- Leaves `SimpleDropdown`, `MuiSimpleDropdown` and `dropdownColors` alone
-- Adds the Mui keys to `jest.mock`, `vi.mock` and `doMock` factories
+- Rewrites `{MuiX as X}` to `{X}` and `{MuiX as L}` to `{X as L}`, and the same for the `Props` and `Option` types
+- Rewrites an unaliased `{MuiX}` to `{X}` and renames its references, unless the plain name is already in the file, a nested scope rebinds the `Mui` one, or the file exports it with `export {MuiX}`; then it keeps the local name and reports the file
+- Leaves `SimpleDropdown` and `dropdownColors` alone
+- Renames the `MuiX` keys in `jest.mock`, `vi.mock` and `doMock` factories, or drops one when the plain key holds the same value
 - Reports Enzyme string selectors and import shapes it cannot rewrite
 
 ```bash

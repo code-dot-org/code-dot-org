@@ -1,6 +1,6 @@
 import {
-  MuiActionDropdown as ActionDropdown,
-  type MuiActionDropdownProps as ActionDropdownProps,
+  ActionDropdown,
+  type ActionDropdownProps,
 } from '@code-dot-org/component-library/dropdown';
 import FontAwesomeV6Icon from '@code-dot-org/component-library/fontAwesomeV6Icon';
 import {useToast} from '@code-dot-org/component-library/toast';

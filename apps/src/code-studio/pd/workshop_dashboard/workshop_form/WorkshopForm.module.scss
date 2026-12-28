@@ -136,7 +136,7 @@
     }
 
     &.customDropdown {
-      // Outranks MuiCustomDropdown's (0,2,0) inline-block root.
+      // Outranks CustomDropdown's (0,2,0) inline-block root.
       display: flex;
       gap: 0.125rem;
       width: 100%;

@@ -1,117 +1,164 @@
 import {
-  Button as MuiButton,
-  ButtonProps as MuiButtonProps,
-  IconButton as MuiIconButton,
-  IconButtonProps as MuiIconButtonProps,
+  Button,
+  ButtonProps,
+  FormControl,
+  FormHelperText,
+  FormLabel,
+  IconButton,
+  IconButtonProps,
+  InputBase,
 } from '@mui/material';
 import classNames from 'classnames';
 import {
-  useCallback,
-  useMemo,
-  useRef,
-  useEffect,
   AriaAttributes,
   KeyboardEvent,
+  ReactNode,
   memo,
+  useCallback,
+  useEffect,
+  useRef,
 } from 'react';
 
-import {dropdownColors} from '@/common/constants';
 import {
   DropdownProviderWrapper,
+  useCloseDropdownMenu,
   useDropdownContext,
 } from '@/common/contexts/DropdownContext';
 import {getAriaPropsFromProps} from '@/common/helpers';
 import {ComponentSizeXSToL, DropdownColor} from '@/common/types';
 import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
 
-import moduleStyles from './customDropdown.module.scss';
-
-const buttonSizeToMuiSizeMap: Record<
-  ComponentSizeXSToL,
-  MuiButtonProps['size']
-> = {
-  xs: 'extraSmall',
-  s: 'small',
-  m: 'medium',
-  l: 'large',
-};
-
-export interface TriggerComponentProps extends AriaAttributes {
-  id: string;
-  onClick: () => void;
-  disabled: boolean;
-  'aria-haspopup': boolean;
-  'aria-label': string;
-  'data-toggle': string;
-}
-
-/**
- * @deprecated Base of the legacy Option types; `MuiActionDropdownOption`,
- * `MuiCheckboxDropdownOption` and `MuiIconDropdownOption` replace them.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- */
-export interface CustomDropdownOption {
-  value: string;
-  label: string;
-  isOptionDisabled?: boolean;
-}
+import styles from './customDropdown.module.scss';
 
 export type CustomDropdownMenuPlacement = 'left' | 'right';
 export type CustomDropdownMenuVerticalPlacement = 'top' | 'bottom';
 
-/**
- * @deprecated Use `MuiCustomDropdownProps` from `@code-dot-org/component-library/dropdown`.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- */
 export interface CustomDropdownProps extends AriaAttributes {
-  /** CustomDropdown name.
-   * Name of the dropdown, used as unique identifier of the dropdown's HTML element */
+  /**
+   * Names the dropdown: the root's `id` is `<name>-dropdown`, the trigger's
+   * `<name>-dropdown-button`, and the default trigger `aria-label` is
+   * `<name> filter dropdown`. It is also the open state's key, so it must be
+   * unique on the page.
+   */
   name: string;
-  /** CustomDropdown custom class name */
+  /**
+   * Class on the root, a MUI FormControl. The wrapper's root rules carry two
+   * classes, so `.yourClass.yourClass` only ties them; three, such as
+   * `.yourClass.yourClass:global(.MuiFormControl-root)`, win in any order.
+   */
   className?: string;
-  /** CustomDropdown color */
+  /**
+   * `black` for light surfaces, `gray` for a stronger border and no error
+   * border. `white` is deprecated and logs a warning: it draws a black
+   * trigger with white text, for dark surfaces.
+   * @default 'black'
+   */
   color?: DropdownColor;
-  /** CustomDropdown size */
+  /**
+   * Trigger heights 1.5, 2, 2.5 and 3rem for xs, s, m and l, with matching
+   * text, icon, row and button-trigger sizes.
+   */
   size: ComponentSizeXSToL;
-  /** CustomDropdown menu placement */
+  /**
+   * Aligns the menu with the root's start (`left`) or end (`right`) edge,
+   * mirrored in RTL.
+   * @default 'left'
+   */
   menuPlacement?: CustomDropdownMenuPlacement;
-  /** CustomDropdown vertical menu placement */
+  /**
+   * Opens the menu below (`bottom`) or above (`top`) the trigger.
+   * @default 'bottom'
+   */
   menuVerticalPlacement?: CustomDropdownMenuVerticalPlacement;
-  /** CustomDropdown disabled state */
+  /**
+   * Disables the trigger and dims it; a field trigger dims the helper text
+   * too. The label keeps its colour.
+   * @default false
+   */
   disabled?: boolean;
-  /** CustomDropdown readOnly state */
+  /**
+   * Shades the trigger and renders it disabled: it cannot open and is
+   * skipped by Tab. The error text, if any, loses its error colour.
+   * @default false
+   */
   readOnly?: boolean;
-  /** CustomDropdown label
-   * The user-facing label of the dropdown */
+  /**
+   * The trigger's text, the label above it with `styleAsFormField`, and the
+   * `IconButton` trigger's `aria-label` when `triggerButtonProps` sets none.
+   */
   labelText: string;
-  /** CustomDropdown label style type*/
+  /**
+   * `thick` sets the trigger text semi-bold, `thin` regular.
+   * `styleAsFormField` always uses `thin`.
+   * @default 'thick'
+   */
   labelType?: 'thick' | 'thin';
-  /** Does custom dropdown hase a selected value (Renders a checkmark icon in the dropdown button if true) */
+  /**
+   * Draws a solid `check-circle` icon first in the trigger.
+   * @default false
+   */
   isSomeValueSelected?: boolean;
-  /** Custom icon to show for the dropdown button*/
+  /** Font Awesome icon in the trigger, before its text. */
   icon?: FontAwesomeV6IconProps;
-  /** Whether to use MUI Button component as DropdownTrigger or not */
+  /**
+   * Renders the trigger as a MUI `Button`, styled by `triggerButtonProps`.
+   * @default false
+   */
   useMuiButtonAsTrigger?: boolean;
-  /** Whether to use MUI IconButton component as DropdownTrigger or not */
+  /**
+   * Renders the trigger as a MUI `IconButton`, styled by
+   * `triggerButtonProps`.
+   * @default false
+   */
   useMuiIconButtonAsTrigger?: boolean;
-  /** @deprecated Use useMuiButtonAsTrigger instead */
+  /**
+   * @deprecated Use useMuiButtonAsTrigger instead.
+   * @default false
+   */
   useDSCOButtonAsTrigger?: boolean;
-  /** Dropdown Trigger MUI Button Props (or IconButton props when useMuiIconButtonAsTrigger is true) */
-  triggerButtonProps?: MuiButtonProps | MuiIconButtonProps;
-  /** Children */
-  children: React.ReactNode;
-  /** CustomDropdown helper message */
+  /**
+   * Props for the `Button` or `IconButton` trigger, spread after the
+   * dropdown's own, so they can replace its `id`, `onClick` and
+   * `data-toggle`. `className` is merged with `force-hover` while open.
+   * @default {}
+   */
+  triggerButtonProps?: ButtonProps | IconButtonProps;
+  /** The menu's content. It stays mounted while the menu is closed. */
+  children: ReactNode;
+  /** Text below the trigger; hidden while `errorMessage` is set. */
   helperMessage?: string;
-  /** CustomDropdown helper icon */
+  /** Font Awesome icon before `helperMessage`, drawn even without a message. */
   helperIcon?: FontAwesomeV6IconProps;
-  /** CustomDropdown error message */
+  /**
+   * Error text below the trigger, in place of `helperMessage`, after a
+   * `circle-exclamation` icon. On a field trigger, draws the error border,
+   * except on `gray` or `readOnly`.
+   */
   errorMessage?: string;
-  /** Style the dropdown as a form field */
+  /**
+   * Draws `labelText` above the trigger and `selectedValueText` in it, and
+   * fixes the dropdown at 18.75rem wide with an ellipsis for long values.
+   * @default false
+   */
   styleAsFormField?: boolean;
-  /** (used with styleAsFormField: true) Selected value content — usually a
-   * string, but any renderable node is accepted (e.g. an icon + label) */
-  selectedValueText?: React.ReactNode;
+  /**
+   * The trigger's content with `styleAsFormField`: usually a string, but any
+   * node renders, such as an icon and a label.
+   */
+  selectedValueText?: ReactNode;
 }
+
+const MUI_SIZES = {
+  xs: 'extraSmall',
+  s: 'small',
+  m: 'medium',
+  l: 'large',
+} as const;
+const MUI_COLORS = {
+  black: 'primary',
+  gray: 'secondary',
+  white: 'white',
+} as const;
 
 /**
  * ### Production-ready Checklist:
@@ -123,12 +170,13 @@ export interface CustomDropdownProps extends AriaAttributes {
  *
  * ###  Status: ```Ready for dev```
  *
- * Design System: CustomDropdown Component.
- * Renders CustomDropdown with content passed through props.
- *
- * @deprecated Use `MuiCustomDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- * See `src/dropdown/DROPDOWN_MIGRATION_TO_MUI.md`.
+ * Design System: CustomDropdown on MUI `FormControl`, `FormLabel`,
+ * `InputBase` with a `<button>` input slot (or a MUI `Button` or
+ * `IconButton`) and `FormHelperText`, styled by the shared field overrides
+ * and its own module. It takes the DSCO component's props unchanged and
+ * renders the legacy DOM, the menu in place beside the trigger. Open
+ * state lives in `DropdownContext`, one provider per instance; children read
+ * it with `useDropdownContext`.
  */
 const CustomDropdown: React.FunctionComponent<CustomDropdownProps> = ({
   name,
@@ -140,14 +188,14 @@ const CustomDropdown: React.FunctionComponent<CustomDropdownProps> = ({
   icon,
   disabled = false,
   readOnly = false,
-  color = dropdownColors.black,
+  color = 'black',
   size = 'm',
   menuPlacement = 'left',
   menuVerticalPlacement = 'bottom',
   useMuiButtonAsTrigger = false,
   useMuiIconButtonAsTrigger = false,
   useDSCOButtonAsTrigger = false,
-  triggerButtonProps = {} as MuiButtonProps | MuiIconButtonProps,
+  triggerButtonProps = {} as ButtonProps | IconButtonProps,
   helperMessage,
   helperIcon,
   errorMessage,
@@ -156,7 +204,12 @@ const CustomDropdown: React.FunctionComponent<CustomDropdownProps> = ({
   ...rest
 }) => {
   const {activeDropdownName, setActiveDropdownName} = useDropdownContext();
+  const closeMenu = useCloseDropdownMenu();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const isOpen = activeDropdownName === name;
+
+  // Per instance, on mousedown and keydown, not MUI's ClickAwayListener; see
+  // "Deferred changes (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
   const handleClickOutside = useCallback(
     (event: Event) => {
       if (
@@ -168,10 +221,8 @@ const CustomDropdown: React.FunctionComponent<CustomDropdownProps> = ({
         setActiveDropdownName('');
       }
     },
-    [dropdownRef, setActiveDropdownName, activeDropdownName],
+    [setActiveDropdownName, activeDropdownName],
   );
-
-  const ariaProps = getAriaPropsFromProps(rest);
 
   useEffect(() => {
     document.addEventListener('mousedown', handleClickOutside);
@@ -182,180 +233,194 @@ const CustomDropdown: React.FunctionComponent<CustomDropdownProps> = ({
     };
   }, [handleClickOutside]);
 
-  const useButtonTrigger =
-    useMuiButtonAsTrigger ||
-    useMuiIconButtonAsTrigger ||
-    useDSCOButtonAsTrigger;
-
   useEffect(() => {
-    if (useButtonTrigger && !triggerButtonProps) {
-      console.warn(
-        'Warning: `triggerButtonProps` must be defined when `useMuiButtonAsTrigger` or `useMuiIconButtonAsTrigger` is true.',
-      );
-    }
-  }, [useButtonTrigger, triggerButtonProps]);
-
-  useEffect(() => {
-    if (color === dropdownColors.white) {
+    if (color === 'white') {
       console.warn(
         'CustomDropdown: `white` variant is deprecated. Use `black` or `gray` and define theme context for light or dark.',
       );
     }
   }, [color]);
 
+  // Opening leaves focus on the trigger; see "Deferred changes (menu family)"
+  // in DROPDOWN_MIGRATION_TO_MUI.md.
   const toggleDropdown = useCallback(() => {
-    if (activeDropdownName !== name) {
-      setActiveDropdownName(name);
-    } else {
-      setActiveDropdownName('');
-    }
+    setActiveDropdownName(activeDropdownName !== name ? name : '');
   }, [name, activeDropdownName, setActiveDropdownName]);
 
-  const isOpen = useMemo(
-    () => activeDropdownName === name,
-    [activeDropdownName, name],
-  );
-
-  // Collapse dropdown if 'Escape' is pressed
-  const onKeyDown: (e: KeyboardEvent) => void = e => {
-    if (e.key === 'Escape') {
-      e.currentTarget.classList.remove(moduleStyles.open);
+  // Escape propagates, so a surrounding dialog closes too; see "Deferred
+  // changes (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape' && isOpen) {
+      closeMenu(event.currentTarget);
     }
   };
 
-  const triggerComponentProps: TriggerComponentProps = {
-    id: `${name}-dropdown-button`,
-    'data-toggle': 'dropdown',
-    onClick: toggleDropdown,
-    disabled: disabled || readOnly,
-    ...ariaProps,
-    'aria-haspopup': true,
-    'aria-label': ariaProps['aria-label'] || `${name} filter dropdown`,
+  const ariaProps = getAriaPropsFromProps(rest);
+  const useButtonTrigger =
+    useMuiButtonAsTrigger ||
+    useMuiIconButtonAsTrigger ||
+    useDSCOButtonAsTrigger;
+  const triggerId = `${name}-dropdown-button`;
+  // English, and it replaces the visible text as the name; see "Deferred
+  // changes (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+  const defaultAriaLabel = ariaProps['aria-label'] || `${name} filter dropdown`;
+
+  const renderButtonTrigger = () => {
+    const sharedTriggerProps = {
+      id: triggerId,
+      onClick: toggleDropdown,
+      disabled: disabled || readOnly,
+      'aria-haspopup': true as const,
+      'data-toggle': 'dropdown',
+      className: classNames(
+        isOpen && 'force-hover',
+        triggerButtonProps?.className,
+      ),
+      'data-force-hover': isOpen || undefined,
+      'aria-label':
+        triggerButtonProps?.['aria-label'] ||
+        (useMuiIconButtonAsTrigger ? labelText : undefined) ||
+        defaultAriaLabel,
+    };
+
+    return useMuiIconButtonAsTrigger ? (
+      <IconButton
+        size={MUI_SIZES[size]}
+        {...sharedTriggerProps}
+        {...(triggerButtonProps as IconButtonProps)}
+        className={sharedTriggerProps.className}
+      />
+    ) : (
+      <Button
+        size={MUI_SIZES[size]}
+        {...sharedTriggerProps}
+        {...(triggerButtonProps as ButtonProps)}
+        className={sharedTriggerProps.className}
+      />
+    );
   };
 
+  const renderFieldTrigger = () => (
+    <InputBase
+      className={styles.inputRoot}
+      slots={{input: 'button'}}
+      id={triggerId}
+      // Disabled reaches the trigger, not FormControl, so the label does not
+      // dim; see "Deferred changes (menu family)" in
+      // DROPDOWN_MIGRATION_TO_MUI.md.
+      disabled={disabled || readOnly}
+      // For the MuiInputBase-readOnly class; inputProps drops the attribute.
+      readOnly={readOnly}
+      // The legacy gray dropdown draws no error border.
+      error={color === 'gray' ? false : undefined}
+      inputProps={{
+        type: 'button',
+        // Replace InputBase's own aria-invalid; a caller's still lands.
+        'aria-invalid': undefined,
+        readOnly: undefined,
+        // The Bootstrap hook stays, and no aria-expanded is set; see
+        // "Deferred changes (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+        'data-toggle': 'dropdown',
+        onClick: toggleDropdown,
+        ...ariaProps,
+        'aria-haspopup': true,
+        'aria-label': defaultAriaLabel,
+        className: classNames(
+          styles.dropdownButton,
+          isOpen && styles.activeDropdownButton,
+        ),
+        children: (
+          <>
+            {isSomeValueSelected && (
+              <FontAwesomeV6Icon iconName="check-circle" iconStyle="solid" />
+            )}
+            {icon && (
+              <FontAwesomeV6Icon
+                iconName={icon.iconName}
+                iconStyle={icon.iconStyle}
+                title={icon.title}
+                className={icon.className}
+              />
+            )}
+            <span
+              className={classNames(
+                styles.dropdownLabel,
+                styles[
+                  `dropdownLabel-${styleAsFormField ? 'thin' : labelType}`
+                ],
+              )}
+            >
+              {styleAsFormField ? selectedValueText : labelText}
+            </span>
+            <FontAwesomeV6Icon iconStyle="solid" iconName="chevron-down" />
+          </>
+        ),
+      }}
+    />
+  );
+
+  // The legacy helper dims only with the field trigger, and read-only wins.
+  const helperDisabled = !useButtonTrigger && disabled && !readOnly;
+
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div
+    <FormControl
       id={`${name}-dropdown`}
       className={classNames(
         {
-          [moduleStyles.open]: isOpen,
-          [moduleStyles.hasError]: errorMessage,
-          [moduleStyles.readOnly]: readOnly,
-          [moduleStyles.styleAsFormField]: styleAsFormField,
+          [styles.open]: isOpen,
+          [styles.hasError]: errorMessage,
+          [styles.readOnly]: readOnly,
+          [styles.styleAsFormField]: styleAsFormField,
         },
-        moduleStyles.dropdownContainer,
-        moduleStyles[`dropdownContainer-${menuPlacement}-menuPlacement`],
-        moduleStyles[
+        styles.dropdownContainer,
+        styles[`dropdownContainer-${menuPlacement}-menuPlacement`],
+        styles[
           `dropdownContainer-${menuVerticalPlacement}-menuVerticalPlacement`
         ],
-        moduleStyles[`dropdownContainer-${color}`],
-        moduleStyles[`dropdownContainer-${size}`],
+        styles[`dropdownContainer-${color}`],
+        styles[`dropdownContainer-${size}`],
         className,
       )}
+      color={MUI_COLORS[color]}
+      size={MUI_SIZES[size]}
+      // Read-only masks the error colours, as in the legacy dropdown.
+      error={Boolean(errorMessage) && !readOnly}
       onKeyDown={onKeyDown}
       ref={dropdownRef}
       // useCloseDropdownMenu finds the trigger through this, not by id.
       data-dropdown-root
-      aria-describedby={ariaProps['aria-describedby']}
     >
       {styleAsFormField && labelText && (
-        <div className={moduleStyles.dropdownFieldLabel}>
+        // A div tied to nothing, not a <label for>; see "Deferred changes
+        // (menu family)" in DROPDOWN_MIGRATION_TO_MUI.md.
+        <FormLabel component="div" className={styles.dropdownFieldLabel}>
           <span>{labelText}</span>
-        </div>
+        </FormLabel>
       )}
-      {useButtonTrigger ? (
-        (() => {
-          const muiSize = buttonSizeToMuiSizeMap[size] || 'medium';
-          const sharedTriggerProps = {
-            id: triggerComponentProps.id,
-            onClick: triggerComponentProps.onClick,
-            disabled: triggerComponentProps.disabled,
-            'aria-haspopup': triggerComponentProps['aria-haspopup'] as true,
-            'data-toggle': triggerComponentProps['data-toggle'],
-            className: classNames(
-              isOpen && 'force-hover',
-              triggerButtonProps?.className,
-            ),
-            'data-force-hover': isOpen || undefined,
-            'aria-label':
-              triggerButtonProps?.['aria-label'] ||
-              (useMuiIconButtonAsTrigger ? labelText : undefined) ||
-              triggerComponentProps['aria-label'],
-          };
-
-          return useMuiIconButtonAsTrigger ? (
-            <MuiIconButton
-              size={muiSize}
-              {...sharedTriggerProps}
-              {...(triggerButtonProps as MuiIconButtonProps)}
-              className={sharedTriggerProps.className}
-            />
-          ) : (
-            <MuiButton
-              size={muiSize}
-              {...sharedTriggerProps}
-              {...(triggerButtonProps as MuiButtonProps)}
-              className={sharedTriggerProps.className}
-            />
-          );
-        })()
-      ) : (
-        <button
-          {...triggerComponentProps}
-          type="button"
-          className={classNames(
-            moduleStyles.dropdownButton,
-            isOpen && moduleStyles.activeDropdownButton,
-          )}
-        >
-          {isSomeValueSelected && (
-            <FontAwesomeV6Icon iconName="check-circle" iconStyle="solid" />
-          )}
-          {icon && (
-            <FontAwesomeV6Icon
-              iconName={icon.iconName}
-              iconStyle={icon.iconStyle}
-              title={icon.title}
-              className={icon.className}
-            />
-          )}
-          <span
-            className={classNames(
-              moduleStyles.dropdownLabel,
-              moduleStyles[
-                `dropdownLabel-${styleAsFormField ? 'thin' : labelType}`
-              ],
-            )}
-          >
-            {styleAsFormField ? selectedValueText : labelText}
-          </span>
-          <FontAwesomeV6Icon iconStyle="solid" iconName="chevron-down" />
-        </button>
-      )}
-      <div className={moduleStyles.dropdownMenuContainer}>
-        {/** Dropdown menu content is rendered here as children props*/}
-        {children}
-      </div>
+      {useButtonTrigger ? renderButtonTrigger() : renderFieldTrigger()}
+      <div className={styles.dropdownMenuContainer}>{children}</div>
 
       {!errorMessage && (helperMessage || helperIcon) && (
-        <div className={moduleStyles.helperSection}>
+        <FormHelperText
+          component="div"
+          disabled={helperDisabled}
+          className={styles.helperSection}
+        >
           {helperIcon && <FontAwesomeV6Icon {...helperIcon} />}
           {helperMessage && <span>{helperMessage}</span>}
-        </div>
+        </FormHelperText>
       )}
       {errorMessage && (
-        <div
-          className={classNames(
-            moduleStyles.errorSection,
-            moduleStyles.helperSection,
-          )}
+        <FormHelperText
+          component="div"
+          disabled={helperDisabled}
+          className={styles.helperSection}
         >
           <FontAwesomeV6Icon iconName="circle-exclamation" />
           <span>{errorMessage}</span>
-        </div>
+        </FormHelperText>
       )}
-    </div>
+    </FormControl>
   );
 };
 
@@ -365,8 +430,4 @@ const WrappedCustomDropdown = (props: CustomDropdownProps) => (
   </DropdownProviderWrapper>
 );
 
-/**
- * @deprecated Use `MuiCustomDropdown` from `@code-dot-org/component-library/dropdown`; it takes the same props.
- * Codemod: `codemods/menuDropdowns-to-mui.ts` in `frontend/packages/component-library`.
- */
 export default memo(WrappedCustomDropdown);

@@ -45,7 +45,7 @@ $features-menu-max-height: 240px;
 .featuresField .featuresDropdown {
   width: 100%;
 
-  // Outranks MuiCustomDropdown's (0,2,0) inline-block root.
+  // Outranks CustomDropdown's (0,2,0) inline-block root.
   &:global(.MuiFormControl-root) {
     display: block;
   }
