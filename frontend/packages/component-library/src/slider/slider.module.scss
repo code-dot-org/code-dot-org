@@ -1,5 +1,7 @@
 // Slider common styles
 .slider {
+  --slider-helper-gap: 6px;
+
   display: flex;
   width: 300px;
   flex-direction: column;
@@ -28,8 +30,8 @@
   display: flex;
   align-items: flex-start;
   align-self: stretch;
-  gap: 6px;
-  padding-bottom: 8px;
+  gap: var(--slider-helper-gap);
+  padding-bottom: var(--spacing-p-xxs);
   color: var(--slider-helper-text);
 
   > i {
@@ -39,9 +41,9 @@
   }
 }
 
-.slider-size-s .sliderHelper,
-.slider-size-xs .sliderHelper {
-  gap: 4px;
+.slider-size-s,
+.slider-size-xs {
+  --slider-helper-gap: 4px;
 }
 
 .slider-size-xs .sliderValue,
@@ -209,8 +211,9 @@
     --slider-knob-border: var(--border-error-primary);
   }
 
-  // Disabled wins over error. The label and helper keep their colours.
+  // Disabled wins over error. The label and helper keep their default colours.
   &.isDisabled {
+    --slider-helper-text: var(--text-neutral-tertiary);
     --slider-fill: var(--background-disabled-neutral);
     --slider-track-border: var(--border-disabled-neutral);
     --slider-knob-border: var(--border-disabled-neutral);
@@ -280,7 +283,9 @@
 
     input[type='range']:focus-visible {
       &::-webkit-slider-thumb {
-        outline: none;
+        // Forced-colours mode drops the shadow and shows this outline.
+        outline: 2px solid transparent;
+        outline-offset: 2px;
         background-color: var(--background-neutral-tertiary);
         box-shadow:
           0 0 0 2px var(--background-neutral-primary),
@@ -288,7 +293,8 @@
       }
 
       &::-moz-range-thumb {
-        outline: none;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
         background-color: var(--background-neutral-tertiary);
         box-shadow:
           0 0 0 2px var(--background-neutral-primary),

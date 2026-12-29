@@ -20,7 +20,8 @@ to [Design System / Slider](http://localhost:9001/?path=/story/designsystem-slid
 same; `white`, for dark surfaces, keeps its own track and knob colours. `size`
 sets the label, value and helper type, `m` by default. `errorMessage` replaces
 `helperMessage` and colours the track and knob as an error, except on `white`.
-A disabled slider keeps its label and helper colours, as in Figma.
+A disabled slider keeps its label and default helper colours, as in Figma,
+and drops the error colours.
 
 The colours come from `--slider-*` custom properties set per colour and state in
 `slider.module.scss`; the inline gradients only place them.

@@ -37,7 +37,8 @@ export interface SliderProps extends HTMLAttributes<HTMLInputElement> {
   size?: ComponentSizeXSToL;
   /** Text between the label and the track; hidden while `errorMessage` is set. */
   helperMessage?: string;
-  /** Font Awesome icon before `helperMessage`, hidden from assistive technology. */
+  /** Font Awesome icon before `helperMessage`. Hidden from assistive technology
+   * unless these props set `aria-hidden` themselves. */
   helperIcon?: FontAwesomeV6IconProps;
   /** Error text in place of `helperMessage`, after a `circle-xmark` icon. Colours the
    * track and knob as an error, except on `white`, and sets `aria-invalid`. */
@@ -267,9 +268,8 @@ const Slider: React.FunctionComponent<SliderProps> = ({
 
   const showLabelSection = label || !hideValue;
 
-  const iconButtonColor =
-    color === 'white' || color === 'aqua' ? 'white' : 'secondary';
   // White keeps its pre-Figma look, text buttons included.
+  const iconButtonColor = color === 'white' ? 'white' : 'secondary';
   const iconButtonVariant = color === 'white' ? 'text' : 'outlined';
 
   return (
@@ -360,22 +360,6 @@ const Slider: React.FunctionComponent<SliderProps> = ({
             } // Apply dynamic background gradient style
             {...HTMLInputAttributes}
           />
-          {/* // TODO: Uncomment when working on adding steps support OR working on adding center mark*/}
-          {/*/!* Render center mark *!/*/}
-          {/*{isCentered && (*/}
-          {/*  <div*/}
-          {/*    className={moduleStyles.centerMark}*/}
-          {/*    data-testid="slider-center-mark"*/}
-          {/*    style={{*/}
-          {/*      left: `calc(${*/}
-          {/*        ((centerValue - Number(minSliderValue)) /*/}
-          {/*          (Number(maxSliderValue) - Number(minSliderValue))) **/}
-          {/*        100*/}
-          {/*      }% - 1px)`,*/}
-          {/*    }}*/}
-          {/*  />*/}
-          {/*)}*/}
-
           {/*// TODO: Uncomment when working on adding steps support*/}
           {/*/!* Render visual step marks *!/*/}
           {/*{steps && steps.length > 0 && (*/}

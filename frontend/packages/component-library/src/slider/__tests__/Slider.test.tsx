@@ -175,6 +175,23 @@ describe('Slider Component', () => {
     expect(container.firstElementChild!.className).toMatch(/slider-brand/);
   });
 
+  it('uses secondary buttons, and white ones on white', () => {
+    const buttons = {
+      leftButtonProps: {'aria-label': 'Decrease'},
+      rightButtonProps: {'aria-label': 'Increase'},
+    };
+    const {unmount} = renderComponent({color: 'aqua', ...buttons});
+    expect(screen.getByLabelText('Decrease').className).toMatch(
+      /MuiIconButton-colorSecondary/,
+    );
+    unmount();
+
+    renderComponent({color: 'white', ...buttons});
+    expect(screen.getByLabelText('Decrease').className).toMatch(
+      /MuiIconButton-colorWhite/,
+    );
+  });
+
   it('supports custom minValue and maxValue', () => {
     renderComponent({minValue: 10, maxValue: 90});
 
