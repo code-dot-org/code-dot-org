@@ -1,18 +1,18 @@
-import {render, screen, act, fireEvent} from '@testing-library/react';
-import '@testing-library/jest-dom';
-import React from 'react';
+import {act, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
+import {vi} from 'vitest';
 
-import LessonDeepDiveContainer from '@cdo/apps/aiTutor/views/lessonDeepDive/LessonDeepDiveContainer';
-import {LessonDeepDiveData} from '@cdo/apps/aiTutor/views/lessonDeepDive/types';
-import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
-import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
-import experiments from '@cdo/apps/util/experiments';
-import HttpClient from '@cdo/apps/util/HttpClient';
+import {EVENTS} from '../analyticsEvents';
+import LessonDeepDiveContainer from '../LessonDeepDiveContainer';
+import {type LessonDeepDiveData} from '../types';
 
-jest.mock('@code-dot-org/lesson-deep-dive', () => ({
-  ...jest.requireActual('@code-dot-org/lesson-deep-dive'),
-  WelcomeBox: ({onNext}: {onNext: () => void}) => (
+vi.mock('@code-dot-org/core/api', () => {
+  const client = {transport: {request: vi.fn()}};
+  return {useApiClient: () => client};
+});
+
+vi.mock('../WelcomeBox', () => ({
+  default: ({onNext}: {onNext: () => void}) => (
     <div>
       welcome
       <button type="button" onClick={onNext}>
@@ -20,11 +20,21 @@ jest.mock('@code-dot-org/lesson-deep-dive', () => ({
       </button>
     </div>
   ),
-  LevelsAttemptedBox: () => <div>levels-attempted</div>,
-  TimeSpentBox: () => <div>time-spent</div>,
-  ValidatedLevelsBox: () => <div>validated-levels</div>,
-  LessonSummaryCard: () => <div>lesson-summary</div>,
-  PreSkillsCheck: ({
+}));
+vi.mock('../StudentLessonStats/LevelsAttemptedBox', () => ({
+  default: () => <div>levels-attempted</div>,
+}));
+vi.mock('../StudentLessonStats/TimeSpentBox', () => ({
+  default: () => <div>time-spent</div>,
+}));
+vi.mock('../StudentLessonStats/ValidatedLevelsBox', () => ({
+  default: () => <div>validated-levels</div>,
+}));
+vi.mock('../LessonSummaryCard', () => ({
+  default: () => <div>lesson-summary</div>,
+}));
+vi.mock('../PreSkillsCheck', () => ({
+  default: ({
     onKeepPracticing,
     onTestSkills,
   }: {
@@ -41,9 +51,15 @@ jest.mock('@code-dot-org/lesson-deep-dive', () => ({
       </button>
     </div>
   ),
-  SkillsCheck: () => <div>skills-check</div>,
-  TutorSummaryBox: () => <div>tutor-summary</div>,
-  NextStepPicker: ({
+}));
+vi.mock('../SkillsCheck/SkillsCheck', () => ({
+  default: () => <div>skills-check</div>,
+}));
+vi.mock('../TutorSummaryBox', () => ({
+  default: () => <div>tutor-summary</div>,
+}));
+vi.mock('../NextStepPicker', () => ({
+  default: ({
     onPractice,
     onChallenge,
   }: {
@@ -60,7 +76,9 @@ jest.mock('@code-dot-org/lesson-deep-dive', () => ({
       </button>
     </div>
   ),
-  ReflectionBox: ({
+}));
+vi.mock('../Reflection/ReflectionBox', () => ({
+  default: ({
     onSubmitComplete,
   }: {
     onSubmitComplete: (data: {
@@ -85,7 +103,9 @@ jest.mock('@code-dot-org/lesson-deep-dive', () => ({
       </button>
     </div>
   ),
-  InterventionBox: ({
+}));
+vi.mock('../ReviewModalities/InterventionBox', () => ({
+  default: ({
     onModalitySelected,
   }: {
     onModalitySelected: (modality: string) => void;
@@ -96,28 +116,9 @@ jest.mock('@code-dot-org/lesson-deep-dive', () => ({
   ),
 }));
 
-const mockUserId = 7;
-jest.mock('@cdo/apps/util/reduxHooks', () => ({
-  ...jest.requireActual('@cdo/apps/util/reduxHooks'),
-  useAppSelector: () => mockUserId,
-}));
-
-jest.mock('@cdo/apps/metrics/AnalyticsReporter', () => ({
-  __esModule: true,
-  default: {sendEvent: jest.fn()},
-}));
-
-const sendEventMock = analyticsReporter.sendEvent as jest.Mock;
-
-jest.mock('@cdo/apps/util/HttpClient', () => ({
-  __esModule: true,
-  default: {post: jest.fn().mockResolvedValue(undefined)},
-}));
-
-let mockChallengesEnabled = true;
-jest.mock('@cdo/apps/aiTutor/hooks/useLessonDeepDiveChallengesEnabled', () => ({
-  useLessonDeepDiveChallengesEnabled: () => mockChallengesEnabled,
-}));
+const sendEvent = vi.fn();
+const onModalitySelected = vi.fn();
+let challengesEnabled = true;
 
 const LESSON_DATA: LessonDeepDiveData = {
   lessonId: 1,
@@ -146,24 +147,31 @@ function renderContainer(initialScreen = 'welcome') {
       <Routes>
         <Route
           path=":screenId"
-          element={<LessonDeepDiveContainer lessonDeepDiveData={LESSON_DATA} />}
+          element={
+            <LessonDeepDiveContainer
+              lessonDeepDiveData={LESSON_DATA}
+              challengesEnabled={challengesEnabled}
+              VideoPlayer={() => null}
+              TutorChat={() => null}
+              TutorFeedback={() => null}
+              sendEvent={sendEvent}
+              onModalitySelected={onModalitySelected}
+            />
+          }
         />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 }
 
 describe('LessonDeepDiveContainer story card sequence', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    experiments.setEnabled(experiments.LESSON_TUTOR, true);
-    mockChallengesEnabled = true;
-    (HttpClient.post as jest.Mock).mockClear();
+    vi.useFakeTimers();
+    challengesEnabled = true;
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    experiments.setEnabled(experiments.LESSON_TUTOR, false);
+    vi.useRealTimers();
   });
 
   it('starts on the welcome card', () => {
@@ -173,7 +181,7 @@ describe('LessonDeepDiveContainer story card sequence', () => {
 
   it('auto-advances to the next card when the timer fires', () => {
     renderContainer();
-    act(() => jest.runOnlyPendingTimers());
+    act(() => vi.runOnlyPendingTimers());
     expect(screen.getByText('levels-attempted')).toBeInTheDocument();
   });
 
@@ -186,7 +194,7 @@ describe('LessonDeepDiveContainer story card sequence', () => {
       'lesson-summary',
     ];
     for (const card of order) {
-      act(() => jest.runOnlyPendingTimers());
+      act(() => vi.runOnlyPendingTimers());
       expect(screen.getByText(card)).toBeInTheDocument();
     }
   });
@@ -195,11 +203,11 @@ describe('LessonDeepDiveContainer story card sequence', () => {
     renderContainer();
     // advance through welcome → levels-attempted → time-spent → validated-levels → lesson-summary
     for (let i = 0; i < 4; i++) {
-      act(() => jest.runOnlyPendingTimers());
+      act(() => vi.runOnlyPendingTimers());
     }
     expect(screen.getByText('lesson-summary')).toBeInTheDocument();
     // no pending timer should fire from lesson-summary
-    act(() => jest.runOnlyPendingTimers());
+    act(() => vi.runOnlyPendingTimers());
     expect(screen.getByText('lesson-summary')).toBeInTheDocument();
   });
 
@@ -222,7 +230,7 @@ describe('LessonDeepDiveContainer story card sequence', () => {
     act(() => fireEvent.keyDown(window, {key: 'ArrowRight'}));
     expect(screen.getByText('levels-attempted')).toBeInTheDocument();
     // timer fires from levels-attempted, not welcome
-    act(() => jest.runOnlyPendingTimers());
+    act(() => vi.runOnlyPendingTimers());
     expect(screen.getByText('time-spent')).toBeInTheDocument();
   });
 
@@ -244,12 +252,7 @@ describe('LessonDeepDiveContainer story card sequence', () => {
 
 describe('LessonDeepDiveContainer URL param routing', () => {
   beforeEach(() => {
-    experiments.setEnabled(experiments.LESSON_TUTOR, true);
-    mockChallengesEnabled = true;
-  });
-
-  afterEach(() => {
-    experiments.setEnabled(experiments.LESSON_TUTOR, false);
+    challengesEnabled = true;
   });
 
   it.each([
@@ -267,15 +270,7 @@ describe('LessonDeepDiveContainer URL param routing', () => {
   it('reports the modality a student picks on the intervention screen', () => {
     renderContainer('intervention');
     fireEvent.click(screen.getByRole('button', {name: 'intervention'}));
-    expect(analyticsReporter.sendEvent).toHaveBeenCalledWith(
-      EVENTS.AI_TUTOR_LESSON_DEEP_DIVE_MODALITY_CLICKED,
-      {
-        modality: 'challenge',
-        lessonId: LESSON_DATA.lessonId,
-        lessonName: LESSON_DATA.lessonName,
-        userId: mockUserId,
-      }
-    );
+    expect(onModalitySelected).toHaveBeenCalledWith('challenge');
   });
 
   it('falls back to welcome when :screenId is not a known screen', () => {
@@ -286,12 +281,7 @@ describe('LessonDeepDiveContainer URL param routing', () => {
 
 describe('LessonDeepDiveContainer without challenges', () => {
   beforeEach(() => {
-    experiments.setEnabled(experiments.LESSON_TUTOR, true);
-    mockChallengesEnabled = false;
-  });
-
-  afterEach(() => {
-    experiments.setEnabled(experiments.LESSON_TUTOR, false);
+    challengesEnabled = false;
   });
 
   it('skips next-step going forward from reflection', () => {
@@ -314,24 +304,22 @@ describe('LessonDeepDiveContainer without challenges', () => {
 
 describe('LessonDeepDiveContainer Tutor+ analytics', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    experiments.setEnabled(experiments.LESSON_TUTOR, true);
-    mockChallengesEnabled = true;
-    sendEventMock.mockReset();
+    vi.useFakeTimers();
+    challengesEnabled = true;
+    sendEvent.mockReset();
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    experiments.setEnabled(experiments.LESSON_TUTOR, false);
+    vi.useRealTimers();
   });
 
   it('reports a recap card click with its position', () => {
     renderContainer();
     fireEvent.click(screen.getByRole('button', {name: 'skip'}));
 
-    expect(sendEventMock).toHaveBeenCalledWith(
+    expect(sendEvent).toHaveBeenCalledWith(
       EVENTS.TUTOR_PLUS_RECAP_CARD_VIEWED,
-      {lesson_id: LESSON_DATA.lessonId, card_index: 1}
+      {lesson_id: LESSON_DATA.lessonId, card_index: 1},
     );
     expect(screen.getByText('levels-attempted')).toBeInTheDocument();
   });
@@ -340,30 +328,32 @@ describe('LessonDeepDiveContainer Tutor+ analytics', () => {
     renderContainer('reflection');
     fireEvent.click(screen.getByRole('button', {name: 'submit reflection'}));
 
-    expect(sendEventMock).toHaveBeenCalledWith(
-      EVENTS.TUTOR_PLUS_OBJECTIVE_RATED,
-      {lesson_id: LESSON_DATA.lessonId, objective_id: '1', rating: 'confident'}
-    );
-    expect(sendEventMock).toHaveBeenCalledWith(
-      EVENTS.TUTOR_PLUS_OBJECTIVE_RATED,
-      {lesson_id: LESSON_DATA.lessonId, objective_id: '2', rating: 'lost'}
-    );
-    expect(sendEventMock).toHaveBeenCalledWith(
+    expect(sendEvent).toHaveBeenCalledWith(EVENTS.TUTOR_PLUS_OBJECTIVE_RATED, {
+      lesson_id: LESSON_DATA.lessonId,
+      objective_id: '1',
+      rating: 'confident',
+    });
+    expect(sendEvent).toHaveBeenCalledWith(EVENTS.TUTOR_PLUS_OBJECTIVE_RATED, {
+      lesson_id: LESSON_DATA.lessonId,
+      objective_id: '2',
+      rating: 'lost',
+    });
+    expect(sendEvent).toHaveBeenCalledWith(
       EVENTS.TUTOR_PLUS_REFLECTION_SUBMITTED,
       {
         lesson_id: LESSON_DATA.lessonId,
         has_success_note: true,
         has_confusion_note: false,
-      }
+      },
     );
   });
 
   it('does not report auto-advance or arrow-key navigation', () => {
     renderContainer();
-    act(() => jest.runOnlyPendingTimers());
+    act(() => vi.runOnlyPendingTimers());
     act(() => fireEvent.keyDown(window, {key: 'ArrowRight'}));
 
-    expect(sendEventMock).not.toHaveBeenCalled();
+    expect(sendEvent).not.toHaveBeenCalled();
   });
 
   it.each(['practice', 'challenge'])(
@@ -372,12 +362,12 @@ describe('LessonDeepDiveContainer Tutor+ analytics', () => {
       renderContainer('next-step');
       fireEvent.click(screen.getByRole('button', {name: choice}));
 
-      expect(sendEventMock).toHaveBeenCalledWith(
+      expect(sendEvent).toHaveBeenCalledWith(
         EVENTS.TUTOR_PLUS_NEXT_STEP_CHOSEN,
-        {lesson_id: LESSON_DATA.lessonId, choice, source: 'next_step_screen'}
+        {lesson_id: LESSON_DATA.lessonId, choice, source: 'next_step_screen'},
       );
       expect(screen.getByText('intervention')).toBeInTheDocument();
-    }
+    },
   );
 
   it.each([
@@ -389,11 +379,11 @@ describe('LessonDeepDiveContainer Tutor+ analytics', () => {
       renderContainer('pre-skills-check');
       fireEvent.click(screen.getByRole('button', {name: buttonName}));
 
-      expect(sendEventMock).toHaveBeenCalledWith(
+      expect(sendEvent).toHaveBeenCalledWith(
         EVENTS.TUTOR_PLUS_PRACTICE_NEXT_CHOSEN,
-        {lesson_id: LESSON_DATA.lessonId, choice}
+        {lesson_id: LESSON_DATA.lessonId, choice},
       );
       expect(screen.getByText(nextScreen)).toBeInTheDocument();
-    }
+    },
   );
 });

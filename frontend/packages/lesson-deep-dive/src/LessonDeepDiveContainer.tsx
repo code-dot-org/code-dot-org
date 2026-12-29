@@ -1,35 +1,38 @@
 import {
-  FizzyButton,
-  InterventionBox,
-  LessonSummaryCard,
-  LevelsAttemptedBox,
-  NextStepPicker,
-  PreSkillsCheck,
-  ReflectionBox,
-  ReflectionData,
-  ReflectionValue,
-  SendEvent,
-  SkillsCheck,
-  TimeSpentBox,
-  TutorSummaryBox,
-  ValidatedLevelsBox,
-  WelcomeBox,
-} from '@code-dot-org/lesson-deep-dive';
-import React, {FC, useCallback, useEffect, useMemo, useState} from 'react';
+  type ComponentType,
+  type FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 
-import {useLessonDeepDiveChallengesEnabled} from '@cdo/apps/aiTutor/hooks/useLessonDeepDiveChallengesEnabled';
-import TutorVideo from '@cdo/apps/jsonVideo/TutorVideo';
-import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
-import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
-import experiments from '@cdo/apps/util/experiments';
-import HttpClient from '@cdo/apps/util/HttpClient';
-import {useAppSelector} from '@cdo/apps/util/reduxHooks';
-import {LessonObjectiveReflectionValues} from '@cdo/generated-scripts/sharedConstants';
+import {useApiClient} from '@code-dot-org/core/api';
+import {LessonObjectiveReflectionValues} from '@code-dot-org/shared-constants';
 
-import TutorChat from './ReviewModalities/TutorChat';
-import TutorFeedback from './SkillsCheck/TutorFeedback';
-import {LessonDeepDiveData} from './types';
+import {EVENTS} from './analyticsEvents';
+import {generatePodcast} from './api';
+import FizzyButton from './FizzyButton';
+import LessonSummaryCard from './LessonSummaryCard';
+import NextStepPicker from './NextStepPicker';
+import PreSkillsCheck from './PreSkillsCheck';
+import ReflectionBox from './Reflection/ReflectionBox';
+import {type TutorChatComponent} from './ReviewModalities/Chat';
+import InterventionBox, {type CardId} from './ReviewModalities/InterventionBox';
+import {type VideoPlayerComponent} from './ReviewModalities/VideosBox';
+import SkillsCheck, {type TutorFeedbackProps} from './SkillsCheck/SkillsCheck';
+import LevelsAttemptedBox from './StudentLessonStats/LevelsAttemptedBox';
+import TimeSpentBox from './StudentLessonStats/TimeSpentBox';
+import ValidatedLevelsBox from './StudentLessonStats/ValidatedLevelsBox';
+import TutorSummaryBox from './TutorSummaryBox';
+import {
+  type LessonDeepDiveData,
+  type ReflectionData,
+  type ReflectionValue,
+  type SendEvent,
+} from './types';
+import WelcomeBox from './WelcomeBox';
 
 import styles from './lesson-deep-dive-container.module.scss';
 
@@ -70,9 +73,6 @@ const STORY_SCREEN_ORDER = [
 const TOTAL_STORY_SLIDES = STORY_SCREEN_ORDER.length;
 
 const STORY_CARD_DURATION_MS = 5_000;
-
-const sendEvent: SendEvent = (name, payload) =>
-  analyticsReporter.sendEvent(name, payload);
 
 // Five gradients that rotate in a fixed order. A random starting index is
 // picked on mount so the sequence begins on a different color each session.
@@ -147,41 +147,53 @@ const RECAP_VARIANTS: RecapVariant[] = [
 
 interface LessonDeepDiveContainerProps {
   lessonDeepDiveData: LessonDeepDiveData;
+  challengesEnabled: boolean;
+  VideoPlayer: VideoPlayerComponent;
+  TutorChat: TutorChatComponent;
+  TutorFeedback: ComponentType<TutorFeedbackProps>;
+  sendEvent: SendEvent;
+  onModalitySelected?: (modality: CardId) => void;
 }
 
 const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
   lessonDeepDiveData,
+  challengesEnabled,
+  VideoPlayer,
+  TutorChat,
+  TutorFeedback,
+  sendEvent,
+  onModalitySelected,
 }) => {
+  const api = useApiClient();
   const {screenId: screenParam} = useParams<{screenId: string}>();
   const navigate = useNavigate();
   const [reflectionData, setReflectionData] = useState<ReflectionData | null>(
-    null
+    null,
   );
   const [nextStepChoice, setNextStepChoice] = useState<
     'practice' | 'challenge'
   >('practice');
-  const challengesEnabled = useLessonDeepDiveChallengesEnabled();
   // The next-step screen only offers a choice between practice and a challenge.
   const screenIds: readonly BoxId[] = useMemo(
     () =>
       challengesEnabled ? BOX_IDS : BOX_IDS.filter(id => id !== 'next-step'),
-    [challengesEnabled]
+    [challengesEnabled],
   );
 
   // Both values are fixed for the lifetime of this component instance.
   const colorOffset = useMemo(
     () => Math.floor(Math.random() * GRADIENT_CYCLE.length),
-    []
+    [],
   );
   const variant = useMemo(
     () => RECAP_VARIANTS[Math.floor(Math.random() * RECAP_VARIANTS.length)],
-    []
+    [],
   );
 
   // Validate the URL param against the known screen list; fall back to
   // 'welcome' so a stale or hand-typed URL doesn't crash the container.
   const currentScreenId: BoxId = (screenIds as readonly string[]).includes(
-    screenParam ?? ''
+    screenParam ?? '',
   )
     ? (screenParam as BoxId)
     : 'welcome';
@@ -190,7 +202,7 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
   const getGradient = useCallback(
     (slotOffset: number) =>
       GRADIENT_CYCLE[(colorOffset + slotOffset) % GRADIENT_CYCLE.length],
-    [colorOffset]
+    [colorOffset],
   );
   const goToNext = useCallback(() => {
     const next = screenIds[currentIndex + 1];
@@ -228,18 +240,15 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
   // and PodcastsBox retrieves it later.
   const handleContinue = useCallback(() => {
     if (currentScreenId === 'reflection' && !reflectionData) {
-      HttpClient.post(
-        '/ai_student_podcasts/generate_podcast',
-        JSON.stringify({
-          lesson_id: lessonDeepDiveData.lessonId,
-          objective_ids: lessonDeepDiveData.objectives.map(o => o.id),
-        }),
-        true, // useAuthenticityToken
-        {'Content-Type': 'application/json'}
+      generatePodcast(
+        api.transport,
+        lessonDeepDiveData.lessonId,
+        lessonDeepDiveData.objectives.map(o => o.id),
       ).catch(() => {});
     }
     goToNext();
   }, [
+    api,
     currentScreenId,
     reflectionData,
     lessonDeepDiveData.lessonId,
@@ -253,21 +262,21 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
       Object.entries(data.objectiveReflections).forEach(
         ([objectiveId, rating]) => {
           if (rating) {
-            analyticsReporter.sendEvent(EVENTS.TUTOR_PLUS_OBJECTIVE_RATED, {
+            sendEvent(EVENTS.TUTOR_PLUS_OBJECTIVE_RATED, {
               lesson_id: lessonDeepDiveData.lessonId,
               objective_id: objectiveId,
               rating,
             });
           }
-        }
+        },
       );
-      analyticsReporter.sendEvent(EVENTS.TUTOR_PLUS_REFLECTION_SUBMITTED, {
+      sendEvent(EVENTS.TUTOR_PLUS_REFLECTION_SUBMITTED, {
         lesson_id: lessonDeepDiveData.lessonId,
         has_success_note: data.success.trim().length > 0,
         has_confusion_note: data.struggle.trim().length > 0,
       });
     },
-    [lessonDeepDiveData.lessonId]
+    [lessonDeepDiveData.lessonId, sendEvent],
   );
 
   // Returns the first struggling objective's description, shown as the focus
@@ -281,33 +290,14 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
       ];
       for (const level of priority) {
         const match = lessonDeepDiveData.objectives.find(
-          o => data.objectiveReflections[o.id] === level
+          o => data.objectiveReflections[o.id] === level,
         );
         if (match) return match.description;
       }
       return undefined;
     },
-    [lessonDeepDiveData.objectives]
+    [lessonDeepDiveData.objectives],
   );
-
-  const userId = useAppSelector(state => state.currentUser.userId);
-  const reportModalityClick = useCallback(
-    (modality: string) =>
-      analyticsReporter.sendEvent(
-        EVENTS.AI_TUTOR_LESSON_DEEP_DIVE_MODALITY_CLICKED,
-        {
-          modality,
-          lessonId: lessonDeepDiveData.lessonId,
-          lessonName: lessonDeepDiveData.lessonName,
-          userId,
-        }
-      ),
-    [lessonDeepDiveData.lessonId, lessonDeepDiveData.lessonName, userId]
-  );
-
-  if (!experiments.isEnabledAllowingQueryString(experiments.LESSON_TUTOR)) {
-    return null;
-  }
 
   const isStoryScreen = STORY_SCREENS.has(currentScreenId);
   const isLast = currentIndex === screenIds.length - 1;
@@ -321,7 +311,7 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
   // Recap cards call onNext only on a click; auto-advance and arrow keys
   // call goToNext directly and are not logged.
   const handleRecapNext = () => {
-    analyticsReporter.sendEvent(EVENTS.TUTOR_PLUS_RECAP_CARD_VIEWED, {
+    sendEvent(EVENTS.TUTOR_PLUS_RECAP_CARD_VIEWED, {
       lesson_id: lessonId,
       card_index: currentStorySlide,
     });
@@ -329,7 +319,7 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
   };
 
   const handleNextStepChosen = (choice: 'practice' | 'challenge') => {
-    analyticsReporter.sendEvent(EVENTS.TUTOR_PLUS_NEXT_STEP_CHOSEN, {
+    sendEvent(EVENTS.TUTOR_PLUS_NEXT_STEP_CHOSEN, {
       lesson_id: lessonId,
       choice,
       source: 'next_step_screen',
@@ -339,9 +329,9 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
   };
 
   const handlePracticeNextChosen = (
-    choice: 'keep_practicing' | 'test_skills'
+    choice: 'keep_practicing' | 'test_skills',
   ) => {
-    analyticsReporter.sendEvent(EVENTS.TUTOR_PLUS_PRACTICE_NEXT_CHOSEN, {
+    sendEvent(EVENTS.TUTOR_PLUS_PRACTICE_NEXT_CHOSEN, {
       lesson_id: lessonId,
       choice,
     });
@@ -477,10 +467,10 @@ const LessonDeepDiveContainer: FC<LessonDeepDiveContainerProps> = ({
               nextStepChoice === 'challenge' ? 'challenge' : null
             }
             challengeEnabled={challengesEnabled}
-            VideoPlayer={TutorVideo}
+            VideoPlayer={VideoPlayer}
             TutorChat={TutorChat}
             sendEvent={sendEvent}
-            onModalitySelected={reportModalityClick}
+            onModalitySelected={onModalitySelected}
             onDone={goToNext}
           />
         );
