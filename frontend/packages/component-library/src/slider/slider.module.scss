@@ -193,6 +193,10 @@
   min-height: 24px;
 }
 
+$knob-focus-ring:
+  0 0 0 2px var(--background-neutral-primary),
+  0 0 0 4px var(--border-focused-primary);
+
 // Slider colours. Black, brand and aqua draw Figma's Slider; white keeps its
 // earlier look for dark surfaces, which Figma does not cover.
 .slider-black,
@@ -287,18 +291,24 @@
         outline: 2px solid transparent;
         outline-offset: 2px;
         background-color: var(--background-neutral-tertiary);
-        box-shadow:
-          0 0 0 2px var(--background-neutral-primary),
-          0 0 0 4px var(--border-focused-primary);
+        box-shadow: $knob-focus-ring;
       }
 
       &::-moz-range-thumb {
         outline: 2px solid transparent;
         outline-offset: 2px;
         background-color: var(--background-neutral-tertiary);
-        box-shadow:
-          0 0 0 2px var(--background-neutral-primary),
-          0 0 0 4px var(--border-focused-primary);
+        box-shadow: $knob-focus-ring;
+      }
+    }
+
+    input[type='range']:focus-visible:active:not(:disabled) {
+      &::-webkit-slider-thumb {
+        box-shadow: $knob-focus-ring, var(--shadow-sm);
+      }
+
+      &::-moz-range-thumb {
+        box-shadow: $knob-focus-ring, var(--shadow-sm);
       }
     }
   }

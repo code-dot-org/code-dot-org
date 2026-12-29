@@ -45,7 +45,8 @@ export interface SliderProps extends HTMLAttributes<HTMLInputElement> {
   errorMessage?: string;
   /** Is Slider disabled */
   disabled?: boolean;
-  /** Color of the slider track
+  /** `black`, `brand` and `aqua` draw the same Figma slider; `white` is for dark
+   * surfaces and keeps its own colours and text buttons.
    * @default 'black'* */
   color?: 'black' | 'brand' | 'white' | 'aqua';
   /** Is the slider centered
@@ -81,8 +82,6 @@ export interface SliderProps extends HTMLAttributes<HTMLInputElement> {
 }
 
 const defaultSliderButtonProps: Partial<MuiIconButtonProps> = {
-  variant: 'outlined',
-  color: 'secondary',
   size: 'extraSmall',
 };
 
