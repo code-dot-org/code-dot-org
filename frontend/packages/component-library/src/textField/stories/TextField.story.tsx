@@ -368,7 +368,7 @@ export const ErrorWithDisabledTextFields: StoryObj<FieldsArgs> = {
       ],
       [
         'textfield_error_white_disabled',
-        '--neutral-gray-80',
+        '--neutral-gray-70',
         '--text-neutral-tertiary',
       ],
     ]) {
@@ -423,8 +423,8 @@ export const DisabledAndReadOnlyTextFields: StoryObj<FieldsArgs> = {
       cursor: 'not-allowed',
     });
     await expectComputed(whiteDisabled, {
-      'border-color': 'var(--neutral-gray-80)',
-      'background-color': 'var(--background-neutral-primary-inverse)',
+      'border-color': 'var(--neutral-gray-70)',
+      'background-color': 'var(--neutral-gray-90)',
       color: 'var(--text-neutral-tertiary)',
     });
     await expectComputed(labelTextOf(whiteDisabled), {

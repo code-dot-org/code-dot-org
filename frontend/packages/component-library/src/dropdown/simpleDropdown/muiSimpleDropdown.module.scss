@@ -17,6 +17,7 @@
 
   &.white {
     --cdo-field-text: var(--text-neutral-white-fixed);
+    --cdo-field-helper-text: var(--text-neutral-white-fixed);
     --cdo-field-error-text: var(--text-neutral-white-fixed);
   }
 }
@@ -152,5 +153,6 @@
 
 .readOnlyHelperWhite:global(.MuiFormHelperText-root) {
   --cdo-field-text: var(--text-neutral-inverse);
+  --cdo-field-helper-text: var(--text-neutral-inverse);
   background-color: var(--neutral-white-alpha-10);
 }

@@ -12,7 +12,7 @@ export const FORM_HELPER_TEXT_OVERRIDES: Components<Theme>['MuiFormHelperText'] 
       root: {
         '&&': {
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-start',
           alignSelf: 'stretch',
           gap: 'var(--cdo-field-helper-gap)',
           margin: 0,
@@ -25,9 +25,11 @@ export const FORM_HELPER_TEXT_OVERRIDES: Components<Theme>['MuiFormHelperText'] 
           textAlign: 'inherit',
           color: 'var(--cdo-field-helper-text)',
         },
-        // Figma's icon column is 2px wider than the glyph.
+        // Figma's icon column is 2px wider than the glyph. A one-line box
+        // keeps the icon on the first line when the message wraps.
         '&& > i': {
           minWidth: 'calc(1em + 2px)',
+          lineHeight: 'inherit',
           textAlign: 'center',
         },
         '&&.Mui-error': {

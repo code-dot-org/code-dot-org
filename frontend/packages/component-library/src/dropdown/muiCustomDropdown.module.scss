@@ -32,11 +32,13 @@
 // except at xs, which has none.
 .dropdownContainer-white.dropdownContainer {
   --cdo-field-text: var(--text-neutral-primary);
+  --cdo-field-helper-text: var(--text-neutral-primary);
   --cdo-field-error-text: var(--text-error-primary);
   --cdo-field-disabled-text: var(--neutral-gray-70);
 
   &.dropdownContainer-xs {
     --cdo-field-text: var(--text-neutral-inverse);
+    --cdo-field-helper-text: var(--text-neutral-inverse);
   }
 }
 

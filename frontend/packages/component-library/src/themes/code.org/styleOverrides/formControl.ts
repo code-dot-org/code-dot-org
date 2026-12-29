@@ -31,7 +31,7 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
       '--cdo-field-text': 'var(--text-neutral-primary)',
       '--cdo-field-helper-text': 'var(--text-neutral-tertiary)',
       '--cdo-field-error-text': 'var(--text-error-primary-fixed)',
-      '--cdo-field-disabled-text': 'var(--text-neutral-disabled)',
+      '--cdo-field-disabled-text': 'var(--text-disabled-neutral)',
     },
   },
   variants: [
