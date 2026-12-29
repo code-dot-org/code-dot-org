@@ -102,6 +102,14 @@ $line-height: 1.4;
     outline-offset: 2px;
     border-radius: 2px;
   }
+
+  // Matches the hover look of the instructions' clickable text;
+  // legacy.scss sets --clickable-text-hover for each theme.
+  &:hover,
+  &:focus-visible {
+    color: var(--clickable-text-hover, var(--brand-teal-70));
+    text-decoration: underline dotted;
+  }
 }
 
 .srOnly {

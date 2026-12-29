@@ -2,6 +2,7 @@ import {shallow, mount} from 'enzyme'; // eslint-disable-line no-restricted-impo
 import React from 'react';
 
 import EnhancedSafeMarkdown, {
+  ClickableTextWrapper,
   ExpandableImagesWrapper,
   UnconnectedExpandableImagesWrapper,
 } from '@cdo/apps/templates/EnhancedSafeMarkdown';
@@ -34,6 +35,61 @@ describe('EnhancedSafeMarkdown', () => {
         </ExpandableImagesWrapper>
       )
     ).toBe(true);
+  });
+
+  describe('ClickableTextWrapper', () => {
+    const pressKey = (element, key) => {
+      const event = new KeyboardEvent('keydown', {key, cancelable: true});
+      element.dispatchEvent(event);
+      return event;
+    };
+
+    it('activates on Enter and Space, and Space does not scroll', () => {
+      const onClick = jest.fn();
+      const wrapper = mount(
+        <ClickableTextWrapper handleInstructionsTextClick={onClick}>
+          <div>
+            <b className="clickable-text" data-id="hint" />
+          </div>
+        </ClickableTextWrapper>
+      );
+      const text = wrapper.getDOMNode().querySelector('b');
+      expect(text.getAttribute('role')).toBe('button');
+
+      pressKey(text, 'Enter');
+      expect(onClick).toHaveBeenCalledWith('hint');
+
+      const space = pressKey(text, ' ');
+      expect(onClick).toHaveBeenCalledTimes(2);
+      expect(space.defaultPrevented).toBe(true);
+
+      pressKey(text, 'a');
+      expect(onClick).toHaveBeenCalledTimes(2);
+    });
+
+    it('is plain text while disabled', () => {
+      const onClick = jest.fn();
+      const wrapper = mount(
+        <ClickableTextWrapper handleInstructionsTextClick={onClick} disabled>
+          <div>
+            <b className="clickable-text" data-id="hint" />
+          </div>
+        </ClickableTextWrapper>
+      );
+      const text = wrapper.getDOMNode().querySelector('b');
+      expect(text.getAttribute('role')).toBeNull();
+      expect(text.getAttribute('tabIndex')).toBeNull();
+      expect(text.className).toContain('clickable-text-inert');
+      text.click();
+      pressKey(text, 'Enter');
+      expect(onClick).not.toHaveBeenCalled();
+
+      wrapper.setProps({disabled: false});
+      expect(text.getAttribute('role')).toBe('button');
+      expect(text.className).not.toContain('clickable-text-inert');
+      text.click();
+      expect(onClick).toHaveBeenCalledWith('hint');
+    });
   });
 
   describe('ExpandableImagesWrapper', () => {

@@ -31,7 +31,8 @@ describe('ObjectivesList', () => {
     const onItemClick = jest.fn();
     render(
       <ObjectivesList
-        items={ITEMS}
+        // A line without an id stays plain text.
+        items={[...ITEMS, {text: 'Just text.', done: false}]}
         onItemHover={onItemHover}
         onItemClick={onItemClick}
       />

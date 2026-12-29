@@ -39,6 +39,9 @@ export interface InstructionsProps {
    * A callback when the user clicks on clickable text.
    */
   handleInstructionsTextClick?: (id: string) => void;
+  /** While true, clickable text is plain text: it cannot be clicked or
+      reached with the keyboard. */
+  clickableTextDisabled?: boolean;
   /** Optional component to render at the bottom of the main instructions. */
   bottomComponent?: React.ReactNode;
   /** If the instructions panel should always have a dark background, regardless of theme */
@@ -77,6 +80,7 @@ export interface InstructionsProps {
 const Instructions: React.FunctionComponent<InstructionsProps> = ({
   levelProperties,
   handleInstructionsTextClick,
+  clickableTextDisabled,
   bottomComponent,
   fixedDarkBackground,
   overrideTheme,
@@ -163,6 +167,7 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
               <MainInstructionsContent
                 instructionsText={displayInstructions}
                 handleInstructionsTextClick={handleInstructionsTextClick}
+                clickableTextDisabled={clickableTextDisabled}
               />
               {checklist && (
                 <ObjectivesList
@@ -219,6 +224,7 @@ const Instructions: React.FunctionComponent<InstructionsProps> = ({
             overrideTheme={overrideTheme}
             levelProperties={levelProperties}
             handleInstructionsTextClick={handleInstructionsTextClick}
+            clickableTextDisabled={clickableTextDisabled}
             hideContinueIfDisabled={hideContinueIfDisabled}
             continueButtonColor={continueButtonColor}
             styleAsBubble

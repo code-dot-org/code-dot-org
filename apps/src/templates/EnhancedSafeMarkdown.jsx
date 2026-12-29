@@ -64,6 +64,9 @@ export const ExpandableImagesWrapper = connect(null, dispatch => ({
 export class ClickableTextWrapper extends React.Component {
   static propTypes = {
     handleInstructionsTextClick: PropTypes.func.isRequired,
+    // While true, the marked text is plain text: it cannot be clicked or
+    // reached with the keyboard.
+    disabled: PropTypes.bool,
     children: PropTypes.oneOfType([
       PropTypes.arrayOf(PropTypes.node),
       PropTypes.node,
@@ -94,11 +97,22 @@ export class ClickableTextWrapper extends React.Component {
       if (!clickableText.className.includes(extraClass)) {
         clickableText.className += extraClass;
       }
+      if (this.props.disabled) {
+        clickableText.classList.add('clickable-text-inert');
+        clickableText.removeAttribute('role');
+        clickableText.removeAttribute('tabIndex');
+        clickableText.onclick = null;
+        clickableText.onkeydown = null;
+        return;
+      }
+      clickableText.classList.remove('clickable-text-inert');
       clickableText.setAttribute('role', 'button');
       clickableText.setAttribute('tabIndex', '0');
       clickableText.onclick = () => this.props.handleInstructionsTextClick(id);
       clickableText.onkeydown = event => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' || event.key === ' ') {
+          // preventDefault keeps Space from scrolling the panel.
+          event.preventDefault();
           clickableText.click();
         }
       };
@@ -129,6 +143,9 @@ export default class EnhancedSafeMarkdown extends React.Component {
     expandableImages: PropTypes.bool,
     className: PropTypes.string,
     handleInstructionsTextClick: PropTypes.func,
+    // While true, clickable text is plain text: it cannot be clicked or
+    // reached with the keyboard.
+    clickableTextDisabled: PropTypes.bool,
   };
 
   render() {
@@ -157,6 +174,7 @@ export default class EnhancedSafeMarkdown extends React.Component {
       result = (
         <ClickableTextWrapper
           handleInstructionsTextClick={this.props.handleInstructionsTextClick}
+          disabled={this.props.clickableTextDisabled}
         >
           {result}
         </ClickableTextWrapper>
