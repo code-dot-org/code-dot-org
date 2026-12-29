@@ -1,4 +1,4 @@
-import {START_SOURCES, TOOLBOX_BLOCKS} from '@cdo/apps/lab2/constants';
+import {START_SOURCES} from '@cdo/apps/lab2/constants';
 import currentLocale from '@cdo/apps/util/currentLocale';
 import getScriptData, {hasScriptData} from '@cdo/apps/util/getScriptData';
 
@@ -68,15 +68,11 @@ export function getAppOptionsWidget2Id(): string | undefined {
   }
 }
 
-/** Whether a levelbuilder is editing the level's start sources, toolbox or
-    exemplar, rather than a student working in a project. */
+/** Whether a levelbuilder is editing level content, such as start sources, a
+    toolbox, a widget2 or an exemplar, rather than a student working in a
+    project. */
 export function getIsLevelEditMode() {
-  const editBlocks = getAppOptionsEditBlocks();
-  return (
-    editBlocks === START_SOURCES ||
-    editBlocks === TOOLBOX_BLOCKS ||
-    !!getAppOptionsEditingExemplar()
-  );
+  return !!getAppOptionsEditBlocks() || !!getAppOptionsEditingExemplar();
 }
 
 /**

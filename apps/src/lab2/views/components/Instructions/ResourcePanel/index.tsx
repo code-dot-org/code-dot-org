@@ -30,6 +30,7 @@ import {
   ToursPerLab,
 } from '@cdo/apps/lab2/productTours/productToursPerLab';
 import useResourcePanelTours from '@cdo/apps/lab2/productTours/useResourcePanelTours';
+import {getIsLevelEditMode} from '@cdo/apps/lab2/projects/utils';
 import {
   isReadOnlyWorkspace,
   isProjectOwner,
@@ -272,6 +273,7 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     !useAppSelector(isProjectOwner) && !!isProjectLevel;
   const isCollapsible = collapsible ?? isProjectLevel;
   const isWidgetView = instructionsProps.levelProperties.widgetView;
+  const isLevelEditMode = getIsLevelEditMode();
   const isPredictLevel =
     instructionsProps.levelProperties.predictSettings?.isPredictLevel;
   const hasSubmittedPredictResponse = useAppSelector(
@@ -310,7 +312,11 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     hasSubmittedPredictResponse,
   });
 
-  const showBackpack = backpackProps && !isPermanentlyReadOnly;
+  const showBackpack =
+    backpackProps &&
+    !isPermanentlyReadOnly &&
+    !isWidgetView &&
+    !isLevelEditMode;
   useResourcePanelTours({
     levelProperties,
     isStandaloneCollapsed,
@@ -427,10 +433,11 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
     if (!hideNonInstructionTabs) {
       // The version history tab is hidden in permanently read-only mode with the following exception:
       // - if a teacher is viewing a student's project (in which case they can view old versions, but not restore them).
-      // Version history is also hidden on predict levels and widget view.
+      // Version history is also hidden on predict levels, in widget view and in level edit mode.
       const versionHistoryHidden =
         (isPermanentlyReadOnly && !viewAsUserId) ||
         isWidgetView ||
+        isLevelEditMode ||
         isReadOnlyPredict ||
         levelProperties.hideVersionHistory;
       if (versionHistoryProps && !versionHistoryHidden) {
@@ -475,11 +482,9 @@ const ResourcePanel: React.FC<ResourcePanelProps> = ({
       }
 
       const shortcuts = getLabShortcuts(levelProperties.appName as AppName);
-      if (
-        levelTours.length > 0 ||
-        otherAvailableTours.length > 0 ||
-        !!shortcuts
-      ) {
+      const hasStudentResources =
+        levelTours.length > 0 || otherAvailableTours.length > 0 || !!shortcuts;
+      if (hasStudentResources && !isWidgetView && !isLevelEditMode) {
         tabMap[Tabs.StudentResources] = (
           <StudentResourcesPanel
             levelTours={levelTours}

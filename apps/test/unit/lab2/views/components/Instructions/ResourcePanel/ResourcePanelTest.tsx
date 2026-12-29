@@ -111,8 +111,15 @@ jest.mock('@cdo/apps/lab2/productTours/productToursPerLab', () => ({
   isTourEnabledOnLevel: () => false,
 }));
 
+const mockGetLabShortcuts = jest.fn();
 jest.mock('@cdo/apps/lab2/keyboardShortcuts/shortcutsPerLab', () => ({
-  getLabShortcuts: () => undefined,
+  getLabShortcuts: () => mockGetLabShortcuts(),
+}));
+
+const mockGetIsLevelEditMode = jest.fn();
+jest.mock('@cdo/apps/lab2/projects/utils', () => ({
+  ...jest.requireActual('@cdo/apps/lab2/projects/utils'),
+  getIsLevelEditMode: () => mockGetIsLevelEditMode(),
 }));
 
 jest.mock('@cdo/apps/lab2/utils', () => ({
@@ -316,6 +323,45 @@ describe('ResourcePanel — tabs', () => {
     expect(
       screen.queryByRole('button', {name: 'Version History'})
     ).not.toBeInTheDocument();
+  });
+
+  describe('Version History, Backpack and Resources tabs', () => {
+    const tabNames = ['Version History', 'Backpack', 'Resources'];
+    const expectTabsShown = (shown: boolean) =>
+      tabNames.forEach(name => {
+        const tab = screen.queryByRole('button', {name});
+        shown
+          ? expect(tab).toBeInTheDocument()
+          : expect(tab).not.toBeInTheDocument();
+      });
+
+    beforeEach(() => {
+      mockGetLabShortcuts.mockReturnValue([{}]);
+    });
+
+    afterEach(() => {
+      mockGetLabShortcuts.mockReset();
+      mockGetIsLevelEditMode.mockReset();
+    });
+
+    it('show for a student on a level that is not a widget', () => {
+      renderPanel();
+      expectTabsShown(true);
+    });
+
+    it('are hidden on a widget level', () => {
+      renderPanel({widgetView: true});
+      expectTabsShown(false);
+      expect(
+        screen.getByRole('button', {name: 'Instructions'})
+      ).toBeInTheDocument();
+    });
+
+    it('are hidden while a levelbuilder edits the level', () => {
+      mockGetIsLevelEditMode.mockReturnValue(true);
+      renderPanel();
+      expectTabsShown(false);
+    });
   });
 
   it('still shows the Instructions tab when hideNonInstructionTabs is true', () => {
