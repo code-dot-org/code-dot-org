@@ -258,13 +258,13 @@ export const FilledTextFields: StoryObj<FieldsArgs> = {
     for (const [color, border, background, text] of [
       [
         'black',
-        '--borders-neutral-solid',
+        '--border-neutral-solid',
         '--background-neutral-primary',
         '--text-neutral-primary',
       ],
       [
         'gray',
-        '--borders-neutral-strong',
+        '--border-neutral-secondary',
         '--background-neutral-primary',
         '--text-neutral-primary',
       ],
@@ -304,8 +304,8 @@ export const FocusVisibleTextFields: StoryObj<FieldsArgs> = {
   },
   play: async ({canvasElement}) => {
     for (const [color, border, text] of [
-      ['black', '--borders-neutral-solid', '--text-neutral-primary'],
-      ['gray', '--borders-neutral-strong', '--text-neutral-primary'],
+      ['black', '--border-neutral-solid', '--text-neutral-primary'],
+      ['gray', '--border-neutral-secondary', '--text-neutral-primary'],
       ['white', '--neutral-base-white', '--text-neutral-inverse'],
     ]) {
       await userEvent.tab();
@@ -347,29 +347,28 @@ export const ErrorWithDisabledTextFields: StoryObj<FieldsArgs> = {
       // Disabled is declared after the black error rule, so it wins.
       [
         'textfield_error_black_disabled',
-        '--borders-neutral-disabled',
-        '--text-neutral-disabled',
+        '--border-disabled-neutral',
+        '--text-disabled-neutral',
       ],
       [
         'textfield_error_gray',
-        '--borders-error-primary',
-        '--text-error-primary',
+        '--border-error-primary',
+        '--text-error-primary-fixed',
       ],
       // Gray's error rule is declared after disabled, so its border wins.
       [
         'textfield_error_gray_disabled',
-        '--borders-error-primary',
-        '--text-neutral-disabled',
+        '--border-error-primary',
+        '--text-disabled-neutral',
       ],
       [
         'textfield_error_white',
         '--neutral-base-white',
         '--text-neutral-inverse',
       ],
-      // A disabled input also matches :read-only, declared last for white.
       [
         'textfield_error_white_disabled',
-        '--neutral-gray-70',
+        '--neutral-gray-80',
         '--text-neutral-tertiary',
       ],
     ]) {
@@ -409,22 +408,23 @@ export const DisabledAndReadOnlyTextFields: StoryObj<FieldsArgs> = {
     );
 
     await expectComputed(grayDisabled, {
-      'border-color': 'var(--borders-neutral-disabled)',
-      'background-color': 'var(--background-neutral-secondary)',
-      color: 'var(--text-neutral-disabled)',
+      'border-color': 'var(--border-disabled-neutral)',
+      'background-color': 'var(--background-neutral-primary)',
+      color: 'var(--text-disabled-neutral)',
       cursor: 'not-allowed',
     });
     await expectComputed(labelTextOf(grayDisabled), {
-      color: 'var(--text-neutral-disabled)',
+      color: 'var(--text-disabled-neutral)',
     });
     await expectComputed(grayReadOnly, {
-      'border-color': 'var(--borders-neutral-disabled)',
+      'border-color': 'var(--border-neutral-secondary)',
       'background-color': 'var(--background-neutral-secondary)',
+      color: 'var(--text-neutral-quaternary)',
       cursor: 'not-allowed',
     });
     await expectComputed(whiteDisabled, {
-      'border-color': 'var(--neutral-gray-70)',
-      'background-color': 'var(--neutral-gray-90)',
+      'border-color': 'var(--neutral-gray-80)',
+      'background-color': 'var(--background-neutral-primary-inverse)',
       color: 'var(--text-neutral-tertiary)',
     });
     await expectComputed(labelTextOf(whiteDisabled), {
@@ -449,7 +449,7 @@ export const DisabledAndReadOnlyTextFields: StoryObj<FieldsArgs> = {
     await expect(grayReadOnly).toHaveFocus();
     await expectComputed(grayReadOnly, {
       ...RING,
-      'border-color': 'var(--borders-neutral-strong)',
+      'border-color': 'var(--border-neutral-secondary)',
     });
   },
 };
@@ -503,14 +503,14 @@ export const SizesWithPlaceholderErrorAndIconTextFields: StoryObj<FieldsArgs> =
         [
           'l',
           '--font-size-body-lg',
-          '0.625rem 0.875rem',
+          '10px 15px',
           '--font-size-body-md',
           '0.375rem',
         ],
         [
           's',
           '--font-size-body-sm',
-          '0.3125rem 0.625rem',
+          '4px 11px',
           '--font-size-body-xs',
           '0.25rem',
         ],
@@ -527,8 +527,8 @@ export const SizesWithPlaceholderErrorAndIconTextFields: StoryObj<FieldsArgs> =
             'padding-left': paddingInline,
             'border-color':
               kind === 'error'
-                ? 'var(--borders-error-primary)'
-                : 'var(--borders-neutral-solid)',
+                ? 'var(--border-error-primary)'
+                : 'var(--border-neutral-solid)',
           });
           await expectComputed(
             input,
@@ -540,8 +540,8 @@ export const SizesWithPlaceholderErrorAndIconTextFields: StoryObj<FieldsArgs> =
             'column-gap': gap,
             color:
               kind === 'error'
-                ? 'var(--text-error-primary)'
-                : 'var(--text-neutral-primary)',
+                ? 'var(--text-error-primary-fixed)'
+                : 'var(--text-neutral-tertiary)',
           });
         }
       }

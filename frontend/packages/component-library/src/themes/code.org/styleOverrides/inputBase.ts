@@ -1,8 +1,10 @@
 import type {Components, CSSObject, Theme} from '@mui/material/styles';
 
 /**
- * The Text Input Building Block: the control box of a field, ported rule for
- * rule and in source order from the legacy textfield.module.scss. The input
+ * The Text Input Building Block: the control box of a field. Values follow
+ * the Figma set; selectors keep the legacy textfield.module.scss specificity
+ * and source order. Figma measures padding from the outer edge, so each size
+ * subtracts the 1px border. The input
  * slot is a host `<input>` that theme overrides cannot reach, so every rule
  * is written on the InputBase root at the legacy specificity less its
  * trailing type selector; see "Precedence" in
@@ -13,8 +15,9 @@ import type {Components, CSSObject, Theme} from '@mui/material/styles';
 
 // Zero specificity: the class InputBase gets inside a FormControl.
 const IN_FIELD = ':where(.MuiInputBase-formControl)';
-// Zero specificity: a `<div>` select value also matches `:read-only`.
-const READ_ONLY = ':where(input, textarea):read-only';
+// (0,1,0), as legacy: a `<div>` select value also matches `:read-only`, and so
+// does a disabled input.
+const READ_ONLY = ':where(input, textarea):read-only:where(:not(:disabled))';
 
 // (0,1,0): the legacy `.textField input` and `.textField-size-* input`.
 const INPUT = `&${IN_FIELD} :where(.MuiInputBase-input)`;
@@ -25,38 +28,49 @@ const ERROR_INPUT = `&.Mui-error${IN_FIELD} .MuiInputBase-input`;
 
 const NEUTRAL_INPUT: CSSObject = {
   [COLOR_INPUT]: {
-    borderColor: 'var(--borders-neutral-solid)',
+    borderColor: 'var(--border-neutral-solid)',
     background: 'var(--background-neutral-primary)',
   },
   [ERROR_INPUT]: {
-    borderColor: 'var(--borders-error-primary)',
+    borderColor: 'var(--border-error-primary)',
   },
   [`${COLOR_INPUT}::placeholder`]: {
     color: 'var(--text-neutral-placeholder)',
   },
+  [`${COLOR_INPUT}:hover:not(:disabled), ${COLOR_INPUT}:active:not(:disabled)`]:
+    {
+      backgroundColor: 'var(--background-neutral-secondary)',
+    },
   [`${COLOR_INPUT}:focus-visible`]: {
-    borderColor: 'var(--borders-neutral-solid)',
+    borderColor: 'var(--border-neutral-solid)',
   },
   [`${COLOR_INPUT}:disabled`]: {
-    borderColor: 'var(--borders-neutral-disabled)',
-    color: 'var(--text-neutral-disabled)',
+    borderColor: 'var(--border-disabled-neutral)',
+    color: 'var(--text-disabled-neutral)',
+  },
+  [`${COLOR_INPUT}:disabled::placeholder`]: {
+    color: 'var(--text-disabled-neutral)',
   },
   [`${COLOR_INPUT}${READ_ONLY}`]: {
-    borderColor: 'var(--borders-neutral-disabled)',
+    borderColor: 'var(--border-neutral-secondary)',
     backgroundColor: 'var(--background-neutral-secondary)',
+    color: 'var(--text-neutral-quaternary)',
+  },
+  [`${COLOR_INPUT}${READ_ONLY}::placeholder`]: {
+    color: 'var(--text-neutral-quaternary)',
   },
 };
 
 // Applied after NEUTRAL_INPUT, so its error border outranks disabled.
 const GRAY_INPUT: CSSObject = {
   [COLOR_INPUT]: {
-    borderColor: 'var(--borders-neutral-strong)',
+    borderColor: 'var(--border-neutral-secondary)',
   },
   [ERROR_INPUT]: {
-    borderColor: 'var(--borders-error-primary)',
+    borderColor: 'var(--border-error-primary)',
   },
   [`${COLOR_INPUT}:focus-visible`]: {
-    borderColor: 'var(--borders-neutral-strong)',
+    borderColor: 'var(--border-neutral-secondary)',
   },
 };
 
@@ -112,7 +126,7 @@ export const INPUT_BASE_OVERRIDES: Components<Theme>['MuiInputBase'] = {
     root: {
       [INPUT]: {
         marginBottom: 0,
-        borderRadius: '0.25rem',
+        borderRadius: 'var(--shape-sm, 0.375rem)',
         borderWidth: '1px',
         borderStyle: 'solid',
         caretColor: 'var(--text-brand-secondary)',
@@ -136,19 +150,31 @@ export const INPUT_BASE_OVERRIDES: Components<Theme>['MuiInputBase'] = {
     {props: {color: 'white'}, style: WHITE_INPUT},
     {
       props: {size: 'large'},
-      style: sizeInput('var(--font-size-body-lg)', '1.44', '0.625rem 0.875rem'),
+      style: sizeInput(
+        'var(--font-size-body-lg)',
+        '1.44',
+        '0.625rem calc(1rem - 1px)',
+      ),
     },
     {
       props: {size: 'medium'},
       style: {
-        ...sizeInput('var(--font-size-body-md)', '1.5', '0.5rem 0.75rem'),
+        ...sizeInput(
+          'var(--font-size-body-md)',
+          '1.5',
+          'calc(0.5rem - 1px) calc(0.875rem - 1px)',
+        ),
         ...PLACEHOLDER,
       },
     },
     {
       props: {size: 'small'},
       style: {
-        ...sizeInput('var(--font-size-body-sm)', '1.57', '0.3125rem 0.625rem'),
+        ...sizeInput(
+          'var(--font-size-body-sm)',
+          '1.57',
+          'calc(0.3125rem - 1px) calc(0.75rem - 1px)',
+        ),
         ...PLACEHOLDER,
       },
     },

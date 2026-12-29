@@ -12,7 +12,7 @@ export const FORM_HELPER_TEXT_OVERRIDES: Components<Theme>['MuiFormHelperText'] 
       root: {
         '&&': {
           display: 'flex',
-          alignItems: 'baseline',
+          alignItems: 'center',
           alignSelf: 'stretch',
           gap: 'var(--cdo-field-helper-gap)',
           margin: 0,
@@ -23,7 +23,12 @@ export const FORM_HELPER_TEXT_OVERRIDES: Components<Theme>['MuiFormHelperText'] 
           lineHeight: 'var(--cdo-field-line-height)',
           letterSpacing: 'inherit',
           textAlign: 'inherit',
-          color: 'var(--cdo-field-text)',
+          color: 'var(--cdo-field-helper-text)',
+        },
+        // Figma's icon column is 2px wider than the glyph.
+        '&& > i': {
+          minWidth: 'calc(1em + 2px)',
+          textAlign: 'center',
         },
         '&&.Mui-error': {
           color: 'var(--cdo-field-error-text)',
