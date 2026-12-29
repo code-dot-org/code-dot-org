@@ -13,8 +13,8 @@ import type {Components, CSSObject, Theme} from '@mui/material/styles';
 
 // Zero specificity: the class InputBase gets inside a FormControl.
 const IN_FIELD = ':where(.MuiInputBase-formControl)';
-// (0,1,0), as legacy: a `<div>` select value also matches `:read-only`, and so
-// does a disabled input.
+// (0,1,0), as legacy. Unlike legacy it skips the `<div>` select value and
+// disabled inputs, which also match `:read-only`.
 const READ_ONLY = ':where(input, textarea):read-only:where(:not(:disabled))';
 
 // (0,1,0): the legacy `.textField input` and `.textField-size-* input`.
@@ -37,10 +37,15 @@ const NEUTRAL_INPUT: CSSObject = {
   },
   // Text inputs only: the dropdown triggers keep their own hover at equal
   // specificity. Focus keeps the resting fill; press shows until focus.
-  [`${COLOR_INPUT}:where(input, textarea):hover:not(:disabled, :focus), ${COLOR_INPUT}:where(input, textarea):active:not(:disabled)`]:
-    {
+  // Touch screens get press only, or a tapped field keeps a hover fill.
+  '@media (hover: hover)': {
+    [`${COLOR_INPUT}:where(input, textarea):hover:not(:disabled, :focus)`]: {
       backgroundColor: 'var(--background-neutral-secondary)',
     },
+  },
+  [`${COLOR_INPUT}:where(input, textarea):active:not(:disabled)`]: {
+    backgroundColor: 'var(--background-neutral-secondary)',
+  },
   [`${COLOR_INPUT}:focus-visible`]: {
     borderColor: 'var(--border-neutral-solid)',
   },

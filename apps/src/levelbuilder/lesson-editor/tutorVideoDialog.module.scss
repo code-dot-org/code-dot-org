@@ -12,7 +12,7 @@ label.field {
 // its border from --border-neutral-solid; redefining that variable on the
 // wrapper recolors the input regardless of selector specificity.
 .keyField {
-  --border-neutral-solid: var(--borders-neutral-light);
+  --border-neutral-solid: var(--border-neutral-primary);
 }
 
 .textarea {

@@ -1368,3 +1368,22 @@ Found outside the moved files, not edited:
 
 - `quiz/builder/DisabledReason.tsx:13`: a comment still names
   `ActionDropdown`.
+
+## Shared changes from the TextField Figma pass
+
+The TextField parity PR moved the shared FormControl, FormLabel,
+FormHelperText and InputBase overrides to the Figma Field Wrapper and Text
+Input values. What reaches both dropdown families:
+
+- Helper text reads `--cdo-field-helper-text`, `--text-neutral-tertiary` by
+  default; the `white` and read-only module rules set it beside
+  `--cdo-field-text`, so those keep their colours.
+- The helper row aligns to its first line (`flex-start`, a one-line icon
+  box), its icon column is 2px wider than the glyph, and the medium gap is
+  0.25rem instead of 0.375rem.
+- The custom dropdown's error text is `--text-error-primary-fixed`, red in
+  Dark; SimpleDropdown keeps `--sentiment-error-50`.
+- The shared radius is now `--shape-sm` (6px). Both triggers restate legacy's
+  0.25rem, so neither changes.
+- The new hover and pressed fill applies to `input` and `textarea` only, so
+  the triggers keep their own.

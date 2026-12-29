@@ -81,9 +81,10 @@ for rule, in source order, so equal-specificity ties resolve as today (gray's
 read-only gray field; disabled is declared after error and wins). Use the same
 CSS variables the SCSS mixins resolve to (`--font-family-main`,
 `--font-weight-*`, `--font-size-body-*`, line heights 1.44/1.5/1.57/1.5), not
-the theme's rem typography, so brand overrides keep applying. Keep the token
-names: TutorVideoDialog redefines `--borders-neutral-solid` on the wrapper to
-recolour the input. The `white` variant keeps its primitives
+the theme's rem typography, so brand overrides keep applying. The Figma
+parity pass later moved black and gray to the Figma values and CADS token
+names; TutorVideoDialog now redefines `--border-neutral-solid` on the wrapper
+to recolour the input. The `white` variant keeps its primitives
 (`--neutral-base-white`, `--neutral-gray-70/80/90`).
 
 Neutralise MUI defaults the legacy render lacks: FormControl

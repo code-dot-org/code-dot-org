@@ -75,11 +75,12 @@
     margin-bottom: 0.125rem;
   }
 
-  // InputBase's <button> slot. Fixed heights and paddings by size stay as
+  // InputBase's <button> slot. Fixed heights, paddings and radius stay as
   // legacy has them; see "Deferred changes (menu family)" in
   // DROPDOWN_MIGRATION_TO_MUI.md.
   .dropdownButton {
     display: inline-flex;
+    border-radius: 0.25rem;
     align-items: center;
     align-self: stretch;
     width: auto;
