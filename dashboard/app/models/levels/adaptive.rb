@@ -42,8 +42,32 @@ class Adaptive < Level
   # content in the editor.
   DEFAULT_ADAPTIVE_ID = 'sample'.freeze
 
+  has_many :adaptive_pathway_levels, -> {order(:position)}, foreign_key: :adaptive_level_id, inverse_of: :adaptive_level, dependent: :delete_all
+  has_many :pathway_levels, through: :adaptive_pathway_levels, source: :level
+
+  scope :with_content, ->(adaptive_id) {where("levels.properties->>'$.adaptive_id' = ?", adaptive_id)}
+
   validates :adaptive_id, presence: true
   validate :adaptive_content_exists
+
+  # Seeding and pathway file edits skip this; LevelLoader and AdaptivePathwaysController sync those.
+  after_save :setup_pathway_levels
+
+  def self.setup_pathway_levels_for(levels)
+    levels.each(&:setup_pathway_levels)
+  end
+
+  def setup_pathway_levels
+    rows = pathway_level_rows
+    columns = %w(kind step_id level_id position)
+    return if adaptive_pathway_levels.reload.map {|row| row.attributes.slice(*columns)} == rows
+
+    transaction(requires_new: true) do
+      AdaptivePathwayLevel.where(adaptive_level_id: id).delete_all
+      AdaptivePathwayLevel.import!(rows.map {|row| AdaptivePathwayLevel.new(row.merge('adaptive_level_id' => id))}) if rows.any?
+    end
+    adaptive_pathway_levels.reset
+  end
 
   # The lesson editor's quick create sends a name and a type alone.
   def self.create_from_level_builder(params, level_params)
@@ -216,6 +240,22 @@ class Adaptive < Level
       names[PROJECT_STEP_ID] = template
     end
     names
+  end
+
+  # Level steps in pathway order, then the template; a name with no level is left out.
+  private def pathway_level_rows
+    pathway = content
+    return [] unless pathway
+    entries = level_steps(pathway).map {|step| [AdaptivePathwayLevel::ADAPTIVE_STEP, step['id']&.to_s, step['level']]}
+    template = pathway['project'].is_a?(Hash) ? pathway['project']['templateLevel'] : nil
+    entries << [AdaptivePathwayLevel::ADAPTIVE_TEMPLATE, nil, template] if template.is_a?(String)
+    level_ids = Level.where(name: entries.map(&:last).uniq).pluck(:name, :id).to_h
+    entries.
+      filter_map {|kind, step_id, name| level_ids[name] && [kind, step_id, level_ids[name]]}.
+      uniq {|kind, _step_id, level_id| [kind, level_id]}.
+      each_with_index.map do |(kind, step_id, level_id), position|
+        {'kind' => kind, 'step_id' => step_id, 'level_id' => level_id, 'position' => position}
+      end
   end
 
   private def level_steps(pathway)

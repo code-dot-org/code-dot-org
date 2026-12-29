@@ -218,6 +218,94 @@ class AdaptiveTest < ActiveSupport::TestCase
     assert_equal [first, second], second.sharing_levels
   end
 
+  describe '#setup_pathway_levels' do
+    let!(:template) {create(:weblab2, name: 'adaptive-test-template')}
+    let!(:sandbox) {create(:weblab2, name: 'adaptive-test-sandbox')}
+
+    before {write_levels_pathway}
+
+    it 'lists level steps in pathway order with their step ids, then the template, leaving out missing levels' do
+      level = create(:adaptive, adaptive_id: 'levels')
+
+      _(pathway_rows(level)).must_equal [
+        ['adaptive_step', 'try', sandbox.id, 0],
+        ['adaptive_step', 'showcase', template.id, 1],
+        ['adaptive_template', nil, template.id, 2],
+      ]
+      _(level.pathway_level_ids).must_equal [sandbox.id, template.id, template.id]
+    end
+
+    it 'adds a row once the missing level exists' do
+      level = create(:adaptive, adaptive_id: 'levels')
+      ghost = create(:weblab2, name: 'adaptive-test-missing')
+
+      Adaptive.setup_pathway_levels_for([level])
+
+      _(pathway_rows(level).map {|row| row[2]}).must_equal [sandbox.id, ghost.id, template.id, template.id]
+    end
+
+    it 'rebuilds the rows when the content changes' do
+      level = create(:adaptive, adaptive_id: 'levels')
+      write_pathway('levels', [{'id' => 'only', 'kind' => 'level', 'level' => 'adaptive-test-sandbox'}])
+
+      level.setup_pathway_levels
+
+      _(pathway_rows(level)).must_equal [['adaptive_step', 'only', sandbox.id, 0]]
+    end
+
+    it 'leaves matching rows alone' do
+      level = create(:adaptive, adaptive_id: 'levels')
+      ids = level.adaptive_pathway_levels.ids
+
+      level.setup_pathway_levels
+
+      _(level.adaptive_pathway_levels.reload.ids).must_equal ids
+    end
+
+    it 'keeps a level once when two steps play it' do
+      steps = %w(first again).map {|id| {'id' => id, 'kind' => 'level', 'level' => 'adaptive-test-sandbox'}}
+      write_pathway('levels', steps)
+
+      _(pathway_rows(create(:adaptive, adaptive_id: 'levels'))).must_equal [['adaptive_step', 'first', sandbox.id, 0]]
+    end
+
+    it 'deletes the rows with either level' do
+      level = create(:adaptive, adaptive_id: 'levels')
+
+      sandbox.destroy
+      _(pathway_rows(level).map {|row| row[2]}).must_equal [template.id, template.id]
+
+      level.destroy
+      _(AdaptivePathwayLevel.where(adaptive_level_id: level.id)).must_be_empty
+    end
+  end
+
+  describe '#adaptive_pathways' do
+    it 'lists every pathway that plays the level, each sharing level included' do
+      sandbox = create(:weblab2, name: 'adaptive-test-sandbox')
+      write_levels_pathway
+      write_pathway('other', [{'id' => 'elsewhere', 'kind' => 'level', 'level' => 'adaptive-test-sandbox'}])
+      pathways = [
+        create(:adaptive, adaptive_id: 'levels'),
+        create(:adaptive, adaptive_id: 'levels'),
+        create(:adaptive, adaptive_id: 'other'),
+      ]
+      create(:adaptive, adaptive_id: 'sample')
+
+      _(sandbox.adaptive_pathways.sort_by(&:id)).must_equal pathways
+      _(Adaptive.with_content('levels').sort_by(&:id)).must_equal pathways.first(2)
+    end
+  end
+
+  private def pathway_rows(level)
+    level.adaptive_pathway_levels.reload.map {|row| [row.kind, row.step_id, row.level_id, row.position]}
+  end
+
+  private def write_pathway(id, steps)
+    @dir.join("#{id}.json").write({'id' => id, 'checkpoints' => [{'id' => 'only', 'steps' => steps}]}.to_json)
+    AdaptiveContent.reset_cache!
+  end
+
   private def write_levels_pathway
     @dir.join('levels.json').write({
       'id' => 'levels',

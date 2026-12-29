@@ -59,6 +59,8 @@ class Level < ApplicationRecord
   has_many :level_sources
   has_many :hint_view_requests
   has_many :rubrics, dependent: :destroy
+  has_many :adaptive_pathway_memberships, class_name: 'AdaptivePathwayLevel', dependent: :delete_all
+  has_many :adaptive_pathways, -> {distinct}, through: :adaptive_pathway_memberships, source: :adaptive_level
 
   scope :with_ai_tutor_available, (lambda do
     where("levels.properties->>'$.ai_tutor_available' = 'true'").or(

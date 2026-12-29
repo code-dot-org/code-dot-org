@@ -126,6 +126,9 @@ class LevelLoader
       # levelbuilder. so, just run the callbacks we're sure we need instead.
       Level.setup_child_levels_for(changed_levels, [ParentLevelsChildLevel::CONTAINED, ParentLevelsChildLevel::PROJECT_TEMPLATE])
 
+      # Every pathway: its file, or a level it names, can change while its .level file does not.
+      Adaptive.setup_pathway_levels_for(Adaptive.all)
+
       # Load question placements for quizzes, which are serialized as part of the level's content.
       changed_levels.select {|level| level.is_a?(Quiz)}.each(&:import_serialized_placements!)
     end

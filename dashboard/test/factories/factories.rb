@@ -1120,6 +1120,14 @@ FactoryBot.define do
     adaptive_id {'sample'}
   end
 
+  factory :adaptive_pathway_level do
+    adaptive_level {create(:adaptive)}
+    level {create(:weblab2)}
+    kind {'adaptive_step'}
+    sequence(:step_id) {|n| "step-#{n}"}
+    position {0}
+  end
+
   factory :music_dance_ai, parent: :bubble_choice_level do
     sequence(:name) {|n| "Music_Dance_AI_Level_#{n}"}
     # Ensure sublevels fall on the parent's side of the standalone project partition.
