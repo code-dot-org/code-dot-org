@@ -9,8 +9,12 @@ import {
   HTMLAttributes,
   useCallback,
   useEffect,
+  useId,
   useState,
 } from 'react';
+
+import {ComponentSizeXSToL} from '@/common/types';
+import FontAwesomeV6Icon, {FontAwesomeV6IconProps} from '@/fontAwesomeV6Icon';
 
 import moduleStyles from './slider.module.scss';
 
@@ -28,6 +32,16 @@ export interface SliderProps extends HTMLAttributes<HTMLInputElement> {
   value: number | string;
   /** Slider label */
   label?: string;
+  /** Size of the label, value and helper text
+   * @default 'm' */
+  size?: ComponentSizeXSToL;
+  /** Text between the label and the track; hidden while `errorMessage` is set. */
+  helperMessage?: string;
+  /** Font Awesome icon before `helperMessage`, hidden from assistive technology. */
+  helperIcon?: FontAwesomeV6IconProps;
+  /** Error text in place of `helperMessage`, after a `circle-xmark` icon. Colours the
+   * track and knob as an error, except on `white`, and sets `aria-invalid`. */
+  errorMessage?: string;
   /** Is Slider disabled */
   disabled?: boolean;
   /** Color of the slider track
@@ -66,33 +80,29 @@ export interface SliderProps extends HTMLAttributes<HTMLInputElement> {
 }
 
 const defaultSliderButtonProps: Partial<MuiIconButtonProps> = {
-  variant: 'text',
+  variant: 'outlined',
   color: 'secondary',
   size: 'extraSmall',
 };
 
-const sliderTrackColorsMap = {
-  black: {
-    fill: moduleStyles.sliderBlackTrackFillColor,
-    empty: moduleStyles.sliderBlackTrackEmptyColor,
-    disabled: moduleStyles.sliderBlackTrackDisabledColor,
-  },
-  brand: {
-    fill: moduleStyles.sliderBrandTrackFillColor,
-    empty: moduleStyles.sliderBrandTrackEmptyColor,
-    disabled: moduleStyles.sliderBrandTrackDisabledColor,
-  },
-  white: {
-    fill: moduleStyles.sliderWhiteTrackFillColor,
-    empty: moduleStyles.sliderWhiteTrackEmptyColor,
-    disabled: moduleStyles.sliderWhiteTrackDisabledColor,
-  },
-  aqua: {
-    fill: moduleStyles.sliderAquaTrackFillColor,
-    empty: moduleStyles.sliderAquaTrackEmptyColor,
-    disabled: moduleStyles.sliderAquaTrackDisabledColor,
-  },
-};
+const LABEL_VARIANTS = {
+  l: 'label1',
+  m: 'label2',
+  s: 'label3',
+  xs: 'label4',
+} as const;
+// No theme variant is 10px regular; slider.module.scss sets xs.
+const TEXT_VARIANTS = {
+  l: 'body2',
+  m: 'body3',
+  s: 'body4',
+  xs: 'body4',
+} as const;
+
+// Set per colour and state by slider.module.scss.
+const FILL_COLOR = 'var(--slider-fill)';
+const EMPTY_COLOR = 'var(--slider-empty)';
+const TRACK_BORDER_COLOR = 'var(--slider-track-border)';
 
 /**
  * ### Production-ready Checklist:
@@ -109,6 +119,10 @@ const sliderTrackColorsMap = {
  */
 const Slider: React.FunctionComponent<SliderProps> = ({
   label,
+  size = 'm',
+  helperMessage,
+  helperIcon,
+  errorMessage,
   onChange,
   name,
   value,
@@ -126,12 +140,17 @@ const Slider: React.FunctionComponent<SliderProps> = ({
   leftButtonProps,
   rightButtonProps,
   className,
+  'aria-describedby': describedBy,
+  'aria-invalid': ariaInvalid,
   ...HTMLInputAttributes
 }) => {
   const labelId = `${name}-label`;
-  const fillColor = sliderTrackColorsMap[color][disabled ? 'disabled' : 'fill'];
-  const emptyColor =
-    sliderTrackColorsMap[color][disabled ? 'disabled' : 'empty'];
+  const helperId = useId();
+  const helperText = errorMessage || helperMessage;
+  const describedByIds =
+    [helperText ? helperId : undefined, describedBy]
+      .filter(Boolean)
+      .join(' ') || undefined;
   const gradientDirection = isRtl ? 'left' : 'right';
 
   const [backgroundStyle, setBackgroundStyle] = useState('');
@@ -224,25 +243,20 @@ const Slider: React.FunctionComponent<SliderProps> = ({
   // Update the background gradient style based on the slider value
   useEffect(() => {
     const {fillPercent, leftFill} = calculateFillPercent(Number(value));
-    if (isCentered) {
-      // Centered mode: adjust gradient to fill from center outwards
-      setBackgroundStyle(
-        leftFill
-          ? `linear-gradient(to ${gradientDirection}, ${emptyColor} ${fillPercent}%, ${fillColor} ${fillPercent}%, ${fillColor} 50%, ${emptyColor} 50%)`
-          : `linear-gradient(to ${gradientDirection}, ${emptyColor} 50%, ${fillColor} 50%, ${fillColor} ${fillPercent}%, ${emptyColor} ${fillPercent}%)`,
-      );
-    } else {
-      setBackgroundStyle(
-        `linear-gradient(to ${gradientDirection}, ${fillColor} ${fillPercent}%, ${emptyColor} ${fillPercent}%)`,
-      );
-    }
-    setBorderGradientStyle(
-      `linear-gradient(to ${gradientDirection}, ${fillColor} ${fillPercent}%, var(--background-neutral-septenary) ${fillPercent}%)`,
-    );
+    // The border follows the fill too, so the unfilled side keeps its border.
+    const gradient = (rest: string) => {
+      if (!isCentered) {
+        return `linear-gradient(to ${gradientDirection}, ${FILL_COLOR} ${fillPercent}%, ${rest} ${fillPercent}%)`;
+      }
+      // Centered mode: fill from the center outwards
+      return leftFill
+        ? `linear-gradient(to ${gradientDirection}, ${rest} ${fillPercent}%, ${FILL_COLOR} ${fillPercent}%, ${FILL_COLOR} 50%, ${rest} 50%)`
+        : `linear-gradient(to ${gradientDirection}, ${rest} 50%, ${FILL_COLOR} 50%, ${FILL_COLOR} ${fillPercent}%, ${rest} ${fillPercent}%)`;
+    };
+    setBackgroundStyle(gradient(EMPTY_COLOR));
+    setBorderGradientStyle(gradient(TRACK_BORDER_COLOR));
   }, [
     value,
-    fillColor,
-    emptyColor,
     minSliderValue,
     maxSliderValue,
     calculateFillPercent,
@@ -255,12 +269,16 @@ const Slider: React.FunctionComponent<SliderProps> = ({
 
   const iconButtonColor =
     color === 'white' || color === 'aqua' ? 'white' : 'secondary';
+  // White keeps its pre-Figma look, text buttons included.
+  const iconButtonVariant = color === 'white' ? 'text' : 'outlined';
 
   return (
     <div
       className={classnames(
         moduleStyles.slider,
         moduleStyles[`slider-${color}`],
+        moduleStyles[`slider-size-${size}`],
+        errorMessage && moduleStyles.hasError,
         disabled && moduleStyles.isDisabled,
         className,
       )}
@@ -269,7 +287,7 @@ const Slider: React.FunctionComponent<SliderProps> = ({
         <div className={moduleStyles.sliderLabelSection}>
           {label && (
             <MuiTypography
-              variant="label2"
+              variant={LABEL_VARIANTS[size]}
               component="label"
               id={labelId}
               className={moduleStyles.sliderLabel}
@@ -280,11 +298,33 @@ const Slider: React.FunctionComponent<SliderProps> = ({
 
           {/* Display the value with a % sign if percentMode is true */}
           {!hideValue && (
-            <MuiTypography component="span" variant="body3">
+            <MuiTypography
+              component="span"
+              variant={TEXT_VARIANTS[size]}
+              className={moduleStyles.sliderValue}
+            >
               {isPercentMode ? `${value}%` : value}
             </MuiTypography>
           )}
         </div>
+      )}
+
+      {helperText && (
+        <MuiTypography
+          component="div"
+          variant={TEXT_VARIANTS[size]}
+          id={helperId}
+          className={moduleStyles.sliderHelper}
+        >
+          {errorMessage ? (
+            <FontAwesomeV6Icon iconName="circle-xmark" aria-hidden="true" />
+          ) : (
+            helperIcon && (
+              <FontAwesomeV6Icon aria-hidden="true" {...helperIcon} />
+            )
+          )}
+          <span>{helperText}</span>
+        </MuiTypography>
       )}
 
       <div className={moduleStyles.sliderMainContainer}>
@@ -292,6 +332,7 @@ const Slider: React.FunctionComponent<SliderProps> = ({
           <MuiIconButton
             {...defaultSliderButtonProps}
             color={iconButtonColor}
+            variant={iconButtonVariant}
             onClick={() => handleControlButtonClick('subtract')}
             disabled={disabled}
             {...leftButtonProps}
@@ -308,6 +349,8 @@ const Slider: React.FunctionComponent<SliderProps> = ({
             disabled={disabled}
             onChange={handleChange}
             aria-labelledby={labelId}
+            aria-describedby={describedByIds}
+            aria-invalid={errorMessage ? true : ariaInvalid}
             style={
               {
                 background: backgroundStyle,
@@ -351,6 +394,7 @@ const Slider: React.FunctionComponent<SliderProps> = ({
           <MuiIconButton
             {...defaultSliderButtonProps}
             color={iconButtonColor}
+            variant={iconButtonVariant}
             onClick={() => handleControlButtonClick('add')}
             disabled={disabled}
             {...rightButtonProps}

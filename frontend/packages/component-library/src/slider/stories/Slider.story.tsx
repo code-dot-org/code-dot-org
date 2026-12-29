@@ -438,3 +438,60 @@ GroupOfColorsOfSliders.args = {
     },
   ],
 };
+
+const sliderButtons = {
+  leftButtonProps: {
+    children: <FontAwesomeV6Icon iconName="minus" title="Decrease" />,
+    'aria-label': 'Decrease',
+  },
+  rightButtonProps: {
+    children: <FontAwesomeV6Icon iconName="plus" title="Increase" />,
+    'aria-label': 'Increase',
+  },
+};
+
+export const GroupOfSizesOfSliders = MultipleTemplate.bind({});
+GroupOfSizesOfSliders.args = {
+  components: (['l', 'm', 's', 'xs'] as const).map(size => ({
+    name: `slider-size-${size}`,
+    label: `Slider size ${size}`,
+    size,
+    helperMessage: 'Helper text',
+    helperIcon: {iconName: 'face-smile'},
+    onChange: () => null,
+    value: 50,
+    ...sliderButtons,
+  })),
+};
+
+export const GroupOfHelperAndErrorSliders = MultipleTemplate.bind({});
+GroupOfHelperAndErrorSliders.args = {
+  components: [
+    {
+      name: 'slider-helper',
+      label: 'Slider with helper',
+      helperMessage: 'Helper text',
+      helperIcon: {iconName: 'face-smile'},
+      onChange: () => null,
+      value: 50,
+      ...sliderButtons,
+    },
+    {
+      name: 'slider-error',
+      label: 'Slider with error',
+      errorMessage: 'Error text',
+      onChange: () => null,
+      value: 50,
+      ...sliderButtons,
+    },
+    {
+      name: 'slider-helper-disabled',
+      label: 'Disabled slider with helper',
+      helperMessage: 'Helper text',
+      disabled: true,
+      onChange: () => null,
+      value: 50,
+      ...sliderButtons,
+    },
+  ],
+};
