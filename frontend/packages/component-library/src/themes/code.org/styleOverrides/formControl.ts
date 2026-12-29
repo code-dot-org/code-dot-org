@@ -5,7 +5,7 @@ import type {Components, Theme} from '@mui/material/styles';
  * label. MUI passes `size` only to InputBase and FormHelperText and `color`
  * only to InputBase and FormLabel, so FormControl, which receives both,
  * publishes the type and colours of its label and helper text as inherited
- * `--cdo-field-*` properties. Values port formFieldWrapper.module.scss;
+ * `--cdo-field-*` properties. Values follow the Figma Field Wrapper set;
  * src/textField/TEXTFIELD_MIGRATION_TO_MUI.md explains the selectors.
  */
 
@@ -27,10 +27,11 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
       },
       '--cdo-field-font-size': 'var(--font-size-body-sm)',
       '--cdo-field-line-height': '1.57',
-      '--cdo-field-helper-gap': '0.375rem',
+      '--cdo-field-helper-gap': '0.25rem',
       '--cdo-field-text': 'var(--text-neutral-primary)',
-      '--cdo-field-error-text': 'var(--text-error-primary)',
-      '--cdo-field-disabled-text': 'var(--text-neutral-disabled)',
+      '--cdo-field-helper-text': 'var(--text-neutral-tertiary)',
+      '--cdo-field-error-text': 'var(--text-error-primary-fixed)',
+      '--cdo-field-disabled-text': 'var(--text-disabled-neutral)',
     },
   },
   variants: [
@@ -39,6 +40,7 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
       style: {
         '--cdo-field-font-size': 'var(--font-size-body-md)',
         '--cdo-field-line-height': '1.5',
+        '--cdo-field-helper-gap': '0.375rem',
       },
     },
     {
@@ -46,7 +48,6 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
       style: {
         '--cdo-field-font-size': 'var(--font-size-body-xs)',
         '--cdo-field-line-height': '1.5',
-        '--cdo-field-helper-gap': '0.25rem',
       },
     },
     {
@@ -57,7 +58,6 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
         '--cdo-field-label-line-height': '1.6',
         '--cdo-field-font-size': 'var(--font-size-body-xs)',
         '--cdo-field-line-height': '1.5',
-        '--cdo-field-helper-gap': '0.25rem',
       },
     },
     {
@@ -65,6 +65,7 @@ export const FORM_CONTROL_OVERRIDES: Components<Theme>['MuiFormControl'] = {
       props: {color: 'white'},
       style: {
         '--cdo-field-text': 'var(--text-neutral-inverse)',
+        '--cdo-field-helper-text': 'var(--text-neutral-inverse)',
         '--cdo-field-error-text': 'var(--text-neutral-inverse)',
         '--cdo-field-disabled-text': 'var(--text-neutral-tertiary)',
       },

@@ -416,7 +416,7 @@ Apps parity sample:
 | Defect                                                                                                                                                                                                       | Fix                                                                                                                                   | Stories changed |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | `aria-describedby` is copied from the select onto the wrapping `<label>`, where it does nothing, and the error text is tied to nothing                                                                       | Dropped from the label; the select keeps the caller's ids and the error stays in the name. `aria-invalid="true"` while an error shows | none            |
-| Error text uses the primitive `--sentiment-error-50`. The size rules outrank the colour rules, which name `--text-error-primary`                                                                             | The shared `--cdo-field-error-text`, `--text-error-primary`. Same colour in Light; white in Dark, as TextField's error text           | none            |
+| Error text uses the primitive `--sentiment-error-50`. The size rules outrank the colour rules, which name `--text-error-primary`                                                                             | The shared `--cdo-field-error-text`, now `--text-error-primary-fixed`: red in Light and Dark, as TextField's error text               | none            |
 | `white` label, helper and error use neutral primitives. The size rules force the helper to `--text-neutral-primary`, dark on a dark field, and the error to red                                              | The shared `white` values: `--text-neutral-inverse`, disabled `--text-neutral-tertiary`. The select keeps its primitives (RE-211)     | none            |
 | Hover, disabled, read-only and the `iconLeft` padding key on `:has()`, which Firefox 115 to 120 lacks, so hover and the disabled and read-only colours never apply there                                     | MUI state classes (`.Mui-disabled`, `.MuiInputBase-readOnly`, `.MuiInputBase-adornedStart`) and `:hover` on the select itself         | none            |
 | The chevron is CSS-generated content inside the wrapping label, and the left, helper and error icons are bare Font Awesome glyphs there; their private-use characters can enter the select's accessible name | The chevron is an `aria-hidden` span; every icon gets `aria-hidden="true"`, which a caller's `helperIcon` may override                | none            |
@@ -804,6 +804,7 @@ shared ones by specificity, never by order:
 | `inputBase.ts` base, `&:where(.MuiInputBase-formControl) :where(.MuiInputBase-input)` | (0,1,0)                                                                        |
 | `inputBase.ts` per colour; `:focus-visible`                                           | (0,2,0)                                                                        |
 | `inputBase.ts` `:disabled`; error                                                     | (0,3,0)                                                                        |
+| `inputBase.ts` hover and pressed, scoped to `:where(input, textarea)`; no trigger     | (0,4,0)                                                                        |
 | `formLabel.ts`, `formHelperText.ts` (`&&`, including `margin: 0`)                     | (0,2,0)                                                                        |
 | wrapper root; trigger metrics; `styleAsFormField`                                     | (0,2,0). `.themeDropdown.themeDropdown button` (0,2,1) still wins over metrics |
 | wrapper label `margin-bottom: 0.125rem`, helper `margin-top: 0.125rem`                | (0,3,0)                                                                        |
@@ -1367,3 +1368,22 @@ Found outside the moved files, not edited:
 
 - `quiz/builder/DisabledReason.tsx:13`: a comment still names
   `ActionDropdown`.
+
+## Shared changes from the TextField Figma pass
+
+The TextField parity PR moved the shared FormControl, FormLabel,
+FormHelperText and InputBase overrides to the Figma Field Wrapper and Text
+Input values. What reaches both dropdown families:
+
+- Helper text reads `--cdo-field-helper-text`, `--text-neutral-tertiary` by
+  default; the `white` and read-only module rules set it beside
+  `--cdo-field-text`, so those keep their colours.
+- The helper row aligns to its first line (`flex-start`, a one-line icon
+  box), its icon column is 2px wider than the glyph, and the medium gap is
+  0.25rem instead of 0.375rem.
+- The custom dropdown's error text is `--text-error-primary-fixed`, red in
+  Dark; SimpleDropdown keeps `--sentiment-error-50`.
+- The shared radius is now `--shape-sm` (6px). Both triggers restate legacy's
+  0.25rem, so neither changes.
+- The new hover and pressed fill applies to `input` and `textarea` only, so
+  the triggers keep their own.

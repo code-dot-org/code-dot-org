@@ -367,8 +367,13 @@ describe('Design System - TextField', () => {
     // jsdom drops var() border colours, so black and gray are told apart only
     // by the parity screenshots.
     it.each([
-      ['s', 'black', '0.3125rem', 'var(--background-neutral-primary)'],
-      ['m', 'gray', '0.5rem', 'var(--background-neutral-primary)'],
+      [
+        's',
+        'black',
+        'calc(0.3125rem - 1px)',
+        'var(--background-neutral-primary)',
+      ],
+      ['m', 'gray', 'calc(0.5rem - 1px)', 'var(--background-neutral-primary)'],
       ['l', 'white', '0.625rem', 'var(--background-neutral-primary-inverse)'],
     ] as const)(
       'styles size %s with color %s',

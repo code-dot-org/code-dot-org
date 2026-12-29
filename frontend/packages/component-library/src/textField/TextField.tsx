@@ -54,7 +54,7 @@ export interface TextFieldProps
   disabled?: boolean;
   /**
    * Error text below the input, in place of `helperMessage`, after a
-   * `circle-exclamation` icon. Sets `aria-invalid="true"` and puts the text's
+   * `circle-xmark` icon. Sets `aria-invalid="true"` and puts the text's
    * id first in `aria-describedby`.
    */
   errorMessage?: string;
@@ -198,12 +198,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
 
         {errorMessage && (
           <FormHelperText component="div">
-            {/* Figma draws xmark-circle; see "Deferred changes" in
-                TEXTFIELD_MIGRATION_TO_MUI.md. */}
-            <FontAwesomeV6Icon
-              iconName="circle-exclamation"
-              aria-hidden="true"
-            />
+            <FontAwesomeV6Icon iconName="circle-xmark" aria-hidden="true" />
             <span id={errorId}>{errorMessage}</span>
           </FormHelperText>
         )}

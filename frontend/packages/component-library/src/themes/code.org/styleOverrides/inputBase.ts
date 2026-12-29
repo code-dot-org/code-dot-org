@@ -1,11 +1,11 @@
 import type {Components, CSSObject, Theme} from '@mui/material/styles';
 
 /**
- * The Text Input Building Block: the control box of a field, ported rule for
- * rule and in source order from the legacy textfield.module.scss. The input
- * slot is a host `<input>` that theme overrides cannot reach, so every rule
- * is written on the InputBase root at the legacy specificity less its
- * trailing type selector; see "Precedence" in
+ * The Text Input Building Block: the control box of a field. Values follow
+ * the Figma set; selectors keep the legacy textfield.module.scss specificity
+ * and source order. The input slot is a host `<input>` that theme overrides
+ * cannot reach, so every rule is written on the InputBase root at the legacy
+ * specificity less its trailing type selector; see "Precedence" in
  * src/textField/TEXTFIELD_MIGRATION_TO_MUI.md. Every rule needs a FormControl
  * ancestor, so an InputBase outside one (TablePagination's select) keeps
  * MUI's look.
@@ -13,8 +13,9 @@ import type {Components, CSSObject, Theme} from '@mui/material/styles';
 
 // Zero specificity: the class InputBase gets inside a FormControl.
 const IN_FIELD = ':where(.MuiInputBase-formControl)';
-// Zero specificity: a `<div>` select value also matches `:read-only`.
-const READ_ONLY = ':where(input, textarea):read-only';
+// (0,1,0), as legacy. Unlike legacy it skips the `<div>` select value and
+// disabled inputs, which also match `:read-only`.
+const READ_ONLY = ':where(input, textarea):read-only:where(:not(:disabled))';
 
 // (0,1,0): the legacy `.textField input` and `.textField-size-* input`.
 const INPUT = `&${IN_FIELD} :where(.MuiInputBase-input)`;
@@ -25,38 +26,56 @@ const ERROR_INPUT = `&.Mui-error${IN_FIELD} .MuiInputBase-input`;
 
 const NEUTRAL_INPUT: CSSObject = {
   [COLOR_INPUT]: {
-    borderColor: 'var(--borders-neutral-solid)',
+    borderColor: 'var(--border-neutral-solid)',
     background: 'var(--background-neutral-primary)',
   },
   [ERROR_INPUT]: {
-    borderColor: 'var(--borders-error-primary)',
+    borderColor: 'var(--border-error-primary)',
   },
   [`${COLOR_INPUT}::placeholder`]: {
     color: 'var(--text-neutral-placeholder)',
   },
+  // Text inputs only: the dropdown triggers keep their own hover at equal
+  // specificity. Focus keeps the resting fill; press shows until focus.
+  // Touch screens get press only, or a tapped field keeps a hover fill.
+  '@media (hover: hover)': {
+    [`${COLOR_INPUT}:where(input, textarea):hover:not(:disabled, :focus)`]: {
+      backgroundColor: 'var(--background-neutral-secondary)',
+    },
+  },
+  [`${COLOR_INPUT}:where(input, textarea):active:not(:disabled)`]: {
+    backgroundColor: 'var(--background-neutral-secondary)',
+  },
   [`${COLOR_INPUT}:focus-visible`]: {
-    borderColor: 'var(--borders-neutral-solid)',
+    borderColor: 'var(--border-neutral-solid)',
   },
   [`${COLOR_INPUT}:disabled`]: {
-    borderColor: 'var(--borders-neutral-disabled)',
-    color: 'var(--text-neutral-disabled)',
+    borderColor: 'var(--border-disabled-neutral)',
+    color: 'var(--text-disabled-neutral)',
+  },
+  [`${COLOR_INPUT}:disabled::placeholder`]: {
+    color: 'var(--text-disabled-neutral)',
   },
   [`${COLOR_INPUT}${READ_ONLY}`]: {
-    borderColor: 'var(--borders-neutral-disabled)',
+    borderColor: 'var(--border-neutral-secondary)',
     backgroundColor: 'var(--background-neutral-secondary)',
+    color: 'var(--text-neutral-quaternary)',
+  },
+  [`${COLOR_INPUT}${READ_ONLY}::placeholder`]: {
+    color: 'var(--text-neutral-quaternary)',
   },
 };
 
 // Applied after NEUTRAL_INPUT, so its error border outranks disabled.
 const GRAY_INPUT: CSSObject = {
   [COLOR_INPUT]: {
-    borderColor: 'var(--borders-neutral-strong)',
+    borderColor: 'var(--border-neutral-secondary)',
   },
   [ERROR_INPUT]: {
-    borderColor: 'var(--borders-error-primary)',
+    borderColor: 'var(--border-error-primary)',
   },
   [`${COLOR_INPUT}:focus-visible`]: {
-    borderColor: 'var(--borders-neutral-strong)',
+    borderColor: 'var(--border-neutral-secondary)',
   },
 };
 
@@ -74,8 +93,10 @@ const WHITE_INPUT: CSSObject = {
   [`${COLOR_INPUT}:focus-visible`]: {
     borderColor: 'var(--neutral-base-white)',
   },
+  // Disabled once matched :read-only; these are the colours it drew then.
   [`${COLOR_INPUT}:disabled`]: {
-    borderColor: 'var(--neutral-gray-80)',
+    borderColor: 'var(--neutral-gray-70)',
+    backgroundColor: 'var(--neutral-gray-90)',
     color: 'var(--text-neutral-tertiary)',
   },
   [`${COLOR_INPUT}${READ_ONLY}`]: {
@@ -112,14 +133,13 @@ export const INPUT_BASE_OVERRIDES: Components<Theme>['MuiInputBase'] = {
     root: {
       [INPUT]: {
         marginBottom: 0,
-        borderRadius: '0.25rem',
+        borderRadius: 'var(--shape-sm, 0.375rem)',
         borderWidth: '1px',
         borderStyle: 'solid',
         caretColor: 'var(--text-brand-secondary)',
         boxSizing: 'border-box',
         height: 'unset',
       },
-      // `:read-only` also matches a disabled input, as in the legacy sheet.
       [`${INPUT}:disabled, ${INPUT}${READ_ONLY}`]: {
         cursor: 'not-allowed',
       },
@@ -134,21 +154,35 @@ export const INPUT_BASE_OVERRIDES: Components<Theme>['MuiInputBase'] = {
     {props: {color: 'secondary'}, style: NEUTRAL_INPUT},
     {props: {color: 'secondary'}, style: GRAY_INPUT},
     {props: {color: 'white'}, style: WHITE_INPUT},
+    // Figma pads from the outer edge, so the 1px border comes off each size;
+    // large keeps 10px, as Figma's 48px minimum height centres its line.
     {
       props: {size: 'large'},
-      style: sizeInput('var(--font-size-body-lg)', '1.44', '0.625rem 0.875rem'),
+      style: sizeInput(
+        'var(--font-size-body-lg)',
+        '1.44',
+        '0.625rem calc(1rem - 1px)',
+      ),
     },
     {
       props: {size: 'medium'},
       style: {
-        ...sizeInput('var(--font-size-body-md)', '1.5', '0.5rem 0.75rem'),
+        ...sizeInput(
+          'var(--font-size-body-md)',
+          '1.5',
+          'calc(0.5rem - 1px) calc(0.875rem - 1px)',
+        ),
         ...PLACEHOLDER,
       },
     },
     {
       props: {size: 'small'},
       style: {
-        ...sizeInput('var(--font-size-body-sm)', '1.57', '0.3125rem 0.625rem'),
+        ...sizeInput(
+          'var(--font-size-body-sm)',
+          '1.57',
+          'calc(0.3125rem - 1px) calc(0.75rem - 1px)',
+        ),
         ...PLACEHOLDER,
       },
     },

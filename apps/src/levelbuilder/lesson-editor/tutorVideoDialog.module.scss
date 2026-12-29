@@ -8,11 +8,11 @@ label.field {
   margin: 12px 0;
 }
 
-// Match the light-gray outline of the plain textarea below. The DSCO TextField
-// draws its border from --borders-neutral-solid; redefining that variable on
-// the wrapper recolors the input regardless of selector specificity.
+// Match the light-gray outline of the plain textarea below. TextField draws
+// its border from --border-neutral-solid; redefining that variable on the
+// wrapper recolors the input regardless of selector specificity.
 .keyField {
-  --borders-neutral-solid: var(--borders-neutral-light);
+  --border-neutral-solid: var(--border-neutral-primary);
 }
 
 .textarea {
