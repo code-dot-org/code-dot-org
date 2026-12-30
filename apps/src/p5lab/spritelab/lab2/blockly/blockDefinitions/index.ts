@@ -8,6 +8,7 @@ import askAi from './askAi';
 import askAiWithChoices from './askAiWithChoices';
 import beginsBehavior from './beginsBehavior';
 import burst from './burst';
+import clearMemory from './clearMemory';
 import {clickedSprite, touchedSprite} from './eventSprites';
 import goToScene from './goToScene';
 import makePlatformBlocks from './makePlatformBlocks';
@@ -36,6 +37,7 @@ import spriteSayValue from './spriteSayValue';
 import textContains from './textContains';
 import thePlayer from './thePlayer';
 import thePlayer2 from './thePlayer2';
+import turnOnMemory from './turnOnMemory';
 import whenPlayer from './whenPlayer';
 import whenRun from './whenRun';
 
@@ -82,6 +84,8 @@ const labBlockDefinitions: {
   addContext,
   setOutputFormat,
   addConstraint,
+  turnOnMemory,
+  clearMemory,
   placeholder,
   // Toolbox edit mode's category marker blocks.
   category,

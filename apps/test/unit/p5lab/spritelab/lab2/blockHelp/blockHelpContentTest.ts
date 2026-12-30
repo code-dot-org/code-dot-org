@@ -25,6 +25,8 @@ describe('BLOCK_HELP', () => {
     'spritelab2_addContext',
     'spritelab2_setOutputFormat',
     'spritelab2_addConstraint',
+    'spritelab2_turnOnMemory',
+    'spritelab2_clearMemory',
     'gamelab_showVariable',
     'gamelab_hideVariable',
   ]);
