@@ -488,6 +488,22 @@ GroupOfColorsOfButtons.args = {
     },
     {
       icon: {iconName: 'smile', iconStyle: 'solid'},
+      'aria-label': 'orange primary icon only button',
+      size: 'medium',
+      variant: 'contained',
+      color: 'orange',
+      onClick: () => null,
+    },
+    {
+      icon: {iconName: 'smile', iconStyle: 'solid'},
+      'aria-label': 'neutral primary outlined icon only button',
+      size: 'medium',
+      variant: 'outlined',
+      color: 'primary',
+      onClick: () => null,
+    },
+    {
+      icon: {iconName: 'smile', iconStyle: 'solid'},
       'aria-label': 'black secondary icon only button',
       size: 'medium',
       variant: 'outlined',

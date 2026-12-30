@@ -14,7 +14,7 @@ type ExtendedIconButtonProps = Partial<
   IconButtonProps & {
     size: 'extraSmall' | 'small' | 'medium' | 'large';
     variant: 'contained' | 'outlined' | 'text';
-    color: 'primary' | 'secondary' | 'error' | 'white' | 'tertiary';
+    color: 'primary' | 'secondary' | 'error' | 'white' | 'tertiary' | 'orange';
   }
 >;
 
@@ -24,7 +24,7 @@ const ICON_BUTTON_SIZE_SPECS = {
     padding: '0.25rem',
     minWidth: '1.5rem',
     minHeight: '1.5rem',
-    iconSize: '0.8125rem',
+    iconSize: '0.75rem',
     iconWidth: '1rem',
   },
   s: {
@@ -45,8 +45,69 @@ const ICON_BUTTON_SIZE_SPECS = {
     padding: '0.75rem',
     minWidth: '3rem',
     minHeight: '3rem',
-    iconSize: '1.1875rem',
+    iconSize: '1.125rem',
     iconWidth: '1.5rem',
+  },
+};
+
+// Outlined and text orange use the primary styles, as on Button.
+const outlinedPrimaryStyles = {
+  border: '1px solid var(--border-neutral-solid)',
+  backgroundColor: 'var(--background-neutral-primary)',
+  color: 'var(--text-neutral-primary)',
+  '&:hover, &.force-hover, &[data-force-hover="true"]': {
+    backgroundColor: 'var(--background-neutral-tertiary)',
+    border: '1px solid var(--border-neutral-solid)',
+    color: 'var(--text-neutral-primary)',
+  },
+  '&:focus, a&:focus': {
+    color: 'var(--text-neutral-primary)',
+  },
+  '&:active, a&:active': {
+    backgroundColor: 'var(--background-neutral-tertiary)',
+    border: '1px solid var(--border-neutral-solid)',
+    color: 'var(--text-neutral-tertiary)',
+  },
+  // Exclude loading so the disabled colors don't fight the loading border
+  '&.Mui-disabled:not(.MuiIconButton-loading)': {
+    borderColor: 'var(--border-disabled-neutral)',
+    color: 'var(--text-disabled-neutral)',
+    backgroundColor: 'var(--background-neutral-primary)',
+  },
+  '&.MuiIconButton-loading': {
+    border: '1px solid var(--border-neutral-solid)',
+    backgroundColor: 'var(--background-neutral-primary)',
+    color: 'transparent',
+  },
+  '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
+    color: 'var(--text-neutral-primary)',
+  },
+};
+
+const textPrimaryStyles = {
+  backgroundColor: 'transparent',
+  color: 'var(--text-brand-primary)',
+  '&:hover, &.force-hover, &[data-force-hover="true"]': {
+    backgroundColor: 'var(--background-brand-light)',
+    color: 'var(--text-brand-primary)',
+  },
+  '&:focus, a&:focus': {
+    color: 'var(--text-brand-primary)',
+  },
+  '&:active, a&:active': {
+    backgroundColor: 'var(--background-brand-light)',
+    color: 'var(--text-brand-secondary)',
+  },
+  '&.Mui-disabled': {
+    color: 'var(--text-disabled-brand)',
+    backgroundColor: 'transparent',
+  },
+  '&.MuiIconButton-loading': {
+    backgroundColor: 'transparent',
+    color: 'transparent',
+  },
+  '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
+    color: 'var(--text-brand-primary)',
   },
 };
 
@@ -62,8 +123,9 @@ const iconButtonVariants = [
       minHeight: ICON_BUTTON_SIZE_SPECS.xs.minHeight,
       '& svg, & i': {
         fontSize: ICON_BUTTON_SIZE_SPECS.xs.iconSize,
-        // lineHeight: '125%',
+        lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.xs.iconWidth,
+        textAlign: 'center',
       },
     },
   },
@@ -77,6 +139,7 @@ const iconButtonVariants = [
         fontSize: ICON_BUTTON_SIZE_SPECS.s.iconSize,
         lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.s.iconWidth,
+        textAlign: 'center',
       },
     },
   },
@@ -90,6 +153,7 @@ const iconButtonVariants = [
         fontSize: ICON_BUTTON_SIZE_SPECS.m.iconSize,
         lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.m.iconWidth,
+        textAlign: 'center',
       },
     },
   },
@@ -103,7 +167,33 @@ const iconButtonVariants = [
         fontSize: ICON_BUTTON_SIZE_SPECS.l.iconSize,
         lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.l.iconWidth,
+        textAlign: 'center',
       },
+    },
+  },
+  // Figma draws the outline inside the box, so the border comes out of the padding.
+  {
+    props: {variant: 'outlined', size: 'extraSmall'},
+    style: {
+      padding: `calc(${ICON_BUTTON_SIZE_SPECS.xs.padding} - 1px)`,
+    },
+  },
+  {
+    props: {variant: 'outlined', size: 'small'},
+    style: {
+      padding: `calc(${ICON_BUTTON_SIZE_SPECS.s.padding} - 1px)`,
+    },
+  },
+  {
+    props: {variant: 'outlined', size: 'medium'},
+    style: {
+      padding: `calc(${ICON_BUTTON_SIZE_SPECS.m.padding} - 1px)`,
+    },
+  },
+  {
+    props: {variant: 'outlined', size: 'large'},
+    style: {
+      padding: `calc(${ICON_BUTTON_SIZE_SPECS.l.padding} - 1px)`,
     },
   },
 
@@ -111,28 +201,27 @@ const iconButtonVariants = [
   {
     props: {variant: 'contained', color: 'primary'},
     style: {
-      backgroundColor: 'var(--background-brand-purple-primary)',
+      backgroundColor: 'var(--background-brand-primary)',
       color: 'var(--text-neutral-white-fixed)',
       '&:hover, &.force-hover, &[data-force-hover="true"]': {
-        backgroundColor: 'var(--background-brand-purple-strong)',
+        backgroundColor: 'var(--background-brand-strong)',
         color: 'var(--text-neutral-white-fixed)',
       },
       '&:focus, a&:focus': {
         color: 'var(--text-neutral-white-fixed)',
       },
       '&:active, a&:active': {
+        backgroundColor: 'var(--background-brand-strong)',
         color: 'var(--text-neutral-white-fixed)',
       },
       '&.Mui-disabled': {
-        backgroundColor: 'var(--background-neutral-disabled)',
-        color: 'var(--text-neutral-disabled-inverse)',
+        backgroundColor: 'var(--background-disabled-brand)',
+        color: 'var(--text-disabled-neutral-inverse)',
       },
-      // Loading: keep active background, hide original icon via transparent color
       '&.MuiIconButton-loading': {
-        backgroundColor: 'var(--background-brand-purple-primary)',
+        backgroundColor: 'var(--background-brand-primary)',
         color: 'transparent',
       },
-      // Color only the spinner, not the (now-transparent) original icon
       '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
         color: 'var(--text-neutral-white-fixed)',
       },
@@ -142,27 +231,28 @@ const iconButtonVariants = [
     props: {variant: 'contained', color: 'secondary'},
     style: {
       backgroundColor: 'var(--background-neutral-primary-inverse)',
-      color: 'var(--text-neutral-inverse)',
+      color: 'var(--text-neutral-primary-inverse)',
       '&:hover, &.force-hover, &[data-force-hover="true"]': {
         backgroundColor: 'var(--background-neutral-octonary)',
-        color: 'var(--text-neutral-inverse)',
+        color: 'var(--text-neutral-primary-inverse)',
       },
       '&:focus, a&:focus': {
-        color: 'var(--text-neutral-inverse)',
+        color: 'var(--text-neutral-primary-inverse)',
       },
       '&:active, a&:active': {
-        color: 'var(--text-neutral-inverse)',
+        backgroundColor: 'var(--background-neutral-primary-inverse)',
+        color: 'var(--text-neutral-primary-inverse)',
       },
       '&.Mui-disabled': {
-        backgroundColor: 'var(--background-neutral-disabled)',
-        color: 'var(--text-neutral-disabled-inverse)',
+        backgroundColor: 'var(--background-disabled-neutral)',
+        color: 'var(--text-disabled-neutral-inverse)',
       },
       '&.MuiIconButton-loading': {
         backgroundColor: 'var(--background-neutral-primary-inverse)',
         color: 'transparent',
       },
       '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
-        color: 'var(--text-neutral-inverse)',
+        color: 'var(--text-neutral-primary-inverse)',
       },
     },
   },
@@ -207,14 +297,44 @@ const iconButtonVariants = [
         color: 'var(--text-neutral-white-fixed)',
       },
       '&:active, a&:active': {
+        backgroundColor: 'var(--background-error-strong)',
         color: 'var(--text-neutral-white-fixed)',
       },
       '&.Mui-disabled': {
-        backgroundColor: 'var(--background-neutral-disabled)',
-        color: 'var(--text-neutral-disabled-inverse)',
+        backgroundColor: 'var(--background-disabled-error)',
+        color: 'var(--text-disabled-neutral-inverse)',
       },
       '&.MuiIconButton-loading': {
         backgroundColor: 'var(--background-error-primary)',
+        color: 'transparent',
+      },
+      '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
+        color: 'var(--text-neutral-white-fixed)',
+      },
+    },
+  },
+  {
+    props: {variant: 'contained', color: 'orange'},
+    style: {
+      backgroundColor: 'var(--background-accent-orange-primary)',
+      color: 'var(--text-neutral-white-fixed)',
+      '&:hover, &.force-hover, &[data-force-hover="true"]': {
+        backgroundColor: 'var(--background-accent-orange-strong)',
+        color: 'var(--text-neutral-white-fixed)',
+      },
+      '&:focus, a&:focus': {
+        color: 'var(--text-neutral-white-fixed)',
+      },
+      '&:active, a&:active': {
+        backgroundColor: 'var(--background-accent-orange-strong)',
+        color: 'var(--text-neutral-white-fixed)',
+      },
+      '&.Mui-disabled': {
+        backgroundColor: 'var(--background-disabled-orange)',
+        color: 'var(--text-disabled-neutral-inverse)',
+      },
+      '&.MuiIconButton-loading': {
+        backgroundColor: 'var(--background-accent-orange-primary)',
         color: 'transparent',
       },
       '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
@@ -226,63 +346,39 @@ const iconButtonVariants = [
   // Outlined variant × color combinations
   {
     props: {variant: 'outlined', color: 'primary'},
-    style: {
-      border: '1px solid var(--borders-brand-purple-primary)',
-      backgroundColor: 'transparent',
-      color: 'var(--text-brand-purple-primary)',
-      '&:hover, &.force-hover, &[data-force-hover="true"]': {
-        backgroundColor: 'var(--background-brand-purple-hover)',
-        border: '1px solid var(--borders-brand-purple-primary)',
-        color: 'var(--text-brand-purple-primary)',
-      },
-      '&:focus, a&:focus': {
-        color: 'var(--text-brand-purple-primary)',
-      },
-      '&:active, a&:active': {
-        border: '1px solid var(--borders-brand-purple-primary)',
-        color: 'var(--text-brand-purple-primary)',
-      },
-      // Exclude loading state so !important doesn't fight the loading border override
-      '&.Mui-disabled:not(.MuiIconButton-loading)': {
-        borderColor: 'var(--borders-neutral-disabled)',
-        color: 'var(--text-neutral-disabled)',
-        backgroundColor: 'var(--background-neutral-primary)',
-      },
-      '&.MuiIconButton-loading': {
-        border: '1px solid var(--borders-brand-purple-primary)',
-        backgroundColor: 'transparent',
-        color: 'transparent',
-      },
-      '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
-        color: 'var(--text-brand-purple-primary)',
-      },
-    },
+    style: outlinedPrimaryStyles,
+  },
+  {
+    props: {variant: 'outlined', color: 'orange'},
+    style: outlinedPrimaryStyles,
   },
   {
     props: {variant: 'outlined', color: 'secondary'},
     style: {
-      border: '1px solid var(--borders-neutral-solid)',
+      border: '1px solid var(--border-neutral-secondary)',
       backgroundColor: 'var(--background-neutral-primary)',
       color: 'var(--text-neutral-primary)',
       '&:hover, &.force-hover, &[data-force-hover="true"]': {
         backgroundColor: 'var(--background-neutral-tertiary)',
-        border: '1px solid var(--borders-neutral-solid)',
+        border: '1px solid var(--border-neutral-secondary)',
         color: 'var(--text-neutral-primary)',
       },
       '&:focus, a&:focus': {
         color: 'var(--text-neutral-primary)',
       },
       '&:active, a&:active': {
-        border: '1px solid var(--borders-neutral-solid)',
-        color: 'var(--text-neutral-primary)',
+        backgroundColor: 'var(--background-neutral-tertiary)',
+        border: '1px solid var(--border-neutral-secondary)',
+        color: 'var(--text-neutral-tertiary)',
       },
-      '&.Mui-disabled': {
-        borderColor: 'var(--borders-neutral-disabled)',
-        color: 'var(--text-neutral-disabled)',
+      // Exclude loading so the disabled colors don't fight the loading border
+      '&.Mui-disabled:not(.MuiIconButton-loading)': {
+        borderColor: 'var(--border-disabled-neutral)',
+        color: 'var(--text-disabled-neutral)',
         backgroundColor: 'var(--background-neutral-primary)',
       },
       '&.MuiIconButton-loading': {
-        border: '1px solid var(--borders-neutral-solid)',
+        border: '1px solid var(--border-neutral-secondary)',
         backgroundColor: 'var(--background-neutral-primary)',
         color: 'transparent',
       },
@@ -360,28 +456,30 @@ const iconButtonVariants = [
   {
     props: {variant: 'outlined', color: 'error'},
     style: {
-      border: '1px solid var(--borders-error-primary)',
+      border: '1px solid var(--border-error-primary)',
       backgroundColor: 'var(--background-neutral-primary)',
       color: 'var(--text-error-primary)',
       '&:hover, &.force-hover, &[data-force-hover="true"]': {
         backgroundColor: 'var(--background-error-light)',
-        border: '1px solid var(--borders-error-primary)',
+        border: '1px solid var(--border-error-primary)',
         color: 'var(--text-error-primary)',
       },
       '&:focus, a&:focus': {
         color: 'var(--text-error-primary)',
       },
       '&:active, a&:active': {
-        border: '1px solid var(--borders-error-primary)',
-        color: 'var(--text-error-primary)',
+        backgroundColor: 'var(--background-error-light)',
+        border: '1px solid var(--border-error-primary)',
+        color: 'var(--text-error-secondary)',
       },
-      '&.Mui-disabled': {
-        borderColor: 'var(--borders-neutral-disabled)',
-        color: 'var(--text-neutral-disabled)',
+      // Exclude loading so the disabled colors don't fight the loading border
+      '&.Mui-disabled:not(.MuiIconButton-loading)': {
+        borderColor: 'var(--border-disabled-error)',
+        color: 'var(--text-disabled-error)',
         backgroundColor: 'var(--background-neutral-primary)',
       },
       '&.MuiIconButton-loading': {
-        border: '1px solid var(--borders-error-primary)',
+        border: '1px solid var(--border-error-primary)',
         backgroundColor: 'var(--background-neutral-primary)',
         color: 'transparent',
       },
@@ -394,32 +492,11 @@ const iconButtonVariants = [
   // Text variant × color combinations
   {
     props: {variant: 'text', color: 'primary'},
-    style: {
-      backgroundColor: 'transparent',
-      color: 'var(--text-brand-purple-primary)',
-      '&:hover, &.force-hover, &[data-force-hover="true"]': {
-        backgroundColor: 'var(--background-brand-purple-hover)',
-        color: 'var(--text-brand-purple-primary)',
-      },
-      '&:focus, a&:focus': {
-        color: 'var(--text-brand-purple-primary)',
-      },
-      '&:active, a&:active': {
-        backgroundColor: 'var(--background-brand-purple-hover)',
-        color: 'var(--text-brand-purple-secondary)',
-      },
-      '&.Mui-disabled': {
-        color: 'var(--text-neutral-disabled)',
-        backgroundColor: 'transparent',
-      },
-      '&.MuiIconButton-loading': {
-        backgroundColor: 'transparent',
-        color: 'transparent',
-      },
-      '&.MuiIconButton-loading .MuiIconButton-loadingIndicator': {
-        color: 'var(--text-brand-purple-primary)',
-      },
-    },
+    style: textPrimaryStyles,
+  },
+  {
+    props: {variant: 'text', color: 'orange'},
+    style: textPrimaryStyles,
   },
   {
     props: {variant: 'text', color: 'secondary'},
@@ -438,7 +515,7 @@ const iconButtonVariants = [
         color: 'var(--text-neutral-tertiary)',
       },
       '&.Mui-disabled': {
-        color: 'var(--text-neutral-disabled)',
+        color: 'var(--text-disabled-neutral)',
         backgroundColor: 'transparent',
       },
       '&.MuiIconButton-loading': {
@@ -467,7 +544,7 @@ const iconButtonVariants = [
         color: 'var(--text-neutral-tertiary)',
       },
       '&.Mui-disabled': {
-        color: 'var(--text-neutral-disabled)',
+        color: 'var(--text-disabled-neutral)',
         backgroundColor: 'transparent',
       },
       '&.MuiIconButton-loading': {
@@ -525,7 +602,7 @@ const iconButtonVariants = [
         color: 'var(--text-error-secondary)',
       },
       '&.Mui-disabled': {
-        color: 'var(--text-neutral-disabled)',
+        color: 'var(--text-disabled-error)',
         backgroundColor: 'transparent',
       },
       '&.MuiIconButton-loading': {
