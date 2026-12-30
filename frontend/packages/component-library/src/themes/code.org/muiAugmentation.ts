@@ -54,6 +54,8 @@ declare module '@mui/material/IconButton' {
   interface IconButtonPropsColorOverrides {
     white: true;
     tertiary: true;
+    /** Contained only. Outlined and text orange use that variant's primary styles. */
+    orange: true;
   }
 
   interface IconButtonPropsVariantOverrides {
