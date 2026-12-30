@@ -68,7 +68,7 @@ const outlinedPrimaryStyles = {
     border: '1px solid var(--border-neutral-solid)',
     color: 'var(--text-neutral-tertiary)',
   },
-  // Exclude loading so the disabled colours don't fight the loading border
+  // Exclude loading so the disabled colors don't fight the loading border
   '&.Mui-disabled:not(.MuiIconButton-loading)': {
     borderColor: 'var(--border-disabled-neutral)',
     color: 'var(--text-disabled-neutral)',
@@ -123,9 +123,8 @@ const iconButtonVariants = [
       minHeight: ICON_BUTTON_SIZE_SPECS.xs.minHeight,
       '& svg, & i': {
         fontSize: ICON_BUTTON_SIZE_SPECS.xs.iconSize,
+        lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.xs.iconWidth,
-        height: ICON_BUTTON_SIZE_SPECS.xs.iconWidth,
-        lineHeight: ICON_BUTTON_SIZE_SPECS.xs.iconWidth,
         textAlign: 'center',
       },
     },
@@ -138,9 +137,8 @@ const iconButtonVariants = [
       minHeight: ICON_BUTTON_SIZE_SPECS.s.minHeight,
       '& svg, & i': {
         fontSize: ICON_BUTTON_SIZE_SPECS.s.iconSize,
+        lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.s.iconWidth,
-        height: ICON_BUTTON_SIZE_SPECS.s.iconWidth,
-        lineHeight: ICON_BUTTON_SIZE_SPECS.s.iconWidth,
         textAlign: 'center',
       },
     },
@@ -153,9 +151,8 @@ const iconButtonVariants = [
       minHeight: ICON_BUTTON_SIZE_SPECS.m.minHeight,
       '& svg, & i': {
         fontSize: ICON_BUTTON_SIZE_SPECS.m.iconSize,
+        lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.m.iconWidth,
-        height: ICON_BUTTON_SIZE_SPECS.m.iconWidth,
-        lineHeight: ICON_BUTTON_SIZE_SPECS.m.iconWidth,
         textAlign: 'center',
       },
     },
@@ -168,9 +165,8 @@ const iconButtonVariants = [
       minHeight: ICON_BUTTON_SIZE_SPECS.l.minHeight,
       '& svg, & i': {
         fontSize: ICON_BUTTON_SIZE_SPECS.l.iconSize,
+        lineHeight: '125%',
         width: ICON_BUTTON_SIZE_SPECS.l.iconWidth,
-        height: ICON_BUTTON_SIZE_SPECS.l.iconWidth,
-        lineHeight: ICON_BUTTON_SIZE_SPECS.l.iconWidth,
         textAlign: 'center',
       },
     },
@@ -375,7 +371,7 @@ const iconButtonVariants = [
         border: '1px solid var(--border-neutral-secondary)',
         color: 'var(--text-neutral-tertiary)',
       },
-      // Exclude loading so the disabled colours don't fight the loading border
+      // Exclude loading so the disabled colors don't fight the loading border
       '&.Mui-disabled:not(.MuiIconButton-loading)': {
         borderColor: 'var(--border-disabled-neutral)',
         color: 'var(--text-disabled-neutral)',
@@ -476,7 +472,7 @@ const iconButtonVariants = [
         border: '1px solid var(--border-error-primary)',
         color: 'var(--text-error-secondary)',
       },
-      // Exclude loading so the disabled colours don't fight the loading border
+      // Exclude loading so the disabled colors don't fight the loading border
       '&.Mui-disabled:not(.MuiIconButton-loading)': {
         borderColor: 'var(--border-disabled-error)',
         color: 'var(--text-disabled-error)',
