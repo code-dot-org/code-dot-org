@@ -31,6 +31,7 @@ export default class AudioRecorder extends React.Component {
     super(props);
     this.timeout = null;
     this.recorder = null;
+    this.recorderFailed = false;
     this.state = {
       audioName: '',
       recording: false,
@@ -40,7 +41,9 @@ export default class AudioRecorder extends React.Component {
 
   componentDidMount = () => {
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      this.recorder = getRecorder(this.props.recordingFileType);
+      this.recorder = getRecorder(this.props.recordingFileType, {
+        onError: this.onRecorderError,
+      });
 
       navigator.mediaDevices
         .getUserMedia({audio: true})
@@ -50,6 +53,23 @@ export default class AudioRecorder extends React.Component {
     } else {
       this.props.afterAudioSaved(AudioErrorType.INITIALIZE);
     }
+  };
+
+  componentWillUnmount = () => {
+    clearTimeout(this.recordTimeout);
+    if (this.recorder && this.recorder.close) {
+      this.recorder.close();
+    }
+  };
+
+  onRecorderError = () => {
+    if (this.recorderFailed) {
+      return;
+    }
+    this.recorderFailed = true;
+    clearTimeout(this.recordTimeout);
+    this.setState({recording: false, loading: false});
+    this.props.afterAudioSaved(AudioErrorType.SAVE);
   };
 
   saveAudio = blob => {
@@ -82,7 +102,7 @@ export default class AudioRecorder extends React.Component {
       // Only stop recording if it's been started
       if (this.recorder.isRecording()) {
         clearTimeout(this.recordTimeout);
-        this.recorder.stopRecording();
+        this.recorder.stopRecording().catch(() => {});
       }
     });
   };
@@ -96,9 +116,12 @@ export default class AudioRecorder extends React.Component {
   };
 
   startRecording = () => {
-    this.recorder.startRecording().then(() => {
-      this.setState({recording: !this.state.recording});
-    });
+    this.recorder
+      .startRecording()
+      .then(() => {
+        this.setState({recording: !this.state.recording});
+      })
+      .catch(this.onRecorderError);
 
     //Stop recording after set amount of time
     this.recordTimeout = setTimeout(this.stopRecordingAndSave, RECORD_MAX_TIME);
@@ -108,9 +131,12 @@ export default class AudioRecorder extends React.Component {
   stopRecordingAndSave = () => {
     if (this.state.recording) {
       clearTimeout(this.recordTimeout);
-      this.recorder.stopRecording().then(blob => {
-        this.saveAudio(blob);
-      });
+      this.recorder
+        .stopRecording()
+        .then(blob => {
+          this.saveAudio(blob);
+        })
+        .catch(this.onRecorderError);
       this.setState({recording: !this.state.recording});
     }
   };
