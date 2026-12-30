@@ -59,14 +59,68 @@ describe('Slider Component', () => {
     expect(screen.getByText('50%')).toBeInTheDocument();
   });
 
-  // TODO: write when steps support / center-mark land — see TODO in Slider.tsx
-  it.todo('supports centered mode and displays the correct fill direction');
+  it('fills a centered slider, and its border, from the center', () => {
+    renderComponent({isCentered: true, value: 75});
+
+    const slider = screen.getByRole('slider');
+    expect(slider.style.getPropertyValue('--slider-background')).toBe(
+      'linear-gradient(to right, var(--slider-empty) 50%, var(--slider-fill) 50%, var(--slider-fill) 75%, var(--slider-empty) 75%)',
+    );
+    expect(slider.style.getPropertyValue('--slider-border-gradient')).toBe(
+      'linear-gradient(to right, var(--slider-track-border) 50%, var(--slider-fill) 50%, var(--slider-fill) 75%, var(--slider-track-border) 75%)',
+    );
+  });
+
+  it('sets the label and value type by size', () => {
+    renderComponent({label: 'Speed', size: 'xs'});
+
+    expect(screen.getByText('Speed')).toHaveClass('MuiTypography-label4');
+    expect(screen.getByText('50')).toHaveClass('MuiTypography-body4');
+  });
+
+  it('describes the slider with the helper message and hides its icon', () => {
+    const {container} = renderComponent({
+      helperMessage: 'Pick a speed',
+      helperIcon: {iconName: 'face-smile'},
+      'aria-describedby': 'outside',
+    });
+
+    const helper = screen.getByText('Pick a speed').parentElement!;
+    expect(screen.getByRole('slider')).toHaveAttribute(
+      'aria-describedby',
+      `${helper.id} outside`,
+    );
+    expect(screen.getByRole('slider')).not.toHaveAttribute('aria-invalid');
+    expect(container.querySelector('.fa-face-smile')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
+
+  it('shows the error message in place of the helper and marks the slider invalid', () => {
+    const {container} = renderComponent({
+      helperMessage: 'Pick a speed',
+      errorMessage: 'Too fast',
+    });
+
+    expect(screen.queryByText('Pick a speed')).not.toBeInTheDocument();
+    const error = screen.getByText('Too fast').parentElement!;
+    const slider = screen.getByRole('slider');
+    expect(slider).toHaveAttribute('aria-invalid', 'true');
+    expect(slider).toHaveAttribute('aria-describedby', error.id);
+    expect(container.querySelector('.fa-circle-xmark')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
 
   it('supports RTL mode and mirrors the background gradient', () => {
     renderComponent({isRtl: true});
 
     const slider = screen.getByRole('slider');
-    expect(slider).toHaveStyle('background: linear-gradient(to left,');
+    expect(slider.style.getPropertyValue('--slider-background')).toMatch(
+      /^linear-gradient\(to left,/,
+    );
   });
 
   it('buttons increment and decrement value correctly', async () => {
@@ -116,10 +170,26 @@ describe('Slider Component', () => {
   });
 
   it('renders dynamic colors based on the color prop', () => {
-    renderComponent({color: 'brand'});
+    const {container} = renderComponent({color: 'brand'});
 
-    const slider = screen.getByRole('slider');
-    expect(slider).toHaveStyle('background: linear-gradient(to right,');
+    expect(container.firstElementChild!.className).toMatch(/slider-brand/);
+  });
+
+  it('uses secondary buttons, and white ones on white', () => {
+    const buttons = {
+      leftButtonProps: {'aria-label': 'Decrease'},
+      rightButtonProps: {'aria-label': 'Increase'},
+    };
+    const {unmount} = renderComponent({color: 'aqua', ...buttons});
+    expect(screen.getByLabelText('Decrease').className).toMatch(
+      /MuiIconButton-colorSecondary/,
+    );
+    unmount();
+
+    renderComponent({color: 'white', ...buttons});
+    expect(screen.getByLabelText('Decrease').className).toMatch(
+      /MuiIconButton-colorWhite/,
+    );
   });
 
   it('supports custom minValue and maxValue', () => {

@@ -1,47 +1,15 @@
-//Slider colors for use in JSX/TSX
-$slider-black-track-fill-color: var(--background-neutral-primary-inverse);
-$slider-black-track-empty-color: var(--background-neutral-primary);
-$slider-black-track-disabled-color: var(--background-neutral-disabled);
-$slider-brand-track-fill-color: var(--background-brand-teal-primary);
-$slider-brand-track-empty-color: var(--background-neutral-primary);
-$slider-brand-track-disabled-color: var(--background-neutral-disabled);
-$slider-white-track-fill-color: var(--background-neutral-primary);
-$slider-white-track-empty-color: var(--neutral-gray-60);
-$slider-white-track-disabled-color: var(--neutral-gray-80);
-$slider-aqua-track-fill-color: var(--background-brand-aqua-primary);
-$slider-aqua-track-empty-color: var(--background-neutral-primary);
-$slider-aqua-track-disabled-color: var(--background-neutral-disabled);
-
-:export {
-  sliderBlackTrackFillColor: $slider-black-track-fill-color;
-  sliderBlackTrackEmptyColor: $slider-black-track-empty-color;
-  sliderBlackTrackDisabledColor: $slider-black-track-disabled-color;
-
-  sliderBrandTrackFillColor: $slider-brand-track-fill-color;
-  sliderBrandTrackEmptyColor: $slider-brand-track-empty-color;
-  sliderBrandTrackDisabledColor: $slider-brand-track-disabled-color;
-
-  sliderWhiteTrackFillColor: $slider-white-track-fill-color;
-  sliderWhiteTrackEmptyColor: $slider-white-track-empty-color;
-  sliderWhiteTrackDisabledColor: $slider-white-track-disabled-color;
-
-  sliderAquaTrackFillColor: $slider-aqua-track-fill-color;
-  sliderAquaTrackEmptyColor: $slider-aqua-track-empty-color;
-  sliderAquaTrackDisabledColor: $slider-aqua-track-disabled-color;
-}
-
 // Slider common styles
 .slider {
+  --slider-helper-gap: 6px;
+
   display: flex;
   width: 300px;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
 }
 
 .sliderLabelSection {
   display: flex;
-  height: 22px;
   align-items: flex-start;
   gap: 8px;
   align-self: stretch;
@@ -50,12 +18,44 @@ $slider-aqua-track-disabled-color: var(--background-neutral-disabled);
     flex: 1;
     margin-bottom: 0;
   }
+
+  label,
+  span {
+    color: var(--slider-text);
+  }
+}
+
+// Two classes: the Typography root sets a colour at one.
+.slider .sliderHelper {
+  display: flex;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: var(--slider-helper-gap);
+  padding-bottom: var(--spacing-p-xxs);
+  color: var(--slider-helper-text);
+
+  > i {
+    min-width: calc(1em + 2px);
+    line-height: inherit;
+    text-align: center;
+  }
+}
+
+.slider-size-s,
+.slider-size-xs {
+  --slider-helper-gap: 4px;
+}
+
+.slider-size-xs .sliderValue,
+.slider-size-xs .sliderHelper {
+  font-size: var(--font-size-body-xxs);
+  line-height: 1.6;
 }
 
 .sliderMainContainer {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   align-self: stretch;
 
   .sliderWrapper {
@@ -176,16 +176,6 @@ $slider-aqua-track-disabled-color: var(--background-neutral-disabled);
     }
   }
 
-  .centerMark {
-    position: absolute;
-    bottom: 3.5px;
-    width: 2px;
-    height: 10px;
-    box-sizing: border-box;
-    border: 1px solid transparent;
-    border-radius: 2px;
-  }
-
   // TODO: Uncomment when working on adding steps support
   //.stepMark {
   //  position: absolute;
@@ -196,244 +186,139 @@ $slider-aqua-track-disabled-color: var(--background-neutral-disabled);
   //}
 }
 
-// Slider Colors
-.slider-black {
-  .sliderLabelSection {
-    label,
-    span {
-      color: var(--text-neutral-primary);
-    }
-  }
-
-  .sliderMainContainer {
-    .sliderWrapper {
-      input[type='range']::-webkit-slider-runnable-track {
-        box-sizing: border-box;
-        border: 1.5px solid transparent;
-        background-image: var(--slider-background),
-          var(--slider-border-gradient);
-        background-clip: padding-box, border-box;
-        background-origin: border-box, border-box;
-      }
-
-      input[type='range']::-moz-range-track {
-        box-sizing: border-box;
-        border: 1.5px solid transparent;
-        background-image: var(--slider-background),
-          var(--slider-border-gradient);
-        background-clip: padding-box, border-box;
-        background-origin: border-box, border-box;
-      }
-
-      input[type='range']::-webkit-slider-thumb {
-        // Chrome/Safari measure margin-top from the track's content top (inner border edge),
-        // not the border-box top. With a 1.5px border: center(4) - border(1.5) - thumbHeight/2(8) = -5.5px
-        margin-top: -5.5px;
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      input[type='range']::-moz-range-thumb {
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      input[type='range']::-ms-thumb {
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      // Hover Styles
-      input[type='range']:hover {
-        &::-webkit-slider-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-moz-range-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-ms-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-      }
-
-      // Focus Styles
-      input[type='range']:focus-visible {
-        outline: none;
-
-        &::-webkit-slider-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-moz-range-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-ms-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-      }
-
-      .centerMark {
-        border-color: var(--background-neutral-primary-inverse);
-      }
-    }
-  }
-
-  // Disabled Styles
-  &.isDisabled {
-    // Using .isDisabled here because :has(input[type='range']:disabled) is not working here
-    .sliderLabelSection {
-      label,
-      span {
-        color: var(--text-neutral-disabled);
-      }
-    }
-
-    .sliderMainContainer {
-      .sliderWrapper {
-        input[type='range']::-webkit-slider-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
-
-        input[type='range']::-moz-range-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
-
-        input[type='range']::-ms-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
-      }
-    }
-  }
+// Figma's Slider: the track centre sits 12px below the label or helper, as if the
+// 24px buttons were always there.
+.sliderLabelSection + .sliderMainContainer,
+.sliderHelper + .sliderMainContainer {
+  min-height: 24px;
 }
 
-.slider-brand {
-  .sliderLabelSection {
-    label,
-    span {
-      color: var(--text-neutral-primary);
-    }
+$knob-focus-ring:
+  0 0 0 2px var(--background-neutral-primary),
+  0 0 0 4px var(--border-focused-primary);
+
+// Slider colours. Black, brand and aqua draw Figma's Slider; white keeps its
+// earlier look for dark surfaces, which Figma does not cover.
+.slider-black,
+.slider-brand,
+.slider-aqua {
+  --slider-text: var(--text-neutral-primary);
+  --slider-helper-text: var(--text-neutral-tertiary);
+  --slider-fill: var(--background-selected-primary);
+  --slider-empty: var(--background-neutral-primary);
+  --slider-track-border: var(--border-neutral-secondary);
+  --slider-knob-border: var(--border-neutral-solid);
+
+  &.hasError {
+    --slider-helper-text: var(--text-error-primary-fixed);
+    --slider-fill: var(--background-error-primary);
+    --slider-knob-border: var(--border-error-primary);
   }
 
-  .sliderMainContainer {
-    .sliderWrapper {
-      input[type='range']::-webkit-slider-runnable-track {
-        box-sizing: border-box;
-        border: 1.5px solid transparent;
-        background-image: var(--slider-background),
-          var(--slider-border-gradient);
-        background-clip: padding-box, border-box;
-        background-origin: border-box, border-box;
-      }
-
-      input[type='range']::-moz-range-track {
-        box-sizing: border-box;
-        border: 1.5px solid transparent;
-        background-image: var(--slider-background),
-          var(--slider-border-gradient);
-        background-clip: padding-box, border-box;
-        background-origin: border-box, border-box;
-      }
-
-      input[type='range']::-webkit-slider-thumb {
-        // Chrome/Safari measure margin-top from the track's content top (inner border edge),
-        // not the border-box top. With a 1.5px border: center(4) - border(1.5) - thumbHeight/2(8) = -5.5px
-        margin-top: -5.5px;
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      input[type='range']::-moz-range-thumb {
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      input[type='range']::-ms-thumb {
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      // Hover Styles
-      input[type='range']:hover {
-        &::-webkit-slider-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-moz-range-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-ms-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-      }
-
-      // Focus Styles
-      input[type='range']:focus-visible {
-        outline: none;
-
-        &::-webkit-slider-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-moz-range-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-ms-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-      }
-
-      .centerMark {
-        border-color: var(--background-neutral-primary-inverse);
-      }
-    }
-  }
-
-  // Disabled Styles
+  // Disabled wins over error. The label and helper keep their default colours.
   &.isDisabled {
-    // Using .isDisabled here because :has(input[type='range']:disabled) is not working here
-    .sliderLabelSection {
-      label,
-      span {
-        color: var(--text-neutral-disabled);
+    --slider-helper-text: var(--text-neutral-tertiary);
+    --slider-fill: var(--background-disabled-neutral);
+    --slider-track-border: var(--border-disabled-neutral);
+    --slider-knob-border: var(--border-disabled-neutral);
+  }
+
+  .sliderMainContainer .sliderWrapper {
+    input {
+      height: 6px;
+      border-radius: 3px;
+    }
+
+    input[type='range']::-webkit-slider-runnable-track {
+      box-sizing: border-box;
+      height: 6px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background-image: var(--slider-background), var(--slider-border-gradient);
+      background-clip: padding-box, border-box;
+      background-origin: border-box, border-box;
+    }
+
+    input[type='range']::-moz-range-track {
+      box-sizing: border-box;
+      height: 6px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background-image: var(--slider-background), var(--slider-border-gradient);
+      background-clip: padding-box, border-box;
+      background-origin: border-box, border-box;
+    }
+
+    input[type='range']::-webkit-slider-thumb {
+      // WebKit offsets the thumb from the track's content box: 3 - 1 - 8.
+      margin-top: -6px;
+      background-color: var(--background-neutral-primary);
+      border-color: var(--slider-knob-border);
+    }
+
+    input[type='range']::-moz-range-thumb {
+      background-color: var(--background-neutral-primary);
+      border-color: var(--slider-knob-border);
+    }
+
+    @media (hover: hover) {
+      input[type='range']:hover:not(:disabled) {
+        &::-webkit-slider-thumb {
+          background-color: var(--background-neutral-tertiary);
+        }
+
+        &::-moz-range-thumb {
+          background-color: var(--background-neutral-tertiary);
+        }
       }
     }
 
-    .sliderMainContainer {
-      .sliderWrapper {
-        input[type='range']::-webkit-slider-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
+    input[type='range']:active:not(:disabled) {
+      &::-webkit-slider-thumb {
+        background-color: var(--background-neutral-tertiary);
+        box-shadow: var(--shadow-sm);
+      }
 
-        input[type='range']::-moz-range-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
+      &::-moz-range-thumb {
+        background-color: var(--background-neutral-tertiary);
+        box-shadow: var(--shadow-sm);
+      }
+    }
 
-        input[type='range']::-ms-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
+    input[type='range']:focus-visible {
+      &::-webkit-slider-thumb {
+        // Forced-colours mode drops the shadow and shows this outline.
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        background-color: var(--background-neutral-tertiary);
+        box-shadow: $knob-focus-ring;
+      }
+
+      &::-moz-range-thumb {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        background-color: var(--background-neutral-tertiary);
+        box-shadow: $knob-focus-ring;
+      }
+    }
+
+    input[type='range']:focus-visible:active:not(:disabled) {
+      &::-webkit-slider-thumb {
+        box-shadow: $knob-focus-ring, var(--shadow-sm);
+      }
+
+      &::-moz-range-thumb {
+        box-shadow: $knob-focus-ring, var(--shadow-sm);
       }
     }
   }
 }
 
 .slider-white {
-  .sliderLabelSection {
-    label,
-    span {
-      color: var(--text-neutral-inverse);
-    }
-  }
+  --slider-text: var(--text-neutral-inverse);
+  --slider-helper-text: var(--text-neutral-inverse);
+  --slider-fill: var(--background-neutral-primary);
+  --slider-empty: var(--neutral-gray-60);
 
   .sliderMainContainer {
     .sliderWrapper {
@@ -483,22 +368,14 @@ $slider-aqua-track-disabled-color: var(--background-neutral-disabled);
           background-color: var(--neutral-gray-80);
         }
       }
-
-      .centerMark {
-        border-color: var(--background-neutral-primary);
-      }
     }
   }
 
   // Disabled Styles
   &.isDisabled {
-    // Using .isDisabled here because :has(input[type='range']:disabled) is not working here
-    .sliderLabelSection {
-      label,
-      span {
-        color: var(--neutral-gray-80);
-      }
-    }
+    --slider-text: var(--neutral-gray-80);
+    --slider-fill: var(--neutral-gray-80);
+    --slider-empty: var(--neutral-gray-80);
 
     .sliderMainContainer {
       .sliderWrapper {
@@ -515,121 +392,6 @@ $slider-aqua-track-disabled-color: var(--background-neutral-disabled);
         input[type='range']::-ms-thumb {
           background-color: var(--background-neutral-primary-inverse);
           border-color: var(--neutral-gray-80);
-        }
-      }
-    }
-  }
-}
-
-.slider-aqua {
-  .sliderLabelSection {
-    label,
-    span {
-      color: var(--text-neutral-primary);
-    }
-  }
-
-  .sliderMainContainer {
-    .sliderWrapper {
-      input[type='range']::-webkit-slider-runnable-track {
-        box-sizing: border-box;
-        border: 1.5px solid transparent;
-        background-image: var(--slider-background),
-          var(--slider-border-gradient);
-        background-clip: padding-box, border-box;
-        background-origin: border-box, border-box;
-      }
-
-      input[type='range']::-moz-range-track {
-        box-sizing: border-box;
-        border: 1.5px solid transparent;
-        background-image: var(--slider-background),
-          var(--slider-border-gradient);
-        background-clip: padding-box, border-box;
-        background-origin: border-box, border-box;
-      }
-
-      input[type='range']::-webkit-slider-thumb {
-        // Chrome/Safari measure margin-top from the track's content top (inner border edge),
-        // not the border-box top. With a 1.5px border: center(4) - border(1.5) - thumbHeight/2(8) = -5.5px
-        margin-top: -5.5px;
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      input[type='range']::-moz-range-thumb {
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      input[type='range']::-ms-thumb {
-        background-color: var(--background-neutral-primary);
-        border-color: var(--borders-neutral-solid);
-      }
-
-      // Hover Styles
-      input[type='range']:hover {
-        &::-webkit-slider-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-moz-range-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-ms-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-      }
-
-      // Focus Styles
-      input[type='range']:focus-visible {
-        outline: none;
-
-        &::-webkit-slider-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-moz-range-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-
-        &::-ms-thumb {
-          background-color: var(--background-brand-teal-extra-light);
-        }
-      }
-
-      .centerMark {
-        border-color: var(--background-neutral-primary-inverse);
-      }
-    }
-  }
-
-  // Disabled Styles
-  &.isDisabled {
-    // Using .isDisabled here because :has(input[type='range']:disabled) is not working here
-    .sliderLabelSection {
-      label,
-      span {
-        color: var(--text-neutral-disabled);
-      }
-    }
-
-    .sliderMainContainer {
-      .sliderWrapper {
-        input[type='range']::-webkit-slider-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
-
-        input[type='range']::-moz-range-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
-        }
-
-        input[type='range']::-ms-thumb {
-          background-color: var(--background-neutral-primary);
-          border-color: var(--borders-neutral-disabled);
         }
       }
     }
