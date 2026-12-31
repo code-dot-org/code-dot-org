@@ -43,7 +43,7 @@
     "firmata": "^2.2.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "ua-parser-js": "^0.7.40",
+    "ua-parser-js": "^0.7.42",
     "serialport": "^13.0.0",
     "@code-dot-org/markdown/@code-dot-org/component-library": "portal:../frontend/packages/component-library/",
     "@code-dot-org/markdown/@code-dot-org/core": "portal:../frontend/packages/core/",
