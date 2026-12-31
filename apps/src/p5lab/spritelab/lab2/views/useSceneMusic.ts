@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 
+import {songName} from '../blockly/musicField';
 import {MusicProjectOption} from '../redux/spriteLab2Redux';
 import SceneMusic from '../sceneMusic';
 
@@ -16,9 +17,8 @@ interface NamedNowPlaying extends NowPlaying {
 
 /**
  * The game's background music: plays only while `playing`, and stops when
- * that ends or the lab unmounts. Any song a block names may play — a saved
- * project's music works for whoever can view it, not only its author — and
- * one that will not load clears quietly.
+ * that ends or the lab unmounts. A song that cannot play is skipped
+ * silently.
  */
 export default function useSceneMusic(
   playing: boolean,
@@ -67,12 +67,9 @@ export default function useSceneMusic(
       });
   }, []);
 
-  // A placeholder's label is not a name; a playing song the list cannot
-  // name is simply "Music".
   let named: NamedNowPlaying | null = null;
   if (nowPlaying) {
-    const listed = songs.find(p => p.channel === nowPlaying.channel);
-    const name = listed && !listed.unavailable ? listed.name : null;
+    const name = songName(nowPlaying.channel, songs);
     named = {...nowPlaying, title: name || 'Music'};
   }
   return {nowPlaying: named, playMusic};

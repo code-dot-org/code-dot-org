@@ -50,10 +50,7 @@ import {
   FIELD_BLOCK_IMAGE_TYPE,
   FIELD_COSTUME_TYPE,
 } from './imagePickerFields';
-import {
-  FIELD_MUSIC_PROJECT_DROPDOWN_TYPE,
-  MusicProjectDropdown,
-} from './musicProjectDropdown';
+import {FIELD_MUSIC_TYPE, MusicField} from './musicField';
 import {placeholderOutline} from './placeholderRendering';
 
 // blocksCommon is a plain CommonJS module (exports.install = ...); give it a
@@ -100,10 +97,7 @@ function installLabBlocks(): void {
     return;
   }
   Blockly.fieldRegistry.register(FIELD_SCENE_DROPDOWN_TYPE, SceneDropdown);
-  Blockly.fieldRegistry.register(
-    FIELD_MUSIC_PROJECT_DROPDOWN_TYPE,
-    MusicProjectDropdown
-  );
+  Blockly.fieldRegistry.register(FIELD_MUSIC_TYPE, MusicField);
   Blockly.fieldRegistry.register(FIELD_SOUND_DROPDOWN_TYPE, SoundDropdown);
   Blockly.fieldRegistry.register(
     FIELD_EFFECT_OPTION_TYPE,

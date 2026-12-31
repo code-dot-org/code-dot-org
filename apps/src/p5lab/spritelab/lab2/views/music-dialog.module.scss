@@ -1,0 +1,282 @@
+@use '@cdo/apps/pixelEditor/dialogChrome' as chrome;
+
+$thumb-size: 48px;
+
+@include chrome.keyframes;
+
+.themeScope {
+  display: contents;
+}
+
+.dialogHost {
+  display: contents;
+
+  @include chrome.theme;
+}
+
+.dialogHost .dialog {
+  @include chrome.panel;
+
+  width: 760px;
+  // Fixed, so the dialog keeps one size across tabs and while songs load.
+  height: 700px;
+  color: chrome.$panel-text;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding-block: 18px 14px;
+  // Room at the end for the dialog's close button.
+  padding-inline: 24px 56px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  border-top: 1px solid chrome.$border-subtle;
+  border-bottom: 1px solid chrome.$border-subtle;
+}
+
+.status {
+  margin: 24px 8px;
+  color: var(--dialog-text-secondary);
+  font-size: 14px;
+}
+
+.notice {
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--dialog-inset-bg);
+  font-size: 14px;
+  line-height: 1.4;
+
+  a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}
+
+.listHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 20px 6px;
+  color: var(--dialog-text-secondary);
+  font-size: 14px;
+}
+
+.songs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.song {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-inline-end: 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--dialog-inset-bg);
+
+  &:hover {
+    background: var(--dialog-hover-bg);
+  }
+}
+
+.songSelected {
+  border-color: var(--borders-brand-primary);
+  background: var(--dialog-hover-bg);
+}
+
+.songMain {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  // code-studio gives every button a margin and its own colors.
+  margin: 0;
+  padding: 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include chrome.focus-ring;
+  }
+}
+
+.thumb {
+  flex: none;
+  width: $thumb-size;
+  height: $thumb-size;
+  border-radius: 6px;
+  object-fit: cover;
+  transition: transform 0.1s ease-in-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.song:hover .thumb,
+.songSelected .thumb {
+  transform: scale(1.2);
+}
+
+.thumbPlain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background-brand-primary);
+  color: var(--neutral-base-white);
+  font-size: 20px;
+}
+
+// MUI's default icon color is for a light page, and this dialog is dark.
+.song .rowButton {
+  color: chrome.$panel-text;
+}
+
+.songText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.songName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.songDetail {
+  color: var(--dialog-text-secondary);
+  font-size: 13px;
+}
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 12px;
+  text-align: center;
+
+  h3 {
+    margin: 16px 0 6px;
+    font-size: 22px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+  }
+}
+
+.inviteArt {
+  display: flex;
+  justify-content: center;
+  min-height: 88px;
+
+  img {
+    width: 88px;
+    height: 88px;
+    margin: 0 -10px;
+    border: 3px solid chrome.$panel-background;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 40%);
+
+    &:nth-child(odd) {
+      transform: rotate(-5deg);
+    }
+
+    &:nth-child(even) {
+      transform: rotate(4deg) translateY(6px);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 0.15s ease-out;
+
+      &:hover {
+        transform: translateY(-4px) scale(1.05);
+      }
+    }
+  }
+}
+
+.inviteActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+}
+
+.invite .hint {
+  margin-bottom: 6px;
+  color: var(--dialog-text-secondary);
+  font-size: 14px;
+}
+
+.linkButton {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include chrome.focus-ring;
+  }
+
+  &:disabled {
+    text-decoration: none;
+    cursor: default;
+  }
+}
+
+.footer {
+  @include chrome.footer;
+
+  border-top: none;
+}
+
+.remix {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
+  font-size: 14px;
+}

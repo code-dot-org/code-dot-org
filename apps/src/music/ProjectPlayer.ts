@@ -1,4 +1,5 @@
 import {SourcesStore} from '../lab2/projects/SourcesStore';
+import {ProjectSources} from '../lab2/types';
 import {NetworkError} from '../util/HttpClient';
 
 import {
@@ -12,6 +13,8 @@ import {defaultMetadata} from './DefaultMusic';
 import MusicLibrary from './player/MusicLibrary';
 import MusicPlayer from './player/MusicPlayer';
 import {MusicLabConfig} from './types';
+
+const DEFAULT_PLAYER_LIBRARY = 'launch2024';
 
 /**
  * Given information about a student project, manages loading code and playing the project song.
@@ -39,6 +42,22 @@ class ProjectPlayer {
     this.workspace.initHeadless();
 
     this.currentMetadata = await this.loadMetadata(channelId);
+    const playbackEvents = this.currentMetadata.playbackEvents;
+    this.eventMeasures = computeEventMeasures(playbackEvents);
+
+    await this.player.preloadSounds(playbackEvents);
+  }
+
+  /** As loadProject, for sources the caller already holds. */
+  async loadSources(channelId: string, sources: ProjectSources) {
+    this.playRemovedPacks = false;
+    this.currentMetadata = null;
+    this.eventMeasures = null;
+    this.workspace.initHeadless();
+
+    const library = (sources.labConfig as MusicLabConfig).music.library;
+    await MusicLibrary.loadLibrary(library || DEFAULT_PLAYER_LIBRARY);
+    this.currentMetadata = await this.compileSources(channelId, sources);
     const playbackEvents = this.currentMetadata.playbackEvents;
     this.eventMeasures = computeEventMeasures(playbackEvents);
 
@@ -126,26 +145,7 @@ class ProjectPlayer {
     // Otherwise, load from server.
     try {
       const sources = await this.sourcesStore.load(channelId);
-      const labConfig = sources.labConfig as MusicLabConfig;
-      // Prepare library so sounds are available during code execution.
-      await this.prepareLibrary(
-        labConfig.music.library,
-        labConfig.music.packId
-      );
-
-      this.workspace.loadCode(JSON.parse(sources.source as string));
-      this.workspace.compileSong(labConfig.music.blockMode);
-      const {playbackEvents, orderedFunctions, lastMeasure} =
-        this.workspace.executeCompiledSong();
-
-      return {
-        channelId,
-        playbackEvents,
-        orderedFunctions,
-        lastMeasure,
-        packId: labConfig.music.packId,
-        libraryName: labConfig.music.library,
-      };
+      return await this.compileSources(channelId, sources);
     } catch (e) {
       if (
         e instanceof NetworkError &&
@@ -159,10 +159,35 @@ class ProjectPlayer {
     }
   }
 
+  private async compileSources(
+    channelId: string,
+    sources: ProjectSources
+  ): Promise<MusicMetadata> {
+    const labConfig = sources.labConfig as MusicLabConfig;
+    // Prepare library so sounds are available during code execution.
+    await this.prepareLibrary(labConfig.music.library, labConfig.music.packId);
+
+    this.workspace.loadCode(JSON.parse(sources.source as string));
+    this.workspace.compileSong(labConfig.music.blockMode);
+    const {playbackEvents, orderedFunctions, lastMeasure} =
+      this.workspace.executeCompiledSong();
+
+    return {
+      channelId,
+      playbackEvents,
+      orderedFunctions,
+      lastMeasure,
+      packId: labConfig.music.packId,
+      libraryName: labConfig.music.library,
+    };
+  }
+
   private async prepareLibrary(libraryName?: string, packId?: string) {
     let library = MusicLibrary.getInstance();
     if (!library) {
-      library = await MusicLibrary.loadLibrary(libraryName || 'launch2024');
+      library = await MusicLibrary.loadLibrary(
+        libraryName || DEFAULT_PLAYER_LIBRARY
+      );
     }
 
     library.setPlayRemovedPacks(this.playRemovedPacks);

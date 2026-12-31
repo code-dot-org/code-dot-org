@@ -116,6 +116,10 @@ export default class MusicPlayer {
     this.key = this.validateKey(key);
   }
 
+  setVolume(volume: number) {
+    this.audioPlayer.setVolume(volume);
+  }
+
   setLoopEnabled(enabled: boolean) {
     this.audioPlayer.setLoopEnabled(enabled);
   }

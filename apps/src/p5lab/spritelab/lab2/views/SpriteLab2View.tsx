@@ -76,7 +76,6 @@ import {
   setSceneMenuActiveId,
   withSceneMenuActive,
 } from '../blockly/blockDefinitions/goToScene';
-import {PLAY_MUSIC_BLOCK_TYPE} from '../blockly/blockDefinitions/playMusic';
 import {endKeyboardNavigation} from '../blockly/endKeyboardNavigation';
 import {FLYOUT_DOTS_MARGIN_FACTOR} from '../blockly/flyoutDots';
 import {refreshAnimationDropdownThumbnails} from '../blockly/imagePickerFields';
@@ -112,11 +111,7 @@ import {
   migrateBlockTypes,
   migrateScenes,
 } from '../migrateSources';
-import {
-  collectSavedSongs,
-  fetchMusicProjects,
-  withUnavailableSongs,
-} from '../musicProjects';
+import {collectSavedSongs, fetchMusicProjects} from '../musicProjects';
 import {objectiveChecks, runtimeNeeds, WorkspaceSource} from '../objectives';
 import {packSources} from '../packedWorld';
 import {
@@ -130,7 +125,6 @@ import reseedablePageConstants, {
 } from '../redux/reseedablePageConstants';
 import spriteLab2Reducer, {
   clearAskAi,
-  MusicProjectOption,
   resetSpriteLab2,
   setActiveTab,
   setMusicProjects,
@@ -177,6 +171,7 @@ import FreeplayIntroDialog from './FreeplayIntroDialog';
 import ImagesTab, {UploadWarningSettings} from './images/ImagesTab';
 import useUploadDrawingsOnSave from './images/useUploadDrawingsOnSave';
 import {createNamedAnimation} from './imageSave';
+import MusicPicker from './MusicPicker';
 import {
   ARROW_AND_SPACE_KEYS,
   ArrowSet,
@@ -256,9 +251,6 @@ const DEFAULT_SCENE_SOURCE = defaultSources.source;
 const DEFAULT_PANE_WIDTH = 280;
 const DEFAULT_SCENE_ID = 'scene-1';
 const NO_IMAGES: ImageCounts = {sprite: 0, background: 0, block: 0};
-
-// How long workspace injection may wait on a fetched dropdown list.
-const LIST_FETCH_TIMEOUT_MS = 5000;
 
 // Saved sources are migrated in place as they are read (see migrateSources);
 // the next save persists the result.
@@ -1194,10 +1186,6 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     [dispatch]
   );
 
-  // Set when the seeding effect fetched the songs itself (saved blocks
-  // needed them before the workspace), so they are not fetched twice.
-  const musicSeededRef = useRef(false);
-
   // Seed the animation list BEFORE the workspace injects: dropdown fields
   // validate saved values against the store at block-load time — hence the
   // labReady gate on useBlocklyWorkspace, not just dispatch ordering.
@@ -1211,37 +1199,13 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     seededLevelRef.current = levelProperties.id;
     let canceled = false;
     seedAnimationList(initialSources.animations);
-    // Workspace injection only waits on the user's songs when saved blocks
-    // hold one; the gated path times out into placeholder options so a hung
-    // API can't blank the lab.
-    const savedSongs = collectSavedSongs(getScenes(initialSources));
-    const withTimeout = <T,>(fetching: Promise<T>): Promise<T> =>
-      Promise.race([
-        fetching,
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('timeout')), LIST_FETCH_TIMEOUT_MS)
-        ),
-      ]);
-    const musicOptions = async (): Promise<MusicProjectOption[]> => {
-      try {
-        return await withTimeout(fetchMusicProjects());
-      } catch (e) {
-        console.warn('music projects unavailable', e);
-        return [];
-      }
-    };
-    if (savedSongs.length === 0) {
-      setAnimationsSeeded(true);
-    } else {
-      musicSeededRef.current = true;
-      musicOptions().then(music => {
-        if (canceled) {
-          return;
-        }
-        dispatch(setMusicProjects(withUnavailableSongs(music, savedSongs)));
-        setAnimationsSeeded(true);
-      });
+    // Saved blocks that play the user's own songs show the songs' names.
+    if (collectSavedSongs(getScenes(initialSources)).length > 0) {
+      fetchMusicProjects()
+        .then(music => !canceled && dispatch(setMusicProjects(music)))
+        .catch(e => console.warn('music projects unavailable', e));
     }
+    setAnimationsSeeded(true);
     return () => {
       canceled = true;
     };
@@ -1595,39 +1559,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
     isPlayingRef.current = activeTab === 'Play';
   }, [activeTab]);
 
-  // The play-music block's songs, fetched once per level. The flyout
-  // usually renders first: it is redrawn with them, and a block placed
-  // meanwhile, holding no song, is given the newest.
   const musicProjects = useAppSelector(state => state.spriteLab2.musicProjects);
-  useEffect(() => {
-    if (musicSeededRef.current) {
-      return;
-    }
-    let canceled = false;
-    fetchMusicProjects()
-      .then(projects => {
-        if (canceled) {
-          return;
-        }
-        dispatch(setMusicProjects(projects));
-        refreshToolbox();
-        const newest = projects.find(p => !p.unavailable);
-        const workspace = Blockly.getMainWorkspace();
-        if (newest && workspace) {
-          workspace
-            .getBlocksByType(PLAY_MUSIC_BLOCK_TYPE, false)
-            .forEach(block => {
-              if (!block.getFieldValue('SONG')) {
-                block.setFieldValue(newest.channel, 'SONG');
-              }
-            });
-        }
-      })
-      .catch(e => console.warn('music projects unavailable', e));
-    return () => {
-      canceled = true;
-    };
-  }, [levelProperties.id, dispatch, refreshToolbox]);
 
   // A scene shows the blocks its type is for. refreshToolbox declines a
   // definition of the other kind; that case re-injects instead.
@@ -2422,6 +2354,7 @@ const SpriteLab2View: React.FunctionComponent<SpriteLab2ViewProps> = ({
         }
       }}
     >
+      <MusicPicker />
       {scenesDialog && (
         <ScenesDialog
           scenes={sceneMetadata}

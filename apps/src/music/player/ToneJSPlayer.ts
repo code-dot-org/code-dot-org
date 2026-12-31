@@ -1,5 +1,6 @@
 import {
   Filter,
+  Gain,
   GrainPlayer,
   PingPongDelay,
   Player,
@@ -50,6 +51,8 @@ class ToneJSPlayer {
   };
   private loadingInstruments: {[instrumentName: string]: boolean};
   private currentSequencePreviewTimer: NodeJS.Timeout | null;
+  // Everything this player plays passes through here.
+  private readonly output = new Gain(1).toDestination();
 
   constructor(
     bpm = DEFAULT_BPM,
@@ -76,6 +79,11 @@ class ToneJSPlayer {
 
   jumpToPosition(position: number) {
     Transport.position = this.playbackTimeToTransportTime(position);
+  }
+
+  // 0 is silent, 1 is full volume.
+  setVolume(volume: number) {
+    this.output.gain.value = volume;
   }
 
   setLoopEnabled(enabled: boolean) {
@@ -130,7 +138,7 @@ class ToneJSPlayer {
     // Create a separate sampler for each set of effects
     const effectsSamplers: {[effectsKey: string]: Sampler} = {
       // Default Sampler without effects
-      [EMPTY_EFFECTS_KEY]: new Sampler(urls).toDestination(),
+      [EMPTY_EFFECTS_KEY]: new Sampler(urls).connect(this.output),
     };
     for (const keyString of Object.keys(this.effectBusses)) {
       const sampler = new Sampler(urls);
@@ -140,7 +148,9 @@ class ToneJSPlayer {
 
     this.samplers[instrumentName] = effectsSamplers;
     // Create a separate sampler without effects for previews
-    this.previewSamplers[instrumentName] = new Sampler(urls).toDestination();
+    this.previewSamplers[instrumentName] = new Sampler(urls).connect(
+      this.output
+    );
     for (const callback of this.registeredCallbacks['InstrumentLoaded'] || []) {
       callback(instrumentName);
     }
@@ -185,7 +195,7 @@ class ToneJSPlayer {
       buffer,
       playbackRate,
       sample.pitchShift
-    ).toDestination();
+    ).connect(this.output);
 
     player.onstop = () => {
       player.dispose();
@@ -295,7 +305,7 @@ class ToneJSPlayer {
         player.volume.value = sample.effects.volume === 'low' ? -9 : -4;
       }
     } else {
-      player.toDestination();
+      player.connect(this.output);
     }
 
     player
@@ -452,7 +462,7 @@ class ToneJSPlayer {
 
       if (firstNode && lastNode) {
         this.effectBusses[generateEffectsKeyString(effects)] = firstNode;
-        lastNode.toDestination();
+        lastNode.connect(this.output);
       }
     });
   }
@@ -462,7 +472,7 @@ class ToneJSPlayer {
     if (this.effectBusses[key]) {
       node.connect(this.effectBusses[key]);
     } else {
-      node.toDestination();
+      node.connect(this.output);
     }
   }
 }

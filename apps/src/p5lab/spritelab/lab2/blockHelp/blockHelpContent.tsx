@@ -150,6 +150,11 @@ export const BLOCK_HELP: Record<string, BlockHelp> = {
     summary: 'Plays a short sound that you make up.',
     body: 'Pick the wave, how high, how long, and how it moves.',
   },
+  spritelab2_playMusic: {
+    title: 'Play music',
+    summary: 'Plays a song over and over while the game plays.',
+    body: 'Click the song to pick another one, or one you made in Music Lab.',
+  },
   spritelab2_setWeather: {
     title: 'Set weather',
     animation: {src: animSetWeather, alt: 'The set weather block in action.'},

@@ -15,14 +15,12 @@ export interface SceneMetadata {
   thumbnail?: string;
 }
 
-// One of the user's Music Lab projects, offered by the play-music block's
-// dropdown; channel is the value the block stores.
+// One of the user's Music Lab projects; channel is the value a play music
+// block stores.
 export interface MusicProjectOption {
   channel: string;
   name: string;
-  /** A saved block's song the list cannot offer: it keeps its place on
-      that block, but is never offered as a new choice. */
-  unavailable?: boolean;
+  updatedAt?: string;
 }
 
 export interface ActivePrompt {
@@ -40,6 +38,10 @@ export interface SpriteLab2State {
   hasRun: boolean;
   scenes: SceneMetadata[];
   musicProjects: MusicProjectOption[];
+  /** When musicProjects was fetched (ms since the epoch); 0 before that. */
+  musicProjectsFetchedAt: number;
+  /** The play music block whose song picker is open. */
+  musicPickerBlockId: string | null;
   prompt: ActivePrompt | null;
   askAi: AskAiStatus | null;
 }
@@ -49,6 +51,8 @@ const initialState: SpriteLab2State = {
   hasRun: false,
   scenes: [],
   musicProjects: [],
+  musicProjectsFetchedAt: 0,
+  musicPickerBlockId: null,
   prompt: null,
   askAi: null,
 };
@@ -66,8 +70,26 @@ const spriteLab2Slice = createSlice({
     setScenes: (state, action: PayloadAction<SceneMetadata[]>) => {
       state.scenes = action.payload;
     },
-    setMusicProjects: (state, action: PayloadAction<MusicProjectOption[]>) => {
-      state.musicProjects = action.payload;
+    setMusicProjects: {
+      reducer: (
+        state,
+        action: PayloadAction<{projects: MusicProjectOption[]; at: number}>
+      ) => {
+        state.musicProjects = action.payload.projects;
+        state.musicProjectsFetchedAt = action.payload.at;
+      },
+      prepare: (projects: MusicProjectOption[]) => ({
+        payload: {projects, at: Date.now()},
+      }),
+    },
+    addMusicProject: (state, action: PayloadAction<MusicProjectOption>) => {
+      state.musicProjects.unshift(action.payload);
+    },
+    openMusicPicker: (state, action: PayloadAction<string>) => {
+      state.musicPickerBlockId = action.payload;
+    },
+    closeMusicPicker: state => {
+      state.musicPickerBlockId = null;
     },
     showPrompt: (state, action: PayloadAction<ActivePrompt>) => {
       state.prompt = action.payload;
@@ -100,6 +122,9 @@ export const {
   setHasRun,
   setScenes,
   setMusicProjects,
+  addMusicProject,
+  openMusicPicker,
+  closeMusicPicker,
   showPrompt,
   clearPrompt,
   askAiPending,
