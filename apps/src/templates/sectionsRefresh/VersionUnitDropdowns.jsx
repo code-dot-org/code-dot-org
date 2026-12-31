@@ -2,6 +2,8 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React from 'react';
 
+import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
+import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
 import i18n from '@cdo/locale';
 
 import AssignmentVersionSelector from '../teacherDashboard/AssignmentVersionSelector';
@@ -14,6 +16,7 @@ export default function VersionUnitDropdowns({
   courseOffering,
   updateCourse,
   sectionCourse,
+  isNewSection,
 }) {
   const VERSION_ID = 'versionId';
   const noAssignment = '__noAssignment__';
@@ -49,14 +52,24 @@ export default function VersionUnitDropdowns({
     ? sectionCourse.unitId
     : noAssignment;
 
+  const sendUnitChangedEvent = unitPath => {
+    analyticsReporter.sendEvent(EVENTS.COURSE_UNIT_CHANGED_IN_DROPDOWN, {
+      course_name: courseOffering?.key,
+      unit_path: unitPath,
+      page: isNewSection ? 'section_setup' : 'section_settings',
+    });
+  };
+
   const onChangeUnit = event => {
     if (event.target.value === noAssignment) {
+      sendUnitChangedEvent(null);
       updateCourse({...sectionCourse, unitId: null});
     } else {
       const unitId = Number(event.target.value);
       const selectedUnit = Object.values(orderedUnits).find(
         unit => unit.id === unitId
       );
+      sendUnitChangedEvent(selectedUnit.path);
       updateCourse({
         ...sectionCourse,
         unitId: unitId,
@@ -107,4 +120,5 @@ VersionUnitDropdowns.propTypes = {
   courseOffering: PropTypes.object,
   updateCourse: PropTypes.func.isRequired,
   sectionCourse: PropTypes.object,
+  isNewSection: PropTypes.bool,
 };
