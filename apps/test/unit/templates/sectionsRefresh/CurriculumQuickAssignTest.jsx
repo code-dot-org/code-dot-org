@@ -5,6 +5,7 @@ import React, {act} from 'react';
 import DCDO from '@cdo/apps/dcdo';
 import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
+import statsigReporter from '@cdo/apps/metrics/StatsigReporter';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
 import CurriculumQuickAssign from '@cdo/apps/templates/sectionsRefresh/CurriculumQuickAssign';
 import experiments from '@cdo/apps/util/experiments';
@@ -145,9 +146,12 @@ describe('CurriculumQuickAssign', () => {
       },
     });
 
-    let originalFetch, fetchSpy, experimentsSpy, sendEventSpy;
+    let originalFetch, fetchSpy, experimentsSpy, sendEventSpy, statsigSpy;
     beforeEach(() => {
       experimentsSpy = jest.spyOn(experiments, 'isEnabled');
+      statsigSpy = jest
+        .spyOn(statsigReporter, 'getIsInExperimentAsync')
+        .mockResolvedValue(false);
       sendEventSpy = jest
         .spyOn(analyticsReporter, 'sendEvent')
         .mockImplementation(() => {});
@@ -166,6 +170,7 @@ describe('CurriculumQuickAssign', () => {
       window.fetch = originalFetch;
       experimentsSpy.mockRestore();
       sendEventSpy.mockRestore();
+      statsigSpy.mockRestore();
       DCDO.reset();
     });
 
@@ -249,10 +254,8 @@ describe('CurriculumQuickAssign', () => {
     });
 
     it('reports the banner once when it shows', async () => {
-      const onRecommendedCoursesShown = jest.fn();
       const {wrapper, banner} = await renderWithBanner({
         updateSection: () => {},
-        onRecommendedCoursesShown,
         sectionCourse: {},
       });
       act(() => banner().prop('onAssignClick')(OFFERED));
@@ -261,8 +264,6 @@ describe('CurriculumQuickAssign', () => {
       expect(
         eventsNamed(EVENTS.RECOMMENDED_COURSES_SECTION_SETUP_VISITED)
       ).toHaveLength(1);
-      expect(onRecommendedCoursesShown).toHaveBeenCalledTimes(1);
-      expect(onRecommendedCoursesShown).toHaveBeenCalledWith([OFFERED]);
     });
 
     it('logs which Decide later checkbox action was clicked', async () => {
@@ -315,13 +316,64 @@ describe('CurriculumQuickAssign', () => {
       expect(fetchedRecommendations()).toBe(false);
     });
 
-    it('does not fetch them when only the DCDO flag is on', () => {
+    it('shows them to the Statsig test group without the experiment flag', async () => {
       DCDO.set('curriculum-quick-assign-recs-enabled', true);
       experimentsSpy.mockReturnValue(false);
+      statsigSpy.mockResolvedValue(true);
 
+      const wrapper = render({
+        updateSection: () => {},
+        sectionCourse: {},
+        isNewSection: true,
+      });
+      const banner = () => wrapper.find('RecommendedCoursesBanner');
+      await settle(wrapper, () => banner().length > 0);
+
+      expect(statsigSpy).toHaveBeenCalledWith(
+        'Assigning_Recommended_Curriculum_2026',
+        'showRecommendedCourses',
+        false
+      );
+      expect(banner().prop('recommendedCourses')).toEqual([OFFERED]);
+    });
+
+    it('reports but does not show them to the Statsig control group', async () => {
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      experimentsSpy.mockReturnValue(false);
+      const onRecommendedCoursesChange = jest.fn();
+
+      const wrapper = render({
+        updateSection: () => {},
+        sectionCourse: {},
+        isNewSection: true,
+        onRecommendedCoursesChange,
+      });
+      await settle(wrapper, () => false);
+
+      expect(statsigSpy).toHaveBeenCalledTimes(1);
+      expect(onRecommendedCoursesChange).toHaveBeenLastCalledWith([OFFERED]);
+      expect(wrapper.find('RecommendedCoursesBanner')).toHaveLength(0);
+      expect(
+        eventsNamed(EVENTS.RECOMMENDED_COURSES_SECTION_SETUP_VISITED)
+      ).toHaveLength(0);
+    });
+
+    it('allocates only new sections with the DCDO flag on and the experiment flag off', () => {
+      experimentsSpy.mockReturnValue(false);
       render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
 
-      expect(fetchedRecommendations()).toBe(false);
+      DCDO.set('curriculum-quick-assign-recs-enabled', true);
+      render({
+        updateSection: () => {},
+        sectionCourse: {},
+        initialParticipantType: 'student',
+        isNewSection: false,
+      });
+
+      experimentsSpy.mockReturnValue(true);
+      render({updateSection: () => {}, sectionCourse: {}, isNewSection: true});
+
+      expect(statsigSpy).not.toHaveBeenCalled();
     });
 
     it('does not fetch them when only the experiment flag is on', () => {

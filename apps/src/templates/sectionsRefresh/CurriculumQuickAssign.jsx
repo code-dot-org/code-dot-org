@@ -13,8 +13,9 @@ import {
   ParticipantAudience,
 } from '@cdo/apps/generated/curriculum/sharedCourseConstants';
 import {useLocalization} from '@cdo/apps/localization';
-import {EVENTS} from '@cdo/apps/metrics/AnalyticsConstants';
+import {EVENTS, EXPERIMENTS} from '@cdo/apps/metrics/AnalyticsConstants';
 import analyticsReporter from '@cdo/apps/metrics/AnalyticsReporter';
+import statsigReporter from '@cdo/apps/metrics/StatsigReporter';
 import Spinner from '@cdo/apps/sharedComponents/Spinner';
 import experiments from '@cdo/apps/util/experiments';
 import {
@@ -68,7 +69,7 @@ export default function CurriculumQuickAssign({
   initialParticipantType,
   courseFilters,
   setIsEditInProgress = () => {},
-  onRecommendedCoursesShown = () => {},
+  onRecommendedCoursesChange = () => {},
   onCourseSelectionChange = () => {},
 }) {
   const locale = useLocalization();
@@ -88,11 +89,27 @@ export default function CurriculumQuickAssign({
 
   const showPlOfferings = participantType !== ParticipantAudience.student;
 
-  // only show recommended courses banner during new section creation
+  // Show the recommended courses banner only on new sections with the DCDO on, to the Statsig test group or users with the show-curriculum-recs flag.
+  const isEligibleForRecommendations =
+    isNewSection && DCDO.get('curriculum-quick-assign-recs-enabled', false);
+  const hasRecommendationsFlag = experiments.isEnabled('show-curriculum-recs');
+  const [isInRecommendationsTestGroup, setIsInRecommendationsTestGroup] =
+    useState(false);
+
+  useEffect(() => {
+    if (!isEligibleForRecommendations || hasRecommendationsFlag) return;
+    statsigReporter
+      .getIsInExperimentAsync(
+        EXPERIMENTS.ASSIGNING_RECOMMENDED_CURRICULUM.name,
+        EXPERIMENTS.ASSIGNING_RECOMMENDED_CURRICULUM.parameter,
+        false
+      )
+      .then(setIsInRecommendationsTestGroup);
+  }, [isEligibleForRecommendations, hasRecommendationsFlag]);
+
   const showCourseRecommendations =
-    isNewSection &&
-    DCDO.get('curriculum-quick-assign-recs-enabled', false) &&
-    experiments.isEnabled('show-curriculum-recs');
+    isEligibleForRecommendations &&
+    (isInRecommendationsTestGroup || hasRecommendationsFlag);
 
   const updateCourse = useCallback(
     course => updateSection('course', course),
@@ -109,11 +126,11 @@ export default function CurriculumQuickAssign({
   }, [participantType]);
 
   useEffect(() => {
-    if (!showCourseRecommendations) return;
+    if (!isEligibleForRecommendations) return;
     fetch('/course_offerings/recommended_course_offerings')
       .then(response => response.json())
       .then(data => setRecommendedCourses(data));
-  }, [showCourseRecommendations]);
+  }, [isEligibleForRecommendations]);
 
   useEffect(() => {
     // Filter the offerings based on the filters provided
@@ -269,6 +286,15 @@ export default function CurriculumQuickAssign({
   const isBannerShown =
     showCourseRecommendations && assignableRecommendedCourses.length > 0;
 
+  useEffect(() => {
+    if (!isEligibleForRecommendations) return;
+    onRecommendedCoursesChange(assignableRecommendedCourses);
+  }, [
+    isEligibleForRecommendations,
+    assignableRecommendedCourses,
+    onRecommendedCoursesChange,
+  ]);
+
   const hasReportedBanner = useRef(false);
   useEffect(() => {
     if (!isBannerShown || hasReportedBanner.current) return;
@@ -276,8 +302,7 @@ export default function CurriculumQuickAssign({
     analyticsReporter.sendEvent(
       EVENTS.RECOMMENDED_COURSES_SECTION_SETUP_VISITED
     );
-    onRecommendedCoursesShown(assignableRecommendedCourses);
-  }, [isBannerShown, assignableRecommendedCourses, onRecommendedCoursesShown]);
+  }, [isBannerShown]);
 
   const toggleRecommendedCourse = course => {
     const offering = findCourseOffering(course.course_offering_id);
@@ -519,8 +544,8 @@ CurriculumQuickAssign.propTypes = {
   initialParticipantType: PropTypes.string,
   courseFilters: PropTypes.object,
   setIsEditInProgress: PropTypes.func,
-  // Called once, with the recommended courses the banner shows.
-  onRecommendedCoursesShown: PropTypes.func,
+  // Called with the assignable recommended courses, whether or not the banner shows them.
+  onRecommendedCoursesChange: PropTypes.func,
   // Called with {source: 'card'|'quick_assign_table', courseKey}, or null when the course is cleared.
   onCourseSelectionChange: PropTypes.func,
 };

@@ -423,7 +423,7 @@ describe('SectionsSetUpContainer', () => {
       ).toEqual(expect.objectContaining({isRecommendedCourse: false}));
     });
 
-    it('marks no course recommended when the banner was not shown', () => {
+    it('marks no course recommended when recommendations are off', () => {
       expect(
         courseSelectionProperties(
           {source: 'quick_assign_table', courseKey: 'ai-discoveries'},

@@ -46,9 +46,9 @@ const NEW = 'New';
  * @param {?{source: ('card'|'quick_assign_table'), courseKey: string}} courseSelection
  *   The section's course offering key and how it was picked; null when the
  *   section has no course.
- * @param {?Object[]} recommendedCourses The courses the recommended courses
- *   banner showed, as CourseOffering#summarize_for_catalog hashes; null when
- *   the banner was not shown.
+ * @param {?Object[]} recommendedCourses The assignable recommended courses,
+ *   whether or not the banner showed them, as CourseOffering#summarize_for_catalog hashes;
+ *   null when recommendations are off.
  * @returns {{courseName: ?string, isRecommendedCourse: boolean, courseSelectionSource: ?string}}
  */
 export const courseSelectionProperties = (
@@ -513,7 +513,7 @@ export default function SectionsSetUpContainer({
               setIsEditInProgress: setIsEditInProgress,
               sectionCourse: sections[0].course || consolidatedCourseData(),
               initialParticipantType: sections[0].participantType,
-              onRecommendedCoursesShown: courses => {
+              onRecommendedCoursesChange: courses => {
                 recommendedCoursesRef.current = courses;
               },
               onCourseSelectionChange: selection => {

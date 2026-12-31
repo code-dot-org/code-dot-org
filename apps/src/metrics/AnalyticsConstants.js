@@ -885,4 +885,11 @@ const EVENT_GROUPS = {
     EVENT_GROUP_NAMES.FINISH_PROJECT_SHARING,
 };
 
-export {EVENTS, EVENT_GROUP_NAMES, EVENT_GROUPS};
+const EXPERIMENTS = {
+  ASSIGNING_RECOMMENDED_CURRICULUM: {
+    name: 'Assigning_Recommended_Curriculum_2026',
+    parameter: 'showRecommendedCourses',
+  },
+};
+
+export {EVENTS, EVENT_GROUP_NAMES, EVENT_GROUPS, EXPERIMENTS};
