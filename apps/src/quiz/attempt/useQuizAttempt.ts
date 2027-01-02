@@ -13,7 +13,7 @@ interface UseQuizAttemptArgs {
   userId?: number;
 }
 
-interface UseQuizAttemptState {
+export interface UseQuizAttemptState {
   // undefined while the initial existing-attempt check is in flight; null
   // once checked and there truly isn't one yet.
   attempt: QuizAttemptData | null | undefined;
